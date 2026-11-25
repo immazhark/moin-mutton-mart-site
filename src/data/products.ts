@@ -15,6 +15,9 @@ const row = (
 
 export const categories = ['All', 'Mutton', 'Chicken', 'Speciality cuts'] as const;
 
+// Owner-supplied photographs, matched only where the cut is unmistakable.
+const photos: Record<string, string> = { liver: '/images/products/liver.webp', leg: '/images/products/leg.webp', boneless: '/images/products/boneless.webp' };
+
 export const products: Product[] = [
   row('mutton-bone', 'Mutton with bone', 'Mutton', 'g', 500, 10000),
   row('boneless', 'Boneless mutton', 'Mutton', 'g', 500, 10000),
@@ -29,4 +32,4 @@ export const products: Product[] = [
   row('live-chicken', 'Live chicken', 'Chicken', 'piece', 1, 10),
   row('skinless', 'Skinless chicken', 'Chicken', 'g', 500, 10000),
   row('desi', 'Desi chicken', 'Chicken', 'piece', 1, 10),
-];
+].map((p) => (photos[p.id] ? { ...p, image: photos[p.id] } : p));

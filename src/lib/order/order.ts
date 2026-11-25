@@ -15,6 +15,8 @@ export interface Product {
   setContents?: string;
   /** Owner-approved cut choices. Absent means free text only. */
   cuts?: readonly string[];
+  /** Shop's own photograph (path under /images/products); absent shows a placeholder. */
+  image?: string;
 }
 
 /** `note` carries the customer's cut / preparation preference for the line. */

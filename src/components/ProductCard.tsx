@@ -18,11 +18,16 @@ export default function ProductCard({ product: p, quantity, onChange }: Props) {
   const Icon = p.category === 'Chicken' ? Drumstick : Beef;
   return (
     <article className="product-card" data-category={p.category}>
-      {/* Illustrative stand-in until the shop's own photographs are supplied. */}
-      <div className="product-photo" role="img" aria-label={`${p.name}: photograph to come`}>
-        <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
-        <span>Photo to come</span>
-      </div>
+      {p.image ? (
+        <div className="product-photo has-image">
+          <img src={p.image} width={480} height={384} loading="lazy" decoding="async" alt={`${p.name}, from the shop`} />
+        </div>
+      ) : (
+        <div className="product-photo" role="img" aria-label={`${p.name}: photograph to come`}>
+          <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
+          <span>Photo to come</span>
+        </div>
+      )}
       <div className="product-body">
         <h3>{p.name}</h3>
         <p className="unit-hint">{unitHint(p)}</p>
