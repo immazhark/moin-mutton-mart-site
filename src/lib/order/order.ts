@@ -17,6 +17,8 @@ export interface Product {
   cuts?: readonly string[];
   /** Shop's own photograph (path under /images/products); absent shows a placeholder. */
   image?: string;
+  /** True while `image` is a stand-in (illustration or an approximate sample), not the shop's own photo of this cut. */
+  sample?: 'photo' | 'drawing';
 }
 
 /** `note` carries the customer's cut / preparation preference for the line. */

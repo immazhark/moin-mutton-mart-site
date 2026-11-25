@@ -18,8 +18,16 @@ export default function ProductCard({ product: p, quantity, onChange }: Props) {
   return (
     <article className="item" data-in-basket={quantity ? 'true' : 'false'}>
       {p.image ? (
-        <div className="item-media">
-          <img src={p.image} width={76} height={76} loading="lazy" decoding="async" alt={`${p.name}, from the shop`} />
+        <div className="item-media" data-sample={p.sample}>
+          <img
+            src={p.image}
+            width={76}
+            height={76}
+            loading="lazy"
+            decoding="async"
+            alt={p.sample === 'photo' ? `${p.name}: sample photo` : p.sample === 'drawing' ? '' : `${p.name}, from the shop`}
+          />
+          {p.sample === 'photo' && <span className="sample-tag">Sample</span>}
         </div>
       ) : (
         // Monogram until the shop's own photograph arrives; decorative, the name sits beside it.

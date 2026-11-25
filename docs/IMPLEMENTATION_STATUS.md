@@ -45,3 +45,6 @@ Dark kohl/gold identity taken from the shop's logo over warm stone; Instrument S
 
 ## 26 November 2026 — design critique pass (Impeccable)
 Removed template tells: the status pill above the headline (now a quiet line under the actions), per-item "Ask for today's rate" repetition (one note remains), identical card grid with stock icons, and all-pill controls. The range is now a hairline-ruled rate-card list (photo or serif monogram, name, unit, one action), which shows about twice as many items per screen on a phone. Squarer 10 px controls, hairline search, themed selection/caret/scrollbar, 1.5 px icon stroke, one hero reveal. The Impeccable detector reports no findings on `src`. PRODUCT.md/DESIGN.md not yet written (Impeccable `init` would capture them). Monograms are placeholders until owner photos arrive.
+
+## 26 November 2026 — temporary placeholder imagery
+Every product without its own photo now has a stand-in: gold line illustrations (kidney, brain, head, paya, chicken) in `public/images/placeholders`, and approximate owner photos tagged "Sample" for Mutton with bone, Boti set and Liver set. Defined in the `samples` map in `src/data/products.ts`; adding a real photo to `photos` overrides the stand-in automatically. All stand-ins are temporary until the owner supplies each cut's photograph.
