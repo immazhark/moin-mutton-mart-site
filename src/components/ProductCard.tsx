@@ -1,4 +1,4 @@
-import { Beef, Drumstick, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { Product } from '../lib/order/order';
 import Stepper from './Stepper';
 
@@ -15,23 +15,23 @@ interface Props {
 }
 
 export default function ProductCard({ product: p, quantity, onChange }: Props) {
-  const Icon = p.category === 'Chicken' ? Drumstick : Beef;
   return (
-    <article className="product-card" data-category={p.category}>
+    <article className="item" data-in-basket={quantity ? 'true' : 'false'}>
       {p.image ? (
-        <div className="product-photo has-image">
-          <img src={p.image} width={480} height={384} loading="lazy" decoding="async" alt={`${p.name}, from the shop`} />
+        <div className="item-media">
+          <img src={p.image} width={76} height={76} loading="lazy" decoding="async" alt={`${p.name}, from the shop`} />
         </div>
       ) : (
-        <div className="product-photo tile" role="img" aria-label={`${p.name}: photograph to come`}>
-          <Icon size={30} strokeWidth={1.25} aria-hidden="true" />
-          <span>Photo to come</span>
+        // Monogram until the shop's own photograph arrives; decorative, the name sits beside it.
+        <div className="item-media monogram" aria-hidden="true">
+          <b>{p.name[0]}</b>
         </div>
       )}
-      <div className="product-body">
+      <div className="item-main">
         <h3>{p.name}</h3>
         <p className="unit-hint">{unitHint(p)}</p>
-        <p className="rate">Ask for today’s rate</p>
+      </div>
+      <div className="item-action">
         {quantity ? (
           <Stepper product={p} quantity={quantity} onChange={(d) => onChange(p.id, d)} />
         ) : (

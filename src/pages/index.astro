@@ -27,13 +27,13 @@ import '../styles/global.css';
       <a class="call" href="tel:+918143730054" aria-label="Call the shop"><Phone size={18} aria-hidden="true" /></a>
     </header>
     <section class="hero" aria-labelledby="hero-title">
-      <OpenStatus client:load />
       <h1 id="hero-title">Mutton and chicken from Mallepally</h1>
       <p>Choose your cuts, then send your request to the shop on WhatsApp.</p>
       <div class="hero-actions">
         <a class="btn-gold" href="#catalogue">Choose your cuts</a>
         <a class="btn-ghost" href="tel:+918143730054"><Phone size={18} aria-hidden="true" /> Call the shop</a>
       </div>
+      <OpenStatus client:load />
     </section>
     <main>
       <Catalogue client:load />
