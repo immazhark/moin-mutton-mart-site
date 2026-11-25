@@ -23,8 +23,8 @@ export default function ProductCard({ product: p, quantity, onChange }: Props) {
           <img src={p.image} width={480} height={384} loading="lazy" decoding="async" alt={`${p.name}, from the shop`} />
         </div>
       ) : (
-        <div className="product-photo" role="img" aria-label={`${p.name}: photograph to come`}>
-          <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
+        <div className="product-photo tile" role="img" aria-label={`${p.name}: photograph to come`}>
+          <Icon size={30} strokeWidth={1.25} aria-hidden="true" />
           <span>Photo to come</span>
         </div>
       )}

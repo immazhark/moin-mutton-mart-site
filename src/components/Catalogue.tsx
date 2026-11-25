@@ -82,10 +82,11 @@ export default function Catalogue() {
   return (
     <section id="catalogue" className="catalogue" aria-labelledby="shop-title">
       <div className="shop-head">
-        <h1 id="shop-title">Choose your cuts</h1>
+        <h2 id="shop-title">Choose your cuts</h2>
         <p className="status">Rates confirmed by the shop</p>
       </div>
 
+      <div className="toolbar">
       <label className="search">
         <Search size={18} aria-hidden="true" />
         <span className="sr-only">Search the range</span>
@@ -98,6 +99,7 @@ export default function Catalogue() {
             {c}
           </button>
         ))}
+      </div>
       </div>
 
       {visible.length ? (
