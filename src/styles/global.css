@@ -44,7 +44,7 @@ svg { flex-shrink: 0; }
 /* Header + hero: one dark field */
 .site-header, .hero { background: var(--kohl); color: var(--gold); }
 .site-header {
-  min-height: 64px; padding: var(--s2) max(var(--s4), calc((100vw - 1120px) / 2));
+  min-height: 64px; padding: var(--s2) max(var(--s4), calc((100vw - 1120px) / 2 + var(--s4)));
   display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
   border-bottom: 1px solid rgb(201 162 75 / 0.18);
 }
@@ -60,8 +60,8 @@ svg { flex-shrink: 0; }
 .call:hover { background: rgb(201 162 75 / 0.12); }
 
 .hero {
-  padding: var(--s6) max(var(--s4), calc((100vw - 1120px) / 2)) calc(var(--s6) + var(--s4));
-  background: radial-gradient(120% 90% at 85% 0%, #2a2218 0%, var(--kohl) 62%);
+  padding: var(--s6) max(var(--s4), calc((100vw - 1120px) / 2 + var(--s4))) calc(var(--s6) + var(--s4));
+  background: linear-gradient(90deg, var(--kohl) 8%, rgb(20 17 15 / 0.78) 55%, rgb(20 17 15 / 0.45)), linear-gradient(0deg, var(--kohl), transparent 40%), url('/images/hero.webp') center right / cover var(--kohl);
 }
 .hero h1 { font-size: clamp(40px, 11vw, 72px); line-height: 1.02; letter-spacing: -0.015em; color: var(--gold-soft); max-width: 14ch; margin: var(--s4) 0 var(--s3); }
 .hero > p { color: #c8bfae; font-size: 17px; max-width: 34ch; margin-bottom: var(--s5); }
