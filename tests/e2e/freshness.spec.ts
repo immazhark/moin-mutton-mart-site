@@ -1,18 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { products } from '../../src/data/products';
-import { defaultCatalogue, type Catalogue } from '../../src/lib/catalogue/schema';
-import { toDocument } from '../../scripts/firestore-wire';
-import { hydrated, open } from './helpers';
+import { hydrated, open, serve } from './helpers';
 
 const FIXTURE = '**/__firestore/**';
-
-/** Serves a per-test catalogue (or a failure) in place of the shared default fixture. */
-async function serve(page: Page, edit: (c: Catalogue) => void, status = 200) {
-  const c = structuredClone(defaultCatalogue(products, 1_000));
-  edit(c);
-  await page.route(FIXTURE, (route) =>
-    status === 200 ? route.fulfill({ json: toDocument(c) }) : route.fulfill({ status, body: '{}' }));
-}
 const add = (page: Page, name: string) => page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
 
 test.beforeEach(({ page }) => {
