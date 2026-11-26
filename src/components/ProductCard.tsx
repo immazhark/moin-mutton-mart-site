@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react';
+import type { Limits } from '../lib/catalogue/live';
 import type { Product } from '../lib/order/order';
 import Stepper from './Stepper';
 
@@ -11,10 +12,12 @@ function unitHint(p: Product): string {
 interface Props {
   product: Product;
   quantity: number | undefined;
+  state: 'open' | 'sold_out' | 'closed';
+  limits: Limits;
   onChange: (id: string, delta: -1 | 1) => void;
 }
 
-export default function ProductCard({ product: p, quantity, onChange }: Props) {
+export default function ProductCard({ product: p, quantity, state, limits, onChange }: Props) {
   return (
     <article className="item" data-in-basket={quantity ? 'true' : 'false'}>
       {p.image ? (
@@ -40,10 +43,12 @@ export default function ProductCard({ product: p, quantity, onChange }: Props) {
         <p className="unit-hint">{unitHint(p)}</p>
       </div>
       <div className="item-action">
-        {quantity ? (
-          <Stepper product={p} quantity={quantity} onChange={(d) => onChange(p.id, d)} />
+        {state === 'sold_out' ? (
+          <span className="sold-out">Sold out</span>
+        ) : quantity ? (
+          <Stepper product={p} quantity={quantity} limits={limits} onChange={(d) => onChange(p.id, d)} />
         ) : (
-          <button type="button" className="add" aria-label={`Add ${p.name}`} onClick={() => onChange(p.id, 1)}>
+          <button type="button" className="add" aria-label={`Add ${p.name}`} disabled={state === 'closed'} onClick={() => onChange(p.id, 1)}>
             <Plus size={18} aria-hidden="true" /> Add
           </button>
         )}

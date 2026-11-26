@@ -3,6 +3,23 @@ import { MapPin, Phone } from 'lucide-react';
 import Catalogue from '../components/Catalogue';
 import OpenStatus from '../components/OpenStatus';
 import '../styles/global.css';
+
+// The only network call the storefront makes: one read of the public catalogue document.
+Astro.csp?.insertDirective("connect-src 'self' https://firestore.googleapis.com");
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: 'Moin Mutton Mart',
+  description: 'Mutton and chicken shop in Mallepally, Hyderabad.',
+  telephone: '+91 81437 30054',
+  address: { '@type': 'PostalAddress', addressLocality: 'Mallepally, Hyderabad', addressCountry: 'IN' },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '09:00',
+    closes: '21:00',
+  }],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -16,6 +33,7 @@ import '../styles/global.css';
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="description" content="Browse Moin Mutton Mart’s range in Mallepally, Hyderabad, and prepare a WhatsApp request." />
     <title>Moin Mutton Mart · Mallepally</title>
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
   </head>
   <body>
     <a class="skip" href="#catalogue">Skip to the range</a>
@@ -41,11 +59,13 @@ import '../styles/global.css';
     <main>
       <Catalogue client:load />
       <section class="visit" aria-labelledby="visit-title">
-        <h2 id="visit-title">Visit the shop</h2>
         <img class="shop-front" src="/images/shop-front.webp" width="320" height="569" loading="lazy" decoding="async" alt="Moin Mutton Mart shopfront in Mallepally" />
-        <p><strong>Open every day, 9 AM to 9 PM.</strong></p>
-        <p>Mallepally, Hyderabad. Call to confirm directions and collection.</p>
-        <a class="btn-secondary" href="tel:+918143730054"><Phone size={18} aria-hidden="true" /> +91 81437 30054</a>
+        <div class="visit-text">
+          <h2 id="visit-title">Visit the shop</h2>
+          <p><strong>Open every day, 9 AM to 9 PM.</strong></p>
+          <p>Mallepally, Hyderabad. Call to confirm directions and collection.</p>
+          <a class="btn-secondary" href="tel:+918143730054"><Phone size={18} aria-hidden="true" /> +91 81437 30054</a>
+        </div>
       </section>
     </main>
     <footer class="site-footer">

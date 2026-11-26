@@ -1,4 +1,31 @@
 ---
+import AdminApp from '../../components/AdminApp';
+import SimpleHeader from '../../components/SimpleHeader.astro';
 import '../../styles/global.css';
+
+// Google sign-in needs more than the storefront's policy allows; widen it for this page only.
+const auth = import.meta.env.PUBLIC_FIREBASE_AUTH_DOMAIN as string | undefined;
+Astro.csp?.insertDirective("connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com");
+Astro.csp?.insertDirective(`frame-src https://accounts.google.com${auth ? ` https://${auth}` : ''}`);
+Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertScriptResource('https://apis.google.com');
 ---
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Manage shop · Moin Mutton Mart</title></head><body><main class="simple-page"><a href="/">← Back to the counter</a><p class="eyebrow">OWNER ACCESS</p><h1>Manage shop</h1><p>Secure owner editing is being prepared. Live prices and availability cannot be changed from this preview.</p><p>The owner editor will support a shop-wide “Ask for today’s rate” mode that retains saved prices, with separate controls for product availability.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Manage shop · Moin Mutton Mart</title>
+  </head>
+  <body>
+    <SimpleHeader />
+    <main class="simple-page admin-page">
+      <a href="/">← Back to the counter</a>
+      <h1>Manage shop</h1>
+      <AdminApp client:only="react">
+        <p slot="fallback">Loading the owner editor…</p>
+      </AdminApp>
+    </main>
+  </body>
+</html>

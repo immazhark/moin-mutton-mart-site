@@ -10,6 +10,7 @@ import {
   type Product,
   type Selection,
 } from '../lib/order/order';
+import type { Limits, Reconciled } from '../lib/catalogue/live';
 import Stepper from './Stepper';
 
 const FULFILMENT_OPTIONS: { value: Fulfilment; label: string }[] = [
@@ -26,16 +27,35 @@ interface Props {
   onRemove: (id: string) => void;
   onNote: (id: string, note: string) => void;
   onClose: () => void;
+  /** Result of the live availability check; drives whether the request link may be offered. */
+  live: {
+    status: 'unconfigured' | 'checking' | 'ok' | 'failed';
+    pending: Reconciled;
+    stale: boolean;
+    limits: (p: Product) => Limits;
+    onApply: () => void;
+    onRecheck: () => void;
+  };
 }
 
-export default function ReviewSheet({ dialogRef, products, items, onChange, onRemove, onNote, onClose }: Props) {
+export default function ReviewSheet({ dialogRef, products, items, onChange, onRemove, onNote, onClose, live }: Props) {
   const [fulfilment, setFulfilment] = useState<Fulfilment>('discuss');
   const [orderNote, setOrderNote] = useState('');
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
   const [otherOpen, setOtherOpen] = useState<Set<string>>(new Set());
 
   const message = items.length ? formatRequest(products, items, fulfilment, orderNote) : '';
-  const canLink = message !== '' && linkFits(message);
+  const fits = message !== '' && linkFits(message);
+  const { status, pending } = live;
+  // Link only on a fresh, clean check (or an explicit unpriced fallback when no check is possible).
+  const gate: 'link' | 'checking' | 'recheck' | 'changes' | 'closed' =
+    status === 'checking' ? 'checking'
+    : status !== 'ok' ? 'link'
+    : pending.blocked ? 'closed'
+    : pending.notes.length ? 'changes'
+    : live.stale ? 'recheck'
+    : 'link';
+  const canLink = fits && gate === 'link';
 
   async function copy() {
     try {
@@ -77,7 +97,7 @@ export default function ReviewSheet({ dialogRef, products, items, onChange, onRe
                       <Trash2 size={16} aria-hidden="true" /> Remove
                     </button>
                   </div>
-                  <Stepper product={p} quantity={s.quantity} onChange={(d) => onChange(p.id, d)} />
+                  <Stepper product={p} quantity={s.quantity} limits={live.limits(p)} onChange={(d) => onChange(p.id, d)} />
                   {chips.length > 0 && (
                     <div className="chips" role="group" aria-label={`Cut for ${p.name}`}>
                       {chips.map((c) => (
@@ -129,7 +149,28 @@ export default function ReviewSheet({ dialogRef, products, items, onChange, onRe
             No payment here. Rates, availability and final weight are confirmed by the shop.
           </p>
 
-          {canLink ? (
+          {gate === 'checking' && (
+            <p className="qualify" role="status">Checking today’s availability…</p>
+          )}
+          {gate === 'closed' && (
+            <p className="qualify" role="alert">The shop is not taking online requests right now. Please call instead.</p>
+          )}
+          {gate === 'changes' && (
+            <div className="qualify" role="alert">
+              <p>The shop’s availability changed since you added these:</p>
+              <ul>{pending.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+              <button type="button" className="btn-primary" onClick={live.onApply}>Update my request</button>
+            </div>
+          )}
+          {gate === 'recheck' && (
+            <button type="button" className="btn-primary" onClick={live.onRecheck}>Check availability again</button>
+          )}
+          {status === 'failed' && (
+            <p className="qualify" role="status">
+              Could not check today’s availability. You can still send this request; the shop will confirm everything.
+            </p>
+          )}
+          {gate === 'link' && (canLink ? (
             <a className="btn-primary whatsapp" href={buildWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={20} aria-hidden="true" /> Continue on WhatsApp
             </a>
@@ -137,7 +178,7 @@ export default function ReviewSheet({ dialogRef, products, items, onChange, onRe
             <p className="qualify" role="alert">
               This request is too long for a WhatsApp link. Copy it and paste it into WhatsApp, or call the shop.
             </p>
-          )}
+          ))}
           <p className="destination">Opens a chat with +91 81437 30054. You send the message yourself.</p>
 
           <div className="fallbacks">

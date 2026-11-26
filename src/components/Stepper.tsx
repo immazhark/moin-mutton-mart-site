@@ -1,13 +1,17 @@
 import { Minus, Plus } from 'lucide-react';
+import type { Limits } from '../lib/catalogue/live';
 import { formatQuantity, type Product } from '../lib/order/order';
 
 interface Props {
   product: Product;
   quantity: number;
+  /** Live quantity options; defaults to the product's own step and maximum. */
+  limits?: Limits;
   onChange: (delta: -1 | 1) => void;
 }
 
-export default function Stepper({ product, quantity, onChange }: Props) {
+export default function Stepper({ product, quantity, limits, onChange }: Props) {
+  const { step, max } = limits ?? { step: product.step, max: product.max };
   return (
     <div className="stepper">
       <button type="button" aria-label={`Reduce ${product.name}`} onClick={() => onChange(-1)}>
@@ -17,7 +21,7 @@ export default function Stepper({ product, quantity, onChange }: Props) {
       <button
         type="button"
         aria-label={`Increase ${product.name}`}
-        disabled={quantity + product.step > product.max}
+        disabled={quantity + step > max}
         onClick={() => onChange(1)}
       >
         <Plus size={18} aria-hidden="true" />

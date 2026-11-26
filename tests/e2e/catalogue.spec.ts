@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { open } from './helpers';
 
 for (const width of [320, 360, 390, 430, 1280]) {
   test(`request journey and no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 850 });
-    await page.goto('/');
+    await open(page);
     await expect(page.getByRole('heading', { name: 'Choose your cuts' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 

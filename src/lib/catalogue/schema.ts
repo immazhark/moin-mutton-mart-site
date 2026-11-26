@@ -119,6 +119,14 @@ export function requestableMax(_p: Product, o: Offer): number {
   return max < o.minQty ? 0 : max;
 }
 
+/** Initial catalogue for seeding a new project: every product offered, nothing priced, availability "ask the shop". */
+export function defaultCatalogue(products: readonly Product[], now: number): Catalogue {
+  return {
+    schemaVersion: 1, revision: 1, updatedAt: now, operationId: 'seed-00001', acceptingRequests: true, priceDisplay: 'ask',
+    offers: Object.fromEntries(products.map((p) => [p.id, defaultOffer(p)])),
+  };
+}
+
 /** Starting offer derived from the trusted product definition: nothing priced, everything asked. */
 export function defaultOffer(p: Product): Offer {
   return {

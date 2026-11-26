@@ -8,8 +8,9 @@
     "build": "astro build",
     "check": "astro check",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/build-e2e.mjs && playwright test",
     "rules:gen": "node scripts/gen-rules.ts",
+    "seed": "node scripts/seed.ts",
     "test:rules": "firebase emulators:exec --only firestore --project demo-moin-rules \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
