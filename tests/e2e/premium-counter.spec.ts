@@ -11,7 +11,7 @@ for(const width of [360,390,768,1280,1920]){
     await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
     await expect(hero.locator('img')).toBeVisible();
     expect(await hero.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
-    await expect(page.locator('.categories img')).toHaveCount(2);
+    await expect(page.locator('.approved-categories .approved-category-mark')).toHaveCount(3);
     await expect(page.locator('.categories')).toBeInViewport();
     await expect(hero.getByText('Cooking inspiration')).toBeVisible();
     const first=page.locator('.product-card').first();

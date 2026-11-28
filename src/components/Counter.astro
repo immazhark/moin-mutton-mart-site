@@ -1,10 +1,10 @@
 ---
-import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,Utensils,ArrowRight,Home,Store,Zap} from 'lucide-react';
+import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap} from 'lucide-react';
 import {Image} from 'astro:assets';
 import CutMark from './CutMark.astro';
+import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
 import chickenPhoto from '../assets/chicken-reference.jpg';
-import muttonPhoto from '../assets/mutton-reference.jpg';
 import {products,categories} from '../data/products';
 import {shop,callUrl} from '../data/shop';
 import {MAX_LINE_NOTE,MAX_ORDER_NOTE,formatQuantity,type Product} from '../lib/order/order';
@@ -35,23 +35,21 @@ function unitHint(p:Product){
     <svg class="hero-seal" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="44" fill="#e9bd6e"/><circle cx="46" cy="46" r="38" fill="none" stroke="#542c28" stroke-width="1" stroke-dasharray="2 3"/><path d="M25 26H67M25 65H67" stroke="#542c28"/><text x="46" y="21" text-anchor="middle" font-size="8" font-weight="700" fill="#542c28">HYDERABAD</text><text x="46" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#542c28">MOIN</text><text x="46" y="77" text-anchor="middle" font-size="7" font-weight="700" fill="#542c28">MALLEPALLY</text></svg>
   </section>
   <div class="app-search" id="cut-range"><label class="search"><Search size={18} aria-hidden="true"/><span class="sr-only">Search the range</span><input data-role="search" type="search" dir="auto" placeholder="Search the range"/></label></div>
+  <div class="categories approved-categories" role="group" aria-label="Categories">
+    {categories.filter(category=>category!=='All').map(category=><button type="button" data-category-filter={category} aria-label={category} aria-pressed="false">
+      <span class="category-visual"><ApprovedCategoryMark category={category}/></span>
+      <span class="category-label">{category}</span>
+    </button>)}
+  </div>
   <div class="shop-head">
     <div class="counter-intro">
-      <h1 id="shop-title">Choose your cuts</h1>
+      <div class="app-range-heading"><h1 id="shop-title">Choose your cuts</h1><button type="button" class="all-filter" data-category-filter="All" aria-pressed="true">All</button></div>
       <p class="counter-instruction">Add cuts. Review, then send on WhatsApp.</p>
     </div>
     <p class="status" role="status" data-role="status">Checking current availability…</p>
   </div>
   
-  <div class="categories" role="group" aria-label="Categories">
-    {categories.map(category=><button type="button" data-category-filter={category} aria-label={category} aria-pressed={category==='All'}>
-      <span class="category-visual" aria-hidden="true">
-        {category==='Mutton'?<Image src={muttonPhoto} width={160} format="webp" quality={75} alt="" loading="eager" decoding="async"/>:category==='Chicken'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="eager" decoding="async"/>:category==='All'?<LayoutGrid size={27}/>:<Utensils size={27}/>}
-      </span>
-      <span class="category-label">{category==='Speciality cuts'?'Special cuts':category}</span>
-    </button>)}
-  </div>
-  <p class="category-disclosure">Category photos are illustrative.</p>
+
   <div class="counter-groups" data-role="grid">
     {groups.map(group=><section class="counter-group" data-group={group.name} data-theme={themes[group.name]?.key} data-motion-target="category" aria-labelledby={group.id}>
       <div class="counter-chapter" data-motion-reveal>
@@ -132,7 +130,7 @@ function unitHint(p:Product){
     </div>
   </dialog>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
-    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title"></h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><X size={22} aria-hidden="true"/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><X size={22} aria-hidden="true"/></button></div>
     <div class="detail-art" data-role="detail-art" aria-hidden="true"></div>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" data-role="detail-availability"></p>
       <div class="detail-facts"><Scale size={22} aria-hidden="true"/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>

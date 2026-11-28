@@ -1,3 +1,5 @@
 .catalogue .search,.catalogue .categories,.catalogue .add,.catalogue .stepper,.catalogue .status { display:none; }
 
 .catalogue .app-dock,.catalogue .cut-visual { display:none!important; }
+
+.catalogue .all-filter { display:none!important; }
