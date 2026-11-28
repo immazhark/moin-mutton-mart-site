@@ -119,3 +119,27 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.getByRole('dialog').getByText('1 kg',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
 });
+
+
+test('approved app shell: browse, open cut details, add and review through the dock',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const nav=page.getByRole('navigation',{name:'Shop navigation'});
+  await expect(nav).toBeInViewport();
+  await expect(nav.getByRole('link',{name:'Home'})).toBeVisible();
+  await expect(nav.getByRole('button',{name:'Basket, 0 items'})).toBeDisabled();
+  await nav.getByRole('link',{name:'Shop'}).click();
+  await page.getByRole('button',{name:'View Mutton with bone',exact:true}).click();
+  const detail=page.getByRole('dialog',{name:'Mutton with bone'});
+  await expect(detail).toBeVisible();
+  await expect(detail.getByText('Ask for today’s rate')).toBeVisible();
+  await expect(detail.getByRole('button',{name:'Add 500 g to basket'})).toBeEnabled();
+  await detail.getByRole('button',{name:'Add 500 g to basket'}).click();
+  await expect(detail).not.toBeVisible();
+  await expect(nav.getByRole('button',{name:'Basket, 1 item'})).toBeEnabled();
+  await nav.getByRole('button',{name:'Basket, 1 item'}).click();
+  await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('500 g',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Your request'})).not.toBeVisible();
+});
