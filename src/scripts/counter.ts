@@ -50,6 +50,7 @@ export function mountCounter(root:HTMLElement){
   const opener=button(basket,'open');
   const count=role(root,'count');
   const dockCount=role(root,'dock-count');
+  const appBottom=role(root,'app-bottom');
   const dockBasket=button(root,'basket-nav');
   const detail=node<HTMLDialogElement>(root,'.cut-detail');
   let detailId:string|undefined;
@@ -191,6 +192,9 @@ export function mountCounter(root:HTMLElement){
     const line=source.cloneNode(true) as HTMLElement;
     line.dataset.product=p.id;
     text(node(line,'h3'),p.name);
+    const art=role(line,'line-art');
+    const visual=node(getCard(p.id),'.cut-visual');
+    art.replaceChildren(...Array.from(visual.children).filter(el=>el.matches('img,.cut-art')).map(el=>el.cloneNode(true)));
     button(line,'remove').setAttribute('aria-label','Remove '+p.name);
     button(line,'increase').setAttribute('aria-label','Increase '+p.name);
     button(line,'decrease').setAttribute('aria-label','Reduce '+p.name);
@@ -392,4 +396,5 @@ export function mountCounter(root:HTMLElement){
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
   filter();render();syncHistory();void session.refresh();
+  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});}
 }

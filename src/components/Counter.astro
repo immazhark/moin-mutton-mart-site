@@ -3,7 +3,6 @@ import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,Chevr
 import {Image} from 'astro:assets';
 import CutMark from './CutMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
-import rawEditorial from '../assets/raw-editorial.jpg';
 import chickenPhoto from '../assets/chicken-reference.jpg';
 import muttonPhoto from '../assets/mutton-reference.jpg';
 import {products,categories} from '../data/products';
@@ -25,24 +24,25 @@ function unitHint(p:Product){
   <section class="market-hero approved-hero" aria-label="Welcome to Moin Mutton Mart">
     <div class="market-hero-copy">
       <p class="market-kicker"><span class="hero-rule" aria-hidden="true"></span> THE MALLEPALLY COUNTER</p>
-      <p class="market-headline">From our counter<br/><em>to your kitchen.</em></p>
+      <p class="market-headline"><em>From our<br/>counter to<br/>your kitchen.</em></p>
       <p class="market-intro">Mutton, chicken &amp; traditional speciality cuts.</p>
       <a class="market-cta" href="#cut-range">Explore cuts <ArrowRight size={17} aria-hidden="true"/></a>
     </div>
     <figure class="market-hero-photo">
-      <Image src={rawEditorial} width={480} format="webp" quality={78} alt="Illustrative meat and spices on a cutting board" loading="eager" fetchpriority="high" decoding="async"/>
+      <img src="/art/approved-hero.webp" width="105" height="144" alt="Illustrative meat chops with herbs from the approved concept" loading="eager" fetchpriority="high" decoding="async"/>
       <figcaption>Cooking inspiration</figcaption>
     </figure>
     <svg class="hero-seal" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="44" fill="#e9bd6e"/><circle cx="46" cy="46" r="38" fill="none" stroke="#542c28" stroke-width="1" stroke-dasharray="2 3"/><path d="M25 26H67M25 65H67" stroke="#542c28"/><text x="46" y="21" text-anchor="middle" font-size="8" font-weight="700" fill="#542c28">HYDERABAD</text><text x="46" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#542c28">MOIN</text><text x="46" y="77" text-anchor="middle" font-size="7" font-weight="700" fill="#542c28">MALLEPALLY</text></svg>
   </section>
-  <div class="shop-head" id="cut-range">
+  <div class="app-search" id="cut-range"><label class="search"><Search size={18} aria-hidden="true"/><span class="sr-only">Search the range</span><input data-role="search" type="search" dir="auto" placeholder="Search the range"/></label></div>
+  <div class="shop-head">
     <div class="counter-intro">
       <h1 id="shop-title">Choose your cuts</h1>
       <p class="counter-instruction">Add cuts. Review, then send on WhatsApp.</p>
     </div>
     <p class="status" role="status" data-role="status">Checking current availability…</p>
   </div>
-  <label class="search"><Search size={18} aria-hidden="true"/><span class="sr-only">Search the range</span><input data-role="search" type="search" dir="auto" placeholder="Search the range"/></label>
+  
   <div class="categories" role="group" aria-label="Categories">
     {categories.map(category=><button type="button" data-category-filter={category} aria-label={category} aria-pressed={category==='All'}>
       <span class="category-visual" aria-hidden="true">
@@ -62,8 +62,8 @@ function unitHint(p:Product){
     {group.products.map(p=>{
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name}>
-          {p.id==='mutton-bone'?<Image src={muttonPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
-          <span class="cut-visual-label" aria-hidden="true">{p.id==='mutton-bone'||p.id==='skinless'?'Category photo':'Cut illustration'}</span>
+          {p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          <span class="cut-visual-label" aria-hidden="true">{p.id==='mutton-bone'?'Concept illustration':p.id==='skinless'?'Category photo':'Cut illustration'}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><ChevronRight size={16}/></span>
         </button>
         <div class="product-body">
@@ -91,8 +91,17 @@ function unitHint(p:Product){
     <summary><Scale size={18} aria-hidden="true"/><span>Choosing quantities &amp; cuts</span><ChevronRight className="guide-chevron" size={18} aria-hidden="true"/></summary>
     <div class="guide-copy"><p>Choose by weight, piece or set as shown. These are requested quantities; the shop confirms the actual weight and charging unit.</p><p>Add your preparation preference in the review. The shop confirms whether it can provide the cut.</p></div>
   </details>
+  <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
     <span class="basket-icon" data-motion-target="basket"><ShoppingBasket size={23} aria-hidden="true"/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <ChevronRight size={16} aria-hidden="true"/></button>
+  </div>
+  <nav class="app-dock" aria-label="Shop navigation">
+    <a href="#catalogue" data-dock="home"><Home size={22} aria-hidden="true"/><span>Home</span></a>
+    <a href="#cut-range" data-dock="shop"><LayoutGrid size={22} aria-hidden="true"/><span>Shop</span></a>
+    <a href="#cut-range" data-dock="quick" data-action="quick"><Zap size={22} aria-hidden="true"/><span>Quick order</span></a>
+    <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span class="dock-cart"><ShoppingBasket size={23} aria-hidden="true"/><span data-role="dock-count" class="dock-count" hidden>0</span></span><span>Basket</span></button>
+    <a href="#visit-title" data-dock="contact"><Store size={22} aria-hidden="true"/><span>Contact</span></a>
+  </nav>
   </div>
   <dialog class="sheet" aria-labelledby="sheet-title">
     <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn" aria-label="Close" data-action="close"><X size={22} aria-hidden="true"/></button></div>
@@ -122,26 +131,19 @@ function unitHint(p:Product){
       <textarea class="copy-fallback" dir="auto" aria-label="Request text" readonly hidden></textarea>
     </div>
   </dialog>
-  <nav class="app-dock" aria-label="Shop navigation">
-    <a href="#catalogue" data-dock="home"><Home size={22} aria-hidden="true"/><span>Home</span></a>
-    <a href="#cut-range" data-dock="shop"><LayoutGrid size={22} aria-hidden="true"/><span>Shop</span></a>
-    <a href="#cut-range" data-dock="quick" data-action="quick"><Zap size={22} aria-hidden="true"/><span>Quick order</span></a>
-    <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span class="dock-cart"><ShoppingBasket size={23} aria-hidden="true"/><span data-role="dock-count" class="dock-count" hidden>0</span></span><span>Basket</span></button>
-    <a href="#visit-title" data-dock="contact"><Store size={22} aria-hidden="true"/><span>Contact</span></a>
-  </nav>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
     <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title"></h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><X size={22} aria-hidden="true"/></button></div>
     <div class="detail-art" data-role="detail-art" aria-hidden="true"></div>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" data-role="detail-availability"></p>
       <div class="detail-facts"><Scale size={22} aria-hidden="true"/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
-      <p class="detail-note">Tell us your preparation preference in your basket. The shop confirms the actual weight, charging unit and availability.</p>
+      <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
       <p data-role="detail-current" class="detail-current"></p>
       <button type="button" class="btn-primary" data-action="detail-add"><Plus size={20} aria-hidden="true"/><span data-role="detail-add-label">Add to basket</span></button>
     </div>
   </dialog>
   <template data-role="line-template">
     <li class="line">
-      <div class="line-top"><h3></h3><button type="button" class="link-btn" data-action="remove"><Trash2 size={16} aria-hidden="true"/> Remove</button></div>
+      <div class="line-top"><div class="line-product"><span class="line-art" data-role="line-art" aria-hidden="true"></span><h3></h3></div><button type="button" class="link-btn" data-action="remove"><Trash2 size={16} aria-hidden="true"/> Remove</button></div>
       <div class="stepper"><button type="button" data-action="decrease"><Minus size={18} aria-hidden="true"/></button><output aria-live="polite"></output><button type="button" data-action="increase"><Plus size={18} aria-hidden="true"/></button></div>
       <p class="unit-hint" data-role="line-rate" hidden></p><p class="qualify" role="alert" data-role="line-restriction" hidden></p>
       <div class="chips" role="group" data-role="cuts" hidden></div>

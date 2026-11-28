@@ -145,3 +145,18 @@ test('approved app shell: browse, open cut details, add and review through the d
   await page.getByRole('button',{name:'Close',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Your request'})).not.toBeVisible();
 });
+
+
+test('approved dock and basket never overlap at enlarged text',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.goto('/');
+  await expect(page.locator('.market-hero img')).toHaveAttribute('src','/art/approved-hero.webp');
+  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  const basket=page.locator('.basket-bar'),dock=page.getByRole('navigation',{name:'Shop navigation'});
+  const b=await basket.boundingBox(),d=await dock.boundingBox();
+  expect(b&&d).toBeTruthy();
+  expect(b!.y+b!.height).toBeLessThanOrEqual(d!.y+1);
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog',{name:'Your request'}).locator('.line-art')).toBeVisible();
+});

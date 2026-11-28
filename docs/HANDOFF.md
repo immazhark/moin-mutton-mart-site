@@ -103,3 +103,5 @@ User rejected prior visual iteration and asked for award-level art direction, mo
 
 ## Approved concept implementation
 User selected B+C then approved two customer/merchant image boards. Branch feat/visual-commerce-reset PR #16 remains draft. c2071f0 seven CI workflows green baseline; 578cb9e new app journey test. Approved direction now being implemented with authentic factual data, original brand logo, app dock, photographic hero, visual cut rows, cut detail and existing audited WhatsApp request flow. See VISUAL-COMMERCE-RESET.md. Real product photography, final fidelity review, owner acceptance, CI and production approval remain gates.
+
+Approved fidelity continuation: actual concept art crops, editorial hero/search, catalogue composition, order thumbnails and owner workspace; 200% dock overlap correction (0403ea6 CI 49 pass/1 fail). No production change. See VISUAL-COMMERCE-RESET.md. Exact visual equality and new CI unverified.

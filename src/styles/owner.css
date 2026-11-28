@@ -76,3 +76,24 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 .owner-counter-status{background:#591721;border:1px solid #a86b57;border-radius:16px;color:#fff2d9}
 .owner-counter-metrics>div{background:#fff0d7;color:#3b221b;padding:8px;border-radius:8px}.owner-counter-metrics small{color:#68513e}.owner-counter-metrics strong{color:#761f2e}
 .owner-product{border-radius:12px;background:#fffaf1}.owner-primary{border-radius:999px;background:#145038}.owner-save{background:#fff2dc}
+
+.owner-app{background:#fbf1df}
+.owner-app .site-header{background:#6b1722;border-bottom:1px solid #d8b578}
+.owner-app .brand-text strong{font-family:Georgia,serif;color:#fff2d8}
+.owner-app .brand-text small{color:#f1d1a3}
+.owner-welcome{background:#6b1722;color:#fff4e2;padding:20px 16px;border-radius:15px;margin:8px 0 18px;background-image:repeating-radial-gradient(ellipse at 100% 0,transparent 0 24px,#dbb16a16 25px 26px,transparent 27px 41px)}
+.owner-welcome h1{font-family:Georgia,serif;margin:4px 0 6px;color:#fff4e2}
+.owner-welcome .owner-intro{color:#f1d1a3;margin:0}
+.owner-kicker{color:#eac780;font-size:.7rem;letter-spacing:.08em;font-weight:700;margin:0}
+.owner-counter-status{background:#6b1722}
+.owner-product{border-inline-start-width:3px;background:#fff9ed;border-radius:12px;box-shadow:0 2px 6px #6240240d}
+.owner-list-toggle{position:relative;justify-content:space-between;gap:6px}
+.owner-list-toggle input{position:absolute;opacity:0;right:0;width:48px;height:44px;cursor:pointer;z-index:1}
+.owner-toggle-track{position:relative;display:block;width:46px;height:26px;flex:0 0 46px;background:#81776c;border:1px solid #6b6257;border-radius:999px}
+.owner-toggle-track::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.owner-list-toggle input:checked~.owner-toggle-track{background:#19613a;border-color:#19613a}
+.owner-list-toggle input:checked~.owner-toggle-track::after{transform:translateX(20px)}
+.owner-list-toggle input:focus-visible~.owner-toggle-track{outline:2px solid #761f2e;outline-offset:3px}
+.owner-list-toggle input:disabled~.owner-toggle-track{opacity:.6}
+@media(prefers-reduced-motion:no-preference){.owner-toggle-track,.owner-toggle-track::after{transition:background-color .16s ease,transform .16s ease}}
+@media(forced-colors:active){.owner-list-toggle input{opacity:1;position:static;width:22px;height:22px}.owner-toggle-track{display:none}}
