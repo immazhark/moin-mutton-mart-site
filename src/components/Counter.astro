@@ -67,7 +67,7 @@ function unitHint(p:Product){
           <span class="cut-visual-arrow" aria-hidden="true"><ChevronRight size={16}/></span>
         </button>
         <div class="product-body">
-          <div class="product-heading"><h3>{p.name}</h3><span class="product-mark" aria-hidden="true"><CutMark product={p.id}/></span></div>
+          <div class="product-heading"><h3>{p.name}</h3></div>
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
           <button type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><Plus size={18} aria-hidden="true"/> Add</button>

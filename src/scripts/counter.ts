@@ -305,6 +305,7 @@ export function mountCounter(root:HTMLElement){
     else dialog.close();
   }
   function syncHistory(){
+    if(detail.open)detail.close();
     closing=false;
     if(history.state?.moinReview&&items.length){
       if(!dialog.open){revoke();notice='';render();dialog.showModal();close.focus();openEpoch++;}

@@ -581,3 +581,10 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 @media(max-height:30rem){.catalogue[data-mounted=true] .app-dock{position:static;transform:none;width:100%;margin:14px auto 0}.storefront .basket-bar{position:sticky;bottom:var(--safe-bottom);transform:none}}
 @media(prefers-reduced-motion:no-preference){.cut-visual .cut-art{transition:transform .18s ease}.cut-visual:hover .cut-art{transform:scale(1.06)}.cut-visual:active{transform:scale(.98)}}
 @media(forced-colors:active){.app-dock,.app-dock button,.app-dock a,.cut-visual,.cut-detail .detail-art,.storefront .product-card{border:1px solid ButtonText}.approved-hero .market-hero-photo::after{display:none}}
+
+/* Keep the native dock clear of focused content and let the label wrap at enlarged text. */
+.app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#f1cf91;outline-offset:-3px}
+.storefront .product-body{overflow-wrap:anywhere}
+.storefront .product-body .stepper{min-width:0}
+.cut-detail .detail-current:empty{display:none}
+@media(max-width:639px){.storefront .product-card{grid-template-columns:minmax(0,min(26%,6rem)) minmax(0,1fr)}.storefront .product-body .stepper button{flex:0 0 44px}}

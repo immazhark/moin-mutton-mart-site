@@ -99,7 +99,9 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await page.goto('/');
   await expect(page.locator('.hero-seal')).toBeVisible();
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
-  await expect(page.locator('.product-card .cut-mark')).toHaveCount(13);
+  await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(11);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(2);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
