@@ -49,6 +49,11 @@ export function mountCounter(root:HTMLElement){
   const basket=role(root,'basket');
   const opener=button(basket,'open');
   const count=role(root,'count');
+  const dockCount=role(root,'dock-count');
+  const dockBasket=button(root,'basket-nav');
+  const detail=node<HTMLDialogElement>(root,'.cut-detail');
+  let detailId:string|undefined;
+  let detailTrigger:HTMLElement|null=null;
   const dialog=node<HTMLDialogElement>(root,'dialog');
   const motion=createCounterMotion(root);
   const close=button(dialog,'close');
@@ -155,7 +160,31 @@ export function mountCounter(root:HTMLElement){
     }
     show(basket,items.length>0);
     text(count,items.length+' '+(items.length===1?'item':'items'));
+    text(dockCount,String(items.length));show(dockCount,items.length>0);dockBasket.disabled=!items.length;dockBasket.setAttribute('aria-label','Basket, '+items.length+' '+(items.length===1?'item':'items'));
+    if(detail.open)renderDetail();
   }
+  function renderDetail(){
+    const p=detailId?indexed.get(detailId):undefined;if(!p)return;
+    const card=getCard(p.id),q=selection(p.id)?.quantity??0;
+    text(role(detail,'detail-title'),p.name);
+    text(role(detail,'detail-rate'),role(card,'rate').textContent??'');
+    const availability=role(card,'availability');
+    text(role(detail,'detail-availability'),availability.hidden?'Confirm availability with the shop':availability.textContent??'');
+    text(role(detail,'detail-unit'),(card.querySelector('.unit-hint')?.textContent??'').trim());
+    text(role(detail,'detail-current'),q>0?formatQuantity(p,q)+' already selected':'');
+    text(role(detail,'detail-add-label'),'Add '+formatQuantity(p,p.step)+' to basket');
+    button(detail,'detail-add').disabled=!canIncrease(p,q);
+  }
+  function openDetail(id:string,trigger:HTMLElement){
+    if(dialog.open||detail.open||!indexed.has(id))return;
+    detailId=id;detailTrigger=trigger;
+    const visual=node(getCard(id),'.cut-visual');
+    const art=role(detail,'detail-art');
+    // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
+    art.replaceChildren(...Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true)));
+    renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();
+  }
+  detail.addEventListener('close',()=>{if(detail.open)return;document.body.classList.remove('sheet-open');detailId=undefined;detailTrigger?.focus();detailTrigger=null;});
   function newLine(p:Product){
     const source=template.content.firstElementChild;
     if(!(source instanceof HTMLElement))throw Error('Missing review line template');
@@ -264,7 +293,7 @@ export function mountCounter(root:HTMLElement){
     items=items.filter(s=>s.productId!==id);if(!items.length)forgetOrderDetails();persist();edited();render();
   }
   function begin(){
-    if(dialog.open||closing||!items.length)return;
+    if(dialog.open||detail.open||closing||!items.length)return;
     revoke();notice='';
     render();dialog.showModal();close.focus();document.body.classList.add('sheet-open');openEpoch++;
     try{if(!history.state?.moinReview)history.pushState({...history.state,moinReview:true},'');}catch{/* Native close remains usable. */}
@@ -320,7 +349,11 @@ export function mountCounter(root:HTMLElement){
       case 'increase':if(id)change(id,1);break;
       case 'decrease':if(id)change(id,-1);break;
       case 'remove':if(id)remove(id);break;
-      case 'open':begin();break;
+      case 'open':case 'basket-nav':begin();break;
+      case 'quick':event.preventDefault();category='All';search.value='';filter();search.focus();search.scrollIntoView({block:'center'});break;
+      case 'detail':if(id)openDetail(id,el);break;
+      case 'detail-close':detail.close();break;
+      case 'detail-add':if(detailId){const p=indexed.get(detailId);if(p&&canIncrease(p,selection(p.id)?.quantity??0)){const selectedId=p.id;detail.close();change(selectedId,1);}}break;
       case 'close':requestClose();break;
       case 'check':void checkLatest();break;
       case 'copy':if(!blocked())void copy.copy(value=>navigator.clipboard.writeText(value));break;
