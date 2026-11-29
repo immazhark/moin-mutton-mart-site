@@ -395,3 +395,7 @@ D12: PR #22 test-first 432fc63; corrected route CSS detector with positive contr
 
 ### 29 November — responsive imagery regression and incremental CSP
 PR #22 prior 4c02250 standalone Rules 19/19 pass, SDK/cross-browser/security/Knip pass; 119 unit, 60 browser pass/one outdated fixed-width assertion fail; mobile LCP 1965.64ms (FAIL 1800). Correct responsive decoded dimensions while preserving byte budget and imagery; structural enforced CSP alongside full report-only policy, test-first 3b294fa. Final exact-head verification required; no live policy or business-data changes. See HANDOFF.md. Renewed post-audit Phase 3 authority reconciled in permanent binding interpretation.
+
+
+### 29 November — verified CSP and delivery experiment
+b870258 verified 119 unit + 62 browser including structural CSP RED/GREEN, standalone Rules/SDK/cross-browser/security/Knip pass. Desktop/accessibility pass; mobile home LCP 2028.68ms FAIL. Test-first 609ed2d adds HTTP hero preload deduplication and true 4K coverage; root-only Link header implemented without changing HTML or budgets. Exact-head evidence pending. See HANDOFF.md.
