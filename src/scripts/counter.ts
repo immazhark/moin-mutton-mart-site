@@ -326,13 +326,30 @@ export function mountCounter(root:HTMLElement){
     const key=shown.map(s=>s.productId+'\n'+s.headline).join('\n\n');
     if(key===specialsKey)return;
     specialsKey=key;
-    specialsList.replaceChildren(...shown.map(s=>{
-      const item=document.createElement('li'),open=document.createElement('button'),name=document.createElement('strong'),line=document.createElement('span');
-      open.type='button';open.dataset.action='detail';open.dataset.product=s.productId;
-      name.textContent=indexed.get(s.productId)?.name??'';line.textContent=s.headline;
-      open.append(name,line);item.append(open);return item;
-    }));
+    const focused=document.activeElement;
+    const focusedId=focused instanceof HTMLButtonElement&&specialsList.contains(focused)?focused.dataset.product:undefined;
+    const existing=new Map(Array.from(specialsList.querySelectorAll<HTMLButtonElement>('button[data-product]'),open=>[open.dataset.product,open]));
+    const next=shown.map(s=>{
+      let open=existing.get(s.productId);
+      let item=open?.parentElement;
+      if(!open||!item){
+        item=document.createElement('li');open=document.createElement('button');
+        open.type='button';open.dataset.action='detail';open.dataset.product=s.productId;
+        open.append(document.createElement('strong'),document.createElement('span'));item.append(open);
+      }
+      text(node(open,'strong'),indexed.get(s.productId)?.name??'');
+      text(node(open,'span'),s.headline);
+      return item;
+    });
+    for(const item of Array.from(specialsList.children))if(!next.includes(item as HTMLElement))item.remove();
+    next.forEach((item,i)=>{if(specialsList.children.item(i)!==item)specialsList.insertBefore(item,specialsList.children.item(i));});
     show(specialsBox,shown.length>0);
+    if(focusedId&&document.activeElement!==focused){
+      const replacement=Array.from(specialsList.querySelectorAll<HTMLButtonElement>('button[data-product]')).find(el=>el.dataset.product===focusedId);
+      const cut=node<HTMLButtonElement>(getCard(focusedId),'.cut-visual');
+      const usable=(el:HTMLButtonElement|undefined)=>!!el&&!el.disabled&&el.getClientRects().length>0;
+      (replacement&&usable(replacement)?replacement:usable(cut)?cut:search).focus();
+    }
   }
   function refreshCampaigns(){
     if(!campaignSession.needsRefresh())return;

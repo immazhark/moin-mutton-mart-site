@@ -66,12 +66,45 @@ async function laboratory(){
     }catch(error){issue(name,error);}
   }
 }
+// Diagnostic only: coverage is rule matching across the initial document, not
+// a safe-to-delete list or an above-the-fold critical CSS extractor. Keep it
+// separate from the Lighthouse gate and never interact with the live backend.
+async function initialCssCoverage(browser){
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    const page=await context.newPage();
+    const cdp=await context.newCDPSession(page);
+    const headers=new Map();
+    cdp.on('CSS.styleSheetAdded',({header})=>headers.set(header.styleSheetId,header));
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    await cdp.send('CSS.startRuleUsageTracking');
+    await page.goto(origin+'/',{waitUntil:'networkidle'});
+    const {ruleUsage}=await cdp.send('CSS.stopRuleUsageTracking');
+    const sheets=[];
+    for(const [id,header] of headers){
+      if(header.isInline||!header.sourceURL||!header.sourceURL.startsWith(origin+'/_astro/'))continue;
+      const {text}=await cdp.send('CSS.getStyleSheetText',{styleSheetId:id});
+      const rules=ruleUsage.filter(r=>r.styleSheetId===id&&r.used);
+      const ranges=rules.map(r=>[Math.max(0,r.startOffset),Math.min(text.length,r.endOffset)]).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);
+      let end=0,matched=0;
+      for(const [a,b] of ranges){matched+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}
+      sheets.push({path:new URL(header.sourceURL).pathname,sourceCodeUnits:text.length,matchedRuleCodeUnits:matched,matchedRules:rules.length});
+    }
+    if(!sheets.length)throw Error('No emitted storefront stylesheets observed');
+    const resources=await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.css')||r.name.endsWith('/art/approved-hero.webp')).map(r=>({path:new URL(r.name).pathname,startMs:r.startTime,endMs:r.responseEnd,transferBytes:r.transferSize,decodedBytes:r.decodedBodySize,renderBlockingStatus:r.renderBlockingStatus??null})));
+    const result={viewport:{width:390,height:844},scope:'initial unconfigured document, no interaction, rule matches not critical CSS',sheets,resources};
+    write('initial-css-coverage.json',result);print('INITIAL_CSS_COVERAGE',result);
+  }finally{await context.close();}
+}
 async function accessibility(){
   const browser=await chromium.launch({headless:true,args:flags});
   const axeFile=requireTool.resolve('axe-core/axe.min.js');
   const pa11y=requireTool('pa11y');
   const reports=[];
   try{
+    try{await initialCssCoverage(browser);}catch(error){const message=error instanceof Error?error.message:String(error);write('initial-css-coverage-error.json',{message});print('INITIAL_CSS_COVERAGE_UNAVAILABLE',{message});}
     const context=await browser.newContext({viewport:{width:390,height:844}});
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     const page=await context.newPage();
