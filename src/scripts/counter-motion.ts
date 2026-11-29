@@ -46,6 +46,6 @@ export function createCounterMotion(root:HTMLElement){
     for(const el of root.querySelectorAll('[data-motion-reveal]'))observer.observe(el);
   }
   reduced.addEventListener('change',()=>{if(reduced.matches)stop();});
-  window.addEventListener('pagehide',()=>{stop();observer?.disconnect();},{once:true});
+  window.addEventListener('pagehide',event=>{stop();if(!event.persisted)observer?.disconnect();});
   return {categories,added};
 }

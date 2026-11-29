@@ -426,16 +426,27 @@ export function mountCounter(root:HTMLElement){
   });
   window.addEventListener('popstate',syncHistory);
   window.addEventListener('storage',event=>{if((event.key===STORAGE_KEY||event.key===null)&&event.newValue===null){try{if(event.storageArea===localStorage)clearBasketFromStorage();}catch{/* Storage disabled. */}}});
-  document.addEventListener('visibilitychange',()=>{
+  function resumeCounter(){
     if(document.visibilityState!=='visible')return;
     if(startedAt&&(Date.now()<startedAt||Date.now()-startedAt>RETENTION_MS)){clearBasketFromStorage();try{localStorage.removeItem(STORAGE_KEY);}catch{/* Storage disabled. */}}
     if(session.needsRefresh())void session.refresh();
     refreshCampaigns();
+  }
+  document.addEventListener('visibilitychange',resumeCounter);
+  window.addEventListener('pagehide',event=>{
+    if(!event.persisted)return;
+    // A suspended page must not retain a handoff grant or accept the outcome
+    // of a checkout check started before suspension.
+    openEpoch++;revoke();notice='';
+  });
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    renderAction();resumeCounter();
   });
   session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();render();});
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
   filter();render();syncHistory();void session.refresh();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
-  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});}
+  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
 }
