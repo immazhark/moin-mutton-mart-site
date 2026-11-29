@@ -158,8 +158,17 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await refresh();
   await expect(detail.getByRole('button',{name:'No quantity available'})).toBeDisabled();
   await expect(detail.getByRole('button',{name:'Close cut details'})).toBeFocused();
-  await expect(detail.getByText('Sold out',{exact:true})).toBeVisible();
+  await expect(detail.getByRole('status')).toHaveText('Sold out');
+  await expect(detail.getByRole('group',{name:'Choose quantity'})).toHaveCount(0);
+  await expect(detail.getByText('This cut cannot be added right now. Browse other cuts or call the shop.')).toBeVisible();
   console.log('DETAIL_SOLD_OUT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await seed(4,100000,'available',1500);
+  await refresh();
+  await expect(detail.getByRole('status')).toHaveText('Available');
+  await expect(detail.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveText(['500 g','1 kg','1.5 kg']);
+  await expect(detail.getByText('This cut cannot be added right now. Browse other cuts or call the shop.')).toBeHidden();
+  await expect(detail.getByRole('button',{name:'Add 500 g to basket'})).toBeEnabled();
+  await expect(detail.getByRole('button',{name:'Close cut details'})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(detail).not.toBeVisible();
   await expect(trigger).toBeFocused();
