@@ -76,6 +76,39 @@ test('owner membership gates editing, session is separate from public, audited s
   const stock=page.getByRole('textbox',{name:'Mutton with bone stock in grams'});
   await stock.focus();
   await expect.poll(()=>stock.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el;})).toBe(true);
+  // Campaigns have a separate audited revision and exact lost-ack recovery.
+  await page.getByRole('button',{name:'Campaigns',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Daily specials'})).toBeVisible({timeout:15000});
+  await page.getByRole('button',{name:'Add special'}).click();
+  await page.getByRole('combobox',{name:'Special 1 product'}).selectOption('mutton-bone');
+  await page.getByRole('textbox',{name:'Special 1 headline'}).fill('Counter selection');
+  await page.getByRole('checkbox',{name:'Special 1 enabled'}).check();
+  await page.evaluate(()=>sessionStorage.setItem('qa-campaign-lose-ack','1'));
+  await page.getByRole('button',{name:'Publish specials'}).click();
+  await expect(page.getByRole('button',{name:'Verify campaign save'})).toBeVisible({timeout:15000});
+  const campaignRecord=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('moin-campaign-pending-v1')??'null'));
+  expect(campaignRecord?.intent?.operationId).toBeTruthy();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Verify campaign save'})).toBeVisible({timeout:15000});
+  await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toHaveValue('Counter selection');
+  await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toBeDisabled();
+  await page.getByRole('button',{name:'Verify campaign save'}).click();
+  await expect(page.getByText('Campaign saved. Revision 1.')).toBeVisible({timeout:15000});
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-campaign-pending-v1'))).toBeNull();
+  await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toBeEnabled();
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    const current=(await getDocFromServer(doc(db,'public','campaigns'))).data()!;
+    expect(current.revision).toBe(1);
+    expect(current.operationId).toBe(campaignRecord.intent.operationId);
+    const audit=(await getDocFromServer(doc(db,'campaignAudit',current.operationId))).data()!;
+    expect(audit.actorUid).toBe(uid);
+    expect(audit.snapshot).toEqual(current);
+  });
+  await page.getByRole('heading',{name:'Daily specials'}).scrollIntoViewIfNeeded();
+  console.log('CAMPAIGN_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.getByRole('button',{name:'Inventory',exact:true}).click();
+  await expect(rate).toHaveValue('1200.00');
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();
   console.log('OWNER_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
   await env.withSecurityRulesDisabled(async context=>{
