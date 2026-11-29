@@ -8,6 +8,8 @@ import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
 import type {Catalogue} from '../lib/catalogue/contract';
 import {products,categories} from '../data/products';
 import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-recovery';
+import {clearCampaignRecovery,hasCampaignRecovery} from '../lib/catalogue/campaign-recovery';
+import OwnerCampaigns,{type CampaignActivity} from './OwnerCampaigns';
 
 type AuthState = {kind:'loading'}|{kind:'unconfigured'}|{kind:'error'}|{kind:'ready';services:FirebaseServices;user:User|null};
 function messageForAuth(error:unknown):string{
@@ -26,7 +28,7 @@ export default function OwnerConsole(){
     try{
       const services=getFirebaseServices();
       if(!services){setAuth({kind:'unconfigured'});return;}
-      return onAuthStateChanged(services.auth,user=>{if(!user)clearRecovery();setAuth({kind:'ready',services,user});setAuthError('');},()=>setAuth({kind:'error'}));
+      return onAuthStateChanged(services.auth,user=>{if(!user){clearRecovery();clearCampaignRecovery();}setAuth({kind:'ready',services,user});setAuthError('');},()=>setAuth({kind:'error'}));
     }catch{setAuth({kind:'error'});}
   },[]);
   async function login(services:FirebaseServices){
@@ -57,13 +59,15 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const [category,setCategory]=useState<(typeof categories)[number]>('All');
   const [search,setSearch]=useState('');
   const [changedOnly,setChangedOnly]=useState(false);
+  const [workspace,setWorkspace]=useState<'inventory'|'campaigns'>(()=>hasCampaignRecovery()?'campaigns':'inventory');
+  const [campaignActivity,setCampaignActivity]=useState<CampaignActivity>('clean');
   const [recoveryWarning,setRecoveryWarning]=useState(false);
   const scope={projectId:services.db.app.options.projectId??'',uid:user.uid};
   const alive=useRef(false), serial=useRef(0), busy=useRef(false), memberCheck=useRef(false);
   const fileRef=useRef<HTMLInputElement>(null);
   const errorRef=useRef<HTMLParagraphElement>(null);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
-  const operationBusy=saveState==='saving'||checking||load==='loading';
+  const operationBusy=saveState==='saving'||checking||load==='loading'||campaignActivity==='busy';
   const savedForm=base?formFromCatalogue(base):null;
   const dirty=!!(form&&savedForm&&JSON.stringify(form)!==JSON.stringify(savedForm));
   const changedIds=new Set(form&&savedForm?products.filter(p=>JSON.stringify(form.offers[p.id])!==JSON.stringify(savedForm.offers[p.id])).map(p=>p.id):[]);
@@ -74,7 +78,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const isCurrent=()=>alive.current&&services.auth.currentUser?.uid===user.uid;
   function deny(){
     if(!isCurrent())return;
-    serial.current++;pending.current=null;clearRecovery();setRecoveryWarning(false);setBase(null);setForm(null);setSaveState('idle');setLoad('denied');setError('');setNotice('');
+    serial.current++;pending.current=null;clearRecovery();clearCampaignRecovery();setCampaignActivity('clean');setRecoveryWarning(false);setBase(null);setForm(null);setSaveState('idle');setLoad('denied');setError('');setNotice('');
   }
   async function refresh(discard=false){
     if(busy.current||memberCheck.current)return;
@@ -91,13 +95,13 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
         recoveryChecked.current=true;
         const recovery=readRecovery(scope,products);
         if(recovery.kind==='pending'){
-          pending.current=recovery.record.intent;pendingSince.current=recovery.record.createdAt;recoveryStored.current=true;
+          setWorkspace('inventory');pending.current=recovery.record.intent;pendingSince.current=recovery.record.createdAt;recoveryStored.current=true;
           setForm(formFromDraft(recovery.record.intent.draft));setSaveState('uncertain');
           setError('An interrupted save was recovered. Verify / retry checks the exact previous operation; nothing is sent automatically.');
           return;
         }
         if(recovery.kind==='invalid'){
-          setRecoveryWarning(true);
+          setWorkspace('inventory');setRecoveryWarning(true);
           setNotice('A previous recovery record could not be restored. Check the latest catalogue and have the previous audit verified before making another save.');
         }
       }
@@ -189,9 +193,9 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   }
   async function leave(){
     if(busy.current||memberCheck.current)return;
-    if((dirty||unresolved)&&!window.confirm('Sign out and discard the local draft and recovery record? An uncertain save may already have committed. Check its audit before another save.'))return;
+    if((dirty||unresolved||campaignActivity==='dirty'||campaignActivity==='uncertain')&&!window.confirm('Sign out and discard the local draft and recovery record? An uncertain save may already have committed. Check its audit before another save.'))return;
     busy.current=true;setChecking(true);
-    try{await signOut(services.auth);clearRecovery();}catch{if(isCurrent())setError('Sign-out failed. Try again.');}
+    try{await signOut(services.auth);clearRecovery();clearCampaignRecovery();}catch{if(isCurrent())setError('Sign-out failed. Try again.');}
     finally{busy.current=false;if(isCurrent())setChecking(false);}
   }
   const controlsDisabled=operationBusy||saveState!=='idle'||load!=='ready';
@@ -202,7 +206,12 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     {load==='loading'&&<p role="status">Checking administrator access…</p>}
     {load==='denied'&&<section className="owner-panel"><h2>Access not authorised</h2><p>This account is not an active shop administrator. Sign out and use the authorised account.</p></section>}
     {load==='error'&&<section className="owner-panel"><h2>Catalogue unavailable</h2><button className="owner-secondary" disabled={checking} onClick={()=>void refresh()}>Retry connection</button></section>}
-    {form&&base&&load!=='denied'&&<>
+    {form&&base&&load!=='denied'&&<div className="owner-workspace-switch" role="group" aria-label="Owner workspace">
+      <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');}}>Inventory</button>
+      <button type="button" aria-pressed={workspace==='campaigns'} disabled={operationBusy||saveState!=='idle'||recoveryWarning||load!=='ready'||campaignActivity==='uncertain'} onClick={()=>setWorkspace('campaigns')}>Campaigns</button>
+    </div>}
+    {form&&base&&load!=='denied'&&workspace==='campaigns'&&<OwnerCampaigns services={services} uid={user.uid} blocked={checking||load!=='ready'} onDenied={deny} onActivity={setCampaignActivity}/>}
+    {form&&base&&load!=='denied'&&workspace==='inventory'&&<>
       <div className="owner-summary"><div><small>Catalogue revision</small><strong>{base.revision}</strong></div><div><small>Products</small><strong>{products.length}</strong></div><div><small>Draft</small><strong>{dirty?'Unsaved':'Up to date'}</strong></div></div>
       <section className="owner-counter-status" aria-label="Draft inventory overview"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2>Inventory at a glance</h2><p>Current draft, not published stock.</p></div><div className="owner-counter-metrics"><div><small>Listed</small><strong>{products.filter(p=>form.offers[p.id].enabled).length}</strong></div><div><small>Sold out</small><strong>{products.filter(p=>form.offers[p.id].enabled&&(form.offers[p.id].availability==='sold_out'||form.offers[p.id].stock.trim()==='0')).length}</strong></div><div><small>Edited</small><strong>{changedIds.size}</strong></div></div></section>
       {missingBasis.length>0&&<p className="owner-warning">Publication is locked until the charging units are approved for {missingBasis.length} products. You can prepare and export a draft; no unconfirmed rates will be published.</p>}

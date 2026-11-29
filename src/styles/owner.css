@@ -100,3 +100,12 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 .owner-state[data-state=listed]{color:#145038;background:#e4f1e5;border-color:#145038}
 .owner-state[data-state=sold]{color:#8b1b2b;background:#fbe4e4;border-color:#8b1b2b}
 .owner-state[data-state=unlisted]{color:#4d463c;background:#e6dfd2;border-color:#857f74}
+
+/* Inventory / daily specials use the same merchant palette and native controls. */
+.owner-workspace-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:4px;background:#efe1c9;border:1px solid #dfd0ba;border-radius:12px}
+.owner-workspace-switch button{min-height:48px;min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#591721;font-weight:750;padding:8px;overflow-wrap:anywhere}
+.owner-workspace-switch button[aria-pressed=true]{background:#6b1722;border-color:#6b1722;color:#fff4e2}
+.owner-add-special{margin:16px 0 24px}
+.owner-campaigns .owner-save{margin-top:16px}
+.owner-campaigns .owner-product{min-width:0}
+@media(forced-colors:active){.owner-workspace-switch button[aria-pressed=true]{border:2px solid Highlight;outline:2px solid Highlight;outline-offset:-5px}}

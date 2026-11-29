@@ -26,6 +26,8 @@ edit('src/lib/catalogue/public-read.ts','https://firestore.googleapis.com/v1/','
 edit('src/pages/admin/index.astro',"import OwnerConsole from '../../components/OwnerConsole';","import OwnerConsole from '../../components/OwnerHarness';");
 // Simulate a lost acknowledgement only after a real commit in this disposable fixture.
 edit('src/components/OwnerConsole.tsx','result=await saveCatalogue(services.db,user.uid,intent,products);', "result=await saveCatalogue(services.db,user.uid,intent,products); if(sessionStorage.getItem('qa-lose-ack')==='1'){sessionStorage.removeItem('qa-lose-ack');throw Error('Synthetic lost acknowledgement');}");
+// Lost campaign acknowledgement only after the real audited commit.
+edit('src/components/OwnerCampaigns.tsx','result=await saveCampaigns(services.db,uid,intent,products);',"result=await saveCampaigns(services.db,uid,intent,products); if(sessionStorage.getItem('qa-campaign-lose-ack')==='1'){sessionStorage.removeItem('qa-campaign-lose-ack');throw Error('Synthetic lost campaign acknowledgement');}");
 edit('src/data/products.ts','pricingBasis: null,','pricingBasis: unit === \'g\' ? \'kg\' : unit,');
 NODE
 (

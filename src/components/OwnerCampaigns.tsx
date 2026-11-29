@@ -1,0 +1,132 @@
+import {useEffect,useRef,useState} from 'react';
+import {Plus,RefreshCw,Save,Trash2} from 'lucide-react';
+import {products} from '../data/products';
+import {MAX_SPECIALS,MAX_HEADLINE,normalizeSpecials,sameSpecials,type Campaigns,type Special} from '../lib/catalogue/campaigns';
+import {getCampaignsFromServer,saveCampaigns,type CampaignIntent} from '../lib/catalogue/campaigns-firestore';
+import {getActiveMembership} from '../lib/catalogue/firestore';
+import {clearCampaignRecovery,readCampaignRecovery,storeCampaignRecovery} from '../lib/catalogue/campaign-recovery';
+import type {FirebaseServices} from '../lib/catalogue/firebase-browser';
+
+export type CampaignActivity='clean'|'dirty'|'busy'|'uncertain';
+type Props={services:FirebaseServices;uid:string;blocked:boolean;onDenied:()=>void;onActivity:(state:CampaignActivity)=>void};
+type Status='loading'|'ready'|'error'|'saving'|'uncertain'|'conflict';
+export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity}:Props){
+  const [base,setBase]=useState<Campaigns|null>(null);
+  const [draft,setDraft]=useState<Special[]>([]);
+  const [status,setStatus]=useState<Status>('loading');
+  const [warning,setWarning]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [error,setError]=useState('');
+  const alive=useRef(false),busy=useRef(false),checked=useRef(false);
+  const pending=useRef<{intent:CampaignIntent;createdAt:number}|null>(null);
+  const errorRef=useRef<HTMLParagraphElement>(null);
+  const scope={projectId:services.db.app.options.projectId??'',uid};
+  const current=()=>alive.current&&services.auth.currentUser?.uid===uid;
+  const dirty=!!base&&!sameSpecials(base.specials,draft);
+  const activity:CampaignActivity=status==='loading'||status==='saving'?'busy':status==='uncertain'||warning?'uncertain':dirty?'dirty':'clean';
+  useEffect(()=>{onActivity(activity);},[activity,onActivity]);
+  useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
+  useEffect(()=>{
+    if(activity==='clean')return;
+    const protect=(event:BeforeUnloadEvent)=>event.preventDefault();
+    window.addEventListener('beforeunload',protect);
+    return()=>window.removeEventListener('beforeunload',protect);
+  },[activity]);
+  async function refresh(){
+    if(busy.current||pending.current)return;
+    busy.current=true;setStatus('loading');setError('');
+    try{
+      if(!await getActiveMembership(services.db,uid)){if(current())onDenied();return;}
+      if(!current())return;
+      const latest=await getCampaignsFromServer(services.db,products);
+      if(!current())return;
+      setBase(latest);setDraft(latest.specials);setStatus('ready');
+      if(!checked.current){
+        checked.current=true;
+        const recovery=readCampaignRecovery(scope,products);
+        if(recovery.kind==='pending'){
+          pending.current=recovery.record;setDraft(recovery.record.intent.specials);setStatus('uncertain');
+          setError('An interrupted campaign save was recovered. Verify the same operation before making another change.');
+        }else if(recovery.kind==='invalid'){
+          setWarning(true);setError('A previous campaign save could not be restored. Check its audit before publishing again.');
+        }
+      }
+    }catch{if(current()){setStatus('error');setError('Could not verify access or load the latest specials. Reconnect and retry.');}}
+    finally{busy.current=false;}
+  }
+  useEffect(()=>{
+    alive.current=true;void refresh();
+    return()=>{alive.current=false;};
+  },[services,uid]);
+  const editable=!blocked&&status==='ready'&&!warning;
+  function patch(index:number,change:Partial<Special>){
+    if(!editable||busy.current)return;
+    setDraft(previous=>previous.map((item,i)=>i===index?{...item,...change}:item));setNotice('');setError('');
+  }
+  function add(){
+    if(!editable||busy.current||draft.length>=MAX_SPECIALS)return;
+    const product=products.find(p=>!draft.some(s=>s.productId===p.id));
+    if(product){setDraft(previous=>[...previous,{productId:product.id,headline:'',enabled:false}]);setNotice('');setError('');}
+  }
+  function remove(index:number){
+    if(!editable||busy.current)return;
+    setDraft(previous=>previous.filter((_,i)=>i!==index));setNotice('');setError('');
+  }
+  async function save(retry=false){
+    if(blocked||busy.current||!base||warning)return;
+    let record=pending.current;
+    if(!retry){
+      if(!editable||record||!dirty)return;
+      try{
+        const specials=normalizeSpecials(draft,products);
+        if(sameSpecials(specials,base.specials)){setDraft(base.specials);setNotice('No changes to publish.');return;}
+        record={intent:{expectedRevision:base.revision,operationId:crypto.randomUUID(),specials},createdAt:Date.now()};
+      }catch(e){setError(e instanceof Error?e.message:'Check the special fields.');return;}
+      pending.current=record;
+    }
+    if(!record)return;
+    const intent=record.intent;
+    const stored=storeCampaignRecovery(scope,intent,products,record.createdAt);
+    busy.current=true;setStatus('saving');setNotice('');setError('');
+    let result;
+    try{
+      if(!await getActiveMembership(services.db,uid)){if(current())onDenied();return;}
+      if(!current())return;
+      result=await saveCampaigns(services.db,uid,intent,products);
+    }catch{
+      if(current()){setStatus('uncertain');setError('The campaign save outcome could not be verified. Verify the same operation; no duplicate save will be created. '+(stored?'Recovery is available in this tab for up to two hours.':'Keep this tab open and verify; recovery storage is unavailable or expired.'));}
+      return;
+    }finally{busy.current=false;}
+    if(!current())return;
+    pending.current=null;clearCampaignRecovery();
+    if(result.kind==='conflict'){setStatus('conflict');setError('Another editor changed the specials. Your draft is preserved. Reload and review the latest revision before publishing again.');return;}
+    setNotice(result.kind==='unchanged'?'No changes to publish.':'Campaign saved. Revision '+result.revision+'.');
+    await refresh();
+  }
+  return <section className="owner-campaigns" aria-labelledby="campaign-title">
+    <div className="owner-counter-status"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2 id="campaign-title">Daily specials</h2><p>Feature up to three cuts from the existing range. No discounts, unverified claims or rates.</p></div>
+      <div className="owner-counter-metrics"><div><small>Revision</small><strong>{base?.revision??'—'}</strong></div><div><small>Enabled draft</small><strong>{draft.filter(s=>s.enabled).length}</strong></div><div><small>Slots</small><strong>{draft.length}/{MAX_SPECIALS}</strong></div></div>
+    </div>
+    {notice&&<p className="owner-success" role="status">{notice}</p>}
+    {error&&<p className="owner-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}
+    {warning&&<section className="owner-panel"><h3>Check the previous campaign save</h3><p>Have the previous audit verified before publishing again.</p><button className="owner-secondary" disabled={blocked||busy.current} onClick={()=>{clearCampaignRecovery();setWarning(false);setError('');}}>I have checked the campaign audit</button></section>}
+    {status==='loading'&&<p role="status">Loading the latest specials…</p>}
+    {base&&<>
+      <p className="owner-muted">Customers see enabled specials only when the cut is available for requests. Specials are separate from stock and rates.</p>
+      {!draft.length&&<p className="owner-panel">No specials in this draft. Add a cut when you have a genuine feature to share.</p>}
+      <div className="owner-grid">{draft.map((item,index)=><fieldset className="owner-product" key={index} disabled={!editable}>
+        <legend>Special {index+1}</legend>
+        <label>Cut<select aria-label={'Special '+(index+1)+' product'} value={item.productId} onChange={event=>patch(index,{productId:event.target.value})}>{products.filter(p=>p.id===item.productId||!draft.some(s=>s.productId===p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
+        <label>Headline<input aria-label={'Special '+(index+1)+' headline'} value={item.headline} maxLength={MAX_HEADLINE} onChange={event=>patch(index,{headline:event.target.value})} placeholder="Write a factual headline"/></label>
+        <small className="owner-muted">{item.headline.length}/{MAX_HEADLINE} characters · plain text</small>
+        <label className="owner-toggle"><input type="checkbox" aria-label={'Special '+(index+1)+' enabled'} checked={item.enabled} onChange={event=>patch(index,{enabled:event.target.checked})}/> Enabled</label>
+        <button className="owner-secondary" type="button" onClick={()=>remove(index)} aria-label={'Remove special '+(index+1)}><Trash2 size={17} aria-hidden="true"/> Remove</button>
+      </fieldset>)}</div>
+      <button className="owner-secondary owner-add-special" disabled={!editable||draft.length>=MAX_SPECIALS} onClick={add}><Plus size={17} aria-hidden="true"/> Add special</button>
+    </>}
+    <div className="owner-save"><div><strong>{status==='uncertain'?'Campaign save needs verification':status==='conflict'?'Campaign revision conflict':dirty?'Unsaved specials':'Daily specials'}</strong><small>Separate audited publication</small></div><div className="owner-actions">
+      {status!=='uncertain'&&<button className="owner-secondary" disabled={blocked||status==='loading'||status==='saving'||warning} onClick={()=>{if(!dirty||window.confirm('Discard the draft and reload the latest specials?'))void refresh();}}><RefreshCw size={17} aria-hidden="true"/> Reload specials</button>}
+      <button className="owner-primary" disabled={blocked||status==='loading'||status==='saving'||warning||(status!=='uncertain'&&(!editable||!dirty))} onClick={()=>void save(status==='uncertain')}><Save size={17} aria-hidden="true"/>{status==='saving'?'Publishing…':status==='uncertain'?'Verify campaign save':'Publish specials'}</button>
+    </div></div>
+  </section>;
+}
