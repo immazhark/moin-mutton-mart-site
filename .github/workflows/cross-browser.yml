@@ -1,7 +1,6 @@
 name: Cross-browser customer smoke
 on:
   pull_request:
-    branches: [main, 'feat/**', 'chore/chatgpt-release-evidence']
     paths:
       - 'src/**'
       - 'public/**'

@@ -1,10 +1,6 @@
 name: Repository security scan
 on:
   pull_request:
-    branches:
-      - main
-      - 'feat/**'
-      - 'chore/chatgpt-release-evidence'
 permissions:
   contents: read
 concurrency:

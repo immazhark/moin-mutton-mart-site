@@ -375,3 +375,7 @@ D12 / performance: shared base + route-only utility/storefront/owner styles, tes
 
 ### 29 November — detail focus integrity
 A3 / accessibility: preserve quantity control identity across live catalogue refresh, recover focus when eligible options disappear, and return focus to a visible trigger on close. Test-first 67af1bc; exact-head verification pending. See handoff.
+
+
+### 29 November — CI coverage remediation
+Verification integrity: remove base-branch restrictions from five read-only pull-request workflows to cover perf/**, fix/** and future stacked branch names. Preserve path filters and release thresholds. Configured SDK/browser result at c1ea1f4 passed (12 + 6); full exact-head evidence required before integration.
