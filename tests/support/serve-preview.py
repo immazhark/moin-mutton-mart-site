@@ -58,8 +58,15 @@ class Handler(SimpleHTTPRequestHandler):
                 for name, value in pairs:
                     key = name.lower()
                     if key in matched:
-                        raise ValueError("ambiguous overlapping header " + name)
-                    matched[key] = (name, value)
+                        # Pages joins repeated header values with a comma.
+                        # Only CSP overlap is intentional in this test fixture:
+                        # the browser enforces both independent policies.
+                        if key != "content-security-policy":
+                            raise ValueError("ambiguous overlapping header " + name)
+                        previous_name, previous_value = matched[key]
+                        matched[key] = (previous_name, previous_value + ", " + value)
+                    else:
+                        matched[key] = (name, value)
         for name, value in matched.values():
             self.send_header(name, value)
         super().end_headers()
