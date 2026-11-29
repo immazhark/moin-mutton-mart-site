@@ -7,6 +7,7 @@ import {buildDraft,decodeBackup,encodeBackup,formFromCatalogue,formFromDraft,MAX
 import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
 import type {Catalogue} from '../lib/catalogue/contract';
 import {products,categories} from '../data/products';
+import {cutMarkPaths} from '../data/cut-marks';
 import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-recovery';
 import {clearCampaignRecovery,hasCampaignRecovery} from '../lib/catalogue/campaign-recovery';
 import OwnerCampaigns,{type CampaignActivity} from './OwnerCampaigns';
@@ -243,7 +244,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       <div className="owner-grid">{products.map(product=>{
         const o=form.offers[product.id];const unit=product.unit==='g'?'grams':product.unit==='piece'?'pieces':'sets';
         return <fieldset className="owner-product" data-owner-theme={product.category} data-owner-listed={String(o.enabled)} key={product.id} hidden={!visibleProducts.includes(product)} disabled={controlsDisabled}>
-          <legend>{product.name}</legend>{(()=>{const sold=o.availability==='sold_out'||o.stock.trim()==='0';const st=!o.enabled?'unlisted':sold?'sold':'listed';return <span className="owner-state" data-state={st}>{st==='unlisted'?'Not listed':st==='sold'?'Sold out':'Listed'}</span>;})()}{changedIds.has(product.id)&&<span className="owner-changed">Edited</span>}<p className="owner-muted">{product.category} · Rate basis: {product.pricingBasis??'unconfirmed'}</p>
+          <legend className="owner-cut-legend"><svg className="owner-cut-mark" viewBox="0 0 64 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{cutMarkPaths(product.id).map((d,i)=><path key={i} d={d}/>)}</svg><span>{product.name}</span></legend>{(()=>{const sold=o.availability==='sold_out'||o.stock.trim()==='0';const st=!o.enabled?'unlisted':sold?'sold':'listed';return <span className="owner-state" data-state={st}>{st==='unlisted'?'Not listed':st==='sold'?'Sold out':'Listed'}</span>;})()}{changedIds.has(product.id)&&<span className="owner-changed">Edited</span>}<p className="owner-muted">{product.category} · Rate basis: {product.pricingBasis??'unconfirmed'}</p>
           <label className="owner-toggle owner-list-toggle"><input type="checkbox" checked={o.enabled} onChange={e=>patch(product.id,{enabled:e.target.checked})}/><span>Listed in shop</span><span className="owner-toggle-track" aria-hidden="true"></span></label>
           <div className="owner-fields"><label>Rate (₹)<input aria-label={product.name+' rate in rupees'} inputMode="decimal" maxLength={10} value={o.price} onChange={e=>patch(product.id,{price:e.target.value})} placeholder="No rate"/></label>
           <label>Availability<select aria-label={product.name+' availability'} value={o.availability} onChange={e=>patch(product.id,{availability:e.target.value as OfferForm['availability']})}>{availabilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label></div>

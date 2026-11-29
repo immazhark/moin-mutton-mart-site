@@ -363,3 +363,7 @@ Visual gate remains open/failed on user feedback. PR #16 new themed counter chap
 
 ### 29 November — GBP follow-up (isolated)
 Site D5 / D11.14: owner-supplied official Google Maps listing and address integrated on feat/gbp-local-discovery. Test-first 4c3d1c7; unit/no-JS browser assertions updated. External listing resolution, exact-head CI and rendered address wrapping pending; no production/indexing or other gate changes. See docs/LOCAL-DISCOVERY.md and docs/HANDOFF.md.
+
+
+### 29 November — inventory visual identifiers
+B3 owner inventory: shared decorative cut marks in product legends, no photo claim or new customer network request. Configured regression test-first 84a5136; new mobile rendered evidence and exact-head verification pending. See handoff. No release gate changes.
