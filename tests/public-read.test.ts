@@ -45,6 +45,24 @@ describe('public REST catalogue boundary',()=>{
     expect(init).toMatchObject({method:'GET',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
     expect(init.headers).toBeUndefined();
   });
+  it.each([
+    ['denied response',403,undefined,new Uint8Array([123])],
+    ['oversized declaration',200,'65537',new Uint8Array([123])],
+    ['invalid UTF-8',200,undefined,new Uint8Array([255])],
+    ['oversized stream',200,undefined,new Uint8Array(65537)],
+  ] as const)('cancels unread data on %s without waiting for stream cleanup',async(_label,status,length,chunk)=>{
+    const cancel=vi.fn(()=>new Promise<void>(()=>{}));
+    const body=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(chunk);},cancel});
+    const headers=length?{'content-length':length}:undefined;
+    const response=new Response(body,{status,headers});
+    const request=vi.fn(async(_url:URL,_init:RequestInit)=>response);
+    // A broken underlying transport may never settle its cancel promise.
+    // Neither the UI nor the fetch deadline should depend on that promise.
+    await expect(readPublicDocument(project,'fixture',products,request as unknown as typeof fetch)).rejects.toThrow();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0][1].signal?.aborted).toBe(true);
+    expect(body.locked).toBe(false);
+  },1500);
   it('fails closed on missing, denied, malformed, oversized or unreachable data',async()=>{
     for(const response of [new Response('{}',{status:404}),new Response('{}',{status:403}),new Response('not-json'),new Response('x'.repeat(65537))]){
       await expect(readPublicDocument(project,'fixture',products,async()=>response)).rejects.toThrow();
