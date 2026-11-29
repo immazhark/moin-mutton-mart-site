@@ -253,7 +253,6 @@ body.sheet-open { overflow: hidden; }
 }
 
 /* Visual commerce reset: warm counter paper and editorial photography. */
-.storefront{--paper:#f7f2e9;--line:#e0d7c9;--surface:#fffdf8;--muted:#625c54;}
 
 .market-hero{display:grid;color:#fff6e6;overflow:hidden;margin:0 0 18px;isolation:isolate}
 .market-hero-copy{align-self:center;min-width:0}
@@ -301,7 +300,6 @@ body.sheet-open { overflow: hidden; }
 @media(prefers-reduced-motion:no-preference){.market-cta,.market-banner a{transition:background-color 150ms ease,transform 120ms ease}.market-cta:active{transform:scale(.97)}.market-cta:hover{background:#ffe6b2}}
 
 /* Moin Counter / art direction and choreography. Distinct chapter themes, not a generic card system. */
-.storefront{--paper:#f5efe2;--surface:#fffdf7;--line:#d9cbb6;--ink:#27241e;}
 
 .market-hero{position:relative;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);min-height:210px;border-radius:12px 12px 34px 12px;background:#44262c;margin-bottom:18px;border:1px solid #6f4443}
 .market-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 20px,#e6b86e12 21px 22px,transparent 23px 34px);z-index:-1}
@@ -384,13 +382,9 @@ body.sheet-open { overflow: hidden; }
 @media(forced-colors:active){.counter-chapter,.counter-group,.receipt-intro,.basket-icon,.market-hero-photo{border:1px solid CanvasText}.hero-seal{display:none}.counter-chapter .group-title,.chapter-copy p,.chapter-subtitle{color:CanvasText!important}}
 
 /* Render refinement: keep desktop commerce above the fold and give each chapter its own graphic rhythm. */
-.counter-chapter::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.15;background:repeating-linear-gradient(125deg,transparent 0 19px,currentColor 20px 21px,transparent 22px 31px);mask-image:linear-gradient(to right,transparent 35%,#000)}
-.counter-group[data-theme=chicken] .counter-chapter::after{background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 16px,currentColor 17px 18px,transparent 19px 25px)}
-.counter-group[data-theme=speciality] .counter-chapter::after{background:repeating-linear-gradient(45deg,transparent 0 15px,currentColor 16px 17px,transparent 18px 30px)}
 .chapter-mark{position:relative;z-index:1}
 @media(min-width:640px){.market-hero{min-height:212px;margin-bottom:14px}.market-hero-copy{padding:20px 35px}.market-headline{font-size:clamp(2.65rem,4.1vw,3.4rem);margin-bottom:7px}.market-intro{margin-bottom:8px}.market-hero-photo{margin-block:13px}.counter-chapter{padding-block:8px}.chapter-mark{width:74px;flex-basis:74px}.counter-group{padding:9px}.storefront .product-body{padding:11px}}
 @media(min-width:640px) and (max-width:900px){.market-hero-copy{padding:17px 22px}.market-headline{font-size:2.55rem}.storefront .categories button{gap:6px;padding-inline:7px}.category-visual{width:42px;flex-basis:42px}.category-label{font-size:.8rem}}
-@media(forced-colors:active){.counter-chapter::after{display:none}}
 
 /* Respect user text scaling: rem-based intrinsic columns rather than fixed tile counts. */
 @media(max-width:639px){.category-label{max-width:100%;overflow-wrap:anywhere}}
@@ -398,7 +392,6 @@ body.sheet-open { overflow: hidden; }
 .market-cta{max-width:100%;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}.market-hero-copy,.chapter-copy,.product-body,.category-visual,.market-banner>div{min-width:0}.storefront .category-label{min-width:0}
 
 /* Approved B+C screen translation: one cohesive app shell, editorial hero, visual merchandise and real navigation. */
-.storefront{--paper:#faf3e7;--surface:#fffaf0;--ink:#2d211b;--line:#dfd0ba;--muted:#685b4e;--maroon:#761f2e;--green:#145038;}
 .storefront .site-header{color:#ffecd1;padding-block:7px}
 .storefront .brand-text strong{font-size:1.12rem;letter-spacing:-.02em;}
 
@@ -529,7 +522,6 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 .storefront .categories .category-label{font-family:Georgia,serif;font-size:.87rem;font-weight:700}
 
 .storefront .counter-chapter{background:transparent;border:0;border-bottom:1px solid #dbc7a6;border-radius:0;padding:3px 0;overflow:visible}
-.storefront .counter-chapter::after{display:none}
 .storefront .counter-chapter .group-title{font-size:1.37rem;color:var(--chapter-accent);font-family:Georgia,serif}
 .storefront .chapter-copy p{display:none}
 .storefront .chapter-subtitle{font-size:.66rem;color:#665043}
