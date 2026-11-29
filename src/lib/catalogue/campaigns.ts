@@ -1,4 +1,5 @@
 import type { Product } from '../order/order';
+import { assessQuantity, type Catalogue } from './contract';
 
 /** Owner-controlled daily specials. Plain text only: no prices, percentages or discounts,
  * because the shop has not verified any offer. Mirrors firebase/firestore.rules exactly. */
@@ -46,4 +47,14 @@ export function parseCampaigns(value: unknown, products: readonly Pick<Product, 
   if (!Number.isSafeInteger(raw.revision) || (raw.revision as number) < 1) return fail('revision');
   if (typeof raw.operationId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(raw.operationId)) return fail('operation id');
   return { revision: raw.revision as number, operationId: raw.operationId, specials: normalizeSpecials(raw.specials, products) };
+}
+
+/** Promotions follow the same minimum-request policy as the counter. */
+export function eligibleSpecials(specials: readonly Special[], catalogue: Catalogue | null, products: readonly Product[]): Special[] {
+  if (!catalogue?.acceptingRequests) return [];
+  const indexed = new Map(products.map(product => [product.id, product]));
+  return specials.filter(special => {
+    const product = indexed.get(special.productId);
+    return special.enabled && !!product && assessQuantity(catalogue, product, product.step).kind === 'requestable';
+  });
 }
