@@ -6,7 +6,7 @@ Status as of 29 Nov 2026 on `feat/design-fidelity-reconcile`. Evidence = rendere
 |---|---|---|---|
 | A1 | Home | Partial | Hero is split copy/photo, not full-bleed cinematic; no "Featured Cuts" block; low-res hero crop (105x144 source); header lacks menu/bell/basket icons. Rows compacted (~89px). |
 | A2 | Category/Listing | Partial | No per-department banner screen, no filter chips (Cut/Weight/Prep) — only supported by real catalogue data; 10 of 13 rows use line illustrations, not photos. |
-| A3 | Product detail | Partial | Dialog exists; no weight pill selector, no hero photo carousel. |
+| A3 | Product detail | Improved | Weight/quantity pills (1-4 steps, limit-aware, keyboard-safe) + e2e. Remaining: hero image is a low-res crop, no carousel, no preparation chips (needs owner-approved cut names). |
 | A4 | Cart | Partial | Receipt-style sheet; no thumbnails parity check, no fulfilment cards. No fabricated delivery fee/total. |
 | B1 | Review order | Partial | As A4. |
 | B2 | Order confirmed | Not started | Truthful wording only ("Your request is ready"), no tracking steps. |

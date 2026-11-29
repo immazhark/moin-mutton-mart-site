@@ -54,6 +54,7 @@ export function mountCounter(root:HTMLElement){
   const dockBasket=button(root,'basket-nav');
   const detail=node<HTMLDialogElement>(root,'.cut-detail');
   let detailId:string|undefined;
+  let detailSteps=1;
   let detailTrigger:HTMLElement|null=null;
   const dialog=node<HTMLDialogElement>(root,'dialog');
   const motion=createCounterMotion(root);
@@ -173,12 +174,19 @@ export function mountCounter(root:HTMLElement){
     text(role(detail,'detail-availability'),availability.hidden?'Confirm availability with the shop':availability.textContent??'');
     text(role(detail,'detail-unit'),(card.querySelector('.unit-hint')?.textContent??'').trim());
     text(role(detail,'detail-current'),q>0?formatQuantity(p,q)+' already selected':'');
-    text(role(detail,'detail-add-label'),'Add '+formatQuantity(p,p.step)+' to basket');
-    button(detail,'detail-add').disabled=!canIncrease(p,q);
+    const fits=(n:number)=>q+n*p.step<=p.max&&canIncrease(p,q+(n-1)*p.step);
+    const options=[1,2,3,4].filter(fits);
+    if(!options.includes(detailSteps))detailSteps=options.at(-1)??1;
+    role(detail,'detail-pills').replaceChildren(...options.map(n=>{
+      const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.action='detail-steps';b.dataset.steps=String(n);
+      b.setAttribute('aria-pressed',String(n===detailSteps));b.textContent=formatQuantity(p,n*p.step);return b;
+    }));
+    text(role(detail,'detail-add-label'),'Add '+formatQuantity(p,detailSteps*p.step)+' to basket');
+    button(detail,'detail-add').disabled=!options.length;
   }
   function openDetail(id:string,trigger:HTMLElement){
     if(dialog.open||detail.open||!indexed.has(id))return;
-    detailId=id;detailTrigger=trigger;
+    detailId=id;detailTrigger=trigger;detailSteps=1;
     const visual=node(getCard(id),'.cut-visual');
     const art=role(detail,'detail-art');
     // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
@@ -358,7 +366,8 @@ export function mountCounter(root:HTMLElement){
       case 'quick':event.preventDefault();category='All';search.value='';filter();search.focus();search.scrollIntoView({block:'center'});break;
       case 'detail':if(id)openDetail(id,el);break;
       case 'detail-close':detail.close();break;
-      case 'detail-add':if(detailId){const p=indexed.get(detailId);if(p&&canIncrease(p,selection(p.id)?.quantity??0)){const selectedId=p.id;detail.close();change(selectedId,1);}}break;
+      case 'detail-steps':{const n=Number(el.dataset.steps);if(n>=1&&n<=4){detailSteps=n;renderDetail();detail.querySelector<HTMLElement>('[data-steps="'+n+'"]')?.focus();}break;}
+      case 'detail-add':if(detailId){const p=indexed.get(detailId);if(p&&canIncrease(p,selection(p.id)?.quantity??0)){const selectedId=p.id,n=detailSteps;detail.close();for(let i=0;i<n;i++)change(selectedId,1);}}break;
       case 'close':requestClose();break;
       case 'check':void checkLatest();break;
       case 'copy':if(!blocked())void copy.copy(value=>navigator.clipboard.writeText(value));break;

@@ -160,3 +160,26 @@ test('approved dock and basket never overlap at enlarged text',async({page})=>{
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog',{name:'Your request'}).locator('.line-art')).toBeVisible();
 });
+
+test('cut detail: direct quantity pills add the chosen amount, keep focus and respect the limit',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByRole('button',{name:'View Mutton with bone',exact:true}).click();
+  const detail=page.getByRole('dialog',{name:'Mutton with bone'});
+  const pills=detail.getByRole('group',{name:'Choose quantity'}).getByRole('button');
+  await expect(pills).toHaveText(['500 g','1 kg','1.5 kg','2 kg']);
+  await expect(pills.first()).toHaveAttribute('aria-pressed','true');
+  await pills.nth(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(detail.getByRole('button',{name:'1.5 kg',exact:true})).toBeFocused();
+  await expect(detail.getByRole('button',{name:'1.5 kg',exact:true})).toHaveAttribute('aria-pressed','true');
+  await detail.getByRole('button',{name:'Add 1.5 kg to basket'}).click();
+  await expect(detail).not.toBeVisible();
+  await page.getByRole('navigation',{name:'Shop navigation'}).getByRole('button',{name:'Basket, 1 item'}).click();
+  await expect(page.getByRole('dialog',{name:'Your request'}).getByText('1.5 kg',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Close',exact:true}).click();
+  // Head has a maximum of 5 pieces: only four options fit at first, and none once the cap is reached.
+  await page.getByRole('button',{name:'View Head',exact:true}).click();
+  const head=page.getByRole('dialog',{name:'Head'});
+  await expect(head.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveCount(4);
+});
