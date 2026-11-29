@@ -107,7 +107,7 @@ service cloud.firestore {
     function validCampaigns(next, previousRevision) {
       return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'specials'])
         && next.schemaVersion is int && next.schemaVersion == 1
-        && next.revision is int && next.revision == previousRevision + 1
+        && next.revision is int && next.revision <= 9007199254740991 && next.revision == previousRevision + 1
         && next.updatedAt == request.time
         && next.operationId is string && next.operationId.matches('^[A-Za-z0-9_-]{1,128}$')
         && validSpecials(next.specials);
