@@ -399,3 +399,7 @@ PR #22 prior 4c02250 standalone Rules 19/19 pass, SDK/cross-browser/security/Kni
 
 ### 29 November — verified CSP and delivery experiment
 b870258 verified 119 unit + 62 browser including structural CSP RED/GREEN, standalone Rules/SDK/cross-browser/security/Knip pass. Desktop/accessibility pass; mobile home LCP 2028.68ms FAIL. Test-first 609ed2d adds HTTP hero preload deduplication and true 4K coverage; root-only Link header implemented without changing HTML or budgets. Exact-head evidence pending. See HANDOFF.md.
+
+
+### 29 November — development integration / critical CSS recovery
+PR #15 verified exact-tree and integrated into development via guarded ff-only (GitHub merge commits disabled); GitHub confirms merged. PR #22 cf2de49 119 unit + 64 browser and other engineering checks passed, mobile LCP 1963.87ms FAIL. Test-first fa6f29f; first CSS split 29edd07 had 64 passing browser tests but both new checks failed due to Astro hoisting dynamic CSS. Explicit asset-link correction implemented; final exact-head evidence pending. No threshold or production changes. See HANDOFF.md.

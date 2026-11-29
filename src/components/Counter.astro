@@ -162,16 +162,22 @@ function unitHint(p:Product){
 </section>
 <script>
   import {mountCounter} from '../scripts/counter';
+  import dialogStyles from '../styles/dialogs.css?url';
   const counter=document.querySelector<HTMLElement>('#catalogue');
   if(counter){
-    // The catalogue remains readable without dialog CSS. Never mount interactive
-    // checkout against an unstyled modal, including a history-restored review.
-    void import('../styles/dialogs.css').then(()=>{
+    // Explicit asset URL rather than a CSS import: Astro otherwise hoists the
+    // hidden-dialog styles into the document's render-blocking stylesheet list.
+    const styles=document.createElement('link');
+    styles.rel='stylesheet';
+    styles.href=dialogStyles;
+    styles.addEventListener('load',()=>{
       for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=false;
       mountCounter(counter);
-    },()=>{
+    },{once:true});
+    styles.addEventListener('error',()=>{
       const status=counter.querySelector('[data-role="status"]');
       if(status)status.textContent='Shopping controls unavailable · call the shop to enquire.';
-    });
+    },{once:true});
+    document.head.append(styles);
   }
 </script>
