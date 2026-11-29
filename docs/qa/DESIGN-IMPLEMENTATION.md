@@ -391,3 +391,7 @@ B3: native collapsed product edit disclosure with draft rate/stock summary, dire
 
 ### 29 November — mobile release recovery and standalone Rules coverage
 D12: PR #22 test-first 432fc63; corrected route CSS detector with positive control, secondary asset priority, responsive meal imagery and conservative removal of superseded CSS at 8ae65ec. Actual LCP baseline 2027.22 ms (FAIL 1800); no measured improvement claimed. Standalone Rules emulator now runs every PR, manual dispatch permitted, same read-only loopback and negative control. Exact-head results, actual screenshots and manual contrast remain open. See HANDOFF.md. No production or business-data changes.
+
+
+### 29 November — responsive imagery regression and incremental CSP
+PR #22 prior 4c02250 standalone Rules 19/19 pass, SDK/cross-browser/security/Knip pass; 119 unit, 60 browser pass/one outdated fixed-width assertion fail; mobile LCP 1965.64ms (FAIL 1800). Correct responsive decoded dimensions while preserving byte budget and imagery; structural enforced CSP alongside full report-only policy, test-first 3b294fa. Final exact-head verification required; no live policy or business-data changes. See HANDOFF.md. Renewed post-audit Phase 3 authority reconciled in permanent binding interpretation.
