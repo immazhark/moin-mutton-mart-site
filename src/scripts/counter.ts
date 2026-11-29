@@ -85,7 +85,7 @@ export function mountCounter(root:HTMLElement){
   let closing=false;
   let openEpoch=0;
 
-  const current=()=>{const live=session.getSnapshot();return live.kind==='ready'?live.catalogue:null;};
+  const current=()=>{const live=session.getSnapshot();return live.kind==='ready'&&!session.needsRefresh()?live.catalogue:null;};
   const known=()=>session.getLastKnownCatalogue();
   const selection=(id:string)=>items.find(s=>s.productId===id);
   const blocked=()=>{const value=known();return !!value&&reviewChanges(value,value,products,items).kind==='blocked';};
@@ -138,7 +138,7 @@ export function mountCounter(root:HTMLElement){
   }
   function renderCards(){
     const live=session.getSnapshot(),catalogue=current(),last=known();
-    text(status,live.kind==='loading'?'Checking current availability…':live.kind==='unavailable'?'Live rates unavailable · ask the shop':catalogue?.acceptingRequests?'Current rates and stock · subject to confirmation':'The shop is not taking requests right now');
+    text(status,live.kind==='loading'?'Checking current availability…':live.kind==='unavailable'?'Live rates unavailable · ask the shop':!catalogue?'Rates need rechecking · ask the shop':catalogue.acceptingRequests?'Current rates and stock · subject to confirmation':'The shop is not taking requests right now');
     for(const p of products){
       const card=getCard(p.id),q=selection(p.id)?.quantity??0;
       const add=node<HTMLButtonElement>(card,'.add'),stepper=node(card,'.stepper');
@@ -475,7 +475,22 @@ export function mountCounter(root:HTMLElement){
     if(!event.persisted)return;
     renderAction();resumeCounter();
   });
-  session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();render();});
+  // Expire the displayed information locally. No timed Firestore reads: a
+  // visible but idle tab must not advertise an expired rate or estimate.
+  let catalogueExpiry:number|undefined;
+  function scheduleCatalogueExpiry(){
+    window.clearTimeout(catalogueExpiry);
+    const snapshot=session.getSnapshot();
+    if(snapshot.kind!=='ready'||session.needsRefresh())return;
+    const delay=Math.max(1,FRESH_FOR_MS-(Date.now()-snapshot.fetchedAt));
+    catalogueExpiry=window.setTimeout(()=>{
+      if(session.getSnapshot()!==snapshot)return;
+      if(!session.needsRefresh()){scheduleCatalogueExpiry();return;}
+      revoke();notice='';render();
+    },delay);
+  }
+  session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();scheduleCatalogueExpiry();render();});
+  window.addEventListener('pagehide',event=>{if(!event.persisted)window.clearTimeout(catalogueExpiry);});
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
   filter();render();syncHistory();void session.refresh();refreshCampaigns();
