@@ -22,7 +22,11 @@ export async function measureCounter(page:Page){
   const htmlBytes=htmlBody.byteLength;
   let firstView=gz(htmlBody);
   let logoBytes=0;
-  let heroBytes=0;
+  const heroInline=resources.hero.startsWith('data:image/webp;base64,');
+  let heroBytes=heroInline?Buffer.from(resources.hero.slice('data:image/webp;base64,'.length),'base64').byteLength:0;
+  // The embedded image is already counted in compressed HTML. Keep its own
+  // decoded byte budget without double-counting it as a network transfer.
+  if(heroInline)expect(heroBytes).toBeLessThanOrEqual(4096);
   const assets:{file:string;bytes:number;gzip:number}[]=[];
   for(const name of resources.urls){
     const url=new URL(name);
@@ -42,7 +46,7 @@ export async function measureCounter(page:Page){
     if(name===resources.hero)heroBytes=body.byteLength;
     assets.push({file:url.pathname,bytes:body.byteLength,gzip:compressed});
   }
-  const result={htmlBytes,rawCssBytes,jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
+  const result={htmlBytes,rawCssBytes,heroInline,jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
   console.log('COUNTER_PAYLOAD '+JSON.stringify(result));
   // Raw initial HTML size guard for the repeated-icon optimization.
   expect(htmlBytes).toBeLessThanOrEqual(64000);

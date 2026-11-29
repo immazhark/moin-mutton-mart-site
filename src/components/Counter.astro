@@ -5,6 +5,11 @@ import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const heroArt=readFileSync(resolve('public/art/approved-hero.webp'));
+if(heroArt.length>4096)throw new Error('Inline hero artwork exceeds its 4 KiB build budget');
+const heroSrc='data:image/webp;base64,'+heroArt.toString('base64');
 import chickenPhoto from '../assets/chicken-reference.jpg';
 import {products,categories} from '../data/products';
 import {shop,callUrl} from '../data/shop';
@@ -24,9 +29,9 @@ function unitHint(p:Product){
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
   <svg class="counter-glyph-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="moin-counter-glyph-plus" viewBox="0 0 18 18"><Plus size={18} aria-hidden="true"/></symbol>
-      <symbol id="moin-counter-glyph-minus" viewBox="0 0 18 18"><Minus size={18} aria-hidden="true"/></symbol>
-      <symbol id="moin-counter-glyph-chevron" viewBox="0 0 18 18"><ChevronRight size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-plus" viewBox="0 0 18 18"><Plus size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-minus" viewBox="0 0 18 18"><Minus size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-chevron" viewBox="0 0 18 18"><ChevronRight size={18} aria-hidden="true"/></symbol>
     </defs>
   </svg>
   <section class="market-hero approved-hero" aria-label="Welcome to Moin Mutton Mart">
@@ -37,7 +42,7 @@ function unitHint(p:Product){
       <a class="market-cta" href="#cut-range">Explore cuts <ArrowRight size={17} aria-hidden="true"/></a>
     </div>
     <figure class="market-hero-photo">
-      <img src="/art/approved-hero.webp" width="105" height="144" alt="Illustrative meat chops with herbs from the approved concept" loading="eager" fetchpriority="high" decoding="async"/>
+      <img src={heroSrc} width="105" height="144" alt="Illustrative meat chops with herbs from the approved concept" loading="eager" decoding="async"/>
       <figcaption>Cooking inspiration</figcaption>
     </figure>
     <svg class="hero-seal" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="44" fill="#e9bd6e"/><circle cx="46" cy="46" r="38" fill="none" stroke="#542c28" stroke-width="1" stroke-dasharray="2 3"/><path d="M25 26H67M25 65H67" stroke="#542c28"/><text x="46" y="21" text-anchor="middle" font-size="8" font-weight="700" fill="#542c28">HYDERABAD</text><text x="46" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#542c28">MOIN</text><text x="46" y="77" text-anchor="middle" font-size="7" font-weight="700" fill="#542c28">MALLEPALLY</text></svg>
@@ -118,9 +123,9 @@ function unitHint(p:Product){
       <ul class="lines" data-role="lines"></ul>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Make it yours</strong><small>Choose collection or delivery preference.</small></div></div>
       <fieldset class="fulfil"><legend>Pickup or delivery</legend><div class="segmented fulfil-cards">
-        <button type="button" data-fulfil="pickup" aria-pressed="false"><Store size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-pickup">Pickup</strong> <small id="fd-pickup">Collect at the Mallepally counter</small></span></button>
-        <button type="button" data-fulfil="delivery" aria-pressed="false"><Truck size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-delivery">Delivery</strong> <small id="fd-delivery">Ask the shop if it can deliver to you</small></span></button>
-        <button type="button" data-fulfil="discuss" aria-pressed="true"><MessageCircle size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-discuss">Not sure yet</strong> <small id="fd-discuss">Decide with the shop on WhatsApp</small></span></button>
+        <button type="button" data-fulfil="pickup" aria-pressed="false"><Store size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
+        <button type="button" data-fulfil="delivery" aria-pressed="false"><Truck size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
+        <button type="button" data-fulfil="discuss" aria-pressed="true"><MessageCircle size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="qualify">No payment here. Rates, availability and final weight are confirmed by the shop.</p>
