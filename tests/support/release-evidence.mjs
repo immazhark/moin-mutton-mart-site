@@ -50,6 +50,11 @@ async function laboratory(){
       const summary={route:name,mode,version:report.lighthouseVersion,scores:Object.fromEntries(Object.entries(report.categories).map(([key,value])=>[key,value.score===null?null:Math.round(value.score*100)])),metrics:{lcpMs:metric('largest-contentful-paint'),cls:metric('cumulative-layout-shift'),tbtMs:metric('total-blocking-time'),fcpMs:metric('first-contentful-paint'),serverResponseMs:metric('server-response-time'),inpMs:null},failedAudits:Object.values(report.audits).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=='informative').map(x=>({id:x.id,score:x.score}))};
       print('LIGHTHOUSE_RESULT',summary);
       if(name==='home'){
+        // Report bounded actual Lighthouse insight payloads; retain full JSON in artifacts.
+        for(const id of ['lcp-breakdown-insight','lcp-discovery-insight','render-blocking-insight','image-delivery-insight']){
+          const audit=report.audits[id];
+          if(audit)print('HOME_PERFORMANCE_INSIGHT',{id,score:audit.score,displayValue:audit.displayValue??null,details:JSON.stringify(audit.details??null).slice(0,6000)});
+        }
         for(const [metric,limit] of Object.entries({lcpMs:1800,cls:0.02,tbtMs:150})){
           const value=summary.metrics[metric];
           if(!Number.isFinite(value)||value<0||value>limit)rejectAcceptance(`${mode}:${name}:${metric}`,{value,limit});

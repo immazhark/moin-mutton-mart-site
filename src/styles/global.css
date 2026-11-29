@@ -460,7 +460,7 @@ main { max-width: 1120px; margin: 0 auto; }
 @container (max-width:8.5rem){.product-heading{flex-direction:column-reverse}.product-mark{width:24px;flex-basis:auto}}
 @media (prefers-reduced-motion:no-preference){
   .hero-seal{animation:seal-arrive 520ms cubic-bezier(.2,.8,.25,1) both}
-  .market-hero-photo img{animation:meal-arrive 700ms cubic-bezier(.2,.7,.2,1) both}
+  /* Paint the primary artwork at its final geometry; reserve entrance motion for the decorative seal. */
   .storefront .sheet[open]{animation:receipt-arrive 180ms cubic-bezier(.2,.8,.2,1) both}
   .storefront .sheet::backdrop{animation:backdrop-arrive 160ms ease both}
   .storefront .product-mark{transition:transform 180ms ease}
@@ -468,7 +468,6 @@ main { max-width: 1120px; margin: 0 auto; }
   .storefront .add:not(:disabled):active{transform:scale(.97)}
 }
 @keyframes seal-arrive{from{transform:translateY(-7px) rotate(-15deg) scale(.78);opacity:.4}to{transform:rotate(11deg) scale(1);opacity:1}}
-@keyframes meal-arrive{from{transform:scale(1.07)}to{transform:scale(1)}}
 @keyframes receipt-arrive{from{opacity:.7;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes backdrop-arrive{from{opacity:0}to{opacity:1}}
 @media(forced-colors:active){.counter-chapter,.counter-group,.receipt-intro,.basket-icon,.market-hero-photo{border:1px solid CanvasText}.hero-seal{display:none}.counter-chapter .group-title,.chapter-copy p,.chapter-subtitle{color:CanvasText!important}}

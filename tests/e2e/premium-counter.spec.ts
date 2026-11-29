@@ -98,6 +98,9 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   });
   await page.goto('/');
   await expect(page.locator('.hero-seal')).toBeVisible();
+  // The primary hero artwork must paint at its final geometry, independent of motion preferences.
+  await expect(page.locator('.approved-hero img')).toHaveCSS('animation-name','none');
+  await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
   await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(11);
