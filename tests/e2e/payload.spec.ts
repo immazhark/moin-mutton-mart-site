@@ -65,3 +65,35 @@ test('root response preloads the approved hero without duplicate image requests'
   expect(requests).toHaveLength(1);
   for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
 });
+
+// Hidden dialog styling must not block the initial HTML's rendering stylesheet.
+test('dialog-only styles are deferred but ready before shopping controls enable',async({page})=>{
+  const response=await page.goto('/');
+  const html=await response!.text();
+  const initial=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),el=>el.getAttribute('href')!),html);
+  expect(initial.length).toBeGreaterThan(0);
+  const styles=await Promise.all(initial.map(async href=>(await page.request.get(href)).text()));
+  expect(styles.join('\n')).not.toMatch(/body\.sheet-open\s*\{/);
+  const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await expect(add).toBeEnabled();
+  await add.click();await page.getByRole('button',{name:'Review request'}).click();
+  const dialog=page.getByRole('dialog',{name:'Your request'});
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('background-color','rgb(255, 244, 225)');
+  await expect(page.locator('body')).toHaveCSS('overflow','hidden');
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+test('unavailable dialog stylesheet leaves a truthful direct-contact fallback',async({page})=>{
+  await page.route('**/*.css',async route=>{
+    const response=await route.fetch();
+    if(/body\.sheet-open\s*\{/.test(await response.text()))await route.abort();
+    else await route.fulfill({response});
+  });
+  await page.goto('/');
+  await expect(page.getByRole('status').filter({hasText:'Shopping controls unavailable'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
+  await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+});
