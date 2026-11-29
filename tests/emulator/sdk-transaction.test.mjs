@@ -140,6 +140,31 @@ describe('campaigns through the real Firestore Web SDK', () => {
     await expect(saveCampaigns(db, 'owner', { expectedRevision: 2, operationId: 'c1', specials: [] }, products)).rejects.toThrow();
     expect((await getDocFromServer(campaignAuditRef(db, 'c2'))).exists()).toBe(false);
   });
+  it('recovers an exact earlier campaign save after a later revision and rejects reused operation IDs', async () => {
+    const db = owner(), other = env.authenticatedContext('second').firestore();
+    const first = { expectedRevision: 0, operationId: 'c-first', specials: [special()] };
+    expect(await saveCampaigns(db, 'owner', first, products)).toEqual({ kind: 'saved', revision: 1 });
+    await expect(saveCampaigns(db, 'owner', { ...first, specials: [] }, products)).rejects.toThrow();
+    await expect(saveCampaigns(db, 'owner', { ...first, expectedRevision: 1 }, products)).rejects.toThrow();
+    await expect(saveCampaigns(other, 'second', first, products)).rejects.toThrow();
+    const second = { expectedRevision: 1, operationId: 'c-second', specials: [special({ enabled: false })] };
+    expect(await saveCampaigns(other, 'second', second, products)).toEqual({ kind: 'saved', revision: 2 });
+    expect(await saveCampaigns(db, 'owner', first, products)).toEqual({ kind: 'already_committed', revision: 1 });
+    expect(await getCampaignsFromServer(publicDb(), products)).toMatchObject({ revision: 2, specials: second.specials });
+    expect((await getDocFromServer(campaignAuditRef(db, 'c-first'))).data().snapshot.specials).toEqual(first.specials);
+  });
+  it('rejects inconsistent campaign audit metadata without accepting or changing a save', async () => {
+    const db = owner();
+    const first = { expectedRevision: 0, operationId: 'c-audit', specials: [special()] };
+    await saveCampaigns(db, 'owner', first, products);
+    await env.withSecurityRulesDisabled(async context => {
+      const ref = campaignAuditRef(context.firestore(), 'c-audit');
+      const audit = (await getDocFromServer(ref)).data();
+      await setDoc(ref, { ...audit, createdAt: stamp });
+    });
+    await expect(saveCampaigns(db, 'owner', first, products)).rejects.toThrow();
+    expect((await getCampaignsFromServer(publicDb(), products)).revision).toBe(1);
+  });
   it('does not overwrite a competing editor and rejects invalid or unauthorised saves', async () => {
     const a = owner(), b = env.authenticatedContext('second').firestore();
     await saveCampaigns(a, 'owner', { expectedRevision: 0, operationId: 'c1', specials: [special()] }, products);
