@@ -1,6 +1,6 @@
 import {products,categories} from '../data/products';
 import {createCounterMotion} from './counter-motion';
-import {CatalogueSession,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
+import {CatalogueSession,FRESH_FOR_MS,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
 import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
 import {loadPublicCatalogue,loadPublicCampaigns} from '../lib/catalogue/public-read';
 import {eligibleSpecials,CampaignSession} from '../lib/catalogue/campaigns';
@@ -286,7 +286,7 @@ export function mountCounter(root:HTMLElement){
   }
   const specialsBox=role(root,'specials'),specialsList=role(root,'specials-list');
   const campaignSession=new CampaignSession(()=>loadPublicCampaigns(products));
-  let specialsKey='';
+  let specialsKey='',campaignExpiry:number|undefined;
   /** Owner specials follow the live catalogue's minimum-request eligibility. */
   function renderSpecials(){
     const catalogue=current();
@@ -304,7 +304,13 @@ export function mountCounter(root:HTMLElement){
   }
   function refreshCampaigns(){
     if(!campaignSession.needsRefresh())return;
-    const pending=campaignSession.refresh();renderSpecials();void pending.then(renderSpecials);
+    window.clearTimeout(campaignExpiry);
+    const pending=campaignSession.refresh();renderSpecials();
+    void pending.then(()=>{
+      window.clearTimeout(campaignExpiry);
+      renderSpecials();
+      if(campaignSession.current().length)campaignExpiry=window.setTimeout(renderSpecials,FRESH_FOR_MS);
+    });
   }
   function render(){renderCards();renderLines();renderAction();renderSpecials();}
   function forgetOrderDetails(){orderNote.value='';fulfilment='discuss';otherOpen.clear();}
