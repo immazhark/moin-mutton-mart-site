@@ -218,3 +218,21 @@ test('restored browser history retains dock measurements and requires a fresh ch
   await page.addStyleTag({content:'.app-bottom .app-dock {padding-top:40px!important}'});
   await expect.poll(async()=>Math.abs(await measured()-Math.ceil((await dock.boundingBox())!.height))).toBeLessThanOrEqual(1);
 });
+
+
+test('secondary meal artwork remains readable and bounded without competing with the hero',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const hero=page.locator('.market-hero img');
+  await expect(hero).toHaveAttribute('fetchpriority','high');
+  const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
+  await expect(meal).toHaveAttribute('loading','lazy');
+  await expect(meal).toHaveAttribute('fetchpriority','low');
+  await meal.scrollIntoViewIfNeeded();
+  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===480&&img.naturalHeight===320)).toBe(true);
+  const source=await meal.evaluate((img:HTMLImageElement)=>img.currentSrc);
+  const response=await page.request.get(source);
+  expect(response.ok()).toBe(true);
+  expect((await response.body()).byteLength).toBeLessThanOrEqual(23000);
+  await expect(page.locator('.market-banner figcaption')).toHaveText('Cooking inspiration');
+});
