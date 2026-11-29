@@ -1,5 +1,6 @@
 import type { Product } from '../order/order';
 import { assessQuantity, type Catalogue } from './contract';
+import { FRESH_FOR_MS } from './freshness';
 
 /** Owner-controlled daily specials. Plain text only: no prices, percentages or discounts,
  * because the shop has not verified any offer. Mirrors firebase/firestore.rules exactly. */
@@ -57,4 +58,27 @@ export function eligibleSpecials(specials: readonly Special[], catalogue: Catalo
     const product = indexed.get(special.productId);
     return special.enabled && !!product && assessQuantity(catalogue, product, product.step).kind === 'requestable';
   });
+}
+
+/** Bounded, event-driven reads; never expose a stale promotion as current. */
+export class CampaignSession {
+  private value: { specials: Special[]; fetchedAt: number } | null = null;
+  private inflight: Promise<void> | null = null;
+  constructor(private readonly read: () => Promise<Campaigns>, private readonly now: () => number = Date.now) {}
+  needsRefresh(): boolean {
+    if (!this.value) return true;
+    const age = this.now() - this.value.fetchedAt;
+    return age < 0 || age >= FRESH_FOR_MS;
+  }
+  current(): Special[] { return this.needsRefresh() ? [] : this.value?.specials ?? []; }
+  refresh(): Promise<void> {
+    if (this.inflight) return this.inflight;
+    this.value = null;
+    const task = Promise.resolve().then(() => this.read()).then(
+      result => { this.value = { specials: result.specials, fetchedAt: this.now() }; },
+      () => { this.value = null; },
+    ).finally(() => { this.inflight = null; });
+    this.inflight = task;
+    return task;
+  }
 }
