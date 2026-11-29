@@ -7,8 +7,8 @@ describe('truthful shop facts and discovery',()=>{
     expect(shop.name).toBe('Moin Mutton Mart');
     expect(shop.phone).toBe('+918143730054');
     expect(shop.hours).toBeNull();
-    expect(shop.streetAddress).toBeNull();
-    expect(shop.mapPin).toBeNull();
+    expect(shop.streetAddress).toBe('X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally');
+    expect(shop.mapPin).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     const graph=shopGraph();
     const store=graph['@graph'].find(n=>n['@type']==='Store');
     expect(store).toMatchObject({name:shop.name,telephone:shop.phone,address:{addressLocality:'Hyderabad',addressRegion:'Telangana',addressCountry:'IN'}});
@@ -16,8 +16,8 @@ describe('truthful shop facts and discovery',()=>{
     expect(store).not.toHaveProperty('geo');
     expect(store).not.toHaveProperty('aggregateRating');
     expect(store).not.toHaveProperty('priceRange');
-    expect(store).not.toHaveProperty('hasMap');
-    expect(store?.address).not.toHaveProperty('streetAddress');
+    expect(store).toHaveProperty('hasMap','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
+    expect(store?.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
     expect(canonicalUrl('/')).toBe('https://moinmuttonmart.in/');
     expect(canonicalUrl('/privacy/')).toBe('https://moinmuttonmart.in/privacy/');
   });
