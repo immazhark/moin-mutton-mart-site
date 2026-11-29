@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('preview headers protect documents, preserve cache separation and enforce structural CSP while staging resource restrictions',async({page,request})=>{
-  for(const path of ['/','/privacy/','/admin/','/admin/index.html']){
+  for(const path of ['/','/index.html','/privacy/','/admin/','/admin/index.html']){
     const response=await request.get(path);
     expect(response.ok()).toBe(true);
     const h=response.headers();
@@ -9,7 +9,9 @@ test('preview headers protect documents, preserve cache separation and enforce s
     expect(h['referrer-policy']).toBe('no-referrer');
     expect(h['permissions-policy']).toContain('camera=()');
     expect(h['x-robots-tag']).toBe('noindex, nofollow');
-    expect(h['content-security-policy']).toBe("base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+    const structural="base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
+    const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'";
+    expect(h['content-security-policy']).toBe(path==='/'||path==='/index.html'?structural+', '+storefront:structural);
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
     expect(h['content-security-policy-report-only']).not.toContain("'unsafe-inline'");
@@ -25,13 +27,15 @@ test('preview headers protect documents, preserve cache separation and enforce s
   await page.evaluate(()=>{
     document.addEventListener('securitypolicyviolation',event=>{
       if(event.disposition==='report'&&event.effectiveDirective.startsWith('script-src'))document.documentElement.dataset.qaCspReport='yes';
+      if(event.disposition==='enforce'&&event.effectiveDirective.startsWith('script-src'))document.documentElement.dataset.qaCspEnforce='yes';
     });
     const script=document.createElement('script');
     script.textContent="document.documentElement.dataset.qaCspRan='yes'";
     document.head.append(script);
   });
-  await expect(page.locator('html')).toHaveAttribute('data-qa-csp-ran','yes');
+  await expect(page.locator('html')).not.toHaveAttribute('data-qa-csp-ran','yes');
   await expect(page.locator('html')).toHaveAttribute('data-qa-csp-report','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-csp-enforce','yes');
   const script=await page.locator('script[src*="/_astro/"],astro-island[component-url]').first().evaluate(el=>el.getAttribute('src')??el.getAttribute('component-url'));
   expect(script).toBeTruthy();
   const asset=await request.get(script!);
@@ -54,6 +58,34 @@ test('structural CSP blocks base injection and object embedding without breaking
   await expect(page.locator('html')).toHaveAttribute('data-qa-base-blocked','yes');
   await expect(page.locator('html')).toHaveAttribute('data-qa-object-blocked','yes');
   expect(await page.evaluate(()=>document.baseURI)).toBe(original);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('storefront blocks injected event handlers and foreign scripts while keeping native ordering usable',async({page})=>{
+  let foreignRequests=0;
+  await page.route('https://example.invalid/**',route=>{foreignRequests++;return route.abort();});
+  await page.goto('/');
+  await page.evaluate(()=>{
+    document.addEventListener('securitypolicyviolation',event=>{
+      if(event.disposition!=='enforce')return;
+      if(event.effectiveDirective==='script-src-attr')document.documentElement.dataset.qaHandlerBlocked='yes';
+      if(event.effectiveDirective==='script-src-elem'&&event.blockedURI.startsWith('https://example.invalid'))document.documentElement.dataset.qaForeignBlocked='yes';
+      if(event.effectiveDirective==='form-action')document.documentElement.dataset.qaFormBlocked='yes';
+    });
+    const button=document.createElement('button');
+    button.setAttribute('onclick',"document.documentElement.dataset.qaHandlerRan='yes'");
+    document.body.append(button);button.click();button.remove();
+    const script=document.createElement('script');script.src='https://example.invalid/probe.js';document.head.append(script);
+    const form=document.createElement('form');form.action='https://example.invalid/probe';form.method='post';
+    document.body.append(form);form.submit();form.remove();
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-qa-handler-blocked','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-foreign-blocked','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-form-blocked','yes');
+  await expect(page.locator('html')).not.toHaveAttribute('data-qa-handler-ran','yes');
+  expect(foreignRequests).toBe(0);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
