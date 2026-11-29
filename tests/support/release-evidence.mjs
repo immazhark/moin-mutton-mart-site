@@ -98,18 +98,74 @@ async function initialCssCoverage(browser){
     write('initial-css-coverage.json',result);print('INITIAL_CSS_COVERAGE',result);
   }finally{await context.close();}
 }
+// Separate diagnostic; these measurements never substitute for the unchanged
+// Lighthouse gate. Fresh contexts and a fixed observation window avoid warm
+// cache and interaction effects. No external requests or live catalogue.
+async function controlledMobileTiming(browser){
+  const samples=[];
+  const profiles=[
+    {name:'unthrottled',cpu:1,latency:0,download:-1,upload:-1},
+    {name:'throttled',cpu:4,latency:150,download:200000,upload:93750}
+  ];
+  for(let trial=1;trial<=3;trial++){
+    for(const profile of profiles){
+      const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+      try{
+        await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+        const page=await context.newPage();
+        await page.addInitScript(()=>{
+          const entries=[];
+          window.__moinTimingEntries=entries;
+          for(const type of ['largest-contentful-paint','paint','longtask']){
+            if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;
+            new PerformanceObserver(list=>{
+              for(const entry of list.getEntries()){
+                entries.push({type:entry.entryType,name:entry.name,startMs:entry.startTime,durationMs:entry.duration,element:entry.element?.tagName??null,elementClass:entry.element?.getAttribute('class')??null,url:entry.url?new URL(entry.url,location.href).pathname:null,size:entry.size??null});
+              }
+            }).observe({type,buffered:true});
+          }
+        });
+        const cdp=await context.newCDPSession(page);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+        await cdp.send('Network.emulateNetworkConditionsByRule',{offline:false,matchedNetworkConditions:[{urlPattern:'',latency:profile.latency,downloadThroughput:profile.download,uploadThroughput:profile.upload}]});
+        await cdp.send('Emulation.setCPUThrottlingRate',{rate:profile.cpu});
+        await page.goto(origin+'/',{waitUntil:'load',timeout:30000});
+        await page.waitForFunction(()=>performance.now()>=6000&&window.__moinTimingEntries.some(e=>e.type==='largest-contentful-paint'),{},{timeout:15000});
+        const data=await page.evaluate(()=>{
+          const nav=performance.getEntriesByType('navigation')[0];
+          return {observedMs:performance.now(),entries:window.__moinTimingEntries,document:{responseStart:nav.responseStart,responseEnd:nav.responseEnd,domContentLoaded:nav.domContentLoadedEventEnd,loadEnd:nav.loadEventEnd},resources:performance.getEntriesByType('resource').filter(r=>new URL(r.name).origin===location.origin).map(r=>({path:new URL(r.name).pathname,startMs:r.startTime,endMs:r.responseEnd,transferBytes:r.transferSize,decodedBytes:r.decodedBodySize,renderBlockingStatus:r.renderBlockingStatus??null}))};
+        });
+        const lcp=data.entries.filter(e=>e.type==='largest-contentful-paint').at(-1);
+        const sample={profile:profile.name,trial,lcpMs:lcp.startMs,lcpElement:lcp.element,lcpClass:lcp.elementClass,...data};
+        samples.push(sample);
+        print('CONTROLLED_MOBILE_SAMPLE',{profile:profile.name,trial,lcpMs:lcp.startMs,lcpElement:lcp.element,lcpClass:lcp.elementClass,document:data.document});
+        if(trial===1)await page.screenshot({path:join(output,'controlled-'+profile.name+'-390.png')});
+      }finally{await context.close();}
+    }
+  }
+  const summary=profiles.map(profile=>{
+    const values=samples.filter(s=>s.profile===profile.name).map(s=>s.lcpMs).sort((a,b)=>a-b);
+    return {profile:profile.name,samples:values,minMs:values[0],medianMs:values[1],maxMs:values[2]};
+  });
+  const result={scope:'actual cold loopback browser timings; not Lighthouse or field data',viewport:{width:390,height:844},profiles,summary,samples};
+  write('controlled-mobile-timing.json',result);print('CONTROLLED_MOBILE_SUMMARY',summary);
+}
 async function accessibility(){
   const browser=await chromium.launch({headless:true,args:flags});
   const axeFile=requireTool.resolve('axe-core/axe.min.js');
   const pa11y=requireTool('pa11y');
   const reports=[];
   try{
+    try{await controlledMobileTiming(browser);}catch(error){const message=error instanceof Error?error.message:String(error);write('controlled-mobile-timing-error.json',{message});print('CONTROLLED_MOBILE_UNAVAILABLE',{message});}
     try{await initialCssCoverage(browser);}catch(error){const message=error instanceof Error?error.message:String(error);write('initial-css-coverage-error.json',{message});print('INITIAL_CSS_COVERAGE_UNAVAILABLE',{message});}
     const context=await browser.newContext({viewport:{width:390,height:844}});
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     const page=await context.newPage();
     async function scan(name){
-      await page.addScriptTag({path:axeFile});
+      // Inject the trusted, locally installed audit tool via the test driver,
+      // not a DOM script tag. Keep the application's CSP enabled throughout.
+      await page.evaluate(readFileSync(axeFile,'utf8'));
       const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
       write('axe-'+name+'.json',result);
       const summary={name,violations:result.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),incomplete:result.incomplete.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),passes:result.passes.length};
