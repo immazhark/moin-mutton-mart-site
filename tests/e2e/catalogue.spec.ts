@@ -155,3 +155,22 @@ test('handoff grant is scoped to one open review and every raw edit',async({page
   await page.goForward();await expect(sheet).toBeVisible();
   await expect(link).toHaveCount(0);
 });
+
+test('after opening WhatsApp the sheet says the request is not yet sent or confirmed, and editing clears it',async({page,context})=>{
+  await context.route('https://wa.me/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<title>WhatsApp stub</title>'}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  const sheet=page.getByRole('dialog');
+  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  const link=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  const popup=context.waitForEvent('page');
+  await link.click();
+  await (await popup).close();
+  const note=sheet.getByRole('status').filter({hasText:'only sent when you press send'});
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('has not confirmed');
+  await expect(sheet.getByText(/order (is )?confirmed|order placed|on its way/i)).toHaveCount(0);
+  await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
+  await expect(note).toBeHidden();
+});

@@ -373,6 +373,7 @@ export function mountCounter(root:HTMLElement){
       case 'copy':if(!blocked())void copy.copy(value=>navigator.clipboard.writeText(value));break;
       case 'handoff':
         if(!grant||grant.snapshot!==session.getSnapshot()||blocked()||Date.now()-grant.at>HOLD_MS||Date.now()<grant.at){event.preventDefault();void checkLatest();}
+        else{notice='WhatsApp is opening in a new tab. Your request is only sent when you press send there, and the shop has not confirmed anything yet. You can keep shopping or call the shop.';renderAction();}
         break;
       case 'cut':if(id){const s=selection(id);if(s&&el.dataset.cut!==undefined){s.note=s.note===el.dataset.cut?'':el.dataset.cut;edited();renderLines();}}break;
       case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line)role<HTMLInputElement>(line,'cut-input').focus();}break;
