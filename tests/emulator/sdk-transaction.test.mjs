@@ -5,6 +5,7 @@ import { doc, setDoc, getDocFromServer, Timestamp, disableNetwork, enableNetwork
 import { products } from '../../src/data/products.ts';
 import { getCatalogueFromServer, getActiveMembership, saveCatalogue } from '../../src/lib/catalogue/firestore.ts';
 import { editableDraft } from '../../src/lib/catalogue/publication.ts';
+import { getCampaignsFromServer, saveCampaigns } from '../../src/lib/catalogue/campaigns-firestore.ts';
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') throw Error('Refusing non-local Firestore');
 const approved = products.map(p => ({ ...p, pricingBasis: p.unit === 'g' ? 'kg' : p.unit }));
@@ -111,5 +112,41 @@ describe('real Firestore Web SDK transaction', () => {
     request.draft.showPrices = false;
     await expect(saveCatalogue(db, 'owner', request, products)).rejects.toThrow('Catalogue not ready');
     expect((await getCatalogueFromServer(db, approved)).revision).toBe(1);
+  });
+});
+
+describe('campaigns through the real Firestore Web SDK', () => {
+  const special = (over = {}) => ({ productId: 'mutton-bone', headline: 'Fresh mutton with bone today', enabled: true, ...over });
+  const campaignsRef = db => doc(db, 'public', 'campaigns');
+  const campaignAuditRef = (db, id) => doc(db, 'campaignAudit', id);
+  it('reads an unprovisioned document as no campaigns, then creates revision 1 with a matching audit', async () => {
+    const db = owner();
+    expect(await getCampaignsFromServer(publicDb(), products)).toEqual({ revision: 0, operationId: null, specials: [] });
+    expect(await saveCampaigns(db, 'owner', { expectedRevision: 0, operationId: 'c1', specials: [special()] }, products)).toEqual({ kind: 'saved', revision: 1 });
+    const raw = (await getDocFromServer(campaignsRef(db))).data();
+    const audit = (await getDocFromServer(campaignAuditRef(db, 'c1'))).data();
+    expect(raw.revision).toBe(1);
+    expect(audit.snapshot).toEqual(raw);
+    expect(audit.createdAt.isEqual(raw.updatedAt)).toBe(true);
+    expect((await getCampaignsFromServer(publicDb(), products)).specials).toEqual([special()]);
+  });
+  it('updates by exactly one revision, ignores unchanged drafts and reports an already committed retry', async () => {
+    const db = owner();
+    const first = { expectedRevision: 0, operationId: 'c1', specials: [special()] };
+    await saveCampaigns(db, 'owner', first, products);
+    expect(await saveCampaigns(db, 'owner', first, products)).toEqual({ kind: 'already_committed', revision: 1 });
+    expect(await saveCampaigns(db, 'owner', { expectedRevision: 1, operationId: 'c2', specials: [special()] }, products)).toEqual({ kind: 'unchanged', revision: 1 });
+    expect(await saveCampaigns(db, 'owner', { expectedRevision: 1, operationId: 'c3', specials: [special({ enabled: false })] }, products)).toEqual({ kind: 'saved', revision: 2 });
+    await expect(saveCampaigns(db, 'owner', { expectedRevision: 2, operationId: 'c1', specials: [] }, products)).rejects.toThrow();
+    expect((await getDocFromServer(campaignAuditRef(db, 'c2'))).exists()).toBe(false);
+  });
+  it('does not overwrite a competing editor and rejects invalid or unauthorised saves', async () => {
+    const a = owner(), b = env.authenticatedContext('second').firestore();
+    await saveCampaigns(a, 'owner', { expectedRevision: 0, operationId: 'c1', specials: [special()] }, products);
+    expect(await saveCampaigns(b, 'second', { expectedRevision: 0, operationId: 'c9', specials: [] }, products)).toEqual({ kind: 'conflict', revision: 1 });
+    await expect(saveCampaigns(a, 'owner', { expectedRevision: 1, operationId: 'bad', specials: [special({ headline: 'Flat 10% off' })] }, products)).rejects.toThrow();
+    const other = env.authenticatedContext('other').firestore();
+    await expect(saveCampaigns(other, 'other', { expectedRevision: 1, operationId: 'c5', specials: [] }, products)).rejects.toThrow();
+    expect((await getCampaignsFromServer(publicDb(), products)).revision).toBe(1);
   });
 });
