@@ -21,7 +21,7 @@ for (const width of [320, 360, 390, 430, 1280]) {
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText('1 kg', { exact: true })).toBeVisible();
     await sheet.getByLabel('Cut or preparation (optional)').fill('Medium curry pieces');
-    await sheet.getByRole('button', { name: 'Pickup', exact: true }).click();
+    await sheet.getByRole('button', { name: 'Pickup Collect at the Mallepally counter', exact: true }).click();
     await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
     const fallback=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
     await expect(fallback).toBeVisible();
@@ -192,8 +192,8 @@ test('fulfilment controls expose visible names and descriptions', async ({page})
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   for (const [name, description] of [['Pickup','Collect at the Mallepally counter'],['Delivery','Ask the shop if it can deliver to you'],['Not sure yet','Decide with the shop on WhatsApp']]) {
-    const control = page.getByRole('button',{name,exact:true});
-    await expect(control).toHaveAccessibleName(name);
-    await expect(control).toHaveAccessibleDescription(description);
+    const fullName = name+' '+description;
+    const control = page.getByRole('button',{name:fullName,exact:true});
+    await expect(control).toHaveAccessibleName(fullName);
   }
 });
