@@ -284,3 +284,18 @@ test('campaigns: unverified discounts and prices cannot be published in headline
     await assertFails(publishCampaigns(db, value, campaignRecord(value, 0)));
   }
 });
+
+
+test('campaigns: reject duplicate product IDs even with different headlines or enabled states', async () => {
+  const db = owner();
+  for (const specials of [[special(), special({headline:'Another headline',enabled:false})], [special(),special({productId:'leg'}),special()], [special({productId:'leg'}),special(),special()]]) {
+    await assertFails(publishCampaigns(db, campaignDoc({specials})));
+  }
+});
+test('campaigns: reject whitespace-only and embedded ASCII control characters', async () => {
+  const db = owner();
+  for (const headline of ['   ', '\t', 'Fresh\n today', 'Fresh\u0000today', 'Fresh\u007ftoday']) {
+    await assertFails(publishCampaigns(db, campaignDoc({specials:[special({headline})]})));
+  }
+  await assertSucceeds(publishCampaigns(db, campaignDoc({specials:[special({headline:'Fresh today'})]})));
+});
