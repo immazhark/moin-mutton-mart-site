@@ -46,6 +46,34 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(rate).toBeHidden();
   await expect(muttonEdit).toContainText('₹1000.00');
   await expect(muttonEdit).toContainText('Stock unknown');
+  // The category controls should form a balanced, fully usable mobile grid.
+  const filters=page.getByRole('group',{name:'Product category'});
+  for(const width of [320,390,768]){
+    await page.setViewportSize({width,height:844});
+    const boxes=await filters.getByRole('button').evaluateAll(buttons=>buttons.map(button=>{
+      const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,scroll:button.scrollWidth,client:button.clientWidth};
+    }));
+    expect(boxes).toHaveLength(4);
+    for(const box of boxes){expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.scroll).toBeLessThanOrEqual(box.client+1);}
+    if(width<=390){
+      expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(1);
+      expect(Math.abs(boxes[2].y-boxes[3].y)).toBeLessThan(1);
+      expect(Math.abs(boxes[0].width-boxes[1].width)).toBeLessThan(1);
+      expect(boxes[2].y-boxes[0].y).toBeGreaterThanOrEqual(52);
+    }else expect(Math.max(...boxes.map(b=>b.y))-Math.min(...boxes.map(b=>b.y))).toBeLessThan(1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+  await page.setViewportSize({width:320,height:844});
+  const enlarged=await page.addStyleTag({content:'html {font-size:200% !important}'});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  for(const button of await filters.getByRole('button').all()){
+    await expect(button).toBeVisible();
+    expect(await button.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  }
+  await enlarged.evaluate(el=>el.remove());
+  await page.setViewportSize({width:390,height:844});
+  await filters.scrollIntoViewIfNeeded();
+  console.log('OWNER_FILTERS_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
   await mutton.scrollIntoViewIfNeeded();
   const compactHeight=(await mutton.boundingBox())!.height;
   console.log('OWNER_COMPACT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
