@@ -229,7 +229,18 @@ test('secondary meal artwork remains readable and bounded without competing with
   await expect(meal).toHaveAttribute('loading','lazy');
   await expect(meal).toHaveAttribute('fetchpriority','low');
   await meal.scrollIntoViewIfNeeded();
-  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===480&&img.naturalHeight===320)).toBe(true);
+  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&Math.abs(img.naturalWidth/img.naturalHeight-1.5)<0.03)).toBe(true);
+  // naturalWidth is density-corrected; verify the downloaded bitmap separately.
+  const selected=await meal.evaluate(async (img:HTMLImageElement)=>{
+    const source=img.currentSrc;
+    const candidate=img.srcset.split(',').map(value=>value.trim().split(/\s+/)).find(([url])=>new URL(url,document.baseURI).href===source);
+    const bitmap=await createImageBitmap(await (await fetch(source)).blob());
+    try{return {candidate:Number(candidate?.[1]?.replace('w','')),width:bitmap.width,height:bitmap.height};}
+    finally{bitmap.close();}
+  });
+  expect([240,360,480,720]).toContain(selected.candidate);
+  expect(selected.width).toBe(selected.candidate);
+  expect(Math.abs(selected.width/selected.height-1.5)).toBeLessThan(0.03);
   const source=await meal.evaluate((img:HTMLImageElement)=>img.currentSrc);
   const response=await page.request.get(source);
   expect(response.ok()).toBe(true);

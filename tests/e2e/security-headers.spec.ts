@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('preview headers protect documents, preserve cache separation and keep CSP staged',async({page,request})=>{
+test('preview headers protect documents, preserve cache separation and enforce structural CSP while staging resource restrictions',async({page,request})=>{
   for(const path of ['/','/privacy/','/admin/','/admin/index.html']){
     const response=await request.get(path);
     expect(response.ok()).toBe(true);
@@ -9,7 +9,8 @@ test('preview headers protect documents, preserve cache separation and keep CSP 
     expect(h['referrer-policy']).toBe('no-referrer');
     expect(h['permissions-policy']).toContain('camera=()');
     expect(h['x-robots-tag']).toBe('noindex, nofollow');
-    expect(h['content-security-policy']).toBeUndefined();
+    expect(h['content-security-policy']).toBe("base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+    expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
     expect(h['content-security-policy-report-only']).not.toContain("'unsafe-inline'");
     expect(h['cross-origin-opener-policy']).toBeUndefined();
@@ -37,4 +38,23 @@ test('preview headers protect documents, preserve cache separation and keep CSP 
   expect(asset.ok()).toBe(true);
   expect(asset.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
   expect((await request.get('/_headers')).status()).toBe(404);
+});
+
+test('structural CSP blocks base injection and object embedding without breaking the counter',async({page})=>{
+  await page.goto('/');
+  const original=await page.evaluate(()=>document.baseURI);
+  await page.evaluate(()=>{
+    document.addEventListener('securitypolicyviolation',event=>{
+      if(event.disposition==='enforce'&&event.effectiveDirective==='base-uri')document.documentElement.dataset.qaBaseBlocked='yes';
+      if(event.disposition==='enforce'&&event.effectiveDirective==='object-src')document.documentElement.dataset.qaObjectBlocked='yes';
+    });
+    const base=document.createElement('base');base.href='/unexpected-base/';document.head.append(base);
+    const object=document.createElement('object');object.data='/privacy/';document.body.append(object);
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-qa-base-blocked','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-object-blocked','yes');
+  expect(await page.evaluate(()=>document.baseURI)).toBe(original);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });
