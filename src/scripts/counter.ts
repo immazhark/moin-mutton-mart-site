@@ -64,6 +64,7 @@ export function mountCounter(root:HTMLElement){
   const empty=role(dialog,'empty');
   const list=role(dialog,'lines');
   const template=role<HTMLTemplateElement>(root,'line-template');
+  const cardStepperTemplate=role<HTMLTemplateElement>(root,'card-stepper-template');
   const orderNote=role<HTMLTextAreaElement>(dialog,'order-note');
   const estimateNode=role(dialog,'estimate');
   const noticeNode=role(dialog,'review-notice');
@@ -141,10 +142,20 @@ export function mountCounter(root:HTMLElement){
     text(status,live.kind==='loading'?'Checking current availability…':live.kind==='unavailable'?'Live rates unavailable · ask the shop':!catalogue?'Rates need rechecking · ask the shop':catalogue.acceptingRequests?'Current rates and stock · subject to confirmation':'The shop is not taking requests right now');
     for(const p of products){
       const card=getCard(p.id),q=selection(p.id)?.quantity??0;
-      const add=node<HTMLButtonElement>(card,'.add'),stepper=node(card,'.stepper');
+      const add=node<HTMLButtonElement>(card,'.add');
+      let stepper=card.querySelector<HTMLElement>('.stepper');
       const active=document.activeElement;
       const switchToStepper=q>0&&!add.hidden&&active===add;
-      const switchToAdd=q===0&&!stepper.hidden&&stepper.contains(active);
+      const switchToAdd=q===0&&!!stepper&&stepper.contains(active);
+      if(q>0&&!stepper){
+        const source=cardStepperTemplate.content.firstElementChild;
+        if(!(source instanceof HTMLElement))throw Error('Missing card quantity template');
+        stepper=source.cloneNode(true) as HTMLElement;
+        button(stepper,'decrease').setAttribute('aria-label','Reduce '+p.name);
+        button(stepper,'increase').setAttribute('aria-label','Increase '+p.name);
+        node(stepper,'output').setAttribute('aria-label',p.name+' quantity');
+        add.after(stepper);
+      }
       const next=last?assessQuantity(last,p,q+p.step):null;
       const rate=catalogue&&p.pricingBasis?displayedRate(catalogue,p.id):null;
       const offer=catalogue?.offers[p.id];
@@ -156,10 +167,16 @@ export function mountCounter(root:HTMLElement){
       card.dataset.selected=String(q>0);
       card.dataset.restricted=String(!!restricted);
       add.disabled=!canIncrease(p,0);
-      show(add,q===0);show(stepper,q>0);
-      if(q>0)renderStepper(stepper,p,q);
-      if(switchToStepper){const inc=button(stepper,'increase');(inc.disabled?button(stepper,'decrease'):inc).focus();}
-      if(switchToAdd){if(!add.disabled)add.focus();else search.focus();}
+      show(add,q===0);
+      if(stepper){
+        if(q>0){
+          renderStepper(stepper,p,q);
+          if(switchToStepper){const inc=button(stepper,'increase');(inc.disabled?button(stepper,'decrease'):inc).focus();}
+        }else{
+          stepper.remove();
+          if(switchToAdd){if(!add.disabled)add.focus();else search.focus();}
+        }
+      }
     }
     show(basket,items.length>0);
     text(count,items.length+' '+(items.length===1?'item':'items'));

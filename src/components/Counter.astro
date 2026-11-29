@@ -79,11 +79,7 @@ function unitHint(p:Product){
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
           <button disabled data-style-gated type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/> Add</button>
-          <div class="stepper" hidden>
-            <button type="button" data-action="decrease" aria-label={'Reduce '+p.name}><CounterGlyph name="minus"/></button>
-            <output aria-label={p.name+' quantity'} aria-live="polite"></output>
-            <button type="button" data-action="increase" aria-label={'Increase '+p.name}><CounterGlyph name="plus"/></button>
-          </div>
+
         </div>
       </article>;
     })}
@@ -151,6 +147,13 @@ function unitHint(p:Product){
       <button type="button" class="btn-primary" data-action="detail-add"><Plus size={20} aria-hidden="true"/><span data-role="detail-add-label">Add to basket</span></button>
     </div>
   </dialog>
+  <template data-role="card-stepper-template">
+    <div class="stepper">
+      <button type="button" data-action="decrease"><CounterGlyph name="minus"/></button>
+      <output aria-live="polite"></output>
+      <button type="button" data-action="increase"><CounterGlyph name="plus"/></button>
+    </div>
+  </template>
   <template data-role="line-template">
     <li class="line">
       <div class="line-top"><div class="line-product"><span class="line-art" data-role="line-art" aria-hidden="true"></span><h3></h3></div><button type="button" class="link-btn" data-action="remove"><Trash2 size={16} aria-hidden="true"/> Remove</button></div>
