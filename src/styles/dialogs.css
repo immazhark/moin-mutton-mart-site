@@ -1,3 +1,136 @@
+/* Runtime-only basket, dock, specials and motion styles: loaded before controls enable. */
+
+.basket-bar{
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--s3) + var(--safe-bottom)); width: calc(100% - 2 * var(--s3)); max-width: 560px;
+  display: flex; align-items: center; gap: var(--s3);
+  background: var(--green); color: #fff; border-radius: var(--r-md); padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.22); font-weight: 700;
+}
+
+.basket-bar span{ flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+
+.basket-bar button{
+  min-height: 48px; min-width: 44px; max-width: 100%; padding: 8px var(--s3); border: 0; border-radius: var(--r-sm);
+  background: #fff; color: var(--green); font-weight: 700; font-size: 1rem;
+}
+
+@media (max-width: 25rem){
+.basket-bar{ flex-wrap: wrap; }
+
+.basket-bar button{ flex: 1 1 100%; }
+}
+
+@media (max-height: 30rem){
+.basket-bar{ position: sticky; left: auto; bottom: var(--safe-bottom); transform: none; width: 100%; }
+}
+
+@media (forced-colors: active){
+.basket-bar,.basket-bar button{ border: 1px solid ButtonText; }
+}
+
+.storefront .basket-bar{gap:var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s3);}
+
+.basket-text{display:grid;gap:0;line-height:1.2}
+
+.basket-text small{font-weight:400;font-size:.75rem;color:#e4f1e8}
+
+.storefront .basket-bar button{display:flex;align-items:center;justify-content:center;gap:var(--s1);font-size:.875rem}
+
+@media(max-width:25rem){
+.storefront .basket-bar{flex-wrap:nowrap}
+
+.storefront .basket-bar button{flex:0 1 auto}
+}
+
+@media(max-width:20rem){
+.storefront .basket-bar{flex-wrap:wrap}
+
+.storefront .basket-bar button{flex:1 1 100%}
+}
+
+.storefront .basket-bar{border:1px solid #52775a;box-shadow:0 7px 22px #162c2866}
+
+.storefront .basket-bar button{border-radius:5px 14px 5px 5px;background:#f0d39b;color:#273925}
+
+.basket-icon{flex:0 0 38px!important;width:38px;height:38px;border:1px solid #b4c9a9;border-radius:50%;display:grid;place-items:center;color:#fff}
+
+.counter-token{position:fixed;top:0;left:0;pointer-events:none;z-index:20;width:28px;height:28px;display:grid;place-items:center;background:#e9bd6e;color:#33231e;border:1px solid #694a2d;border-radius:50%;font-size:18px;font-weight:750}
+
+@media(forced-colors:active){
+.basket-icon{border:1px solid CanvasText}
+}
+
+.catalogue[data-mounted=true] .app-dock{display:grid;position:fixed;z-index:6;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;grid-template-columns:repeat(5,minmax(0,1fr));background:#16482e;color:#fff2d6;border:1px solid #426447;border-bottom:0;border-radius:18px 18px 0 0;padding:4px 4px calc(4px + var(--safe-bottom));gap:0}
+
+.app-dock a,.app-dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;padding:4px 2px;color:#fff0d6;background:transparent;border:0;text-decoration:none;font:inherit;font-weight:650;font-size:.65rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+
+.app-dock a:hover,.app-dock button:hover:not(:disabled){background:#315d3e;border-radius:10px}
+
+.app-dock button:disabled{color:#d1d8cb;opacity:1}
+
+.dock-cart{position:relative;display:grid;place-items:center}
+
+.dock-count{position:absolute;top:-8px;right:-12px;background:#f1cf91;color:#361f16;border:1px solid #361f16;border-radius:999px;font-size:.65rem;min-width:18px;height:18px;display:grid;place-items:center;padding:0 3px}
+
+.storefront .basket-bar{bottom:calc(70px + var(--safe-bottom));z-index:6;background:#16482e;border-radius:15px;max-width:560px}
+
+@media(min-width:640px){
+.catalogue[data-mounted=true] .app-dock{max-width:560px}
+}
+
+@media(max-width:350px){
+.app-dock a,.app-dock button{font-size:.6rem}
+}
+
+@media(max-height:30rem){
+.catalogue[data-mounted=true] .app-dock{position:static;transform:none;width:100%;margin:14px auto 0}
+
+.storefront .basket-bar{position:sticky;bottom:var(--safe-bottom);transform:none}
+}
+
+@media(forced-colors:active){
+.app-dock,.app-dock button,.app-dock a{border:1px solid ButtonText}
+}
+
+.app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#f1cf91;outline-offset:-3px}
+
+.catalogue[data-mounted=true] .app-bottom{display:flex;flex-direction:column;gap:5px;position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;pointer-events:none}
+
+.catalogue[data-mounted=true] .app-bottom .app-dock{position:relative;left:auto;bottom:auto;transform:none;width:100%;max-width:none;background:#0b4027;border:1px solid #46633e;border-radius:16px 16px 0 0;pointer-events:auto}
+
+.storefront .app-bottom .basket-bar{position:relative;left:auto;bottom:auto;transform:none;width:calc(100% - 16px);max-width:none;margin:0 auto;background:#164c31;pointer-events:auto;border-radius:13px}
+
+.app-dock a[data-dock=home]{color:#eac780}
+
+.app-dock a[data-dock=quick] svg{background:#d1af6f;color:#183c23;border-radius:50%;box-sizing:content-box;padding:5px}
+
+.app-dock a,.app-dock button{min-height:54px}
+
+@media(max-height:30rem){
+.catalogue[data-mounted=true] .app-bottom{position:static;transform:none;width:100%;margin-top:12px}
+
+.storefront .app-bottom .basket-bar{width:100%}
+}
+
+@media(forced-colors:active){
+.app-bottom{border:1px solid CanvasText}
+}
+
+.today-specials{margin:10px 0 4px;padding:10px 12px;border:1px solid #d8b578;border-radius:12px;background:#fff3d8}
+
+.today-specials h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.05rem;color:#6b1722}
+
+.today-specials ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+
+.today-specials button{display:grid;width:100%;min-height:48px;padding:8px 10px;text-align:left;border:1px solid #e1cdb0;border-radius:10px;background:#fffaf0;color:#3d2a1e}
+
+.today-specials button strong{font-size:.95rem}
+
+.today-specials button span{font-size:.85rem;overflow-wrap:anywhere}
+
+.today-specials[hidden]{display:none}
+
 /* Review and cut detail only. Preserve the original dialog cascade; shared controls and mixed media rules remain in global.css. */
 
 body.sheet-open { overflow: hidden; }
