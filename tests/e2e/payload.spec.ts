@@ -40,6 +40,7 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   const hero=page.locator('.market-hero img');
   await expect(hero).toHaveAttribute('fetchpriority','high');
   await expect(hero).toHaveAttribute('loading','eager');
+  await expect(hero).toHaveAttribute('decoding','sync');
   const logo=page.locator('.brand img');
   await expect(logo).toHaveAttribute('fetchpriority','low');
   for(const photo of await page.locator('.cut-visual img, .market-banner img').all()){
@@ -96,6 +97,7 @@ test('unavailable dialog stylesheet leaves a truthful direct-contact fallback',a
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Ask on WhatsApp',exact:true})).toBeVisible();
 });
 
 // A network stall is distinct from an explicit CSS error. The fallback must

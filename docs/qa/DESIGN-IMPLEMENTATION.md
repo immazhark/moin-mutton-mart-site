@@ -403,3 +403,7 @@ b870258 verified 119 unit + 62 browser including structural CSP RED/GREEN, stand
 
 ### 29 November — development integration / critical CSS recovery
 PR #15 verified exact-tree and integrated into development via guarded ff-only (GitHub merge commits disabled); GitHub confirms merged. PR #22 cf2de49 119 unit + 64 browser and other engineering checks passed, mobile LCP 1963.87ms FAIL. Test-first fa6f29f; first CSS split 29edd07 had 64 passing browser tests but both new checks failed due to Astro hoisting dynamic CSS. Explicit asset-link correction implemented; final exact-head evidence pending. No threshold or production changes. See HANDOFF.md.
+
+
+### 29 November — bounded storefront failure recovery
+fd3e7e4 verified 125 unit, 66 browser, Rules 19, SDK 12 + 6 journeys; deferred CSS separation verified, LCP 1995.50ms still FAIL. Test-first 69994e9 adds stalled stylesheet fallback. Bounded 8s failure and direct user-initiated WhatsApp path; exact small hero sync decode experiment, no imagery or thresholds changed. Verify latest head. See HANDOFF.md.
