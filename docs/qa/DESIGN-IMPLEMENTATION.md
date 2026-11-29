@@ -367,3 +367,7 @@ Site D5 / D11.14: owner-supplied official Google Maps listing and address integr
 
 ### 29 November — inventory visual identifiers
 B3 owner inventory: shared decorative cut marks in product legends, no photo claim or new customer network request. Configured regression test-first 84a5136; new mobile rendered evidence and exact-head verification pending. See handoff. No release gate changes.
+
+
+### 29 November — CSS route isolation
+D12 / performance: shared base + route-only utility/storefront/owner styles, test-first d90a867. Source segregation verified by diff; actual bundle size, rendering and LCP require exact-head CI and artifact review. No budget or release gate changes.

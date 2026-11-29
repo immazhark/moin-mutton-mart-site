@@ -1,0 +1,77 @@
+/* The Moin Counter: a branded shop utility. Charcoal/gold identity in the header only,
+   white merchandise surfaces, maroon selection, green actions. */
+:root {
+  --ink: #1f2421;
+  --muted: #5a645e;
+  --line: #dfe5e1;
+  --control-line: #78867e;
+  --paper: #f4f6f4;
+  --surface: #fff;
+  --charcoal: #202321;
+  --gold: #d4b56d;
+  --maroon: #742e3e;
+  --green: #176343;
+  --green-tint: #eaf4ee;
+  --focus: #8a6a1c;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Telugu', 'Noto Nastaliq Urdu', sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-family: var(--font);
+  font-size: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-block: 1rem calc(8rem + var(--safe-bottom)); }
+body { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+h1, h2, h3, p { margin-top: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.4; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; top: -100px; left: var(--s3); padding: var(--s3) var(--s4); background: #fff; z-index: 30; }
+.skip:focus { top: var(--s3); }
+svg { flex-shrink: 0; }
+
+/* Header */
+.site-header {
+  background: var(--charcoal); color: var(--gold);
+  min-height: 68px; flex-wrap: wrap; padding: var(--s2) max(var(--s4), calc((100vw - 1120px) / 2));
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+}
+.brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; min-width: 0; }
+.brand img { width: 40px; height: 50px; object-fit: contain; flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-text strong { font-size: 1.125rem; letter-spacing: 0.02em; line-height: 1.2; }
+.brand-text small { display: flex; align-items: center; gap: var(--s1); font-size: 0.8125rem; color: #cfc6ad; }
+.call {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--s2);
+  min-height: 44px; padding: 0 var(--s4); border: 1px solid #b5a36f; border-radius: var(--r-sm);
+  color: var(--gold); text-decoration: none; font-weight: 600; font-size: 0.9375rem;
+}
+
+main { max-width: 1120px; margin: 0 auto; }
+
+/* Shared native actions and accessibility defaults. */
+.btn-primary, .btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 52px; min-width: 44px; max-width: 100%; padding: 8px var(--s3); border-radius: var(--r-sm); font-weight: 700; font-size: 1rem; text-decoration: none; text-align: center;
+}
+.btn-primary { background: var(--green); color: #fff; border: 0; }
+.btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--control-line); padding: 0 var(--s4); }
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .btn-primary { border: 1px solid ButtonText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

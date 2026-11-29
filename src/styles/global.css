@@ -1,66 +1,7 @@
-/* The Moin Counter: a branded shop utility. Charcoal/gold identity in the header only,
-   white merchandise surfaces, maroon selection, green actions. */
-:root {
-  --ink: #1f2421;
-  --muted: #5a645e;
-  --line: #dfe5e1;
-  --control-line: #78867e;
-  --paper: #f4f6f4;
-  --surface: #fff;
-  --charcoal: #202321;
-  --gold: #d4b56d;
-  --maroon: #742e3e;
-  --green: #176343;
-  --green-tint: #eaf4ee;
-  --focus: #8a6a1c;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 20px;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Telugu', 'Noto Nastaliq Urdu', sans-serif;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  font-family: var(--font);
-  font-size: 100%;
-  color: var(--ink);
-  background: var(--paper);
-  font-synthesis: none;
-  -webkit-text-size-adjust: 100%;
-}
-* { box-sizing: border-box; }
-html { scroll-padding-block: 1rem calc(8rem + var(--safe-bottom)); }
-body { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+@import './base.css';
+
+/* Storefront catalogue and review only. */
 body.sheet-open { overflow: hidden; }
-h1, h2, h3, p { margin-top: 0; }
-button, input, textarea, select { font: inherit; color: inherit; }
-button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-button { cursor: pointer; }
-button:disabled { cursor: default; opacity: 0.4; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip { position: absolute; top: -100px; left: var(--s3); padding: var(--s3) var(--s4); background: #fff; z-index: 30; }
-.skip:focus { top: var(--s3); }
-svg { flex-shrink: 0; }
-
-/* Header */
-.site-header {
-  background: var(--charcoal); color: var(--gold);
-  min-height: 68px; flex-wrap: wrap; padding: var(--s2) max(var(--s4), calc((100vw - 1120px) / 2));
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
-}
-.brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; min-width: 0; }
-.brand img { width: 40px; height: 50px; object-fit: contain; flex-shrink: 0; }
-.brand-text { display: flex; flex-direction: column; min-width: 0; }
-.brand-text strong { font-size: 1.125rem; letter-spacing: 0.02em; line-height: 1.2; }
-.brand-text small { display: flex; align-items: center; gap: var(--s1); font-size: 0.8125rem; color: #cfc6ad; }
-.call {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--s2);
-  min-height: 44px; padding: 0 var(--s4); border: 1px solid #b5a36f; border-radius: var(--r-sm);
-  color: var(--gold); text-decoration: none; font-weight: 600; font-size: 0.9375rem;
-}
-
-/* Shop */
-main { max-width: 1120px; margin: 0 auto; }
 .catalogue { padding: var(--s4) var(--s4) calc(96px + var(--safe-bottom)); scroll-margin-top: var(--s4); }
 .shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); }
 .shop-head h1 { font-size: 1.625rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
@@ -156,12 +97,6 @@ main { max-width: 1120px; margin: 0 auto; }
 .note { margin-top: var(--s3); margin-bottom: 0; }
 .note summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 0.9375rem; cursor: pointer; color: var(--maroon); }
 .qualify { font-size: 0.875rem; color: var(--muted); margin: var(--s4) var(--s4) var(--s3); }
-.btn-primary, .btn-secondary {
-  display: flex; align-items: center; justify-content: center; gap: var(--s2);
-  min-height: 52px; min-width: 44px; max-width: 100%; padding: 8px var(--s3); border-radius: var(--r-sm); font-weight: 700; font-size: 1rem; text-decoration: none; text-align: center;
-}
-.btn-primary { background: var(--green); color: #fff; border: 0; }
-.btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--control-line); padding: 0 var(--s4); }
 .destination { font-size: 0.8125rem; color: var(--muted); text-align: center; margin: var(--s2) var(--s4) var(--s3); }
 .fallbacks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: var(--s2); }
 .copy-status { min-height: 1.4em; font-size: 0.875rem; color: var(--muted); margin: var(--s2) var(--s4) 0; }
@@ -179,10 +114,6 @@ main { max-width: 1120px; margin: 0 auto; }
 .site-footer a { display: inline-flex; min-height: 44px; align-items: center; }
 .site-footer p { margin: 0; }
 
-/* Simple pages (privacy, owner placeholder) */
-.simple-page { max-width: 720px; margin: var(--s5) auto; padding: var(--s4); line-height: 1.65; }
-.simple-page h1 { font-size: 1.875rem; line-height: 1.2; }
-.simple-page a { display: inline-block; min-height: 44px; }
 
 @media (min-width: 640px) {
   .product-grid { gap: var(--s4); }
@@ -206,15 +137,12 @@ main { max-width: 1120px; margin: 0 auto; }
   .sheet { scroll-padding-block: 1rem; }
 }
 @media (forced-colors: active) {
-  :focus-visible, .search:focus-within { outline-color: Highlight; }
+  .search:focus-within { outline-color: Highlight; }
   .categories button[aria-pressed='true'], .chip[aria-pressed='true'], .segmented button[aria-pressed='true'] { border: 2px solid Highlight; outline: 2px solid Highlight; outline-offset: -5px; }
-  .btn-primary, .basket-bar, .basket-bar button { border: 1px solid ButtonText; }
+  .basket-bar, .basket-bar button { border: 1px solid ButtonText; }
 }
 .no-script-contact { margin: var(--s4); padding: var(--s4); border: 1px solid var(--control-line); border-radius: var(--r-md); background: var(--surface); }
 .no-script-contact p { margin-bottom: var(--s3); }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-}
 
 /* Static counter enhancement: hidden controls must win over authored display rules. */
 .catalogue [hidden] { display: none !important; }
@@ -231,10 +159,6 @@ main { max-width: 1120px; margin: 0 auto; }
 .order-guide summary { min-height: 44px; padding-block: var(--s3); cursor: pointer; font-weight: 600; }
 .order-guide details p { padding: 0 0 var(--s3); margin: 0; line-height: 1.6; }
 
-.privacy-page{max-width:640px}.privacy-page h1{max-width:22ch;text-wrap:balance}.privacy-page section{margin-block:var(--s5)}.privacy-page h2{font-size:1.25rem;line-height:1.3;margin:0 0 var(--s2)}.privacy-page p{margin:0 0 var(--s3)}.privacy-choice{padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}.privacy-choice button{width:100%;padding:8px 12px}.privacy-choice button:disabled{cursor:default;opacity:.7}.privacy-choice [role=status]:empty{margin:0}.privacy-choice a{display:flex;align-items:center;color:var(--green);font-weight:650;margin-top:var(--s2)}
-
-/* Native not-found recovery, no hydration or extra assets. */
-.missing-page{max-width:36rem;margin-block:clamp(2rem,8vw,5rem)}.missing-page h1{text-wrap:balance;margin-block:var(--s3)}.missing-label{font-size:.875rem;font-weight:650;color:var(--muted);margin:0}.missing-actions{display:grid;gap:var(--s2);margin-top:var(--s5)}.missing-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px}
 
 /* Phase 8: Moin's counter, not a generic photo-card template. Keep the established palette. */
 
