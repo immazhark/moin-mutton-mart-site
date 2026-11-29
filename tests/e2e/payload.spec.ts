@@ -109,7 +109,7 @@ test('stalled dialog stylesheet offers direct contact after a bounded wait',asyn
   let requested=false;
   await page.route('**/*.css',async route=>{
     const response=await route.fetch();
-    if(/body\\.sheet-open\\s*\\{/.test(await response.text())){requested=true;await stalled;await route.fulfill({response}).catch(()=>{});}
+    if(/body\.sheet-open\s*\{/.test(await response.text())){requested=true;await stalled;await route.fulfill({response}).catch(()=>{});}
     else await route.fulfill({response});
   });
   try{
