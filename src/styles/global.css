@@ -497,3 +497,13 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .counter-glyph-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 
 /* Explicit unavailable state; preserve native disabled semantics and live availability. */
+
+/* Let offscreen informational content skip paint/layout until relevant. Never
+   contain the interactive catalogue, dialogs, dock, or the initial hero. */
+@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 16rem){
+  @media screen{
+    .storefront .market-banner,.storefront .visit:not(.order-guide){content-visibility:auto;contain-intrinsic-block-size:auto 16rem}
+    .storefront .market-banner:focus-within,.storefront .visit:not(.order-guide):focus-within{content-visibility:visible}
+  }
+  @media screen and (min-width:640px){.storefront .market-banner{contain-intrinsic-block-size:auto 11rem}}
+}
