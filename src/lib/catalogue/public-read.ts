@@ -82,29 +82,41 @@ async function getPublicJson(projectId:string,apiKey:string,id:'catalogue'|'camp
   url.searchParams.set('key',apiKey);
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),TIMEOUT_MS);
+  let stream:ReadableStream<Uint8Array>|null=null;
+  let reader:ReadableStreamDefaultReader<Uint8Array>|undefined;
+  let complete=false;
   try{
     const response=await request(url,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+    stream=response.body;
+    if(response.redirected)throw Error('Fresh catalogue unavailable');
     if(allowMissing&&response.status===404)return null;
-    if(!response.ok||response.redirected)throw Error('Fresh catalogue unavailable');
+    if(!response.ok)throw Error('Fresh catalogue unavailable');
     const declared=response.headers.get('content-length');
     if(declared!==null&&Number(declared)>MAX_DOCUMENT_BYTES)return fail();
     // Bound decompressed bytes as well as the advertised response length.
-    if(!response.body)return fail();
-    const reader=response.body.getReader();
+    if(!stream)return fail();
+    reader=stream.getReader();
     const decoder=new TextDecoder('utf-8',{fatal:true});
     let size=0,body='';
-    try{
-      for(;;){
-        const {value,done}=await reader.read();
-        if(done)break;
-        size+=value.byteLength;
-        if(size>MAX_DOCUMENT_BYTES){await reader.cancel();return fail();}
-        body+=decoder.decode(value,{stream:true});
-      }
-      body+=decoder.decode();
-    }finally{reader.releaseLock();}
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done){complete=true;break;}
+      size+=value.byteLength;
+      if(size>MAX_DOCUMENT_BYTES)return fail();
+      body+=decoder.decode(value,{stream:true});
+    }
+    body+=decoder.decode();
     return JSON.parse(body);
-  }finally{clearTimeout(timeout);}
+  }finally{
+    // Do not leave an unread response running after a status, size or decoder
+    // rejection. Cancellation is best-effort; never await a stalled transport.
+    if(!complete){
+      controller.abort();
+      void (reader?reader.cancel():stream?.cancel())?.catch(()=>{});
+    }
+    reader?.releaseLock();
+    clearTimeout(timeout);
+  }
 }
 export async function readPublicDocument(projectId:string,apiKey:string,products:readonly Product[],request:typeof fetch=fetch):Promise<Catalogue>{
   return decodePublicDocument(await getPublicJson(projectId,apiKey,'catalogue',request,false),projectId,products);
