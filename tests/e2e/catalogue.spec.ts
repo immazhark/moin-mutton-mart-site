@@ -174,3 +174,26 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
   await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
   await expect(note).toBeHidden();
 });
+
+
+test('product artwork buttons include their visible labels in accessible names', async ({page}) => {
+  await page.goto('/');
+  const buttons = page.locator('.product-card [data-action="detail"]');
+  await expect(buttons).toHaveCount(13);
+  for (const control of await buttons.all()) {
+    const label = (await control.locator('.cut-visual-label').innerText()).trim();
+    const product = (await control.locator('..').getByRole('heading').innerText()).trim();
+    await expect(control).toHaveAccessibleName('View '+product+' — '+label);
+  }
+});
+
+test('fulfilment controls expose visible names and descriptions', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  for (const [name, description] of [['Pickup','Collect at the Mallepally counter'],['Delivery','Ask the shop if it can deliver to you'],['Not sure yet','Decide with the shop on WhatsApp']]) {
+    const control = page.getByRole('button',{name,exact:true});
+    await expect(control).toHaveAccessibleName(name);
+    await expect(control).toHaveAccessibleDescription(description);
+  }
+});
