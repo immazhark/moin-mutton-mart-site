@@ -17,7 +17,9 @@ export async function measureCounter(page:Page){
   let css=resources.inlineCSS.reduce((sum,x)=>sum+gz(x),0);
   const inlineCssBytes=resources.inlineCSS.reduce((sum,x)=>sum+Buffer.byteLength(x),0);
   const html=await page.request.get(page.url());
-  let firstView=gz(await html.body());
+  const htmlBody=await html.body();
+  const htmlBytes=htmlBody.byteLength;
+  let firstView=gz(htmlBody);
   let logoBytes=0;
   let heroBytes=0;
   const assets:{file:string;bytes:number;gzip:number}[]=[];
@@ -39,8 +41,10 @@ export async function measureCounter(page:Page){
     if(name===resources.hero)heroBytes=body.byteLength;
     assets.push({file:url.pathname,bytes:body.byteLength,gzip:compressed});
   }
-  const result={jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
+  const result={htmlBytes,jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
   console.log('COUNTER_PAYLOAD '+JSON.stringify(result));
+  // Raw initial HTML size guard for the repeated-icon optimization.
+  expect(htmlBytes).toBeLessThanOrEqual(64000);
   expect(heroBytes).toBeGreaterThan(0);
   expect(heroBytes).toBeLessThanOrEqual(90000);
   expect(logoBytes).toBeGreaterThan(0);

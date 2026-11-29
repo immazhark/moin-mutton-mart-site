@@ -703,3 +703,6 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .today-specials button{display:grid;width:100%;min-height:48px;padding:8px 10px;text-align:left;border:1px solid #e1cdb0;border-radius:10px;background:#fffaf0;color:#3d2a1e}
 .today-specials button strong{font-size:.95rem}.today-specials button span{font-size:.85rem;overflow-wrap:anywhere}
 .today-specials[hidden]{display:none}
+
+/* Shared decorative SVG definitions never occupy layout or receive input. */
+.counter-glyph-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}

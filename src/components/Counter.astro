@@ -2,6 +2,7 @@
 import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap,Truck} from 'lucide-react';
 import {Image} from 'astro:assets';
 import CutMark from './CutMark.astro';
+import CounterGlyph from './CounterGlyph.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
 import chickenPhoto from '../assets/chicken-reference.jpg';
@@ -21,6 +22,13 @@ function unitHint(p:Product){
 }
 ---
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
+  <svg class="counter-glyph-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="moin-counter-glyph-plus" viewBox="0 0 18 18"><Plus size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-counter-glyph-minus" viewBox="0 0 18 18"><Minus size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-counter-glyph-chevron" viewBox="0 0 18 18"><ChevronRight size={18} aria-hidden="true"/></symbol>
+    </defs>
+  </svg>
   <section class="market-hero approved-hero" aria-label="Welcome to Moin Mutton Mart">
     <div class="market-hero-copy">
       <p class="market-kicker"><span class="hero-rule" aria-hidden="true"></span> THE MALLEPALLY COUNTER</p>
@@ -63,17 +71,17 @@ function unitHint(p:Product){
         <button type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+(p.id==='mutton-bone'?'Concept illustration':p.id==='skinless'?'Category photo':'Cut illustration')}>
           {p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class="cut-visual-label" aria-hidden="true">{p.id==='mutton-bone'?'Concept illustration':p.id==='skinless'?'Category photo':'Cut illustration'}</span>
-          <span class="cut-visual-arrow" aria-hidden="true"><ChevronRight size={16}/></span>
+          <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
         <div class="product-body">
           <div class="product-heading"><h3>{p.name}</h3></div>
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
-          <button type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><Plus size={18} aria-hidden="true"/> Add</button>
+          <button type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/> Add</button>
           <div class="stepper" hidden>
-            <button type="button" data-action="decrease" aria-label={'Reduce '+p.name}><Minus size={18} aria-hidden="true"/></button>
+            <button type="button" data-action="decrease" aria-label={'Reduce '+p.name}><CounterGlyph name="minus"/></button>
             <output aria-label={p.name+' quantity'} aria-live="polite"></output>
-            <button type="button" data-action="increase" aria-label={'Increase '+p.name}><Plus size={18} aria-hidden="true"/></button>
+            <button type="button" data-action="increase" aria-label={'Increase '+p.name}><CounterGlyph name="plus"/></button>
           </div>
         </div>
       </article>;
