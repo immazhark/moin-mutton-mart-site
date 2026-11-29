@@ -174,3 +174,41 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await expect(trigger).toBeFocused();
   expect(external).toEqual([]);
 });
+
+test('visible catalogue rates expire locally without polling and keep known stock restrictions',async({page})=>{
+  let reads=0;
+  const external:string[]=[];
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.hostname==='127.0.0.1'&&['4322','8088'].includes(url.port)){
+      if(url.pathname.endsWith('/public/catalogue'))reads++;
+      return route.continue();
+    }
+    external.push(url.origin);return route.abort();
+  });
+  await seed(1,100000,'available',500);
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.getByText('Current rates and stock · subject to confirmation')).toBeVisible({timeout:15000});
+  const card=page.locator('[data-product="mutton-bone"].product-card');
+  await expect(card.locator('[data-role="rate"]')).toContainText('1,000');
+  await card.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  const increase=card.getByRole('button',{name:'Increase Mutton with bone',exact:true});
+  await expect(increase).toBeDisabled();
+  await page.getByRole('button',{name:'Review request'}).click();
+  const sheet=page.getByRole('dialog');
+  await expect(sheet.getByText(/Estimated total:/)).toBeVisible();
+  const before=reads;
+  await page.clock.fastForward(61000);
+  await expect(page.getByText('Rates need rechecking · ask the shop')).toBeVisible();
+  await expect(card.locator('[data-role="rate"]')).toHaveText('Ask for today’s rate');
+  await expect(sheet.getByText(/Estimated total:/)).toBeHidden();
+  await expect(sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true})).toBeDisabled();
+  expect(reads).toBe(before);
+  await seed(2,120000,'available',1000);
+  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  await expect(sheet.getByText(/Estimated total:.*600/)).toBeVisible();
+  await expect(sheet.getByText('Please review the current rates and availability for: Mutton with bone.')).toBeVisible();
+  expect(reads).toBe(before+1);
+  expect(external).toEqual([]);
+});

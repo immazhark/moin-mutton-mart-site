@@ -70,7 +70,7 @@ test('owner membership gates editing, session is separate from public, audited s
     await expect(button).toBeVisible();
     expect(await button.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
   }
-  await enlarged.evaluate(el=>el.remove());
+  await enlarged.evaluate(el=>el.parentNode?.removeChild(el));
   await page.setViewportSize({width:390,height:844});
   await filters.scrollIntoViewIfNeeded();
   console.log('OWNER_FILTERS_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
