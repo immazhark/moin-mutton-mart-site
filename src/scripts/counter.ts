@@ -3,7 +3,7 @@ import {createCounterMotion} from './counter-motion';
 import {CatalogueSession,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
 import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
 import {loadPublicCatalogue,loadPublicCampaigns} from '../lib/catalogue/public-read';
-import type {Special} from '../lib/catalogue/campaigns';
+import {eligibleSpecials,type Special} from '../lib/catalogue/campaigns';
 import {CopySession} from '../lib/order/copy-session';
 import {formatQuantity,formatRequest,buildWhatsAppUrl,linkFits,MAX_LINE_NOTE,MAX_ORDER_NOTE,type Product,type Selection,type Fulfilment} from '../lib/order/order';
 import {decodeDraft,encodeDraft,RETENTION_MS,STORAGE_KEY} from '../lib/order/storage';
@@ -286,10 +286,10 @@ export function mountCounter(root:HTMLElement){
   }
   const specialsBox=role(root,'specials'),specialsList=role(root,'specials-list');
   let specials:Special[]=[],specialsKey='';
-  /** Owner specials show only for cuts the live catalogue says are listed and not sold out. */
+  /** Owner specials follow the live catalogue's minimum-request eligibility. */
   function renderSpecials(){
     const catalogue=current();
-    const shown=catalogue?.acceptingRequests?specials.filter(s=>{const o=catalogue.offers[s.productId];return s.enabled&&!!o&&o.enabled&&o.availability!=='sold_out';}):[];
+    const shown=eligibleSpecials(specials,catalogue,products);
     const key=shown.map(s=>s.productId+'\n'+s.headline).join('\n\n');
     if(key===specialsKey)return;
     specialsKey=key;
