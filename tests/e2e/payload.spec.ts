@@ -10,6 +10,12 @@ test('cold public preview meets static payload budget without loading owner SDK'
 
 // Each route loads its own styles, not the entire merchandise and checkout cascade.
 test('utility and owner routes omit storefront CSS and keep local external styles',async({page})=>{
+  // Positive control: the same detector must recognize the actual storefront bundle.
+  const storefrontSelector=/\.product-card\b|\.market-hero\b|\.basket-bar\b/;
+  await page.goto('/');
+  const homeLinks=await page.locator('link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(n=>(n as HTMLLinkElement).href));
+  const homeStyles=await Promise.all(homeLinks.map(async href=>(await page.request.get(href)).text()));
+  expect(homeStyles.some(css=>storefrontSelector.test(css))).toBe(true);
   for(const [path,budget] of [['/privacy/',12000],['/404.html',12000],['/admin/',30000]] as const){
     await page.goto(path);
     const links=await page.locator('link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(n=>(n as HTMLLinkElement).href));
@@ -20,10 +26,27 @@ test('utility and owner routes omit storefront CSS and keep local external style
       const response=await page.request.get(href);
       expect(response.ok()).toBe(true);
       const body=await response.body();bytes+=body.byteLength;
-      expect(body.toString(),path).not.toMatch(/\\.product-card\\b|\\.market-hero\\b|\\.basket-bar\\b/);
+      expect(body.toString(),path).not.toMatch(storefrontSelector);
     }
     expect(bytes,path).toBeLessThanOrEqual(budget);
     console.log('ROUTE_CSS '+JSON.stringify({path,bytes,stylesheets:links.length}));
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
+});
+
+test('cold storefront prioritizes the hero over secondary photography',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const hero=page.locator('.market-hero img');
+  await expect(hero).toHaveAttribute('fetchpriority','high');
+  await expect(hero).toHaveAttribute('loading','eager');
+  const logo=page.locator('.brand img');
+  await expect(logo).toHaveAttribute('fetchpriority','low');
+  for(const photo of await page.locator('.cut-visual img, .market-banner img').all()){
+    await expect(photo).toHaveAttribute('loading','lazy');
+    await expect(photo).toHaveAttribute('fetchpriority','low');
+  }
+  const meal=page.locator('.market-banner img');
+  await expect(meal).toHaveAttribute('srcset',/\b240w\b/);
+  await expect(meal).toHaveAttribute('sizes',/px/);
 });
