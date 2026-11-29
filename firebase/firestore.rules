@@ -92,14 +92,17 @@ service cloud.firestore {
         && s.keys().hasOnly(['productId', 'headline', 'enabled'])
         && s.productId in ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi']
         && s.headline is string && s.headline.size() >= 1 && s.headline.size() <= 60
-        && !s.headline.matches('.*[%₹].*')
+        && !s.headline.matches('(?s).*[\\x00-\\x1f\\x7f%₹].*')
+        && s.headline.matches('.*[^\\s\\p{Z}\\x{FEFF}].*')
         && s.enabled is bool;
     }
     function validSpecials(list) {
       return list is list && list.size() <= 3
         && (list.size() < 1 || validSpecial(list[0]))
         && (list.size() < 2 || validSpecial(list[1]))
-        && (list.size() < 3 || validSpecial(list[2]));
+        && (list.size() < 3 || validSpecial(list[2]))
+        && (list.size() < 2 || list[0].productId != list[1].productId)
+        && (list.size() < 3 || (list[0].productId != list[2].productId && list[1].productId != list[2].productId));
     }
     function validCampaigns(next, previousRevision) {
       return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'specials'])
