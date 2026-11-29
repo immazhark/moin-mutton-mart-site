@@ -11,6 +11,9 @@ test('unconfigured owner route fails closed without Firebase network requests',a
     await expect(page.getByRole('button',{name:'Save changes'})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Continue with Google'})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    // The disconnected owner shell is still a full-height branded workspace.
+    expect(await page.evaluate(()=>document.body.getBoundingClientRect().height>=innerHeight)).toBe(true);
+    expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor===getComputedStyle(document.querySelector('main')!).backgroundColor)).toBe(true);
   }
   expect(calls).toEqual([]);
 });

@@ -75,7 +75,7 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 .owner-counter-metrics>div{background:#fff0d7;color:#3b221b;padding:8px;border-radius:8px}.owner-counter-metrics small{color:#68513e}.owner-counter-metrics strong{color:#761f2e}
 .owner-product{border-radius:12px;background:#fffaf1}.owner-primary{border-radius:999px;background:#145038}.owner-save{background:#fff2dc}
 
-.owner-app{background:#fbf1df}
+.owner-app{min-height:100vh;min-height:100dvh;background:#faf3e7}
 .owner-app .site-header{background:#6b1722;border-bottom:1px solid #d8b578}
 .owner-app .brand-text strong{font-family:Georgia,serif;color:#fff2d8}
 .owner-app .brand-text small{color:#f1d1a3}
