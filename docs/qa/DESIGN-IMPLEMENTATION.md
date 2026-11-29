@@ -387,3 +387,7 @@ A3: announce availability, remove empty quantity group, offer truthful next-step
 
 ### 29 November — owner compact inventory
 B3: native collapsed product edit disclosure with draft rate/stock summary, direct listing toggle, keyboard support and unchanged audited save; test-first 59eb215. Exact-head verification and rendering pending.
+
+
+### 29 November — mobile release recovery and standalone Rules coverage
+D12: PR #22 test-first 432fc63; corrected route CSS detector with positive control, secondary asset priority, responsive meal imagery and conservative removal of superseded CSS at 8ae65ec. Actual LCP baseline 2027.22 ms (FAIL 1800); no measured improvement claimed. Standalone Rules emulator now runs every PR, manual dispatch permitted, same read-only loopback and negative control. Exact-head results, actual screenshots and manual contrast remain open. See HANDOFF.md. No production or business-data changes.

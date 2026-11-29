@@ -1,9 +1,7 @@
 name: Firestore emulator verification
 on:
   pull_request:
-    paths:
-      - 'firebase/**'
-      - '.github/workflows/firestore-emulator.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
