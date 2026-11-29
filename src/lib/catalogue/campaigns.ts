@@ -22,11 +22,15 @@ function special(value: unknown, known: ReadonlySet<string>): Special {
   const own = Reflect.ownKeys(raw);
   if (own.length !== KEYS.length || !KEYS.every(key => Object.hasOwn(raw, key))) return fail('fields');
   const { productId, enabled } = raw;
-  const headline = typeof raw.headline === 'string' ? raw.headline.trim() : fail('headline');
+  const original = typeof raw.headline === 'string' ? raw.headline : fail('headline');
+  // Check the raw boundary before normalization: trimming must not conceal
+  // forbidden controls or allow an overlong stored value to pass validation.
+  if (original.length > MAX_HEADLINE) return fail('headline length');
+  if (/[%₹\u0000-\u001f\u007f]/.test(original)) return fail('headline text');
+  const headline = original.trim();
   if (typeof productId !== 'string' || !known.has(productId)) return fail('product');
   if (typeof enabled !== 'boolean') return fail('enabled');
-  if (!headline || headline.length > MAX_HEADLINE) return fail('headline length');
-  if (/[%₹\u0000-\u001f\u007f]/.test(headline)) return fail('headline text');
+  if (!headline) return fail('headline length');
   return { productId, headline, enabled };
 }
 export function normalizeSpecials(value: unknown, products: readonly Pick<Product, 'id'>[]): Special[] {

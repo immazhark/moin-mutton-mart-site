@@ -119,8 +119,13 @@ export function decodePublicCampaigns(value:unknown,projectId:string,products:re
     if(key==='specials'){
       const [kind,data]=wire(field);
       if(kind!=='arrayValue')return fail();
-      const values=record(data).values;
-      if(values===undefined)return [key,[]];
+      const envelope=record(data);
+      const keys=Object.keys(envelope);
+      // Firestore encodes an empty array as {} or {values:[]}; no other
+      // envelope fields or non-array values are part of the wire contract.
+      if(keys.length===0)return [key,[]];
+      if(keys.length!==1||!Object.hasOwn(envelope,'values'))return fail();
+      const values=envelope.values;
       if(!Array.isArray(values)||values.length>3)return fail();
       return [key,values.map(item=>Object.fromEntries(Object.entries(map(item)).map(([k,v])=>[k,scalar(v)])))];
     }
