@@ -50,3 +50,18 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   await expect(meal).toHaveAttribute('srcset',/\b240w\b/);
   await expect(meal).toHaveAttribute('sizes',/px/);
 });
+
+// HTTP delivery should discover the same approved hero as the HTML, not fetch it twice.
+test('root response preloads the approved hero without duplicate image requests',async({page,request})=>{
+  await page.setViewportSize({width:390,height:844});
+  const imagePath='/art/approved-hero.webp';
+  const requests:string[]=[];
+  page.on('request',req=>{if(new URL(req.url()).pathname===imagePath)requests.push(req.url());});
+  const response=await page.goto('/');
+  expect(response?.headers()['link']).toContain('<'+imagePath+'>; rel=preload; as=image');
+  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href',imagePath);
+  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(1);
+  for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
+});

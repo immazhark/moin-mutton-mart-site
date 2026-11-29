@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 
-for(const width of [360,390,768,1280,1920]){
+for(const width of [360,390,768,1280,1920,3840]){
   test('visual commerce counter at '+width+'px',async({page})=>{
-    await page.setViewportSize({width,height:844});
+    await page.setViewportSize({width,height:width===3840?2160:844});
     await page.goto('/');
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
     await expect(page.locator('.product-card')).toHaveCount(13);
