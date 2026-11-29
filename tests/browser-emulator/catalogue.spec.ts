@@ -9,11 +9,11 @@ import type {Availability} from '../../src/lib/catalogue/contract';
 if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8088')throw Error('Refusing non-local Firestore');
 let env:RulesTestEnvironment;
 const stamp=new Timestamp(1,0);
-async function seed(revision:number,rate:number,availability:Availability='available'){
+async function seed(revision:number,rate:number,availability:Availability='available',stockQuantity:number|null=null){
   await env.withSecurityRulesDisabled(async context=>{
     await setDoc(doc(context.firestore(),'public','catalogue'),{
       schemaVersion:1,revision,operationId:'qa-'+revision,updatedAt:stamp,acceptingRequests:true,showPrices:true,
-      offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.id==='mutton-bone'?rate:100000,priceVisibility:'inherit',availability:p.id==='mutton-bone'?availability:'available',stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
+      offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.id==='mutton-bone'?rate:100000,priceVisibility:'inherit',availability:p.id==='mutton-bone'?availability:'available',stockQuantity:p.id==='mutton-bone'?stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
     });
   });
 }
@@ -122,4 +122,46 @@ test('configured cold customer stays under the hard static payload budget',async
   await expect(page.getByText('Current rates and stock · subject to confirmation')).toBeVisible({timeout:15000});
   await page.waitForLoadState('networkidle');
   await measureCounter(page);
+});
+
+
+test('live stock shrink preserves valid detail focus and safely handles sold-out cuts',async({page})=>{
+  const external:string[]=[];
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.hostname==='127.0.0.1'&&['4322','8088'].includes(url.port))return route.continue();
+    external.push(url.origin);return route.abort();
+  });
+  await seed(1,100000,'available',2000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.getByText('Current rates and stock · subject to confirmation')).toBeVisible({timeout:15000});
+  const trigger=page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true});
+  await trigger.click();
+  const detail=page.getByRole('dialog',{name:'Mutton with bone'});
+  const quantity=detail.getByRole('button',{name:'2 kg',exact:true});
+  await quantity.click();
+  await expect(quantity).toBeFocused();
+  const refresh=()=>page.evaluate(()=>{
+    const previousNow=Date.now.bind(Date);
+    Date.now=()=>previousNow()+61000;
+    window.dispatchEvent(new Event('online'));
+  });
+  await seed(2,100000,'available',1000);
+  await refresh();
+  await expect(quantity).toHaveCount(0);
+  const valid=detail.getByRole('button',{name:'1 kg',exact:true});
+  await expect(valid).toBeFocused();
+  await expect(valid).toHaveAttribute('aria-pressed','true');
+  await expect(detail.getByRole('button',{name:'Add 1 kg to basket'})).toBeEnabled();
+  await seed(3,100000,'sold_out',0);
+  await refresh();
+  await expect(detail.getByRole('button',{name:'No quantity available'})).toBeDisabled();
+  await expect(detail.getByRole('button',{name:'Close cut details'})).toBeFocused();
+  await expect(detail.getByText('Sold out',{exact:true})).toBeVisible();
+  console.log('DETAIL_SOLD_OUT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.keyboard.press('Escape');
+  await expect(detail).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  expect(external).toEqual([]);
 });
