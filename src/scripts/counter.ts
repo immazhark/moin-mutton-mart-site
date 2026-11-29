@@ -3,7 +3,7 @@ import {createCounterMotion} from './counter-motion';
 import {CatalogueSession,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
 import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
 import {loadPublicCatalogue,loadPublicCampaigns} from '../lib/catalogue/public-read';
-import {eligibleSpecials,type Special} from '../lib/catalogue/campaigns';
+import {eligibleSpecials,CampaignSession} from '../lib/catalogue/campaigns';
 import {CopySession} from '../lib/order/copy-session';
 import {formatQuantity,formatRequest,buildWhatsAppUrl,linkFits,MAX_LINE_NOTE,MAX_ORDER_NOTE,type Product,type Selection,type Fulfilment} from '../lib/order/order';
 import {decodeDraft,encodeDraft,RETENTION_MS,STORAGE_KEY} from '../lib/order/storage';
@@ -285,11 +285,12 @@ export function mountCounter(root:HTMLElement){
     renderCopy();
   }
   const specialsBox=role(root,'specials'),specialsList=role(root,'specials-list');
-  let specials:Special[]=[],specialsKey='';
+  const campaignSession=new CampaignSession(()=>loadPublicCampaigns(products));
+  let specialsKey='';
   /** Owner specials follow the live catalogue's minimum-request eligibility. */
   function renderSpecials(){
     const catalogue=current();
-    const shown=eligibleSpecials(specials,catalogue,products);
+    const shown=eligibleSpecials(campaignSession.current(),catalogue,products);
     const key=shown.map(s=>s.productId+'\n'+s.headline).join('\n\n');
     if(key===specialsKey)return;
     specialsKey=key;
@@ -301,7 +302,10 @@ export function mountCounter(root:HTMLElement){
     }));
     show(specialsBox,shown.length>0);
   }
-  void loadPublicCampaigns(products).then(result=>{specials=result.specials;renderSpecials();},()=>{});
+  function refreshCampaigns(){
+    if(!campaignSession.needsRefresh())return;
+    const pending=campaignSession.refresh();renderSpecials();void pending.then(renderSpecials);
+  }
   function render(){renderCards();renderLines();renderAction();renderSpecials();}
   function forgetOrderDetails(){orderNote.value='';fulfilment='discuss';otherOpen.clear();}
   function clearBasketFromStorage(){
@@ -420,10 +424,12 @@ export function mountCounter(root:HTMLElement){
     if(document.visibilityState!=='visible')return;
     if(startedAt&&(Date.now()<startedAt||Date.now()-startedAt>RETENTION_MS)){clearBasketFromStorage();try{localStorage.removeItem(STORAGE_KEY);}catch{/* Storage disabled. */}}
     if(session.needsRefresh())void session.refresh();
+    refreshCampaigns();
   });
   session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();render();});
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
-  filter();render();syncHistory();void session.refresh();
+  filter();render();syncHistory();void session.refresh();refreshCampaigns();
+  window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});}
 }
