@@ -65,14 +65,20 @@ test('structural CSP blocks base injection and object embedding without breaking
 
 test('storefront blocks injected event handlers and foreign scripts while keeping native ordering usable',async({page})=>{
   let foreignRequests=0;
-  await page.route('https://example.invalid/**',route=>{foreignRequests++;return route.abort();});
+  // A local synthetic success response exposes a CSP bypass rather than
+  // making a network failure look like successful policy enforcement.
+  await page.route('https://example.invalid/**',route=>{
+    foreignRequests++;
+    return route.fulfill({status:200,contentType:'application/javascript',body:"document.documentElement.dataset.qaForeignRan='yes'"});
+  });
   await page.goto('/');
   await page.evaluate(()=>{
     document.addEventListener('securitypolicyviolation',event=>{
       if(event.disposition!=='enforce')return;
       if(event.effectiveDirective==='script-src-attr')document.documentElement.dataset.qaHandlerBlocked='yes';
-      if(event.effectiveDirective==='script-src-elem'&&event.blockedURI.startsWith('https://example.invalid'))document.documentElement.dataset.qaForeignBlocked='yes';
+      if(event.effectiveDirective.startsWith('script-src')&&event.blockedURI.startsWith('https://example.invalid'))document.documentElement.dataset.qaForeignBlocked='yes';
       if(event.effectiveDirective==='form-action')document.documentElement.dataset.qaFormBlocked='yes';
+      console.log('QA_CSP_ENFORCED',event.effectiveDirective,event.blockedURI);
     },true);
     const button=document.createElement('button');
     button.id='qa-handler-probe';button.textContent='Security probe';
@@ -84,14 +90,25 @@ test('storefront blocks injected event handlers and foreign scripts while keepin
   await expect(page.locator('html')).not.toHaveAttribute('data-qa-handler-ran','yes');
   await page.evaluate(()=>{
     document.getElementById('qa-handler-probe')?.remove();
-    const script=document.createElement('script');script.id='qa-script-probe';script.src='https://example.invalid/probe.js';document.head.append(script);
+    const script=document.createElement('script');
+    script.id='qa-script-probe';script.src='https://example.invalid/probe.js';
+    script.addEventListener('error',()=>{document.documentElement.dataset.qaScriptError='yes';},{once:true});
+    document.head.append(script);
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-qa-script-error','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-foreign-blocked','yes');
+  await expect(page.locator('html')).not.toHaveAttribute('data-qa-foreign-ran','yes');
+  expect(foreignRequests).toBe(0);
+  // Do not initiate the form probe before the script's violation is observed:
+  // a navigation attempt can interrupt asynchronous security event delivery.
+  await page.evaluate(()=>{
+    document.getElementById('qa-script-probe')?.remove();
     const form=document.createElement('form');form.id='qa-form-probe';form.action='https://example.invalid/probe';form.method='post';
     document.body.append(form);form.submit();
   });
-  await expect(page.locator('html')).toHaveAttribute('data-qa-foreign-blocked','yes');
   await expect(page.locator('html')).toHaveAttribute('data-qa-form-blocked','yes');
   expect(foreignRequests).toBe(0);
-  await page.evaluate(()=>{document.getElementById('qa-script-probe')?.remove();document.getElementById('qa-form-probe')?.remove();});
+  await page.evaluate(()=>document.getElementById('qa-form-probe')?.remove());
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
