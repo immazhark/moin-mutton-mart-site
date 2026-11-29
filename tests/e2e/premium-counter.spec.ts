@@ -236,3 +236,25 @@ test('secondary meal artwork remains readable and bounded without competing with
   expect((await response.body()).byteLength).toBeLessThanOrEqual(23000);
   await expect(page.locator('.market-banner figcaption')).toHaveText('Cooking inspiration');
 });
+
+
+test('quantity controls retain DOM identity and keyboard focus during catalogue refresh',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
+  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  const detail=page.getByRole('dialog',{name:'Mutton with bone'});
+  const quantity=detail.getByRole('button',{name:'1 kg',exact:true});
+  await quantity.click();
+  await expect(quantity).toBeFocused();
+  await quantity.evaluate(el=>el.setAttribute('data-regression-identity','retained'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
+  await expect(quantity).toHaveAttribute('data-regression-identity','retained');
+  await expect(quantity).toBeFocused();
+  await expect(quantity).toHaveAttribute('aria-pressed','true');
+  await expect(detail.getByRole('button',{name:'Add 1 kg to basket'})).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(detail).not.toBeVisible();
+  await expect(page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true})).toBeFocused();
+});
