@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { products } from '../src/data/products';
-import { MAX_HEADLINE, MAX_SPECIALS, normalizeSpecials, parseCampaigns, sameSpecials } from '../src/lib/catalogue/campaigns';
+import { MAX_HEADLINE, MAX_SPECIALS, normalizeSpecials, parseCampaigns, sameSpecials, eligibleSpecials } from '../src/lib/catalogue/campaigns';
 
 const ok = { productId: 'mutton-bone', headline: 'Fresh mutton with bone today', enabled: true };
 const run = (value: unknown) => normalizeSpecials(value, products);
@@ -46,4 +46,20 @@ describe('campaign document parsing', () => {
     ['extra key', { ...doc, extra: 1 }],
     ['invalid special', { ...doc, specials: [{ ...ok, productId: 'nope' }] }],
   ])('rejects %s', (_name, value) => { expect(() => parseCampaigns(value, products)).toThrow(); });
+});
+
+
+describe('campaign stock eligibility', () => {
+  const product = products.find(p => p.id === ok.productId)!;
+  const catalogue = (stockQuantity: number | null, enabled = true, availability: 'available' | 'sold_out' | 'ask' = 'available', acceptingRequests = true) => ({schemaVersion: 1 as const, revision: 1, updatedAt: 0, operationId: 'fixture', acceptingRequests, showPrices: false, offers: {[product.id]: {enabled, availability, stockQuantity, pricePaise: null, priceVisibility: 'ask' as const, priceUpdatedAt: 0, availabilityUpdatedAt: 0}}});
+  it('hides zero and below-minimum stock', () => {
+    for (const stock of [0, product.step - 1]) expect(eligibleSpecials([ok], catalogue(stock), products)).toEqual([]);
+  });
+  it('allows exact minimum and unknown stock without implying confirmed availability', () => {
+    for (const stock of [product.step, null]) expect(eligibleSpecials([ok], catalogue(stock), products)).toEqual([ok]);
+  });
+  it('hides disabled, sold-out, closed and missing catalogue states', () => {
+    for (const state of [catalogue(null,false), catalogue(null,true,'sold_out'), catalogue(null,true,'available',false), null]) expect(eligibleSpecials([ok], state, products)).toEqual([]);
+    expect(eligibleSpecials([{...ok,enabled:false}], catalogue(null), products)).toEqual([]);
+  });
 });
