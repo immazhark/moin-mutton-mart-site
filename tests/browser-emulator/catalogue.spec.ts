@@ -30,9 +30,10 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.hostname==='127.0.0.1'&&url.port==='8088'){
-      publicReads++;
       expect(route.request().method()).toBe('GET');
-      expect(url.pathname).toBe('/v1/projects/demo-moin-security/databases/(default)/documents/public/catalogue');
+      const docs='/v1/projects/demo-moin-security/databases/(default)/documents/public/';
+      expect([docs+'catalogue',docs+'campaigns']).toContain(url.pathname);
+      if(url.pathname.endsWith('/catalogue'))publicReads++;
       expect(route.request().headers().authorization).toBeUndefined();
       if(offline)return route.abort();
       return route.continue();

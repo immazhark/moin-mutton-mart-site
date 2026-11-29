@@ -5,7 +5,7 @@ if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8088'||process.env.FIREBASE_
   throw Error('Refusing non-local or missing QA build');
 }
 export default defineConfig({
-  testDir:'.',testMatch:['catalogue.spec.ts','owner.spec.ts'],workers:1,timeout:45000,
+  testDir:'.',testMatch:['catalogue.spec.ts','campaigns.spec.ts','owner.spec.ts'],workers:1,timeout:45000,
   use:{baseURL:'http://127.0.0.1:4322',launchOptions:{args:['--no-sandbox']}},
   webServer:{
     command:'python3 ../support/serve-preview.py 4322 "$QA_DIST"',

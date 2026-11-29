@@ -696,3 +696,11 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .fulfil-text{display:grid;min-width:0}.fulfil-text strong{font-size:1rem}.fulfil-text small{font-size:.78rem;font-weight:500;opacity:.85;overflow-wrap:anywhere}
 .storefront .fulfil-cards button[aria-pressed=true]{background:#e6f1e6;border:2px solid #145038;color:#123d2a}
 .storefront .fulfil-cards button[aria-pressed=true] svg{color:#145038}
+
+/* Owner daily specials (plain text; never prices or discounts). */
+.today-specials{margin:10px 0 4px;padding:10px 12px;border:1px solid #d8b578;border-radius:12px;background:#fff3d8}
+.today-specials h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.05rem;color:#6b1722}
+.today-specials ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.today-specials button{display:grid;width:100%;min-height:48px;padding:8px 10px;text-align:left;border:1px solid #e1cdb0;border-radius:10px;background:#fffaf0;color:#3d2a1e}
+.today-specials button strong{font-size:.95rem}.today-specials button span{font-size:.85rem;overflow-wrap:anywhere}
+.today-specials[hidden]{display:none}

@@ -1,6 +1,7 @@
 import {parseCatalogue,type Catalogue} from './contract';
 import type {Product} from '../order/order';
 import {getPublicConfig} from './public-config';
+import {NO_CAMPAIGNS,parseCampaigns,type Campaigns} from './campaigns';
 
 const MAX_DOCUMENT_BYTES=65536;
 const TIMEOUT_MS=8000;
@@ -49,9 +50,9 @@ function map(value:unknown):Fields{
   if(Object.keys(m).length!==1||!Object.hasOwn(m,'fields'))return fail();
   return record(m.fields);
 }
-function documentName(projectId:string):string{
+function documentName(projectId:string,id:'catalogue'|'campaigns'='catalogue'):string{
   if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId))return fail();
-  return 'projects/'+projectId+'/databases/(default)/documents/public/catalogue';
+  return 'projects/'+projectId+'/databases/(default)/documents/public/'+id;
 }
 /** The wire decoder must agree with the authenticated SDK's normalized contract.
  * It accepts no arbitrary field types, paths, maps, or future offer timestamps. */
@@ -73,15 +74,17 @@ export function decodePublicDocument(value:unknown,projectId:string,products:rea
   return parseCatalogue(normalized,products);
 }
 /** One anonymous fixed-document GET. No SDK, token, list, polling or persistent cache.
- * A Firebase web API key is a public project identifier, not authorization. */
-export async function readPublicDocument(projectId:string,apiKey:string,products:readonly Product[],request:typeof fetch=fetch):Promise<Catalogue>{
+ * A Firebase web API key is a public project identifier, not authorization.
+ * Returns null only for a 404 when the document is allowed to be absent. */
+async function getPublicJson(projectId:string,apiKey:string,id:'catalogue'|'campaigns',request:typeof fetch,allowMissing:boolean):Promise<unknown|null>{
   if(!apiKey||!/^[^\s]+$/.test(apiKey))return fail();
-  const url=new URL('https://firestore.googleapis.com/v1/'+documentName(projectId));
+  const url=new URL('https://firestore.googleapis.com/v1/'+documentName(projectId,id));
   url.searchParams.set('key',apiKey);
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),TIMEOUT_MS);
   try{
     const response=await request(url,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(allowMissing&&response.status===404)return null;
     if(!response.ok||response.redirected)throw Error('Fresh catalogue unavailable');
     const declared=response.headers.get('content-length');
     if(declared!==null&&Number(declared)>MAX_DOCUMENT_BYTES)return fail();
@@ -100,11 +103,44 @@ export async function readPublicDocument(projectId:string,apiKey:string,products
       }
       body+=decoder.decode();
     }finally{reader.releaseLock();}
-    return decodePublicDocument(JSON.parse(body),projectId,products);
+    return JSON.parse(body);
   }finally{clearTimeout(timeout);}
+}
+export async function readPublicDocument(projectId:string,apiKey:string,products:readonly Product[],request:typeof fetch=fetch):Promise<Catalogue>{
+  return decodePublicDocument(await getPublicJson(projectId,apiKey,'catalogue',request,false),projectId,products);
+}
+/** Owner daily specials. A missing document simply means no campaigns. */
+export function decodePublicCampaigns(value:unknown,projectId:string,products:readonly Product[]):Campaigns{
+  const doc=record(value);
+  if(doc.name!==documentName(projectId,'campaigns'))return fail();
+  const fields=record(doc.fields);
+  const normalized=Object.fromEntries(Object.entries(fields).map(([key,field])=>{
+    if(key==='updatedAt'){stamp(field);return [key,undefined];}
+    if(key==='specials'){
+      const [kind,data]=wire(field);
+      if(kind!=='arrayValue')return fail();
+      const values=record(data).values;
+      if(values===undefined)return [key,[]];
+      if(!Array.isArray(values)||values.length>3)return fail();
+      return [key,values.map(item=>Object.fromEntries(Object.entries(map(item)).map(([k,v])=>[k,scalar(v)])))];
+    }
+    return [key,scalar(field)];
+  }));
+  if(!Object.hasOwn(fields,'updatedAt'))return fail();
+  delete normalized.updatedAt;
+  return parseCampaigns(normalized,products);
+}
+export async function readPublicCampaigns(projectId:string,apiKey:string,products:readonly Product[],request:typeof fetch=fetch):Promise<Campaigns>{
+  const json=await getPublicJson(projectId,apiKey,'campaigns',request,true);
+  return json===null?NO_CAMPAIGNS:decodePublicCampaigns(json,projectId,products);
 }
 export function loadPublicCatalogue(products:readonly Product[]):Promise<Catalogue>{
   const config=getPublicConfig();
   if(!config)return Promise.reject(Error('Live catalogue is not configured'));
   return readPublicDocument(config.projectId,config.apiKey,products);
+}
+export function loadPublicCampaigns(products:readonly Product[]):Promise<Campaigns>{
+  const config=getPublicConfig();
+  if(!config)return Promise.reject(Error('Live catalogue is not configured'));
+  return readPublicCampaigns(config.projectId,config.apiKey,products);
 }
