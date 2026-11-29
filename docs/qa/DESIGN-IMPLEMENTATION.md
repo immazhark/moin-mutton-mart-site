@@ -383,3 +383,7 @@ Verification integrity: remove base-branch restrictions from five read-only pull
 
 ### 29 November — unavailable detail state
 A3: announce availability, remove empty quantity group, offer truthful next-step guidance and restore available options after refresh without stealing focus. Test-first 5f19bef; prior exact-head CI passed except mobile LCP. New exact-head evidence pending.
+
+
+### 29 November — owner compact inventory
+B3: native collapsed product edit disclosure with draft rate/stock summary, direct listing toggle, keyboard support and unchanged audited save; test-first 59eb215. Exact-head verification and rendering pending.

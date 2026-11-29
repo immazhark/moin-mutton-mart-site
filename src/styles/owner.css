@@ -115,3 +115,20 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 .owner-cut-legend span{min-width:0;overflow-wrap:anywhere}
 .owner-cut-mark{display:block;width:40px;height:30px;flex:0 0 40px;padding:2px;border:1px solid #c8ac85;border-radius:6px;background:#f4e6cb;color:#6b1722}
 @media(forced-colors:active){.owner-cut-mark{color:CanvasText;border-color:CanvasText;background:Canvas}}
+
+/* Compact daily inventory: native disclosure, visible draft values and quick listing switch. */
+.owner-product .owner-edit{margin-top:6px;padding-top:6px}
+.owner-product .owner-edit>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;min-height:52px;list-style:none;color:#3d3028}
+.owner-product .owner-edit>summary::-webkit-details-marker{display:none}
+.owner-edit-values{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:4px 12px}
+.owner-edit-values>span{min-width:0;display:grid;gap:2px}
+.owner-edit-values small{font-weight:500;color:var(--muted);font-size:.75rem}
+.owner-edit-values strong{font-size:.875rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.owner-edit-action{display:flex;align-items:center;gap:4px;color:#145038;font-size:.875rem;font-weight:750;flex:none}
+.owner-edit-close{display:none}
+.owner-edit[open]>summary .owner-edit-open{display:none}
+.owner-edit[open]>summary .owner-edit-close{display:inline}
+.owner-edit[open]>summary .owner-edit-action svg{transform:rotate(180deg)}
+.owner-edit[open]>summary{border-bottom:1px solid var(--line)}
+.owner-product .owner-edit>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(forced-colors:active){.owner-edit-action{color:ButtonText}.owner-edit[open]>summary{border-color:CanvasText}}

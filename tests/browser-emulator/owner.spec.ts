@@ -159,6 +159,8 @@ test('owner membership gates editing, session is separate from public, audited s
   console.log('CAMPAIGN_FIELD_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
   await page.getByRole('button',{name:'Inventory',exact:true}).click();
   await expect(muttonEdit).toContainText('₹1200.00');
+  await expect(rate).toBeHidden();
+  await muttonEdit.click();
   await expect(rate).toHaveValue('1200.00');
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();
   console.log('OWNER_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));

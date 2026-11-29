@@ -21,3 +21,6 @@ A3 interaction follow-up: quantity-control DOM identity and focus during live re
 
 
 A3: focus reconciliation verified at 9a43b3c; sold-out screenshot reviewed. Follow-up hides empty quantity group, announces availability and supports restock recovery. Exact-head verification pending.
+
+
+B3: prior owner illustration and row rendering verified at 7d894bb; compact tap-to-edit draft rows implemented on isolated follow-up. Actual new screenshot, configured browser acceptance and genuine photos pending.
