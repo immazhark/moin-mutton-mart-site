@@ -10,8 +10,8 @@ Status as of 29 Nov 2026 on `feat/design-fidelity-reconcile`. Evidence = rendere
 | A4 | Cart | Improved | Compact lines (thumb, name, stepper in one row, ~145px vs ~220px), full-width WhatsApp action. Remaining: fulfilment cards, collapsed prep field. No fabricated fee/total. |
 | B1 | Review order | Partial | As A4. |
 | B2 | Order confirmed | Partial | Truthful post-handoff notice ("only sent when you press send; shop has not confirmed") with e2e; edits clear it. Remaining: dedicated confirmation visual (no tracking steps, no confirmed-order claim). |
-| B3 | Owner inventory | Partial | Console exists behind Firebase; live-catalogue/editor work is on `backup/premium-counter-local-f7bf934`, not yet ported. No fabricated sales tiles. |
+| B3 | Owner inventory | Improved | Owner rows show a text state pill (Listed / Not listed / Sold out) with tinted cards; side-stripe borders removed (full borders + tints on status banners). Remaining: thumbnails, tap-to-edit row layout, campaign tab. No fabricated sales tiles. Needs emulator CI confirmation. |
 | B4 | Campaigns | Not started | Needs schema + rules + tests in emulator. |
 
 Blockers: genuine product photography; real rate bases; stakeholder acceptance.
-Port pending: 9 commits on origin/backup/premium-counter-local-f7bf934 (15 merge conflicts; re-implement in Astro shell).
+Decision (29 Nov): the 9 local commits on origin/backup/premium-counter-local-f7bf934 are NOT ported. The visual branch already has its own audited live read, freshness, owner console, publication lock, rules and emulator tests; the backup is a competing duplicate (15 conflicts). Backup retained for reference only (seed script, hours helper).
