@@ -41,6 +41,17 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(html).toHaveAttribute('data-qa-public-user','absent');
   const rate=page.getByRole('textbox',{name:'Mutton with bone rate in rupees'});
   await expect(rate).toBeEnabled();
+  for(const width of [320,390,768]){
+    await page.setViewportSize({width,height:844});
+    const item=page.getByRole('group',{name:'Mutton with bone',exact:true});
+    await expect(item).toBeVisible();
+    await expect(item.locator('legend svg')).toHaveAttribute('aria-hidden','true');
+    await expect(item.locator('legend svg path')).not.toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await rate.scrollIntoViewIfNeeded();
+  console.log('OWNER_CUT_MARK_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:70})).toString('base64'));
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(rate).not.toBeVisible();
   await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeVisible();
