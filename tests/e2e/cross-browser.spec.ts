@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {consolidatedCssValues} from '../support/consolidated-css-values';
 
 test('mobile customer native review, keyboard focus, fresh unpriced handoff and saved draft',async({page})=>{
   const errors:string[]=[];
@@ -54,4 +55,10 @@ test('native contact and true 404 work with scripts disabled',async({browser})=>
     await page.getByRole('link',{name:'Back to the counter',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
   }finally{await context.close();}
+});
+
+
+test('retained stylesheet declarations are supported by the browser',async({page})=>{
+  const unsupported=await page.evaluate(values=>values.filter(([property,value])=>!CSS.supports(property,value)),consolidatedCssValues.map(([p,v])=>[p,v]));
+  expect(unsupported).toEqual([]);
 });

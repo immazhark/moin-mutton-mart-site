@@ -15,6 +15,7 @@ export async function measureCounter(page:Page){
   const gz=(v:Buffer|string)=>gzipSync(v,{level:9}).byteLength;
   let js=resources.inlineJS.reduce((sum,x)=>sum+gz(x),0);
   let css=resources.inlineCSS.reduce((sum,x)=>sum+gz(x),0);
+  let rawCssBytes=resources.inlineCSS.reduce((sum,x)=>sum+Buffer.byteLength(x),0);
   const inlineCssBytes=resources.inlineCSS.reduce((sum,x)=>sum+Buffer.byteLength(x),0);
   const html=await page.request.get(page.url());
   const htmlBody=await html.body();
@@ -36,12 +37,12 @@ export async function measureCounter(page:Page){
       js+=compressed;
       expect(body.toString()).not.toMatch(/@firebase\/firestore|WebChannelConnection|FirestoreClient|firebase\/auth/);
     }
-    if(extension==='css')css+=compressed;
+    if(extension==='css'){css+=compressed;rawCssBytes+=body.byteLength;}
     if(name===resources.logo)logoBytes=body.byteLength;
     if(name===resources.hero)heroBytes=body.byteLength;
     assets.push({file:url.pathname,bytes:body.byteLength,gzip:compressed});
   }
-  const result={htmlBytes,jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
+  const result={htmlBytes,rawCssBytes,jsGzipBytes:js,cssGzipBytes:css,inlineCssBytes,firstViewStaticEstimateBytes:firstView,logoBytes,heroBytes,assets};
   console.log('COUNTER_PAYLOAD '+JSON.stringify(result));
   // Raw initial HTML size guard for the repeated-icon optimization.
   expect(htmlBytes).toBeLessThanOrEqual(64000);
@@ -51,6 +52,8 @@ export async function measureCounter(page:Page){
   expect(logoBytes).toBeLessThanOrEqual(90000);
   expect(inlineCssBytes).toBeLessThanOrEqual(14000);
   expect(css).toBeLessThanOrEqual(60000);
+  // Baseline emitted 58,049 raw CSS bytes before conservative cascade consolidation.
+  expect(rawCssBytes).toBeLessThanOrEqual(55000);
   expect(firstView).toBeLessThanOrEqual(500000);
   expect(js).toBeLessThanOrEqual(60000);
   return result;
