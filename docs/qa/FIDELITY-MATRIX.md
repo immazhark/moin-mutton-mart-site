@@ -7,7 +7,7 @@ Status as of 29 Nov 2026 on `feat/design-fidelity-reconcile`. Evidence = rendere
 | A1 | Home | Partial | Hero is split copy/photo, not full-bleed cinematic; no "Featured Cuts" block; low-res hero crop (105x144 source); header lacks menu/bell/basket icons. Rows compacted (~89px). |
 | A2 | Category/Listing | Partial | No per-department banner screen, no filter chips (Cut/Weight/Prep) — only supported by real catalogue data; 10 of 13 rows use line illustrations, not photos. |
 | A3 | Product detail | Improved | Weight/quantity pills (1-4 steps, limit-aware, keyboard-safe) + e2e. Remaining: hero image is a low-res crop, no carousel, no preparation chips (needs owner-approved cut names). |
-| A4 | Cart | Partial | Receipt-style sheet; no thumbnails parity check, no fulfilment cards. No fabricated delivery fee/total. |
+| A4 | Cart | Improved | Compact lines (thumb, name, stepper in one row, ~145px vs ~220px), full-width WhatsApp action. Remaining: fulfilment cards, collapsed prep field. No fabricated fee/total. |
 | B1 | Review order | Partial | As A4. |
 | B2 | Order confirmed | Not started | Truthful wording only ("Your request is ready"), no tracking steps. |
 | B3 | Owner inventory | Partial | Console exists behind Firebase; live-catalogue/editor work is on `backup/premium-counter-local-f7bf934`, not yet ported. No fabricated sales tiles. |
