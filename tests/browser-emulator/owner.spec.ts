@@ -40,7 +40,20 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(html).toHaveAttribute('data-qa-owner-user',uid!);
   await expect(html).toHaveAttribute('data-qa-public-user','absent');
   const rate=page.getByRole('textbox',{name:'Mutton with bone rate in rupees'});
+  const mutton=page.getByRole('group',{name:'Mutton with bone',exact:true});
+  const muttonEdit=mutton.locator('details.owner-edit > summary');
+  await expect(muttonEdit).toBeVisible();
+  await expect(rate).toBeHidden();
+  await expect(muttonEdit).toContainText('₹1000.00');
+  await expect(muttonEdit).toContainText('Stock unknown');
+  await mutton.scrollIntoViewIfNeeded();
+  const compactHeight=(await mutton.boundingBox())!.height;
+  console.log('OWNER_COMPACT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await muttonEdit.focus();
+  await page.keyboard.press('Enter');
+  await expect(rate).toBeVisible();
   await expect(rate).toBeEnabled();
+  expect((await mutton.boundingBox())!.height).toBeGreaterThan(compactHeight+100);
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     const item=page.getByRole('group',{name:'Mutton with bone',exact:true});
@@ -54,9 +67,17 @@ test('owner membership gates editing, session is separate from public, audited s
   console.log('OWNER_CUT_MARK_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:70})).toString('base64'));
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(rate).not.toBeVisible();
+  const chicken=page.getByRole('group',{name:'Desi chicken',exact:true});
+  await expect(chicken).toBeVisible();
+  await chicken.locator('details.owner-edit > summary').click();
   await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeVisible();
   await page.getByRole('button',{name:'All',exact:true}).click();
   await rate.fill('1200');
+  await muttonEdit.click();
+  await expect(rate).toBeHidden();
+  await expect(muttonEdit).toContainText('₹1200');
+  await muttonEdit.click();
+  await expect(rate).toHaveValue('1200');
   await page.getByRole('checkbox',{name:'Changed only'}).check();
   await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).not.toBeVisible();
   await expect(rate).toBeVisible();
@@ -69,6 +90,9 @@ test('owner membership gates editing, session is separate from public, audited s
   expect(recorded?.intent?.operationId).toBeTruthy();
   await page.reload();
   await expect(page.getByRole('button',{name:'Verify / retry'})).toBeVisible({timeout:15000});
+  await expect(muttonEdit).toContainText('₹1200.00');
+  await muttonEdit.click();
+  await expect(rate).toBeVisible();
   await expect(rate).toHaveValue('1200.00');
   await expect(rate).toBeDisabled();
   await page.getByRole('button',{name:'Verify / retry'}).click();
@@ -134,6 +158,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.getByRole('textbox',{name:'Special 1 headline'}).focus();
   console.log('CAMPAIGN_FIELD_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
   await page.getByRole('button',{name:'Inventory',exact:true}).click();
+  await expect(muttonEdit).toContainText('₹1200.00');
   await expect(rate).toHaveValue('1200.00');
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();
   console.log('OWNER_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
