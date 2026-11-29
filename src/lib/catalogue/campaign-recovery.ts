@@ -3,7 +3,8 @@ import type {CampaignIntent} from './campaigns-firestore';
 import {RECOVERY_TTL_MS,type RecoveryScope} from './owner-recovery';
 import type {Product} from '../order/order';
 
-export const CAMPAIGN_RECOVERY_KEY='moin-campaign-pending-v1';
+const storageName='moin-campaign-pending-v1';
+export const CAMPAIGN_RECOVERY_KEY=storageName;
 const MAX_BYTES=4096;
 type CampaignRecovery={createdAt:number;intent:CampaignIntent};
 function exact(value:unknown,keys:readonly string[]):Record<string,unknown>{

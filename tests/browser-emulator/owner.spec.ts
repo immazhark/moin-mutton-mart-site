@@ -92,6 +92,11 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(page.getByRole('button',{name:'Verify campaign save'})).toBeVisible({timeout:15000});
   await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toHaveValue('Counter selection');
   await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toBeDisabled();
+  await page.evaluate(()=>{sessionStorage.setItem('qa-campaign-access-fail','1');window.dispatchEvent(new Event('focus'));});
+  await expect(page.getByRole('button',{name:'Retry access check'})).toBeVisible({timeout:15000});
+  await expect(page.getByRole('button',{name:'Verify campaign save'})).toBeDisabled();
+  await page.getByRole('button',{name:'Retry access check'}).click();
+  await expect(page.getByRole('button',{name:'Verify campaign save'})).toBeEnabled({timeout:15000});
   await page.getByRole('button',{name:'Verify campaign save'}).click();
   await expect(page.getByText('Campaign saved. Revision 1.')).toBeVisible({timeout:15000});
   await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-campaign-pending-v1'))).toBeNull();
@@ -107,6 +112,16 @@ test('owner membership gates editing, session is separate from public, audited s
   });
   await page.getByRole('heading',{name:'Daily specials'}).scrollIntoViewIfNeeded();
   console.log('CAMPAIGN_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  for(const width of [320,390,768]){
+    await page.setViewportSize({width,height:844});
+    const headline=page.getByRole('textbox',{name:'Special 1 headline'});
+    await headline.focus();
+    await expect.poll(()=>headline.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('textbox',{name:'Special 1 headline'}).focus();
+  console.log('CAMPAIGN_FIELD_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
   await page.getByRole('button',{name:'Inventory',exact:true}).click();
   await expect(rate).toHaveValue('1200.00');
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();

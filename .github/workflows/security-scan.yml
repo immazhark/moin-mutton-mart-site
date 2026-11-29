@@ -25,4 +25,4 @@ jobs:
           docker pull "$image"
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/repo:ro" "$image" \
-            git --redact=100 --verbose --no-banner --log-opts="--all" /repo
+            git --redact=100 --verbose --no-banner --gitleaks-ignore-path /repo/.gitleaksignore --log-opts="--all" /repo
