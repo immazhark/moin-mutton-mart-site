@@ -179,7 +179,7 @@ test('cut detail: direct quantity pills add the chosen amount, keep focus and re
   await expect(page.getByRole('dialog',{name:'Your request'}).getByText('1.5 kg',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Close',exact:true}).click();
   // Head has a maximum of 5 pieces: only four options fit at first, and none once the cap is reached.
-  await page.getByRole('button',{name:'View Head',exact:true}).click();
+  await page.getByRole('button',{name:'View Head — Cut illustration',exact:true}).click();
   const head=page.getByRole('dialog',{name:'Head'});
   await expect(head.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveCount(4);
 });
