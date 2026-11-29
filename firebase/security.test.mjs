@@ -200,3 +200,87 @@ test('an existing operation ID cannot be reused with a newer revision', async ()
   const after = (await assertSucceeds(getDoc(catalogue(db)))).data();
   assert.equal(after.revision, 2);
 });
+
+// ---- Campaigns: owner-controlled daily specials (no prices, percentages or discounts) ----
+const campaigns = db => doc(db, 'public', 'campaigns');
+const campaignAudit = (db, id) => doc(db, 'campaignAudit', id);
+const special = (over = {}) => ({ productId: 'mutton-bone', headline: 'Fresh mutton with bone today', enabled: true, ...over });
+const campaignDoc = (over = {}) => ({
+  schemaVersion: 1, revision: 1, updatedAt: serverTimestamp(), operationId: 'camp-1', specials: [special()], ...over,
+});
+const campaignRecord = (value, previousRevision = 0, actorUid = 'owner') => ({
+  actorUid, createdAt: serverTimestamp(), previousRevision, snapshot: value,
+});
+function publishCampaigns(db, value = campaignDoc(), record = campaignRecord(value, value.revision - 1)) {
+  const batch = writeBatch(db);
+  batch.set(campaigns(db), value);
+  batch.set(campaignAudit(db, value.operationId), record);
+  return batch.commit();
+}
+async function seedCampaigns() {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(campaigns(context.firestore()), { schemaVersion: 1, revision: 1, updatedAt: oldTime, operationId: 'seed', specials: [] });
+  });
+}
+
+test('campaigns: public may read, only an active admin may create or update with a matching audit', async () => {
+  await assertSucceeds(getDoc(campaigns(anonymous())));
+  await assertFails(publishCampaigns(anonymous()));
+  await assertFails(publishCampaigns(env.authenticatedContext('revoked').firestore()));
+  await assertSucceeds(publishCampaigns(owner()));
+  const stored = (await assertSucceeds(getDoc(campaigns(anonymous())))).data();
+  assert.equal(stored.revision, 1);
+  assert.equal(stored.specials[0].productId, 'mutton-bone');
+});
+
+test('campaigns: audit is mandatory, exact and private; document cannot be written alone or deleted', async () => {
+  const db = owner();
+  await assertFails(setDoc(campaigns(db), campaignDoc()));
+  const value = campaignDoc();
+  await assertFails(publishCampaigns(db, value, campaignRecord(value, 0, 'someone-else')));
+  await assertFails(publishCampaigns(db, value, campaignRecord(value, 5)));
+  await assertFails(publishCampaigns(db, value, campaignRecord({ ...value, specials: [] }, 0)));
+  await assertSucceeds(publishCampaigns(db, value));
+  await assertFails(getDoc(campaignAudit(anonymous(), 'camp-1')));
+  await assertSucceeds(getDoc(campaignAudit(db, 'camp-1')));
+  await assertFails(deleteDoc(campaigns(db)));
+  await assertFails(setDoc(campaignAudit(db, 'camp-1'), campaignRecord(value, 0)));
+});
+
+test('campaigns: revision advances by exactly one, stale or reused operations are denied', async () => {
+  const db = owner();
+  await seedCampaigns();
+  await assertFails(publishCampaigns(db, campaignDoc({ revision: 3, operationId: 'skip' })));
+  await assertFails(publishCampaigns(db, campaignDoc({ revision: 1, operationId: 'stale' })));
+  await assertFails(publishCampaigns(db, campaignDoc({ revision: 2, operationId: 'seed' })));
+  await assertSucceeds(publishCampaigns(db, campaignDoc({ revision: 2, operationId: 'ok-2' })));
+});
+
+test('campaigns: exact schema, known products, at most three specials, bounded plain headlines', async () => {
+  const db = owner();
+  const bad = [
+    campaignDoc({ extra: true }),
+    campaignDoc({ schemaVersion: 2 }),
+    campaignDoc({ specials: [special({ productId: 'unknown' })] }),
+    campaignDoc({ specials: [special({ headline: '' })] }),
+    campaignDoc({ specials: [special({ headline: 'x'.repeat(61) })] }),
+    campaignDoc({ specials: [special({ enabled: 'yes' })] }),
+    campaignDoc({ specials: [{ ...special(), discountPercent: 10 }] }),
+    campaignDoc({ specials: [special(), special({ productId: 'boneless' }), special({ productId: 'leg' }), special({ productId: 'liver' })] }),
+    campaignDoc({ operationId: 'has space' }),
+  ];
+  for (const [i, value] of bad.entries()) {
+    value.operationId = value.operationId === 'has space' ? 'has space' : 'bad-' + i;
+    await assertFails(publishCampaigns(db, value, campaignRecord(value, 0)));
+  }
+  const three = campaignDoc({ operationId: 'three', specials: [special(), special({ productId: 'boneless' }), special({ productId: 'leg', enabled: false })] });
+  await assertSucceeds(publishCampaigns(db, three));
+});
+
+test('campaigns: unverified discounts and prices cannot be published in headlines', async () => {
+  const db = owner();
+  for (const [i, headline] of ['Flat 10% off', 'Only ₹500 today', '10 % discount'].entries()) {
+    const value = campaignDoc({ operationId: 'claim-' + i, specials: [special({ headline })] });
+    await assertFails(publishCampaigns(db, value, campaignRecord(value, 0)));
+  }
+});

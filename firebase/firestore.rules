@@ -80,6 +80,60 @@ service cloud.firestore {
         && validOffersB(next.offers, old.offers)
         && validAudit(record, next, old.revision);
     }
+    // ---- Campaigns: owner daily specials. No prices, percentages or discounts; plain bounded text. ----
+    function campaignsPath() {
+      return /databases/$(database)/documents/public/campaigns;
+    }
+    function campaignAuditPath(id) {
+      return /databases/$(database)/documents/campaignAudit/$(id);
+    }
+    function validSpecial(s) {
+      return s is map
+        && s.keys().hasOnly(['productId', 'headline', 'enabled'])
+        && s.productId in ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi']
+        && s.headline is string && s.headline.size() >= 1 && s.headline.size() <= 60
+        && !s.headline.matches('.*[%₹].*')
+        && s.enabled is bool;
+    }
+    function validSpecials(list) {
+      return list is list && list.size() <= 3
+        && (list.size() < 1 || validSpecial(list[0]))
+        && (list.size() < 2 || validSpecial(list[1]))
+        && (list.size() < 3 || validSpecial(list[2]));
+    }
+    function validCampaigns(next, previousRevision) {
+      return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'specials'])
+        && next.schemaVersion is int && next.schemaVersion == 1
+        && next.revision is int && next.revision == previousRevision + 1
+        && next.updatedAt == request.time
+        && next.operationId is string && next.operationId.matches('^[A-Za-z0-9_-]{1,128}$')
+        && validSpecials(next.specials);
+    }
+    function hasNewMatchingCampaignAudit(next) {
+      return !exists(campaignAuditPath(next.operationId)) && existsAfter(campaignAuditPath(next.operationId));
+    }
+    match /public/campaigns {
+      allow get: if true;
+      allow create: if isActiveAdmin()
+        && !exists(campaignsPath())
+        && validCampaigns(request.resource.data, 0)
+        && hasNewMatchingCampaignAudit(request.resource.data);
+      allow update: if isActiveAdmin()
+        && validCampaigns(request.resource.data, resource.data.revision)
+        && request.resource.data.operationId != resource.data.operationId
+        && hasNewMatchingCampaignAudit(request.resource.data);
+    }
+    match /campaignAudit/{id} {
+      allow get: if isActiveAdmin();
+      allow create: if isActiveAdmin()
+        && getAfter(campaignsPath()).data.operationId == id
+        && getAfter(campaignsPath()).data.updatedAt == request.time
+        && request.resource.data.keys().hasOnly(['actorUid', 'createdAt', 'previousRevision', 'snapshot'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.previousRevision == (exists(campaignsPath()) ? get(campaignsPath()).data.revision : 0)
+        && request.resource.data.snapshot == getAfter(campaignsPath()).data;
+    }
     match /public/catalogue {
       allow get: if true;
       allow update: if isActiveAdmin()
