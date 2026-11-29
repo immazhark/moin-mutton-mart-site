@@ -1,5 +1,5 @@
 ---
-import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap} from 'lucide-react';
+import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap,Truck} from 'lucide-react';
 import {Image} from 'astro:assets';
 import CutMark from './CutMark.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
@@ -108,10 +108,10 @@ function unitHint(p:Product){
       <div class="receipt-intro"><span aria-hidden="true">01</span><div><strong>Your selection</strong><small>Check cuts and quantities before sending.</small></div></div>
       <ul class="lines" data-role="lines"></ul>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Make it yours</strong><small>Choose collection or delivery preference.</small></div></div>
-      <fieldset class="fulfil"><legend>Pickup or delivery</legend><div class="segmented">
-        <button type="button" data-fulfil="pickup" aria-pressed="false">Pickup</button>
-        <button type="button" data-fulfil="delivery" aria-pressed="false">Delivery</button>
-        <button type="button" data-fulfil="discuss" aria-pressed="true">Not sure yet</button>
+      <fieldset class="fulfil"><legend>Pickup or delivery</legend><div class="segmented fulfil-cards">
+        <button type="button" data-fulfil="pickup" aria-pressed="false" aria-labelledby="fl-pickup" aria-describedby="fd-pickup"><Store size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-pickup">Pickup</strong><small id="fd-pickup">Collect at the Mallepally counter</small></span></button>
+        <button type="button" data-fulfil="delivery" aria-pressed="false" aria-labelledby="fl-delivery" aria-describedby="fd-delivery"><Truck size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-delivery">Delivery</strong><small id="fd-delivery">Ask the shop if it can deliver to you</small></span></button>
+        <button type="button" data-fulfil="discuss" aria-pressed="true" aria-labelledby="fl-discuss" aria-describedby="fd-discuss"><MessageCircle size={22} aria-hidden="true"/><span class="fulfil-text"><strong id="fl-discuss">Not sure yet</strong><small id="fd-discuss">Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="qualify">No payment here. Rates, availability and final weight are confirmed by the shop.</p>
