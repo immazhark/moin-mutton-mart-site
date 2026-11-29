@@ -15,3 +15,6 @@ Status as of 29 Nov 2026 on `feat/design-fidelity-reconcile`. Evidence = rendere
 
 Blockers: genuine product photography; real rate bases; stakeholder acceptance.
 Decision (29 Nov): the 9 local commits on origin/backup/premium-counter-local-f7bf934 are NOT ported. The visual branch already has its own audited live read, freshness, owner console, publication lock, rules and emulator tests; the backup is a competing duplicate (15 conflicts). Backup retained for reference only (seed script, hours helper).
+
+
+A3 interaction follow-up: quantity-control DOM identity and focus during live refresh, including fallback if eligibility or trigger disappears; test-first 67af1bc. Exact-head verification pending.

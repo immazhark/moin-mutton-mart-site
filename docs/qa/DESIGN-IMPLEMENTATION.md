@@ -371,3 +371,7 @@ B3 owner inventory: shared decorative cut marks in product legends, no photo cla
 
 ### 29 November — CSS route isolation
 D12 / performance: shared base + route-only utility/storefront/owner styles, test-first d90a867. Source segregation verified by diff; actual bundle size, rendering and LCP require exact-head CI and artifact review. No budget or release gate changes.
+
+
+### 29 November — detail focus integrity
+A3 / accessibility: preserve quantity control identity across live catalogue refresh, recover focus when eligible options disappear, and return focus to a visible trigger on close. Test-first 67af1bc; exact-head verification pending. See handoff.

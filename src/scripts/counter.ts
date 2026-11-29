@@ -178,12 +178,30 @@ export function mountCounter(root:HTMLElement){
     const fits=(n:number)=>q+n*p.step<=p.max&&canIncrease(p,q+(n-1)*p.step);
     const options=[1,2,3,4].filter(fits);
     if(!options.includes(detailSteps))detailSteps=options.at(-1)??1;
-    role(detail,'detail-pills').replaceChildren(...options.map(n=>{
-      const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.action='detail-steps';b.dataset.steps=String(n);
-      b.setAttribute('aria-pressed',String(n===detailSteps));b.textContent=formatQuantity(p,n*p.step);return b;
-    }));
-    text(role(detail,'detail-add-label'),'Add '+formatQuantity(p,detailSteps*p.step)+' to basket');
-    button(detail,'detail-add').disabled=!options.length;
+    // Retain existing quantity controls through live catalogue updates. Replacing
+    // the entire group loses keyboard focus even when eligibility is unchanged.
+    const pills=role(detail,'detail-pills'),add=button(detail,'detail-add');
+    const active=document.activeElement;
+    const existing=new Map(Array.from(pills.querySelectorAll<HTMLButtonElement>('[data-steps]'),b=>[Number(b.dataset.steps),b]));
+    const allowed=new Set(options);
+    let lostFocus=false;
+    for(const [n,b] of existing){
+      if(!allowed.has(n)){lostFocus||=active===b;b.remove();existing.delete(n);}
+    }
+    options.forEach((n,index)=>{
+      let b=existing.get(n);
+      if(!b){
+        b=document.createElement('button');b.type='button';b.className='chip';b.dataset.action='detail-steps';b.dataset.steps=String(n);
+        pills.insertBefore(b,pills.children.item(index));
+      }
+      b.setAttribute('aria-pressed',String(n===detailSteps));
+      text(b,formatQuantity(p,n*p.step));
+    });
+    text(role(detail,'detail-add-label'),options.length?'Add '+formatQuantity(p,detailSteps*p.step)+' to basket':'No quantity available');
+    add.disabled=!options.length;
+    if(detail.open&&(lostFocus||(active===add&&add.disabled))){
+      (pills.querySelector<HTMLButtonElement>('[aria-pressed="true"]')??button(detail,'detail-close')).focus();
+    }
   }
   function openDetail(id:string,trigger:HTMLElement){
     if(dialog.open||detail.open||!indexed.has(id))return;
@@ -194,7 +212,17 @@ export function mountCounter(root:HTMLElement){
     art.replaceChildren(...Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true)));
     renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();
   }
-  detail.addEventListener('close',()=>{if(detail.open)return;document.body.classList.remove('sheet-open');detailId=undefined;detailTrigger?.focus();detailTrigger=null;});
+  detail.addEventListener('close',()=>{
+    if(detail.open)return;
+    const cardTrigger=detailId?node<HTMLButtonElement>(getCard(detailId),'.cut-visual'):null;
+    const trigger=detailTrigger;
+    detailId=undefined;detailTrigger=null;
+    if(dialog.open)return;
+    document.body.classList.remove('sheet-open');
+    // A live special may disappear, or a filter may hide its product card.
+    const visible=(el:HTMLElement|null):el is HTMLElement=>!!el?.isConnected&&el.getClientRects().length>0;
+    (visible(trigger)?trigger:visible(cardTrigger)?cardTrigger:search).focus();
+  });
   function newLine(p:Product){
     const source=template.content.firstElementChild;
     if(!(source instanceof HTMLElement))throw Error('Missing review line template');
