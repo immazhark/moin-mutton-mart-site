@@ -133,6 +133,15 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     window.addEventListener('beforeunload',protect);
     return()=>window.removeEventListener('beforeunload',protect);
   },[dirty,unresolved,saveState]);
+  async function reverifyCampaignAccess(){
+    if(busy.current||memberCheck.current||workspace!=='campaigns'||load!=='refresh-required')return;
+    memberCheck.current=true;setChecking(true);setError('');
+    try{
+      if(!await getActiveMembership(services.db,user.uid)){deny();return;}
+      if(isCurrent())setLoad('ready');
+    }catch{if(isCurrent())setError('Access could not be reverified. Reconnect and retry.');}
+    finally{memberCheck.current=false;if(isCurrent())setChecking(false);}
+  }
   function patch(id:string,change:Partial<OfferForm>){
     if(busy.current||memberCheck.current||saveState!=='idle'||load!=='ready')return;
     setForm(previous=>previous?{...previous,offers:{...previous.offers,[id]:{...previous.offers[id],...change}}}:previous);setError('');setNotice('');
@@ -210,6 +219,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');}}>Inventory</button>
       <button type="button" aria-pressed={workspace==='campaigns'} disabled={operationBusy||saveState!=='idle'||recoveryWarning||load!=='ready'||campaignActivity==='uncertain'} onClick={()=>setWorkspace('campaigns')}>Campaigns</button>
     </div>}
+    {workspace==='campaigns'&&load==='refresh-required'&&<section className="owner-panel"><p>Campaign editing is paused until administrator access is verified again. Your current draft is preserved.</p><button className="owner-secondary" disabled={checking} onClick={()=>void reverifyCampaignAccess()}>Retry access check</button></section>}
     {form&&base&&load!=='denied'&&workspace==='campaigns'&&<OwnerCampaigns services={services} uid={user.uid} blocked={checking||load!=='ready'} onDenied={deny} onActivity={setCampaignActivity}/>}
     {form&&base&&load!=='denied'&&workspace==='inventory'&&<>
       <div className="owner-summary"><div><small>Catalogue revision</small><strong>{base.revision}</strong></div><div><small>Products</small><strong>{products.length}</strong></div><div><small>Draft</small><strong>{dirty?'Unsaved':'Up to date'}</strong></div></div>
