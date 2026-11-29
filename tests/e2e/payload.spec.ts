@@ -75,6 +75,10 @@ test('dialog-only styles are deferred but ready before shopping controls enable'
   expect(initial.length).toBeGreaterThan(0);
   const styles=await Promise.all(initial.map(async href=>(await page.request.get(href)).text()));
   expect(styles.join('\n')).not.toMatch(/body\.sheet-open\s*\{/);
+  const initialCss=styles.join('\n');
+  expect(initialCss).not.toMatch(/\.basket-bar\s*button\b|\.today-specials\s*button\b|\.app-dock\s+a\b/);
+  expect(initialCss).toMatch(/\.app-bottom\s*\{\s*display:\s*none/);
+  expect(Buffer.byteLength(initialCss)).toBeLessThanOrEqual(38000);
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeEnabled();
   await add.click();await page.getByRole('button',{name:'Review request'}).click();
@@ -97,6 +101,7 @@ test('unavailable dialog stylesheet leaves a truthful direct-contact fallback',a
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Shop navigation',includeHidden:true})).toBeHidden();
   await expect(page.getByRole('link',{name:'Ask on WhatsApp',exact:true})).toBeVisible();
 });
 
