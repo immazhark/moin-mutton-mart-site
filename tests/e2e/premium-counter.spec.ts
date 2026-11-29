@@ -157,7 +157,7 @@ test('approved dock and basket never overlap at enlarged text',async({page})=>{
   expect(original.ok()).toBe(true);
   const originalBytes=await original.body();
   expect(originalBytes.byteLength).toBeLessThanOrEqual(4096);
-  await expect(page.locator('.market-hero img')).toHaveAttribute('src','data:image/webp;base64,'+originalBytes.toString('base64'));
+  await expect(page.locator('.market-hero img')).toHaveAttribute('src','/art/approved-hero.webp');
   await page.addStyleTag({content:'html {font-size:200% !important}'});
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   const basket=page.locator('.basket-bar'),dock=page.getByRole('navigation',{name:'Shop navigation'});
