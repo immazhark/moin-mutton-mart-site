@@ -190,3 +190,31 @@ test('cut detail: direct quantity pills add the chosen amount, keep focus and re
   const head=page.getByRole('dialog',{name:'Head'});
   await expect(head.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveCount(4);
 });
+
+
+test('restored browser history retains dock measurements and requires a fresh checkout check',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const dock=page.locator('.app-bottom');
+  const measured=()=>page.evaluate(()=>parseFloat(document.documentElement.style.getPropertyValue('--app-bottom-height')));
+  await expect.poll(measured).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await expect.poll(async()=>Math.abs(await measured()-Math.ceil((await dock.boundingBox())!.height))).toBeLessThanOrEqual(1);
+  await page.getByRole('button',{name:'Review request'}).click();
+  const sheet=page.getByRole('dialog',{name:'Your request'});
+  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  // Exercise the persisted lifecycle handlers deterministically. This is not a
+  // claim about actual browser BFCache eligibility or physical-device behavior.
+  await page.evaluate(()=>{
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+  });
+  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
+  await expect(sheet.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
+  await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
+  await sheet.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(sheet).not.toBeVisible();
+  await page.addStyleTag({content:'.app-bottom .app-dock {padding-top:40px!important}'});
+  await expect.poll(async()=>Math.abs(await measured()-Math.ceil((await dock.boundingBox())!.height))).toBeLessThanOrEqual(1);
+});
