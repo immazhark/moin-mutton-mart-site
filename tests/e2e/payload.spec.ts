@@ -158,3 +158,29 @@ test('offscreen informational sections retain anchor navigation and readable con
     expect(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }finally{await context.close();}
 });
+
+test('unselected products share inert quantity markup and retain selected control identity',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const response=await page.goto('/');
+  const html=await response!.text();
+  expect(await page.evaluate(markup=>new DOMParser().parseFromString(markup,'text/html').querySelectorAll('.product-card .stepper').length,html)).toBe(0);
+  expect(await page.locator('.product-card .stepper').count()).toBe(0);
+  expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(58000);
+  const card=page.locator('.product-card[data-product="mutton-bone"]');
+  const add=card.getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await add.focus();await add.press('Enter');
+  const inc=card.getByRole('button',{name:'Increase Mutton with bone',exact:true});
+  const dec=card.getByRole('button',{name:'Reduce Mutton with bone',exact:true});
+  await expect(inc).toBeFocused();
+  await inc.evaluate(el=>el.dataset.qaIdentity='original');
+  await inc.press('Enter');
+  await expect(inc).toHaveAttribute('data-qa-identity','original');
+  await expect(inc).toBeFocused();
+  await expect(page.locator('.product-card .stepper')).toHaveCount(1);
+  await page.reload();
+  await expect(card.locator('output')).toHaveText('1 kg');
+  await expect(page.locator('.product-card .stepper')).toHaveCount(1);
+  await dec.focus();await dec.press('Enter');await dec.press('Enter');
+  await expect(add).toBeFocused();
+  await expect(page.locator('.product-card .stepper')).toHaveCount(0);
+});
