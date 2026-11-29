@@ -63,3 +63,31 @@ describe('campaign stock eligibility', () => {
     expect(eligibleSpecials([{...ok,enabled:false}], catalogue(null), products)).toEqual([]);
   });
 });
+
+
+import { CampaignSession } from '../src/lib/catalogue/campaigns';
+describe('campaign freshness', () => {
+  it('deduplicates concurrent reads and expires after 60 seconds', async () => {
+    let now = 0, reads = 0;
+    const session = new CampaignSession(async () => { reads++; return {revision:1,operationId:'fixture',specials:[ok]}; }, () => now);
+    const first = session.refresh();
+    expect(session.refresh()).toBe(first);
+    await first;
+    expect(reads).toBe(1);
+    expect(session.current()).toEqual([ok]);
+    now = 60000;
+    expect(session.needsRefresh()).toBe(true);
+    expect(session.current()).toEqual([]);
+  });
+  it('clears previous campaigns during refresh, failure and removal', async () => {
+    let result: 'active' | 'failed' | 'removed' = 'active';
+    const session = new CampaignSession(async () => {
+      if (result === 'failed') throw Error('offline');
+      return {revision:1,operationId:'fixture',specials:result === 'active' ? [ok] : []};
+    });
+    await session.refresh(); expect(session.current()).toEqual([ok]);
+    result = 'failed'; const pending = session.refresh(); expect(session.current()).toEqual([]);
+    await pending; expect(session.current()).toEqual([]); expect(session.needsRefresh()).toBe(true);
+    result = 'removed'; await session.refresh(); expect(session.current()).toEqual([]); expect(session.needsRefresh()).toBe(false);
+  });
+});
