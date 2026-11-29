@@ -18,3 +18,6 @@ Decision (29 Nov): the 9 local commits on origin/backup/premium-counter-local-f7
 
 
 A3 interaction follow-up: quantity-control DOM identity and focus during live refresh, including fallback if eligibility or trigger disappears; test-first 67af1bc. Exact-head verification pending.
+
+
+A3: focus reconciliation verified at 9a43b3c; sold-out screenshot reviewed. Follow-up hides empty quantity group, announces availability and supports restock recovery. Exact-head verification pending.

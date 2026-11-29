@@ -197,6 +197,10 @@ export function mountCounter(root:HTMLElement){
       b.setAttribute('aria-pressed',String(n===detailSteps));
       text(b,formatQuantity(p,n*p.step));
     });
+    const constraint=role(detail,'detail-constraint');
+    show(role(detail,'detail-quantity-group'),options.length>0);
+    text(constraint,options.length?'':q>0?'No additional quantity can be requested right now. Review your basket or call the shop.':'This cut cannot be added right now. Browse other cuts or call the shop.');
+    show(constraint,!options.length);
     text(role(detail,'detail-add-label'),options.length?'Add '+formatQuantity(p,detailSteps*p.step)+' to basket':'No quantity available');
     add.disabled=!options.length;
     if(detail.open&&(lostFocus||(active===add&&add.disabled))){

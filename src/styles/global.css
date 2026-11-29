@@ -613,3 +613,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 
 /* Shared decorative SVG definitions never occupy layout or receive input. */
 .counter-glyph-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+
+/* Explicit unavailable state; preserve native disabled semantics and live availability. */
+.detail-constraint{font-size:.875rem;line-height:1.5;color:#523c2e;border-inline-start:3px solid #9a6940;padding:8px 12px;margin:10px 0;background:#f4e5c9;border-radius:0 6px 6px 0}
+@media(forced-colors:active){.detail-constraint{color:CanvasText;border-color:CanvasText}}

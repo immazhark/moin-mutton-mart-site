@@ -141,11 +141,12 @@ function unitHint(p:Product){
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
     <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><X size={22} aria-hidden="true"/></button></div>
     <div class="detail-art" data-role="detail-art" aria-hidden="true"></div>
-    <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" data-role="detail-availability"></p>
+    <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
       <div class="detail-facts"><Scale size={22} aria-hidden="true"/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
-      <div class="detail-qty"><strong id="detail-qty-label">Choose quantity</strong><div class="chips" role="group" aria-labelledby="detail-qty-label" data-role="detail-pills"></div></div>
+      <div class="detail-qty" data-role="detail-quantity-group"><strong id="detail-qty-label">Choose quantity</strong><div class="chips" role="group" aria-labelledby="detail-qty-label" data-role="detail-pills"></div></div>
       <p data-role="detail-current" class="detail-current"></p>
+      <p class="detail-constraint" data-role="detail-constraint" hidden></p>
       <button type="button" class="btn-primary" data-action="detail-add"><Plus size={20} aria-hidden="true"/><span data-role="detail-add-label">Add to basket</span></button>
     </div>
   </dialog>
