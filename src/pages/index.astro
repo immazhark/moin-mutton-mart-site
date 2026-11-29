@@ -55,13 +55,14 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         <h2 id="visit-title">Visit the shop</h2>
         <p class="visit-intro">{shop.name} is a local meat shop in {locality}, Telangana, India. Browse mutton, chicken and speciality cuts, prepare a request, and confirm the final rate, weight and availability with the counter by WhatsApp or phone.</p>
         <address class="visit-address">
-          <strong>{locality}</strong>
+          <strong>{shop.streetAddress??locality}</strong>
+          {shop.streetAddress&&<span>{shop.city}, {shop.region} {shop.postalCode}, India</span>}
           <span>Opening hours: call to confirm.</span>
-          <span>Call for the exact shop location and collection time.</span>
+          <span>Call to confirm collection time.</span>
         </address>
         <div class="visit-actions">
           <a class="btn-secondary" href={callUrl}><Phone size={18} aria-hidden="true" /> {shop.phoneDisplay}</a>
-          <a class="btn-secondary" href={localityMapUrl} rel="noreferrer"><MapPin size={18} aria-hidden="true" /> Search Mallepally on Maps</a>
+          <a class="btn-secondary" href={localityMapUrl} rel="noreferrer"><MapPin size={18} aria-hidden="true" /> {shop.mapPin?'Find us on Google Maps':'Search Mallepally on Maps'}</a>
           <a class="btn-secondary" href={shop.instagram} rel="noreferrer">Instagram</a>
         </div>
       </section>

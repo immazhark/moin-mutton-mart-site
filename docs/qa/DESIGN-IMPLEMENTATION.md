@@ -359,3 +359,7 @@ User rejected Phase 8 design. Status: visual gate FAILED; new draft PR #16 imple
 
 ### Creative experience reset (28 November 2026)
 Visual gate remains open/failed on user feedback. PR #16 new themed counter chapters, custom cut illustrations, animated hero seal, user-triggered basket feedback, reduced-motion-aware category and chapter choreography, receipt hierarchy and owner draft metrics. ece8569 actual 320/390/1280 visual review. Full CI branch filters corrected 6742c18; latest verification pending. No score claimed. Existing backend, product and pricing contracts remain. See VISUAL-COMMERCE-RESET.md for evidence and next steps.
+
+
+### 29 November — GBP follow-up (isolated)
+Site D5 / D11.14: owner-supplied official Google Maps listing and address integrated on feat/gbp-local-discovery. Test-first 4c3d1c7; unit/no-JS browser assertions updated. External listing resolution, exact-head CI and rendered address wrapping pending; no production/indexing or other gate changes. See docs/LOCAL-DISCOVERY.md and docs/HANDOFF.md.
