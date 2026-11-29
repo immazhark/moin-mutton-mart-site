@@ -34,7 +34,7 @@ for(const width of [320,360,375,390,414,430,768,1024,1280,1440,1920]){
     await target(sheet.getByRole('button',{name:'Close',exact:true}));
     await target(sheet.getByRole('button',{name:'Reduce Mutton with bone',exact:true}));
     await target(sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true}));
-    await target(sheet.getByRole('button',{name:'Delivery',exact:true}));
+    await target(sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}));
     expect(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   });
 }

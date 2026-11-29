@@ -15,7 +15,7 @@ test('mobile customer native review, keyboard focus, fresh unpriced handoff and 
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button',{name:'Close',exact:true})).toBeFocused();
   await dialog.getByLabel('Cut or preparation (optional)').fill('چھوٹے ٹکڑے');
-  await dialog.getByRole('button',{name:'Pickup',exact:true}).click();
+  await dialog.getByRole('button',{name:'Pickup Collect at the Mallepally counter',exact:true}).click();
   await dialog.getByRole('button',{name:'Check latest rates & availability'}).click();
   const link=dialog.getByRole('link',{name:'Continue as unpriced enquiry'});
   await expect(link).toBeVisible();

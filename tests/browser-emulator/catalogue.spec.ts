@@ -49,7 +49,7 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
-  await sheet.getByRole('button',{name:'Delivery',exact:true}).click();
+  await sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}).click();
   await sheet.getByLabel('Cut or preparation (optional)').fill('Medium curry pieces & తెలుగు');
   const check=sheet.getByRole('button',{name:'Check latest rates & availability'});
   const continueLink=sheet.getByRole('link',{name:'Continue on WhatsApp'});
