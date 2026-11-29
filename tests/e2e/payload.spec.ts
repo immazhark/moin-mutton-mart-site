@@ -97,3 +97,30 @@ test('unavailable dialog stylesheet leaves a truthful direct-contact fallback',a
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
 });
+
+// A network stall is distinct from an explicit CSS error. The fallback must
+// remain usable without waiting for the browser's connection timeout.
+test('stalled dialog stylesheet offers direct contact after a bounded wait',async({page})=>{
+  await page.clock.install();
+  let release:()=>void=()=>{};
+  const stalled=new Promise<void>(resolve=>{release=resolve;});
+  let requested=false;
+  await page.route('**/*.css',async route=>{
+    const response=await route.fetch();
+    if(/body\\.sheet-open\\s*\\{/.test(await response.text())){requested=true;await stalled;await route.fulfill({response}).catch(()=>{});}
+    else await route.fulfill({response});
+  });
+  try{
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await expect.poll(()=>requested).toBe(true);
+    await page.clock.fastForward(8100);
+    await expect(page.getByRole('status').filter({hasText:'Shopping controls unavailable'})).toBeVisible();
+    const direct=page.getByRole('link',{name:'Ask on WhatsApp',exact:true});
+    await expect(direct).toBeVisible();
+    expect(new URL((await direct.getAttribute('href'))!).pathname).toBe('/918143730054');
+    await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
+    release();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
+  }finally{release();}
+});
