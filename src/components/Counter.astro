@@ -191,6 +191,8 @@ function unitHint(p:Product){
       settled=true;
       window.clearTimeout(timeout);
       styles.remove();
+      // A synchronous mount error must not leave enabled but inert controls.
+      for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=true;
       const status=counter.querySelector('[data-role="status"]');
       if(status)status.textContent='Shopping controls unavailable · call or message the shop to enquire.';
       const fallback=counter.querySelector<HTMLElement>('[data-role="style-fallback"]');
@@ -199,10 +201,16 @@ function unitHint(p:Product){
     const timeout=window.setTimeout(fail,8000);
     styles.addEventListener('load',()=>{
       if(settled)return;
-      settled=true;
-      window.clearTimeout(timeout);
-      for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=false;
-      mountCounter(counter);
+      try{
+        // Mount can validate markup and adjust availability-driven disabled
+        // states synchronously. Do not settle until initialization succeeds.
+        for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=false;
+        mountCounter(counter);
+        settled=true;
+        window.clearTimeout(timeout);
+      }catch{
+        fail();
+      }
     },{once:true});
     styles.addEventListener('error',fail,{once:true});
     document.head.append(styles);
