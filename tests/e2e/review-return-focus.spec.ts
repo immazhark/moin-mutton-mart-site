@@ -22,7 +22,7 @@ test('emptying a review returns focus to usable search rather than a hidden open
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Basket, 1 item'}).click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
-  await sheet.getByRole('button',{name:'Remove',exact:true}).click();
+  await sheet.getByRole('button',{name:'Remove Mutton with bone',exact:true}).click();
   await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
   await sheet.getByRole('button',{name:'Back to the counter'}).click();
   await expect(sheet).not.toBeVisible();
