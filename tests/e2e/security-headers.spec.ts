@@ -10,7 +10,7 @@ test('preview headers protect documents, preserve cache separation and enforce s
     expect(h['permissions-policy']).toContain('camera=()');
     expect(h['x-robots-tag']).toBe('noindex, nofollow');
     const structural="base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
-    const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'";
+    const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'";
     expect(h['content-security-policy']).toBe(path==='/'||path==='/index.html'?structural+', '+storefront:structural);
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
@@ -131,4 +131,42 @@ test('storefront CSP rejects external form navigation before any request leaves 
     await expect.poll(()=>evidence.length,{message:'Browser must report enforced form-action blocking'}).toBeGreaterThan(0);
     expect(foreignRequests).toBe(0);
   }finally{await cdp.detach();}
+});
+
+test('storefront resource policy blocks third-party fetch and image requests without breaking same-origin assets',async({page})=>{
+  const requests:string[]=[];
+  await page.route('https://example.invalid/**',route=>{
+    requests.push(route.request().url());
+    return route.fulfill({status:200,contentType:'text/plain',body:'unexpected request',headers:{'access-control-allow-origin':'*'}});
+  });
+  await page.goto('/');
+  const result=await page.evaluate(async()=>{
+    const violations:string[]=[];
+    document.addEventListener('securitypolicyviolation',event=>{
+      if(event.disposition==='enforce'&&event.blockedURI.startsWith('https://example.invalid'))violations.push(event.effectiveDirective);
+    });
+    const image=document.createElement('img');image.alt='Synthetic security probe';
+    document.body.append(image);
+    const failure=new Promise<boolean>(resolve=>{
+      image.addEventListener('error',()=>resolve(true),{once:true});
+      image.addEventListener('load',()=>resolve(false),{once:true});
+      image.src='https://example.invalid/pixel.png';
+    });
+    const rejected=await fetch('https://example.invalid/read').then(()=>false,()=>true);
+    const imageFailed=await failure;
+    // Allow violation event dispatch, without depending on a fixed long sleep.
+    for(let i=0;i<30&&violations.length<2;i++)await new Promise(resolve=>setTimeout(resolve,10));
+    image.remove();
+    return {rejected,imageFailed,violations,local:(await fetch('/robots.txt')).ok};
+  });
+  expect(result.rejected).toBe(true);
+  expect(result.imageFailed).toBe(true);
+  expect(result.violations).toEqual(expect.arrayContaining(['connect-src','img-src']));
+  expect(result.local).toBe(true);
+  expect(requests).toEqual([]);
+  await expect(page.locator('.market-hero img')).toBeVisible();
+  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });

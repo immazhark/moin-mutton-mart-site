@@ -38,6 +38,10 @@ test('local discovery is static and factual without making previews indexable',a
       await page.setViewportSize({width,height:844});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>scrollTo(0,0));
+    await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+    console.log('HALAL_HERO_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
     expect(store).not.toHaveProperty('openingHoursSpecification');
     expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
     expect(store.hasMap).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
