@@ -16,15 +16,13 @@
 
 .categories button { font-weight:600; max-width:100%; }
 
-.product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr)); gap: var(--s3); }
-.product-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); display: flex; flex-direction: column; min-width: 0; }
+.product-grid{display:grid}
+.product-card{min-width:0}
 /* Text-first merchandise: approved photos can be introduced later without fake imagery. */
 .unit-amount { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.product-body { padding: var(--s2); display: flex; flex-direction: column; flex: 1; }
-.product-body h3 { font-size: 1rem; line-height: 1.3; margin: 0 0 var(--s1); }
+.product-body{min-width:0}
 .unit-hint { font-size: 0.875rem; color: var(--muted); margin: 0 0 var(--s1); }
 .rate { font-size: 0.875rem; font-weight: 600; margin: 0 0 var(--s3); font-variant-numeric: tabular-nums; }
-.product-body .add { margin-top: auto; }
 
 .add {
   display: flex; align-items: center; justify-content: center; gap: var(--s2);
@@ -58,17 +56,6 @@
 .site-footer p { margin: 0; }
 
 
-@media (min-width: 640px){
-  .product-grid { gap: var(--s4); }
-  .shop-head h1 { font-size: 2rem; }
-}
-@media (min-width: 960px){
-  .product-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); }
-}
-/* Very narrow screens or large text: one compact row per product. */
-@media (max-width: 375px){
-  .product-grid { grid-template-columns: minmax(0, 1fr); }
-}
 
 
 @media (forced-colors: active){
@@ -104,14 +91,11 @@
 .storefront .shop-head h1{font-weight:700;line-height:1.08;text-wrap:balance}
 .counter-instruction{margin:var(--s2) 0 0;color:var(--muted);font-size:.9375rem;line-height:1.45;max-width:42ch}
 .storefront .status{line-height:1.4;max-width:38ch}
-.storefront .product-grid{gap:var(--s2)}
-
-
-.storefront .product-body h3{font-size:1.0625rem;line-height:1.25;margin-block:0 var(--s1);letter-spacing:-.015em;}
 
 
 
-.storefront .add{font-size:.9375rem;min-height:48px}
+
+
 
 .storefront .add svg{transition:transform 100ms ease-out}
 .storefront .add:not(:disabled):active svg{transform:scale(.82)}
@@ -132,7 +116,6 @@
 .storefront .visit .visit-message{background:#174d37;color:#fff}
 @media(forced-colors:active){.storefront .visit{border-color:CanvasText}.storefront .visit .visit-message{background:ButtonFace;color:ButtonText}}
 @media(min-width:640px){.storefront .shop-head{align-items:flex-end}.storefront .status{text-align:right}.storefront .product-grid{gap:var(--s3)}}
-@media(max-width:375px){.storefront .product-body h3{font-size:1.125rem}}
 
 
 @media(prefers-reduced-motion:reduce){.review-stage .ready-check,.guide-chevron,.storefront .stepper button svg,.storefront .add svg{animation:none!important;transition:none!important;transform:none!important}.quantity-guide[open] .guide-chevron{transform:rotate(90deg)!important}}
@@ -148,9 +131,6 @@
 .storefront .counter-instruction{max-width:44ch}
 .storefront .product-body h3{text-wrap:wrap}
 
-@media(min-width:376px) and (max-width:639px){
-  .counter-group .product-card:last-child:nth-child(odd){grid-column:1/-1}
-}
 @media(max-width:639px){
   .storefront .site-header{gap:var(--s2)}
   .storefront .brand{flex:1 1 0;gap:var(--s2)}
@@ -170,10 +150,6 @@
   .group-title{font-size:1.5rem}
 }
 @media(min-width:960px){.counter-group[data-group='Speciality cuts'] .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* Large text keeps the single-column adaptive grid, not the compact horizontal card. */
-@media(min-width:376px) and (max-width:639px){
-  .storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,10.75rem),1fr))}
-}
 
 /* Visual commerce reset: warm counter paper and editorial photography. */
 
@@ -196,9 +172,7 @@
 
 
 .storefront .group-title{font-size:1.38rem;letter-spacing:-.03em;margin-bottom:10px}
-.storefront .product-card{border-color:#dfd3c3;}
 
-.storefront .product-body h3{font-weight:720}
 
 
 .market-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);margin:24px 0 16px;background:#e9d9bc;border-radius:12px;overflow:hidden;color:#39271d}
@@ -253,8 +227,7 @@
 .storefront .product-heading h3{margin:0 0 4px;min-width:0;flex:1}
 
 .cut-mark{width:100%;height:auto;display:block}
-.storefront .product-body .rate{line-height:1.3;font-weight:750;margin-bottom:8px}
-.storefront .product-body .unit-hint{margin-bottom:4px}
+.storefront .product-body .rate{line-height:1.3;font-weight:750}
 .storefront .product-body .add{color:#fff;border-color:#174e3b;}
 .storefront .product-body .add:hover:not(:disabled){background:#0e3e2c;color:#fff}
 
@@ -266,9 +239,8 @@
 .storefront .market-banner{color:#fff4da;border:1px solid #747956;}
 .storefront .market-banner .market-kicker{color:#e7bd77}
 .storefront .market-banner a{color:#f5dba7}
-@media (min-width:640px){.chapter-copy p,.chapter-subtitle{font-size:.8rem}.storefront .product-heading h3{font-size:1.15rem}.storefront .product-body .rate{font-size:.9rem}}
+@media (min-width:640px){.chapter-copy p,.chapter-subtitle{font-size:.8rem}}
 @media(max-width:639px){.storefront .product-card{container-type:inline-size}}
-@media(max-width:375px){.storefront .product-body{padding:10px}}
 @container (min-width:18rem){.storefront .product-body .product-heading{grid-column:1;margin:0}.product-heading h3{margin:0!important}}
 @container (max-width:8.5rem){.product-heading{flex-direction:column-reverse}}
 @media (prefers-reduced-motion:no-preference){
@@ -286,7 +258,6 @@
 
 /* Respect user text scaling: rem-based intrinsic columns rather than fixed tile counts. */
 @media(max-width:639px){.category-label{max-width:100%;overflow-wrap:anywhere}}
-@media(max-width:375px){.storefront .product-grid{grid-template-columns:minmax(0,1fr)}}
 .market-cta{max-width:100%;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}.market-hero-copy,.chapter-copy,.product-body,.category-visual,.market-banner>div{min-width:0}.storefront .category-label{min-width:0}
 
 /* Approved B+C screen translation: one cohesive app shell, editorial hero, visual merchandise and real navigation. */
@@ -331,7 +302,6 @@
 .cut-art .cut-mark{width:100%}
 .cut-visual-label{position:absolute;left:4px;bottom:4px;max-width:calc(100% - 8px);padding:2px 4px;font-weight:650;line-height:1.2;color:#fff7e8;background:#49382c;border-radius:4px;overflow-wrap:anywhere}
 .cut-visual-arrow{position:absolute;top:4px;right:4px;border-radius:50%;background:#fff9eb;color:#761f2e;width:24px;height:24px;display:grid;place-items:center}
-.storefront .product-body{flex-direction:column;gap:0;}
 .storefront .product-heading h3{line-height:1.15;margin:0 0 4px!important}
 
 .storefront .product-body .unit-hint{font-size:.77rem;margin:0 0 2px}
@@ -357,7 +327,6 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 @media(max-width:350px){.storefront .product-card{grid-template-columns:minmax(0,76px) minmax(0,1fr)}.approved-hero .market-hero-copy{padding:12px 0 12px 10px}}
 /* Intrinsic reflow at user-scaled text, not viewport-only guesses. */
 @container (max-width:9rem){.storefront .product-card{grid-template-columns:1fr}.cut-visual{min-height:100px}.storefront .product-body{padding:8px 0 0}}
-@media(max-width:639px){.storefront .product-body{min-width:0}}
 
 @media(prefers-reduced-motion:no-preference){.cut-visual .cut-art{transition:transform .18s ease}.cut-visual:hover .cut-art{transform:scale(1.06)}.cut-visual:active{transform:scale(.98)}}
 @media(forced-colors:active){.cut-visual,.cut-detail .detail-art,.storefront .product-card{border:1px solid ButtonText}.approved-hero .market-hero-photo::after{display:none}}

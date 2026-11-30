@@ -33,6 +33,15 @@ for(const width of [360,390,768,1280,1920,3840]){
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
       console.log('MOIN_HERO_CASCADE_'+width+' '+screenshot.toString('base64'));
     }
+    const grids=page.locator('.product-grid');
+    for(const grid of await grids.all()){
+      await expect(grid).toHaveCSS('display','grid');
+      if(width<640)expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
+    }
+    if(width>=1280){
+      expect(await page.locator('[data-group="Mutton"] .product-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
+      expect(await page.locator('[data-group="Speciality cuts"] .product-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+    }
     const first=page.locator('.product-card').first();
     const rate=first.locator('[data-role="rate"]');
     await expect(rate).toHaveText('Ask for today’s rate');
