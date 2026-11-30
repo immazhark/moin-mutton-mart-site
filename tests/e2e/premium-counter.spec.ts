@@ -11,7 +11,17 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
     await expect(hero.locator('img')).toBeVisible();
     expect(await hero.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
-    await expect(page.locator('.approved-categories .approved-category-mark')).toHaveCount(3);
+    const marks=page.locator('.approved-categories .approved-category-mark');
+    await expect(marks).toHaveCount(3);
+    for(const mark of await marks.all()){
+      await expect(mark).toHaveAttribute('aria-hidden','true');
+      await expect(mark).toHaveAttribute('focusable','false');
+      const path=mark.locator('path');
+      await expect(path).toHaveAttribute('stroke','currentColor');
+      await expect(path).toHaveCSS('stroke-width','0.65px');
+      expect(await path.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill)).toBe(true);
+      expect(await path.evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(20);
+    }
     const categories=page.getByRole('group',{name:'Categories'});
     await expect(categories).toHaveCSS('display','grid');
     const chicken=categories.getByRole('button',{name:'Chicken',exact:true});
@@ -61,6 +71,8 @@ for(const width of [360,390,768,1280,1920,3840]){
     await page.getByRole('button',{name:'Chicken',exact:true}).click();
     await expect(chicken).toHaveAttribute('aria-pressed','true');
     await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
+    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(243, 210, 150)');
+    if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
