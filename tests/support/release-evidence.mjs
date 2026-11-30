@@ -43,6 +43,9 @@ async function laboratory(){
         '--chrome-flags='+['--headless=new',...flags].map(flag=>flag.includes(' ')?'"'+flag+'"':flag).join(' '),
         '--only-categories=performance,accessibility,best-practices,seo'];
       if(mode==='desktop')args.push('--preset=desktop');
+      // Preserve the actual homepage trace and DevTools log with the existing
+      // isolated artifact. This does not alter the Lighthouse settings or gate.
+      if(name==='home')args.push('--save-assets');
       execFileSync(join(tools,'node_modules','.bin','lighthouse'),args,{stdio:'inherit',timeout:120000,env:{...process.env,CHROME_PATH:chrome}});
       const report=JSON.parse(readFileSync(destination,'utf8'));
       if(report.runtimeError)throw Error(report.runtimeError.message||'Lighthouse runtime error');
@@ -50,8 +53,23 @@ async function laboratory(){
       const summary={route:name,mode,version:report.lighthouseVersion,scores:Object.fromEntries(Object.entries(report.categories).map(([key,value])=>[key,value.score===null?null:Math.round(value.score*100)])),metrics:{lcpMs:metric('largest-contentful-paint'),cls:metric('cumulative-layout-shift'),tbtMs:metric('total-blocking-time'),fcpMs:metric('first-contentful-paint'),serverResponseMs:metric('server-response-time'),inpMs:null},failedAudits:Object.values(report.audits).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=='informative').map(x=>({id:x.id,score:x.score}))};
       print('LIGHTHOUSE_RESULT',summary);
       if(name==='home'){
-        // Report bounded actual Lighthouse insight payloads; retain full JSON in artifacts.
-        for(const id of ['lcp-breakdown-insight','lcp-discovery-insight','render-blocking-insight','image-delivery-insight']){
+        // Distinguish measured trace timings from the scored Lighthouse values.
+        // Never substitute either diagnostic values or missing values for a gate.
+        const observed=report.audits.metrics?.details?.items?.[0]??{};
+        const finite=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+        const settings=report.configSettings??{};
+        const timing={
+          mode,throttlingMethod:settings.throttlingMethod??null,
+          benchmarkIndex:finite(report.environment?.benchmarkIndex),
+          throttling:Object.fromEntries(['rttMs','throughputKbps','cpuSlowdownMultiplier','requestLatencyMs','downloadThroughputKbps','uploadThroughputKbps'].map(key=>[key,finite(settings.throttling?.[key])])),
+          scored:{lcpMs:summary.metrics.lcpMs,fcpMs:summary.metrics.fcpMs,tbtMs:summary.metrics.tbtMs},
+          observed:{lcpMs:finite(observed.observedLargestContentfulPaint),fcpMs:finite(observed.observedFirstContentfulPaint),loadMs:finite(observed.observedLoad),domContentLoadedMs:finite(observed.observedDomContentLoaded)},
+          scope:'isolated Lighthouse run; observed and scored timings are not interchangeable or field data'
+        };
+        print('HOME_LIGHTHOUSE_TIMING_CONTEXT',timing);
+        write('home-timing-context.json',timing);
+        // Report bounded actual Lighthouse insight payloads; retain full JSON and trace in artifacts.
+        for(const id of ['lcp-breakdown-insight','lcp-discovery-insight','render-blocking-insight','image-delivery-insight','network-dependency-tree-insight']){
           const audit=report.audits[id];
           if(audit)print('HOME_PERFORMANCE_INSIGHT',{id,score:audit.score,displayValue:audit.displayValue??null,details:JSON.stringify(audit.details??null).slice(0,6000)});
         }
