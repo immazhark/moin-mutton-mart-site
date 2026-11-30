@@ -72,7 +72,7 @@ test('root response preloads only the emitted blocking stylesheet without duplic
   page.on('request',req=>{if(req.resourceType()==='stylesheet')requests.push(new URL(req.url()).pathname);});
   const response=await page.goto('/');
   const html=await response!.text();
-  const initial=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLLinkElement>('head link[rel="stylesheet"]'),el=>el.getAttribute('href')!),html);
+  const initial=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLLinkElement>('head link[rel="stylesheet"]:not([media])'),el=>el.getAttribute('href')!),html);
   expect(initial.length).toBeGreaterThan(0);
   const header=response!.headers()['link'];
   const hints=[...header.matchAll(/<([^>]+)>;\s*rel=preload;\s*as=style/g)].map(m=>m[1]);
@@ -263,4 +263,50 @@ test('repeated storefront icons share valid local symbols and reduce initial mar
     await inspect(staticPage);
     await expect(staticPage.getByRole('link',{name:'Ask on WhatsApp',exact:true})).toBeVisible();
   }finally{await context.close();}
+});
+
+test('wide-screen refinements do not block mobile and remain available without scripts',async({browser,request})=>{
+  const response=await request.get('/');
+  expect(response.ok()).toBe(true);
+  const html=await response.text();
+  const origin=new URL(response.url()).origin;
+  for(const width of [390,1280]){
+    const context=await browser.newContext({viewport:{width,height:844},javaScriptEnabled:false});
+    try{
+      const page=await context.newPage();
+      await page.goto(origin+'/');
+      const links=await page.locator('head link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(node=>{
+        const link=node as HTMLLinkElement;
+        return {href:new URL(link.href).pathname,media:link.media,wide:link.dataset.storefrontWide==='true',matches:!link.media||matchMedia(link.media).matches};
+      }));
+      const responsive=links.filter(link=>link.wide);
+      expect(responsive).toHaveLength(1);
+      expect(responsive[0].media).toBe('(min-width: 640px)');
+      expect(responsive[0].matches).toBe(width>=640);
+      expect(links.at(-1)).toEqual(responsive[0]);
+      expect(response.headers()['link']).not.toContain(responsive[0].href);
+      const shared=links.filter(link=>!link.wide);
+      let bytes=0;
+      for(const link of shared){const asset=await request.get(link.href);expect(asset.ok()).toBe(true);bytes+=(await asset.body()).byteLength;}
+      expect(bytes).toBeLessThanOrEqual(28750);
+      const asset=await request.get(responsive[0].href);
+      expect(asset.ok()).toBe(true);
+      expect(await asset.text()).toContain('.approved-hero');
+      const hero=page.locator('.approved-hero');
+      await expect(hero).toBeVisible();
+      await expect(hero.locator('.market-hero-photo img')).toHaveCSS('object-fit',width>=640?'contain':'cover');
+      if(width>=640)await expect(hero).toHaveCSS('min-height','220px');
+      await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+      await expect(page.locator('.product-card')).toHaveCount(13);
+      await expect(page.getByRole('link',{name:'Ask on WhatsApp',exact:true})).toBeVisible();
+      const resource=await page.evaluate(href=>performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname===href)?.toJSON(),responsive[0].href);
+      console.log('MOIN_WIDE_STYLES '+JSON.stringify({width,sharedBytes:bytes,resource}));
+      if(width===390)expect(resource?.renderBlockingStatus).toBe('non-blocking');
+      const screenshot=await page.screenshot({type:'jpeg',quality:55,animations:'disabled'});
+      await test.info().attach('wide-nojs-'+width,{body:screenshot,contentType:'image/jpeg'});
+      console.log('MOIN_WIDE_NOJS_'+width+' '+screenshot.toString('base64'));
+    }finally{await context.close();}
+  }
+  expect(html).toContain('data-storefront-wide');
+  for(const path of ['/privacy/','/admin/','/404.html'])expect(await (await request.get(path)).text()).not.toContain('data-storefront-wide');
 });
