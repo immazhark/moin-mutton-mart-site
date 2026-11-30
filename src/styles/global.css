@@ -14,13 +14,7 @@
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 1rem; color: var(--ink); min-height: 44px; }
 .search:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.categories { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) 2px var(--s3); }
-.categories button {
-  min-width: 44px; min-height: 44px; padding: 6px var(--s3); border: 1px solid var(--control-line); border-radius: 999px;
-  background: var(--surface); font-size: 0.9375rem; font-weight: 600; max-width: 100%;
-  transition: background-color 150ms, color 150ms;
-}
-.categories button[aria-pressed='true'] { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.categories button { font-weight:600; max-width:100%; }
 
 .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr)); gap: var(--s3); }
 .product-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); display: flex; flex-direction: column; min-width: 0; }
@@ -108,8 +102,6 @@
 .storefront .shop-head h1{font-weight:700;line-height:1.08;text-wrap:balance}
 .counter-instruction{margin:var(--s2) 0 0;color:var(--muted);font-size:.9375rem;line-height:1.45;max-width:42ch}
 .storefront .status{line-height:1.4;max-width:38ch}
-.storefront .categories{padding-block:var(--s3) var(--s4)}
-.storefront .categories button{padding-inline:12px}
 .storefront .product-grid{gap:var(--s2)}
 
 
@@ -152,7 +144,6 @@
 .group-title::after{content:"";height:1px;background:var(--line);flex:1}
 .counter-group[data-group='Speciality cuts'] .group-title{color:var(--green)}
 .counter-group[data-group='Chicken'] .group-title{color:#755a24}
-.storefront .categories{padding-bottom:var(--s5)}
 .storefront .counter-instruction{max-width:44ch}
 .storefront .product-body h3{text-wrap:wrap}
 
@@ -163,8 +154,6 @@
   .storefront .site-header{gap:var(--s2)}
   .storefront .brand{flex:1 1 0;gap:var(--s2)}
   .storefront .call{padding-inline:var(--s3)}
-  .storefront .categories button{padding-inline:8px}
-  .storefront .categories{padding-bottom:var(--s4)}
   
   /* A wide individual card earns a compact horizontal treatment. Root text
      scaling increases the rem threshold and naturally restores stacked content. */
@@ -201,11 +190,8 @@
 
 .storefront .counter-instruction{margin-bottom:0}
 .storefront .search{border-color:#b8aa96;}
-.storefront .categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
-.storefront .categories button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;border-color:#c9bcaa;font-size:.75rem;line-height:1.25;}
-.storefront .categories button[aria-pressed='true']{background:#742e3e;border-color:#742e3e;color:#fff}
-.category-visual{display:grid;place-items:center;width:100%;overflow:hidden;border-radius:6px;color:#742e3e}
-.categories button[aria-pressed='true'] .category-visual{color:#fff}
+.storefront .categories button{min-width:0;font-size:.75rem;line-height:1.25}
+.category-visual{overflow:hidden;border-radius:6px}
 
 
 .storefront .group-title{font-size:1.38rem;letter-spacing:-.03em;margin-bottom:10px}
@@ -228,8 +214,8 @@
 
 /* Render-based corrections: natural words on narrow screens, intentional desktop thumbnails. */
 .category-label{overflow-wrap:normal;hyphens:none;text-wrap:balance}
-@media(min-width:640px){.storefront .categories button{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:8px 12px}.category-visual{width:60px;flex:0 0 60px;background:#f3e7d4}.categories button[aria-pressed='true'] .category-visual{background:transparent}.category-label{min-width:0;font-size:.9375rem}}
-@media(max-width:350px){.storefront .categories button{font-size:.6875rem;min-height:84px}.category-label{max-width:100%}.storefront .brand-text strong{font-size:1rem}.storefront .brand-text small{font-size:.75rem}}
+@media(min-width:640px){.storefront .categories button{text-align:left}}
+@media(max-width:350px){.storefront .categories button{font-size:.6875rem}.category-label{max-width:100%}.storefront .brand-text strong{font-size:1rem}.storefront .brand-text small{font-size:.75rem}}
 @media(prefers-reduced-motion:no-preference){.market-cta,.market-banner a{transition:background-color 150ms ease,transform 120ms ease}.market-cta:active{transform:scale(.97)}.market-cta:hover{background:#ffe6b2}}
 
 /* Moin Counter / art direction and choreography. Distinct chapter themes, not a generic card system. */
@@ -245,7 +231,6 @@
 .market-hero-photo figcaption{font-size:.57rem}
 .hero-seal{position:absolute;pointer-events:none}
 
-.storefront .categories{padding-top:10px}
 .storefront .categories button{transition:background-color .18s,color .18s,border-color .18s}
 
 
@@ -298,7 +283,6 @@
 /* Render refinement: keep desktop commerce above the fold and give each chapter its own graphic rhythm. */
 .chapter-mark{position:relative;z-index:1}
 @media(min-width:640px){.counter-chapter{padding-block:8px}.chapter-mark{width:74px;flex-basis:74px}.counter-group{padding:9px}.storefront .product-body{padding:11px}}
-@media(min-width:640px) and (max-width:900px){.storefront .categories button{gap:6px;padding-inline:7px}.category-visual{width:42px;flex-basis:42px}.category-label{font-size:.8rem}}
 
 /* Respect user text scaling: rem-based intrinsic columns rather than fixed tile counts. */
 @media(max-width:639px){.category-label{max-width:100%;overflow-wrap:anywhere}}
@@ -329,9 +313,6 @@
 
 .storefront .search{border:1px solid #ccbca3;border-radius:999px;min-height:46px;background:#fffaf2}
 
-.storefront .categories button{padding:5px;}
-.storefront .categories button[aria-pressed=true]{border-color:#761f2e}
-.category-visual{height:38px}
 
 .counter-groups{gap:20px}
 .counter-group{padding:0;background:transparent;border-radius:0}
@@ -372,8 +353,8 @@
 .storefront .site-footer{padding-bottom:calc(160px + var(--safe-bottom))}
 html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
-@media(max-width:639px){.storefront .product-grid{grid-template-columns:1fr;gap:7px}.storefront .product-card:last-child:nth-child(odd){grid-column:auto}.storefront .product-body .product-heading{display:block}.storefront .categories{grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr))}}
-@media(min-width:640px){.category-visual{height:42px}.counter-chapter{min-height:58px;padding:7px 12px}.storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.storefront .product-card{grid-template-columns:minmax(0,104px) minmax(0,1fr);min-height:116px}}
+@media(max-width:639px){.storefront .product-grid{grid-template-columns:1fr;gap:7px}.storefront .product-card:last-child:nth-child(odd){grid-column:auto}.storefront .product-body .product-heading{display:block}}
+@media(min-width:640px){.counter-chapter{min-height:58px;padding:7px 12px}.storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.storefront .product-card{grid-template-columns:minmax(0,104px) minmax(0,1fr);min-height:116px}}
 @media(max-width:350px){.storefront .product-card{grid-template-columns:minmax(0,76px) minmax(0,1fr)}.approved-hero .market-hero-copy{padding:12px 0 12px 10px}}
 /* Intrinsic reflow at user-scaled text, not viewport-only guesses. */
 @container (max-width:9rem){.storefront .product-card{grid-template-columns:1fr}.cut-visual{min-height:100px}.storefront .product-body{padding:8px 0 0}}
@@ -414,12 +395,8 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 .storefront .shop-head h1{font-size:clamp(1.45rem,3.2vw,2.4rem);font-family:Georgia,serif;letter-spacing:-.035em}
 .storefront .counter-instruction{color:#584436;font-size:.75rem}
 .storefront .status{font-size:.72rem;margin:0}
-.storefront .categories{padding:7px 0 1px;gap:8px}
-.storefront .categories button{background:#f9ebd2;border:1px solid #e0c69e;border-radius:12px;color:#3d2a1e;box-shadow:0 2px 3px #61432612;min-height:62px}
-.storefront .categories button[aria-pressed=true]{background:#751c29;color:#fff6e4}
-.storefront .categories .category-visual{color:#805b31;height:34px}
-.storefront .categories button[aria-pressed=true] .category-visual{color:#fff6e4}
-.storefront .categories .category-label{font-family:Georgia,serif;font-size:.87rem;font-weight:700}
+.storefront .categories button{color:#3d2a1e}
+.storefront .categories .category-label{font-family:Georgia,serif;font-weight:700}
 
 .storefront .counter-chapter{background:transparent;border:0;border-bottom:1px solid #dbc7a6;border-radius:0;padding:3px 0;overflow:visible}
 .storefront .counter-chapter .group-title{font-size:1.37rem;color:var(--chapter-accent);font-family:Georgia,serif}
@@ -445,8 +422,8 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
 html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-height,0px) + 16px))}
 .storefront .site-footer{padding-bottom:max(160px,calc(var(--app-bottom-height,0px) + 16px))}
-@media(min-width:640px){.storefront .approved-hero{margin:0;border-radius:18px 18px 0 0;min-height:220px;}.approved-hero .market-hero-copy{padding:16px 36px}.approved-hero .market-headline{font-size:clamp(2.15rem,3.2vw,2.9rem)}.approved-hero .market-intro{font-size:.94rem}.app-search{margin-inline:0;padding:9px 16px}.storefront .categories .category-visual{height:43px}.storefront .categories button{min-height:56px}.storefront .counter-chapter .group-title{font-size:1.6rem}}
-@media(max-width:350px){.storefront .approved-hero{min-height:195px}.approved-hero .market-hero-copy{padding-left:18px}.approved-hero .market-headline{font-size:1.55rem}.approved-hero .market-kicker{font-size:.54rem}.storefront .categories .category-label{font-size:.74rem}}
+@media(min-width:640px){.storefront .approved-hero{margin:0;border-radius:18px 18px 0 0;min-height:220px;}.approved-hero .market-hero-copy{padding:16px 36px}.approved-hero .market-headline{font-size:clamp(2.15rem,3.2vw,2.9rem)}.approved-hero .market-intro{font-size:.94rem}.app-search{margin-inline:0;padding:9px 16px}.storefront .counter-chapter .group-title{font-size:1.6rem}}
+@media(max-width:350px){.storefront .approved-hero{min-height:195px}.approved-hero .market-hero-copy{padding-left:18px}.approved-hero .market-headline{font-size:1.55rem}.approved-hero .market-kicker{font-size:.54rem}}
 
 @media(forced-colors:active){.storefront .counter-chapter .group-title,.storefront .chapter-subtitle{color:CanvasText!important}.app-search,.line-art{border:1px solid CanvasText}}
 
