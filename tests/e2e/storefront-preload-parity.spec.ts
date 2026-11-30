@@ -62,7 +62,7 @@ test('review and cut detail reuse existing local glyphs without changing accessi
   await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
 });
 
-test('storefront prioritizes the hero hint and preserves native ordering initialization',async({browser,request})=>{
+test('storefront preserves the hero hint and native controller scheduling and ordering initialization',async({browser,request})=>{
   for(const path of ['/','/index.html']){
     const response=await request.get(path);
     const html=await response.text();
@@ -72,7 +72,7 @@ test('storefront prioritizes the hero hint and preserves native ordering initial
       const scripts=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLScriptElement>('script[type="module"][src]'),el=>({src:el.getAttribute('src'),priority:el.getAttribute('fetchpriority'),async:el.hasAttribute('async')})),html);
       const controllers=scripts.filter(s=>s.src?.startsWith('/_astro/Counter.astro_astro_type_script_'));
       expect(controllers).toHaveLength(1);
-      expect(controllers[0].priority).toBe('low');
+      expect(controllers[0].priority).toBeNull();
       expect(controllers[0].async).toBe(false);
       const requests:string[]=[];
       page.on('request',req=>{if(new URL(req.url()).pathname===controllers[0].src)requests.push(req.url());});

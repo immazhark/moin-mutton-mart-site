@@ -4,7 +4,6 @@ on:
     paths:
       - '.github/workflows/release-evidence.yml'
       - 'tests/support/release-evidence.mjs'
-      - 'tests/support/paired-controller-priority.mjs'
       - 'src/**'
       - 'public/**'
       - 'package*.json'
@@ -64,9 +63,6 @@ jobs:
           for i in {1..30}; do curl --fail --silent http://127.0.0.1:4324/ >/dev/null && break; sleep 1; done
           curl --fail --silent http://127.0.0.1:4324/ >/dev/null
           node tests/support/release-evidence.mjs
-      - name: Compare controller hint on the same runner (diagnostic only)
-        if: ${{ !cancelled() && matrix.mode == 'mobile' && github.event_name == 'pull_request' && github.event.pull_request.number == 26 }}
-        run: node tests/support/paired-controller-priority.mjs
       - name: Preserve actual evidence and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
