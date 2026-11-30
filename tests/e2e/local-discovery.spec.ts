@@ -41,6 +41,12 @@ test('local discovery is static and factual without making previews indexable',a
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>scrollTo(0,0));
     await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.app-search')).toBeHidden();
+    const firstCard=page.locator('.product-card').first();
+    const cardBounds=await firstCard.boundingBox();
+    const bodyBounds=await firstCard.locator('.product-body').boundingBox();
+    expect(bodyBounds!.width).toBeGreaterThanOrEqual(cardBounds!.width-20);
+    await expect(firstCard.getByRole('heading')).toBeVisible();
     console.log('HALAL_HERO_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
     expect(store).not.toHaveProperty('openingHoursSpecification');
     expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
