@@ -25,9 +25,10 @@ const storefrontPreload={
       const target=new URL('_headers',dir);
       const headers=await readFile(target,'utf8');
       const marker='  Link: </art/approved-hero.webp>; rel=preload; as=image; fetchpriority="high"';
-      if(headers.split(marker).length!==2||!headers.includes('\n/\n  Cache-Control: public, max-age=0, must-revalidate\n'+marker+'\n'))throw Error('Unexpected root Link header template');
+      const routes=['/','/index.html'];
+      if(headers.split(marker).length!==routes.length+1||routes.some(route=>!headers.includes('\n'+route+'\n  Cache-Control: public, max-age=0, must-revalidate\n'+marker+'\n')))throw Error('Unexpected storefront Link header templates');
       const hints=styles.map(href=>'<'+href+'>; rel=preload; as=style; fetchpriority="high"');
-      await writeFile(target,headers.replace(marker,marker+', '+hints.join(', ')));
+      await writeFile(target,headers.replaceAll(marker,marker+', '+hints.join(', ')));
     }
   }
 };
