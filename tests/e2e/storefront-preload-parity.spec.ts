@@ -34,3 +34,30 @@ test('trust emblem retains approved subtle motion and visible hero artwork',asyn
   await expect(page.locator('.market-hero-photo img')).toBeVisible();
   await expect(page.getByRole('link',{name:'Explore cuts'})).toBeVisible();
 });
+
+
+test('review and cut detail reuse existing local glyphs without changing accessible controls',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  const detail=page.getByRole('dialog',{name:'Mutton with bone'});
+  const add=detail.getByRole('button',{name:'Add 500 g to basket'});
+  await expect(add.locator('svg use')).toHaveAttribute('href','#moin-g-plus');
+  expect(await add.locator('svg use').evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(0);
+  await add.click();
+  const review=page.getByRole('button',{name:'Review request'});
+  await expect(review.locator('svg use')).toHaveAttribute('href','#moin-g-chevron');
+  await review.click();
+  const sheet=page.getByRole('dialog',{name:'Your request'});
+  const increase=sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true});
+  const decrease=sheet.getByRole('button',{name:'Decrease Mutton with bone',exact:true});
+  await expect(increase.locator('svg use')).toHaveAttribute('href','#moin-g-plus');
+  await expect(decrease.locator('svg use')).toHaveAttribute('href','#moin-g-minus');
+  for(const control of [increase,decrease]){
+    expect(await control.locator('svg use').evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(0);
+  }
+  await increase.click();
+  await expect(sheet.getByText('1 kg',{exact:true})).toBeVisible();
+  await decrease.click();
+  await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
+});
