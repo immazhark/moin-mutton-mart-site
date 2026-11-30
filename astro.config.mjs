@@ -14,15 +14,24 @@ const storefrontPreload={
       const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
       if(!head)throw Error('Missing generated storefront head');
       const styles=[];
+      const blockingTags=[];
+      const wideTags=[];
       for(const [tag] of head.matchAll(/<link\b[^>]*>/gi)){
         const attr=name=>tag.match(new RegExp('\\s'+name+'=(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))','i'))?.slice(1).find(value=>value!==undefined);
         if(attr('rel')!=='stylesheet')continue;
         const href=attr('href');
-        if(!href||!/^\/_astro\/[A-Za-z0-9_.-]+\.css$/.test(href)||href.includes('..')||attr('media')||attr('crossorigin')!==undefined||attr('integrity')!==undefined)throw Error('Unexpected initial storefront stylesheet');
+        if(!href||!/^\/_astro\/[A-Za-z0-9_.-]+\.css$/.test(href)||href.includes('..')||attr('crossorigin')!==undefined||attr('integrity')!==undefined)throw Error('Unexpected initial storefront stylesheet');
         if(!(await stat(new URL(href.slice(1),dir))).isFile())throw Error('Missing generated storefront stylesheet');
+        if(attr('data-storefront-wide')==='true'){
+          if(attr('media')!=='(min-width: 640px)'||!href.startsWith('/_astro/storefront-wide.'))throw Error('Unexpected responsive stylesheet');
+          wideTags.push(tag);
+          continue;
+        }
+        if(attr('media')!==undefined)throw Error('Unexpected initial stylesheet media');
         if(!styles.includes(href))styles.push(href);
+        blockingTags.push(tag);
       }
-      if(!styles.length||styles.length>3)throw Error('Unexpected storefront stylesheet count');
+      if(!styles.length||styles.length>3||wideTags.length!==1)throw Error('Unexpected storefront stylesheet count');
       const target=new URL('_headers',dir);
       const headers=await readFile(target,'utf8');
       const marker='  Link: </art/approved-hero.webp>; rel=preload; as=image; fetchpriority="high"';
@@ -38,7 +47,14 @@ const storefrontPreload={
       if(controllers.length!==1)throw Error('Unexpected emitted storefront controller count');
       const [tag]=controllers[0];
       if(/\sfetchpriority(?:\s|=|>)/i.test(tag)||/\sasync(?:\s|=|>)/i.test(tag))throw Error('Unexpected storefront controller attributes');
-      const nextHtml=html.replace(tag,tag.slice(0,-1)+' fetchpriority="low">');
+      // Astro may append its generated shared link after explicit head links.
+      // Put the wide-screen override after every shared stylesheet, and do not
+      // advertise it in the unconditional HTTP preload hints.
+      const wideTag=wideTags[0];
+      const lastBlocking=blockingTags.at(-1);
+      if(!lastBlocking||html.split(wideTag).length!==2||html.split(lastBlocking).length!==2)throw Error('Ambiguous stylesheet order');
+      const orderedHtml=html.replace(wideTag,'').replace(lastBlocking,lastBlocking+wideTag);
+      const nextHtml=orderedHtml.replace(tag,tag.slice(0,-1)+' fetchpriority="low">');
       await writeFile(new URL('index.html',dir),nextHtml);
       await writeFile(target,headers.replaceAll(marker,marker+', '+hints.join(', ')));
     }
