@@ -142,6 +142,47 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.getByRole('button',{name:'Verify / retry'}).click();
   await expect(page.getByText('Saved successfully. Revision 2.')).toBeVisible({timeout:15000});
   await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-owner-pending-v1'))).toBeNull();
+  // Expired recovery must retain its review requirement across reload and
+  // a cancelled sign-out, without leaving any of the expired payload.
+  await page.evaluate(()=>sessionStorage.setItem('moin-owner-pending-v1','invalid-inventory-payload'));
+  await page.reload();
+  const review=page.getByRole('region',{name:'Previous save needs review'});
+  await expect(review).toBeVisible({timeout:15000});
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-owner-pending-v1'))).toBe('audit-review-required');
+  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  await page.reload();
+  await expect(review).toBeVisible({timeout:15000});
+  const signOut=page.getByRole('button',{name:'Sign out',exact:true});
+  const confirmation=page.waitForEvent('dialog',{timeout:5000}).then(async dialog=>{
+    const message=dialog.message();
+    await dialog.dismiss();
+    expect(message).toContain('audit');
+  });
+  await signOut.click();
+  await confirmation;
+  await expect(review).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-owner-pending-v1'))).toBe('audit-review-required');
+  await expect(page.getByRole('button',{name:'Campaigns',exact:true})).toBeDisabled();
+  await review.getByRole('button',{name:'I have checked the previous save'}).click();
+  await expect(review).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-owner-pending-v1'))).toBeNull();
+  // Campaign recovery follows the same privacy and reload contract.
+  await page.evaluate(()=>sessionStorage.setItem('moin-campaign-pending-v1','invalid-campaign-payload'));
+  await page.reload();
+  const campaignReview=page.getByRole('heading',{name:'Check the previous campaign save'});
+  await expect(campaignReview).toBeVisible({timeout:15000});
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-campaign-pending-v1'))).toBe('audit-review-required');
+  await page.reload();
+  await expect(campaignReview).toBeVisible({timeout:15000});
+  await expect(page.getByRole('button',{name:'Publish specials'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Inventory',exact:true})).toBeDisabled();
+  await page.getByRole('button',{name:'I have checked the campaign audit'}).click();
+  await expect(campaignReview).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('moin-campaign-pending-v1'))).toBeNull();
+  await page.getByRole('button',{name:'Inventory',exact:true}).click();
+  await expect(rate).toBeHidden();
+  await muttonEdit.click();
+  await expect(rate).toHaveValue('1200.00');
   // Backup restore is a draft, not a write.
   const downloadPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export draft'}).click();
