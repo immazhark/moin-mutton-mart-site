@@ -62,6 +62,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         </address>
         <div class="visit-actions">
           <a class="btn-secondary" href={callUrl}><Phone size={18} aria-hidden="true" /> {shop.phoneDisplay}</a>
+          <a class="btn-secondary" href={whatsappUrl} rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /> Message the shop on WhatsApp</a>
           <a class="btn-secondary" href={localityMapUrl} rel="noreferrer"><MapPin size={18} aria-hidden="true" /> {shop.mapPin?'Find us on Google Maps':'Search Mallepally on Maps'}</a>
           <a class="btn-secondary" href={shop.instagram} rel="noreferrer">Instagram</a>
         </div>
