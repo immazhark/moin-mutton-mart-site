@@ -16,7 +16,8 @@ function node<T extends HTMLElement>(parent:ParentNode,selector:string):T{
   return el;
 }
 function text(el:HTMLElement,value:string){if(el.textContent!==value)el.textContent=value;}
-function show(el:HTMLElement,visible:boolean){el.hidden=!visible;}
+function show(el:HTMLElement,visible:boolean){if(el.hidden===visible)el.hidden=!visible;}
+function setCardState(el:HTMLElement,key:'kind'|'selected'|'restricted',value:string){if(el.dataset[key]!==value)el.dataset[key]=value;}
 function button(parent:ParentNode,action:string){return node<HTMLButtonElement>(parent,'button[data-action="'+action+'"]');}
 function role<T extends HTMLElement=HTMLElement>(parent:ParentNode,name:string){return node<T>(parent,'[data-role="'+name+'"]');}
 type Grant={snapshot:CatalogueSnapshot;message:string;at:number};
@@ -184,17 +185,18 @@ export function mountCounter(root:HTMLElement){
       const rateNode=role(card,'rate');
       if(rate?.kind==='visible'&&p.pricingBasis){
         text(rateNode,currency.format(rate.pricePaise/100)+' / '+p.pricingBasis);
-        rateNode.dataset.kind='price';
+        setCardState(rateNode,'kind','price');
       }else{
         text(rateNode,'Ask for today’s rate');
-        rateNode.dataset.kind='ask';
+        setCardState(rateNode,'kind','ask');
       }
       const availabilityNode=role(card,'availability');
       text(availabilityNode,!catalogue?(restricted?'Previously restricted · check with shop':'Confirm with shop'):!catalogue.acceptingRequests?'Requests paused':!offer?.enabled?'Not listed today':offer.availability==='sold_out'||offer.stockQuantity===0?'Sold out':offer.availability==='ask'||offer.stockQuantity===null?'Confirm availability':restricted?'Quantity limit':'Available');
       show(availabilityNode,!!catalogue||!!restricted);
-      card.dataset.selected=String(q>0);
-      card.dataset.restricted=String(!!restricted);
-      add.disabled=!canIncrease(p,0);
+      setCardState(card,'selected',String(q>0));
+      setCardState(card,'restricted',String(!!restricted));
+      const disabled=!canIncrease(p,0);
+      if(add.disabled!==disabled)add.disabled=disabled;
       show(add,q===0);
       if(stepper){
         if(q>0){
@@ -570,7 +572,9 @@ export function mountCounter(root:HTMLElement){
   window.addEventListener('pagehide',event=>{if(!event.persisted){window.clearTimeout(catalogueExpiry);window.clearTimeout(draftExpiry);}});
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;savedDraftPresent=true;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
-  scheduleDraftExpiry();filter();render();syncHistory();void session.refresh();refreshCampaigns();
+  // refresh() publishes loading synchronously to the subscribed render. Avoid
+  // rendering that same initial snapshot a second time before it is published.
+  scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
 }
