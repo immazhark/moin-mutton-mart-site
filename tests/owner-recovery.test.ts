@@ -1,6 +1,6 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {products} from '../src/data/products';
-import {encodeRecovery,decodeRecovery,RECOVERY_TTL_MS,RECOVERY_KEY} from '../src/lib/catalogue/owner-recovery';
+import {encodeRecovery,decodeRecovery,RECOVERY_TTL_MS,RECOVERY_KEY,readRecovery,storeRecovery,clearRecovery} from '../src/lib/catalogue/owner-recovery';
 import {buildDraft,formFromCatalogue} from '../src/lib/catalogue/owner-form';
 import {parseCatalogue} from '../src/lib/catalogue/contract';
 
@@ -31,4 +31,24 @@ describe('bounded, account-scoped owner save recovery',()=>{
     expect(decodeRecovery('x'.repeat(65537),scope,products,now)).toBeNull();
     expect(()=>encodeRecovery(scope,{...intent(),operationId:'a/b'},products,now)).toThrow();
   });
+});
+
+it('retains only an audit-review marker after invalid or expired recovery, including reload',()=>{
+  const values=new Map<string,string>();
+  vi.stubGlobal('sessionStorage',{getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>values.set(key,value),removeItem:(key:string)=>values.delete(key)});
+  vi.spyOn(Date,'now').mockReturnValue(now+RECOVERY_TTL_MS+1);
+  try{
+    for(const raw of [encodeRecovery(scope,intent(),products,now),'malformed-private-payload']){
+      values.set(RECOVERY_KEY,raw);
+      expect(readRecovery(scope,products)).toEqual({kind:'invalid'});
+      expect(values.get(RECOVERY_KEY)).toBe('audit-review-required');
+      expect(readRecovery(scope,products)).toEqual({kind:'invalid'});
+    }
+    expect(storeRecovery(scope,intent(),products,now)).toBe(false);
+    expect(values.get(RECOVERY_KEY)).toBe('audit-review-required');
+    clearRecovery();
+    expect(readRecovery(scope,products)).toEqual({kind:'none'});
+    expect(storeRecovery(scope,intent(),products,Date.now())).toBe(true);
+    expect(readRecovery(scope,products)).toMatchObject({kind:'pending'});
+  }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
 });

@@ -1,6 +1,6 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {products} from '../src/data/products';
-import {encodeCampaignRecovery,decodeCampaignRecovery,CAMPAIGN_RECOVERY_KEY} from '../src/lib/catalogue/campaign-recovery';
+import {encodeCampaignRecovery,decodeCampaignRecovery,CAMPAIGN_RECOVERY_KEY,readCampaignRecovery,storeCampaignRecovery,clearCampaignRecovery} from '../src/lib/catalogue/campaign-recovery';
 import {RECOVERY_KEY,RECOVERY_TTL_MS} from '../src/lib/catalogue/owner-recovery';
 
 const scope={projectId:'demo-moin-security',uid:'fixture-owner'};
@@ -28,4 +28,24 @@ describe('campaign interrupted-save recovery',()=>{
     expect(decodeCampaignRecovery('x'.repeat(4097),scope,products,now)).toBeNull();
     expect(()=>encodeCampaignRecovery(scope,{...intent(),operationId:'bad/id'},products,now)).toThrow();
   });
+});
+
+it('retains only an audit-review marker after invalid or expired recovery, including reload',()=>{
+  const values=new Map<string,string>();
+  vi.stubGlobal('sessionStorage',{getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>values.set(key,value),removeItem:(key:string)=>values.delete(key)});
+  vi.spyOn(Date,'now').mockReturnValue(now+RECOVERY_TTL_MS+1);
+  try{
+    for(const raw of [encodeCampaignRecovery(scope,intent(),products,now),'malformed-private-payload']){
+      values.set(CAMPAIGN_RECOVERY_KEY,raw);
+      expect(readCampaignRecovery(scope,products)).toEqual({kind:'invalid'});
+      expect(values.get(CAMPAIGN_RECOVERY_KEY)).toBe('audit-review-required');
+      expect(readCampaignRecovery(scope,products)).toEqual({kind:'invalid'});
+    }
+    expect(storeCampaignRecovery(scope,intent(),products,now)).toBe(false);
+    expect(values.get(CAMPAIGN_RECOVERY_KEY)).toBe('audit-review-required');
+    clearCampaignRecovery();
+    expect(readCampaignRecovery(scope,products)).toEqual({kind:'none'});
+    expect(storeCampaignRecovery(scope,intent(),products,Date.now())).toBe(true);
+    expect(readCampaignRecovery(scope,products)).toMatchObject({kind:'pending'});
+  }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
 });
