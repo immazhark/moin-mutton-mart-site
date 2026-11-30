@@ -68,3 +68,21 @@ test('local discovery is static and factual without making previews indexable',a
     expect(await sitemap.text()).not.toContain('pages.dev');
   }finally{await context.close();}
 });
+
+test('halal wordmark is legible in the interactive mobile hero',async({page})=>{
+  for(const width of [320,390,768,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.goto('/');
+    await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+    const seal=page.locator('.hero-seal');
+    await expect(seal).toBeVisible();
+    const box=await seal.boundingBox();
+    const hero=await page.locator('.market-hero').boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(width<640?60:80);
+    expect(box!.x).toBeGreaterThanOrEqual(hero!.x);
+    expect(box!.x+box!.width).toBeLessThanOrEqual(hero!.x+hero!.width+1);
+    expect(box!.y+box!.height).toBeLessThanOrEqual(hero!.y+hero!.height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    if(width===390)console.log('HALAL_INTERACTIVE_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
+  }
+});

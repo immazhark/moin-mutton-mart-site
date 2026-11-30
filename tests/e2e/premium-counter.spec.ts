@@ -57,7 +57,9 @@ test('review readiness is explicit and immediately reset by edits',async({page})
 test('compact rows safely fall back with enlarged text at 390px',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
+  await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
   await page.getByRole('button',{name:'Add Mutton leg piece',exact:true}).click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const increase=page.getByRole('button',{name:'Increase Mutton leg piece',exact:true});
@@ -158,7 +160,9 @@ test('approved dock and basket never overlap at enlarged text',async({page})=>{
   const originalBytes=await original.body();
   expect(originalBytes.byteLength).toBeLessThanOrEqual(4096);
   await expect(page.locator('.market-hero img')).toHaveAttribute('src','/art/approved-hero.webp');
-  await page.addStyleTag({content:'html {font-size:200% !important}'});
+  const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
+  await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   const basket=page.locator('.basket-bar'),dock=page.getByRole('navigation',{name:'Shop navigation'});
   const b=await basket.boundingBox(),d=await dock.boundingBox();
@@ -215,7 +219,8 @@ test('restored browser history retains dock measurements and requires a fresh ch
   await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
   await sheet.getByRole('button',{name:'Close',exact:true}).click();
   await expect(sheet).not.toBeVisible();
-  await page.addStyleTag({content:'.app-bottom .app-dock {padding-top:40px!important}'});
+  await page.locator('.app-bottom .app-dock').evaluate(el=>(el as HTMLElement).style.setProperty('padding-top','40px','important'));
+  await expect(page.locator('.app-bottom .app-dock')).toHaveCSS('padding-top','40px');
   await expect.poll(async()=>Math.abs(await measured()-Math.ceil((await dock.boundingBox())!.height))).toBeLessThanOrEqual(1);
 });
 

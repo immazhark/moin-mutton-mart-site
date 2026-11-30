@@ -69,7 +69,9 @@ test('keyboard focus survives quantity controls and final removal',async({page})
 test('200% root text size, focused controls and forced colors remain usable',async({page})=>{
   await page.setViewportSize({width:320,height:700});
   await page.goto('/');
-  await page.addStyleTag({content:'html { font-size: 200% !important; }'});
+  const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
+  await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await unobscured(page.getByRole('button',{name:'Add Desi chicken',exact:true}));

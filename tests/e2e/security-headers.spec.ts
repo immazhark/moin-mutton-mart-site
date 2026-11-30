@@ -10,7 +10,7 @@ test('preview headers protect documents, preserve cache separation and enforce s
     expect(h['permissions-policy']).toContain('camera=()');
     expect(h['x-robots-tag']).toBe('noindex, nofollow');
     const structural="base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
-    const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'";
+    const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'; style-src 'self'; style-src-attr 'none'";
     expect(h['content-security-policy']).toBe(path==='/'||path==='/index.html'?structural+', '+storefront:structural);
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
@@ -169,4 +169,29 @@ test('storefront resource policy blocks third-party fetch and image requests wit
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('storefront blocks injected CSS while preserving trusted styles and dynamic dock sizing',async({page})=>{
+  const foreign:string[]=[];
+  await page.route('https://example.invalid/**',route=>{foreign.push(route.request().url());return route.fulfill({contentType:'text/css',body:'#qa-css-probe{color:red!important}'});});
+  await page.goto('/');
+  await page.evaluate(()=>{
+    document.addEventListener('securitypolicyviolation',event=>{
+      if(event.disposition!=='enforce')return;
+      if(event.effectiveDirective==='style-src-attr')document.documentElement.dataset.qaCssAttr='blocked';
+      if(event.effectiveDirective==='style-src-elem'&&event.blockedURI==='inline')document.documentElement.dataset.qaCssInline='blocked';
+      if(event.effectiveDirective==='style-src-elem'&&event.blockedURI.startsWith('https://example.invalid'))document.documentElement.dataset.qaCssForeign='blocked';
+    });
+    const probe=document.createElement('p');probe.id='qa-css-probe';probe.textContent='CSS probe';document.body.append(probe);
+    probe.setAttribute('style','color:rgb(255,0,0)');
+    const style=document.createElement('style');style.textContent='#qa-css-probe{color:rgb(255,0,0)!important}';document.head.append(style);
+    const link=document.createElement('link');link.rel='stylesheet';link.href='https://example.invalid/probe.css';document.head.append(link);
+  });
+  for(const name of ['attr','inline','foreign'])await expect(page.locator('html')).toHaveAttribute('data-qa-css-'+name,'blocked');
+  await expect(page.locator('#qa-css-probe')).not.toHaveCSS('color','rgb(255, 0, 0)');
+  expect(foreign).toEqual([]);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-height')))).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color','rgb(255, 244, 225)');
 });
