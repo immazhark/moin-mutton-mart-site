@@ -32,12 +32,12 @@ const storefrontPreload={
       // The measured homepage trace showed this non-render-blocking module
       // competing at High priority with the hero image. Match only Astro's
       // emitted fingerprinted storefront controller, not an arbitrary script.
-      const controllers=[...html.matchAll(/<script\\b[^>]*>/gi)].filter(([tag])=>
-        /\\stype=(?:"module"|'module'|module)(?=\\s|>)/i.test(tag)&&
-        /\\ssrc=(?:"\\/_astro\\/Counter\\.astro_astro_type_script_[A-Za-z0-9_.-]+\\.js"|'\\/_astro\\/Counter\\.astro_astro_type_script_[A-Za-z0-9_.-]+\\.js'|\\/_astro\\/Counter\\.astro_astro_type_script_[A-Za-z0-9_.-]+\\.js)(?=\\s|>)/.test(tag));
+      const controllers=[...html.matchAll(/<script\b[^>]*>/gi)].filter(([tag])=>
+        /\stype=(?:"module"|'module'|module)(?=\s|>)/i.test(tag)&&
+        /\ssrc=(?:"\/_astro\/Counter\.astro_astro_type_script_[A-Za-z0-9_.-]+\.js"|'\/_astro\/Counter\.astro_astro_type_script_[A-Za-z0-9_.-]+\.js'|\/_astro\/Counter\.astro_astro_type_script_[A-Za-z0-9_.-]+\.js)(?=\s|>)/.test(tag));
       if(controllers.length!==1)throw Error('Unexpected emitted storefront controller count');
       const [tag]=controllers[0];
-      if(/\\sfetchpriority(?:\\s|=|>)/i.test(tag)||/\\sasync(?:\\s|=|>)/i.test(tag))throw Error('Unexpected storefront controller attributes');
+      if(/\sfetchpriority(?:\s|=|>)/i.test(tag)||/\sasync(?:\s|=|>)/i.test(tag))throw Error('Unexpected storefront controller attributes');
       const nextHtml=html.replace(tag,tag.slice(0,-1)+' fetchpriority="low">');
       await writeFile(new URL('index.html',dir),nextHtml);
       await writeFile(target,headers.replaceAll(marker,marker+', '+hints.join(', ')));

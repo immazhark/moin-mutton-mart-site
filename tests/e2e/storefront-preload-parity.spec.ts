@@ -62,31 +62,33 @@ test('review and cut detail reuse existing local glyphs without changing accessi
   await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
 });
 
-test('storefront gives the hero priority over the controller without delaying native ordering initialization',async({page,request})=>{
+test('storefront prioritizes the hero hint and preserves native ordering initialization',async({browser,request})=>{
   for(const path of ['/','/index.html']){
     const response=await request.get(path);
     const html=await response.text();
-    const scripts=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLScriptElement>('script[type="module"][src]'),el=>({src:el.getAttribute('src'),priority:el.getAttribute('fetchpriority'),async:el.hasAttribute('async')})),html);
-    const controllers=scripts.filter(s=>s.src?.startsWith('/_astro/Counter.astro_astro_type_script_'));
-    expect(controllers).toHaveLength(1);
-    expect(controllers[0].priority).toBe('low');
-    expect(controllers[0].async).toBe(false);
-    const requests:string[]=[];
-    const record=(req:import('@playwright/test').Request)=>{if(new URL(req.url()).pathname===controllers[0].src)requests.push(req.url());};
-    page.on('request',record);
-    await page.goto(path);
-    await expect(page.locator('.market-hero img')).toHaveAttribute('fetchpriority','high');
-    const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
-    await expect(add).toBeEnabled();
-    await add.click();
-    await page.getByRole('button',{name:'Review request'}).click();
-    const review=page.getByRole('dialog',{name:'Your request'});
-    await expect(review).toBeVisible();
-    await expect(review).toHaveCSS('background-color','rgb(255, 244, 225)');
-    await review.getByRole('button',{name:'Close',exact:true}).click();
-    await expect(review).not.toBeVisible();
-    expect(requests).toHaveLength(1);
-    page.off('request',record);
+    const context=await browser.newContext({viewport:{width:390,height:844}});
+    try{
+      const page=await context.newPage();
+      const scripts=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLScriptElement>('script[type="module"][src]'),el=>({src:el.getAttribute('src'),priority:el.getAttribute('fetchpriority'),async:el.hasAttribute('async')})),html);
+      const controllers=scripts.filter(s=>s.src?.startsWith('/_astro/Counter.astro_astro_type_script_'));
+      expect(controllers).toHaveLength(1);
+      expect(controllers[0].priority).toBe('low');
+      expect(controllers[0].async).toBe(false);
+      const requests:string[]=[];
+      page.on('request',req=>{if(new URL(req.url()).pathname===controllers[0].src)requests.push(req.url());});
+      await page.goto(response.url());
+      await expect(page.locator('.market-hero img')).toHaveAttribute('fetchpriority','high');
+      const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
+      await expect(add).toBeEnabled();
+      await add.click();
+      await page.getByRole('button',{name:'Review request'}).click();
+      const review=page.getByRole('dialog',{name:'Your request'});
+      await expect(review).toBeVisible();
+      await expect(review).toHaveCSS('background-color','rgb(255, 244, 225)');
+      await review.getByRole('button',{name:'Close',exact:true}).click();
+      await expect(review).not.toBeVisible();
+      expect(requests).toHaveLength(1);
+    }finally{await context.close();}
   }
   for(const path of ['/privacy/','/admin/','/404.html']){
     const html=await (await request.get(path)).text();
