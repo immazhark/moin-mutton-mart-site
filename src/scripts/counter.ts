@@ -150,6 +150,7 @@ export function mountCounter(root:HTMLElement){
       const offer=catalogue?.offers[p.id];
       const restricted=next?.kind==='blocked';
       text(role(card,'rate'),rate?.kind==='visible'&&p.pricingBasis?currency.format(rate.pricePaise/100)+' / '+p.pricingBasis:'Ask for today’s rate');
+      role(card,'rate').dataset.kind=rate?.kind==='visible'&&p.pricingBasis?'price':'ask';
       const availabilityNode=role(card,'availability');
       text(availabilityNode,!catalogue?(restricted?'Previously restricted · check with shop':'Confirm with shop'):!catalogue.acceptingRequests?'Requests paused':!offer?.enabled?'Not listed today':offer.availability==='sold_out'||offer.stockQuantity===0?'Sold out':offer.availability==='ask'||offer.stockQuantity===null?'Confirm availability':restricted?'Quantity limit':'Available');
       show(availabilityNode,!!catalogue||!!restricted);
