@@ -8,8 +8,11 @@ import '../styles/utility.css';
 ---
 <!doctype html>
 <html lang="en-IN">
-<head><BrandIcon />
+<head>
   <meta charset="utf-8"/>
+  <!-- The custom 404 may be served for any missing URL, not just /404.html. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"/>
+  <BrandIcon />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <meta name="robots" content="noindex,nofollow"/>
   <meta name="description" content="Return to the Moin Mutton Mart range or call the shop for help finding your cuts."/>
