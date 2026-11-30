@@ -96,3 +96,48 @@ test('halal wordmark is legible in the interactive mobile hero',async({page})=>{
     if(width===390)console.log('HALAL_INTERACTIVE_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
   }
 });
+
+test('visit actions and native ordering guide stay usable without scripts at narrow and wide widths',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage();
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:844});
+      await page.goto('/');
+      const visit=page.getByRole('region',{name:'Visit the shop'});
+      const links=visit.getByRole('link');
+      await expect(links).toHaveCount(4);
+      await expect(links.first()).toHaveAccessibleName('Message the shop on WhatsApp');
+      await expect(links.first()).toHaveAttribute('href',/^https:\/\/wa\.me\/918143730054/);
+      await expect(visit.getByRole('link',{name:'Find us on Google Maps'})).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
+      await expect(visit).toHaveCSS('background-color','rgb(255, 247, 232)');
+      await expect(visit.locator('.visit-actions')).toHaveCSS('display','grid');
+      const bounds=await Promise.all(await links.all().then(items=>items.map(item=>item.boundingBox())));
+      expect(bounds.every(b=>b&&b.height>=44&&b.width>=44)).toBe(true);
+      if(width<640)expect(bounds.every(b=>Math.abs(b!.x-bounds[0]!.x)<1)).toBe(true);
+      else expect(bounds[1]!.x).toBeGreaterThan(bounds[0]!.x);
+      await links.first().focus();
+      await page.keyboard.press('Tab');
+      await expect(links.nth(1)).toBeFocused();
+      const guide=page.getByRole('region',{name:'Before you order'});
+      const question=guide.locator('summary').first();
+      const answer=guide.locator('details').first().locator('p');
+      await expect(answer).not.toBeVisible();
+      await question.focus();
+      await page.keyboard.press('Enter');
+      await expect(answer).toBeVisible();
+      await expect(question).toBeFocused();
+      expect(await question.evaluate(el=>getComputedStyle(el,'::after').transform)).not.toBe('none');
+      await page.keyboard.press('Space');
+      await expect(answer).not.toBeVisible();
+      await expect(question).toBeFocused();
+      expect((await question.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      if(width!==320){
+        console.log('MOIN_VISIT_'+width+' '+(await visit.screenshot({type:'jpeg',quality:70,animations:'disabled'})).toString('base64'));
+        await page.keyboard.press('Enter');
+        console.log('MOIN_GUIDE_'+width+' '+(await guide.screenshot({type:'jpeg',quality:70,animations:'disabled'})).toString('base64'));
+      }
+    }
+  }finally{await context.close();}
+});

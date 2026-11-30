@@ -86,10 +86,14 @@
 /* Local information follows the catalogue; no map embed or extra customer script. */
 .visit-address { display: grid; gap: var(--s1); font-style: normal; margin-block: var(--s3); }
 .visit-address span { color: var(--muted); font-size: .9375rem; }
-.visit-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
-.visit-actions a { min-height: 44px; padding-block: 8px; }
+.visit-actions { display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2);margin-top:var(--s3) }
+.visit-actions a { min-height:48px;padding-block:8px;justify-content:center;text-align:center;overflow-wrap:anywhere }
+@media(min-width:640px){.visit-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .order-guide details { border-top: 1px solid var(--line); }
-.order-guide summary { min-height: 44px; padding-block: var(--s3); cursor: pointer; font-weight: 600; }
+.order-guide summary { display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;padding-block:var(--s3);cursor:pointer;font-weight:600;list-style:none }
+.order-guide summary::-webkit-details-marker{display:none}
+.order-guide summary::after{content:"";width:8px;height:8px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px}
+.order-guide details[open]>summary::after{transform:rotate(225deg)}
 .order-guide details p { padding: 0 0 var(--s3); margin: 0; line-height: 1.6; }
 
 
@@ -127,7 +131,9 @@
 
 
 
-.storefront .visit{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:var(--s4) 0}
+.storefront .visit{border:1px solid #d8c7a4;border-radius:14px;background:#fff7e8;padding:var(--s4)}
+.storefront .visit .visit-message{background:#174d37;color:#fff}
+@media(forced-colors:active){.storefront .visit{border-color:CanvasText}.storefront .visit .visit-message{background:ButtonFace;color:ButtonText}}
 .storefront .visit h2{font-family:Georgia,'Times New Roman',serif;font-size:1.5rem;letter-spacing:-.02em}
 .storefront .site-footer nav{gap:var(--s4)}
 @media(min-width:640px){.storefront .shop-head{align-items:flex-end}.storefront .status{text-align:right}.storefront .product-grid{gap:var(--s3)}}
@@ -265,7 +271,6 @@
 .storefront .market-banner{color:#fff4da;border:1px solid #747956;}
 .storefront .market-banner .market-kicker{color:#e7bd77}
 .storefront .market-banner a{color:#f5dba7}
-.storefront .visit{border-top:1px dashed #9f8965}
 @media (min-width:640px){.chapter-copy p,.chapter-subtitle{font-size:.8rem}.storefront .product-heading h3{font-size:1.15rem}.storefront .product-body .rate{font-size:.9rem}}
 @media(max-width:639px){.storefront .product-card{container-type:inline-size}}
 @media(max-width:375px){.storefront .product-body{padding:10px}}
