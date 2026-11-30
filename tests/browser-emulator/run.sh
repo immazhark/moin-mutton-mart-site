@@ -23,6 +23,14 @@ const edit=(path,from,to)=>{
 };
 // Only the disposable copy targets loopback, never the actual production source.
 edit('src/lib/catalogue/public-read.ts','https://firestore.googleapis.com/v1/','http://127.0.0.1:8088/v1/');
+const headerFile=dir+'/public/_headers';
+const headers=readFileSync(headerFile,'utf8');
+const storefrontConnect="connect-src 'self' https://firestore.googleapis.com;";
+if(headers.split(storefrontConnect).length!==3)throw Error('Unexpected storefront CSP fixture source');
+// Replace only the two storefront enforced directives in this disposable copy.
+// Real production headers never permit loopback.
+writeFileSync(headerFile,headers.replaceAll(storefrontConnect,"connect-src 'self' http://127.0.0.1:8088;"));
+
 edit('src/pages/admin/index.astro',"import OwnerConsole from '../../components/OwnerConsole';","import OwnerConsole from '../../components/OwnerHarness';");
 // Simulate a lost acknowledgement only after a real commit in this disposable fixture.
 edit('src/components/OwnerConsole.tsx','result=await saveCatalogue(services.db,user.uid,intent,products);', "result=await saveCatalogue(services.db,user.uid,intent,products); if(sessionStorage.getItem('qa-lose-ack')==='1'){sessionStorage.removeItem('qa-lose-ack');throw Error('Synthetic lost acknowledgement');}");

@@ -11,10 +11,10 @@
 /
   Cache-Control: public, max-age=0, must-revalidate
   Link: </art/approved-hero.webp>; rel=preload; as=image; fetchpriority="high"
-  Content-Security-Policy: script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'
+  Content-Security-Policy: script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
-  Content-Security-Policy: script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'
+  Content-Security-Policy: script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'
 /privacy
   Cache-Control: public, max-age=0, must-revalidate
 /privacy/*
