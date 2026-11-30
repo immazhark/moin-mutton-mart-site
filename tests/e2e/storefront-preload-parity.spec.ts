@@ -50,7 +50,7 @@ test('review and cut detail reuse existing local glyphs without changing accessi
   await review.click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
   const increase=sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true});
-  const decrease=sheet.getByRole('button',{name:'Decrease Mutton with bone',exact:true});
+  const decrease=sheet.getByRole('button',{name:'Reduce Mutton with bone',exact:true});
   await expect(increase.locator('svg use')).toHaveAttribute('href','#moin-g-plus');
   await expect(decrease.locator('svg use')).toHaveAttribute('href','#moin-g-minus');
   for(const control of [increase,decrease]){
