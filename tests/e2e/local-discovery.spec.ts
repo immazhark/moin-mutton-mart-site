@@ -47,6 +47,10 @@ test('local discovery is static and factual without making previews indexable',a
     const bodyBounds=await firstCard.locator('.product-body').boundingBox();
     expect(bodyBounds!.width).toBeGreaterThanOrEqual(cardBounds!.width-20);
     await expect(firstCard.getByRole('heading')).toBeVisible();
+    await page.getByRole('link',{name:'Explore cuts',exact:true}).click();
+    await expect(page).toHaveURL(/#cut-range$/);
+    await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeInViewport();
+    await page.evaluate(()=>scrollTo(0,0));
     console.log('HALAL_HERO_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
     expect(store).not.toHaveProperty('openingHoursSpecification');
     expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
