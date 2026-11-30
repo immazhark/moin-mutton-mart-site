@@ -23,13 +23,13 @@ test('both storefront entry URLs receive identical bounded early resource hints'
   expect((await request.get('/admin/')).headers()['link']).toBeUndefined();
 });
 
-test('trust emblem is static on first paint without hiding the hero artwork',async({page})=>{
+test('trust emblem retains approved subtle motion and visible hero artwork',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
   const seal=page.locator('.approved-hero .hero-seal');
   await expect(seal).toBeVisible();
-  expect(await seal.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  expect(await seal.evaluate(el=>getComputedStyle(el).animationName)).toBe('seal-arrive');
   expect((await seal.boundingBox())?.width??0).toBeGreaterThanOrEqual(60);
   await expect(page.locator('.market-hero-photo img')).toBeVisible();
   await expect(page.getByRole('link',{name:'Explore cuts'})).toBeVisible();
