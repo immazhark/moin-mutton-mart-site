@@ -113,6 +113,24 @@ test('dialog-only styles are deferred but ready before shopping controls enable'
   await expect(dialog).not.toBeVisible();
 });
 
+test('failed shopping module leaves truthful static availability and direct WhatsApp contact',async({page})=>{
+  const blocked:string[]=[];
+  await page.route('**/_astro/*.js',route=>{
+    blocked.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/');
+  expect(blocked.length).toBeGreaterThan(0);
+  await expect(page.locator('[data-role="status"]')).toHaveText('Live rates not checked · ask the shop');
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
+  const direct=page.getByRole('link',{name:'Message the shop on WhatsApp',exact:true});
+  await expect(direct).toBeVisible();
+  await expect(direct).toHaveAttribute('href',/wa\.me\/918143730054$/);
+  await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
 test('unavailable dialog stylesheet leaves a truthful direct-contact fallback',async({page})=>{
   await page.route('**/*.css',async route=>{
     const response=await route.fetch();
