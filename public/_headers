@@ -1,4 +1,4 @@
-# Static Cloudflare Pages response headers. Structural CSP globally; stricter script policy for the storefront only.
+# Static Cloudflare Pages response headers. Structural CSP globally; route-specific enforced resource policies for storefront and privacy.
 # No remote collector: inspect browser console/events on the isolated preview first.
 /*
   X-Content-Type-Options: nosniff
@@ -17,8 +17,10 @@
   Content-Security-Policy: script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'; style-src 'self'; style-src-attr 'none'
 /privacy
   Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'
 /privacy/*
   Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'
 /admin
   Cache-Control: no-store
 /admin/*
