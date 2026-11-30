@@ -348,7 +348,7 @@ test('static card state is not rewritten on startup or unchanged catalogue rende
   await page.goto('/');
   await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-  const writes=()=>page.evaluate(()=> (window as Window&{__moinCardWrites:Record<string,number>}).__moinCardWrites);
+  const writes=()=>page.evaluate(()=> (window as typeof window&{__moinCardWrites:Record<string,number>}).__moinCardWrites);
   const initial=await writes();
   expect(initial['data-kind']??0).toBe(0);
   expect(initial['data-selected']).toBe(13);
