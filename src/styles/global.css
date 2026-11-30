@@ -290,10 +290,12 @@
 @container (min-width:18rem){.storefront .product-body .product-heading{grid-column:1;margin:0}.product-heading h3{margin:0!important}}
 @container (max-width:8.5rem){.product-heading{flex-direction:column-reverse}}
 @media (prefers-reduced-motion:no-preference){
-  /* Paint the hero and trust emblem at final geometry; keep motion interaction-driven. */
+  .hero-seal{animation:seal-arrive 520ms cubic-bezier(.2,.8,.25,1) both}
+  /* Paint the primary artwork at its final geometry; reserve entrance motion for the decorative seal. */
 
   .storefront .add:not(:disabled):active{transform:scale(.97)}
 }
+@keyframes seal-arrive{from{opacity:.9}to{opacity:1}}
 @media(forced-colors:active){.counter-chapter,.counter-group,.receipt-intro,.market-hero-photo{border:1px solid CanvasText}.hero-seal{display:none}.counter-chapter .group-title,.chapter-copy p,.chapter-subtitle{color:CanvasText!important}}
 
 /* Render refinement: keep desktop commerce above the fold and give each chapter its own graphic rhythm. */
@@ -374,7 +376,7 @@
 html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
 @media(max-width:639px){.storefront .product-grid{grid-template-columns:1fr;gap:7px}.storefront .product-card:last-child:nth-child(odd){grid-column:auto}.storefront .product-body .product-heading{display:block}.storefront .categories{grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr))}}
-@media(min-width:640px){.category-visual{height:42px}.counter-chapter{min-height:58px;padding:7px 12px}.storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.storefront .product-card{grid-template-columns:minmax(0,104px) minmax(0,1fr);min-height:116px}}
+@media(min-width:640px){.approved-hero .hero-seal{width:84px;height:84px;right:16px;top:12px}.category-visual{height:42px}.counter-chapter{min-height:58px;padding:7px 12px}.storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.storefront .product-card{grid-template-columns:minmax(0,104px) minmax(0,1fr);min-height:116px}}
 @media(max-width:350px){.storefront .product-card{grid-template-columns:minmax(0,76px) minmax(0,1fr)}.approved-hero .market-hero-copy{padding:12px 0 12px 10px}}
 /* Intrinsic reflow at user-scaled text, not viewport-only guesses. */
 @container (max-width:9rem){.storefront .product-card{grid-template-columns:1fr}.cut-visual{min-height:100px}.storefront .product-body{padding:8px 0 0}}
