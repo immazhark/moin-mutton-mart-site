@@ -67,6 +67,29 @@ test('root response preloads the approved hero without duplicate image requests'
   for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
 });
 
+test('root response preloads only the emitted blocking stylesheet without duplicate requests',async({page,request})=>{
+  const requests:string[]=[];
+  page.on('request',req=>{if(req.resourceType()==='stylesheet')requests.push(new URL(req.url()).pathname);});
+  const response=await page.goto('/');
+  const html=await response!.text();
+  const initial=await page.evaluate(markup=>Array.from(new DOMParser().parseFromString(markup,'text/html').querySelectorAll<HTMLLinkElement>('head link[rel="stylesheet"]'),el=>el.getAttribute('href')!),html);
+  expect(initial.length).toBeGreaterThan(0);
+  const header=response!.headers()['link'];
+  const hints=[...header.matchAll(/<([^>]+)>;\s*rel=preload;\s*as=style/g)].map(m=>m[1]);
+  expect(hints).toEqual(initial);
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  await page.waitForLoadState('networkidle');
+  for(const path of initial){
+    expect(path).toMatch(/^\/_astro\/[A-Za-z0-9_.-]+\.css$/);
+    expect(requests.filter(url=>url===path)).toHaveLength(1);
+    expect((await request.get(path)).ok()).toBe(true);
+  }
+  const later=await page.locator('link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(n=>new URL((n as HTMLLinkElement).href).pathname));
+  expect(later.length).toBeGreaterThan(initial.length);
+  expect(later.filter(path=>!initial.includes(path)).every(path=>!header.includes(path))).toBe(true);
+  for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
+});
+
 // Hidden dialog styling must not block the initial HTML's rendering stylesheet.
 test('dialog-only styles are deferred but ready before shopping controls enable',async({page})=>{
   const response=await page.goto('/');
