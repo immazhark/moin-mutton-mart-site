@@ -6,7 +6,7 @@ import {getActiveMembership,getCatalogueFromServer,saveCatalogue} from '../lib/c
 import {buildDraft,decodeBackup,encodeBackup,formFromCatalogue,formFromDraft,MAX_BACKUP_BYTES,visibilityOptions,availabilityOptions,type OwnerForm,type OfferForm} from '../lib/catalogue/owner-form';
 import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
 import type {Catalogue} from '../lib/catalogue/contract';
-import {products,categories} from '../data/products';
+import {products,categories,productSearch} from '../data/products';
 import {cutMarkPaths} from '../data/cut-marks';
 import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-recovery';
 import {clearCampaignRecovery,hasCampaignRecovery} from '../lib/catalogue/campaign-recovery';
@@ -66,14 +66,16 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const scope={projectId:services.db.app.options.projectId??'',uid:user.uid};
   const alive=useRef(false), serial=useRef(0), busy=useRef(false), memberCheck=useRef(false);
   const fileRef=useRef<HTMLInputElement>(null);
+  const searchRef=useRef<HTMLInputElement>(null);
   const errorRef=useRef<HTMLParagraphElement>(null);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
   const operationBusy=saveState==='saving'||checking||load==='loading'||campaignActivity==='busy';
   const savedForm=base?formFromCatalogue(base):null;
   const dirty=!!(form&&savedForm&&JSON.stringify(form)!==JSON.stringify(savedForm));
   const changedIds=new Set(form&&savedForm?products.filter(p=>JSON.stringify(form.offers[p.id])!==JSON.stringify(savedForm.offers[p.id])).map(p=>p.id):[]);
+  const matches=productSearch(search);
   const visibleProducts=products.filter(p=>(category==='All'||p.category===category)&&
-    p.name.toLowerCase().includes(search.trim().toLowerCase())&&(!changedOnly||changedIds.has(p.id)));
+    matches.has(p.id)&&(!changedOnly||changedIds.has(p.id)));
   const unresolved=saveState==='uncertain';
   const missingBasis=products.filter(p=>!p.pricingBasis);
   const isCurrent=()=>alive.current&&services.auth.currentUser?.uid===user.uid;
@@ -235,12 +237,12 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       {recoveryWarning&&<section className="owner-panel" aria-label="Previous save needs review"><h2>Check the previous save</h2><p>Review the latest rates and ask the site administrator to verify the prior audit before enabling publication.</p><button className="owner-secondary" disabled={operationBusy||load!=='ready'} onClick={()=>{setRecoveryWarning(false);setNotice('Previous save review acknowledged.');}}>I have checked the previous save</button></section>}
       <div className="owner-section-title"><h2>Today's counter</h2><span>{changedIds.size} of {products.length} items changed</span></div>
       <div className="owner-tools">
-        <label className="owner-search">Find a product<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the range"/></label>
+        <label className="owner-search">Find a product<input ref={searchRef} type="search" dir="auto" maxLength={80} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the range"/></label>
         <div className="owner-filters" role="group" aria-label="Product category">{categories.map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
         <label className="owner-toggle"><input type="checkbox" checked={changedOnly} onChange={e=>setChangedOnly(e.target.checked)}/> Changed only</label>
         <p className="owner-muted" role="status">{visibleProducts.length} of {products.length} shown. Your draft is preserved.</p>
       </div>
-      {!visibleProducts.length&&<p className="owner-panel">No matching products. Change the filters to see the range.</p>}
+      {!visibleProducts.length&&<section className="owner-panel"><p>No matching products. Reset filters to see the range. Your draft is preserved.</p><button type="button" className="owner-secondary" onClick={()=>{setSearch('');setCategory('All');setChangedOnly(false);searchRef.current?.focus();}}>Reset filters</button></section>}
       <div className="owner-grid">{products.map(product=>{
         const o=form.offers[product.id];const unit=product.unit==='g'?'grams':product.unit==='piece'?'pieces':'sets';
         return <fieldset className="owner-product" data-owner-theme={product.category} data-owner-listed={String(o.enabled)} key={product.id} hidden={!visibleProducts.includes(product)} disabled={controlsDisabled}>
