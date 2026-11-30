@@ -38,3 +38,41 @@ test('removing the last item forgets order-level notes and fulfilment',async({pa
   await expect(sheet.getByLabel('Order note')).toHaveValue('');
   await expect(sheet.getByRole('button',{name:'Not sure yet'})).toHaveAttribute('aria-pressed','true');
 });
+
+for(const newerDraft of [false,true]){
+  test('open basket expires at its original deadline'+(newerDraft?' without deleting a newer tab draft':''),async({page,context})=>{
+    await page.clock.install();
+    await page.goto('/');
+    await page.evaluate(()=>{
+      localStorage.setItem('moin-request-v2',JSON.stringify({version:2,startedAt:Date.now()-86400000+30000,items:[{productId:'mutton-bone',quantity:500}]}));
+    });
+    await page.reload();
+    await page.getByRole('button',{name:'Review request'}).click();
+    const sheet=page.getByRole('dialog');
+    await sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}).click();
+    await sheet.getByText('Add a note (optional)',{exact:true}).click();
+    await sheet.getByLabel('Order note').fill('Expired private note');
+    await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+    await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+    let fresh:string|null=null;
+    if(newerDraft){
+      const other=await context.newPage();
+      await other.goto('/privacy/');
+      fresh=await other.evaluate(()=>{
+        const value=JSON.stringify({version:2,startedAt:Date.now(),items:[{productId:'mutton-bone',quantity:1000}]});
+        localStorage.setItem('moin-request-v2',value);return value;
+      });
+      await other.close();
+    }
+    // No navigation, visibility change or edit is needed for expiry.
+    await page.clock.fastForward(31000);
+    await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
+    await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
+    expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBe(fresh);
+    await sheet.getByRole('button',{name:'Back to the counter'}).click();
+    await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+    await page.getByRole('button',{name:'Review request'}).click();
+    await expect(sheet.getByLabel('Order note')).toHaveValue('');
+    await expect(sheet.getByRole('button',{name:'Not sure yet'})).toHaveAttribute('aria-pressed','true');
+  });
+}
