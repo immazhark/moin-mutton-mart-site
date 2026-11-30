@@ -77,6 +77,7 @@ export function mountCounter(root:HTMLElement){
   let category:(typeof categories)[number]='All';
   let items:Selection[]=[];
   let startedAt=0;
+  let draftExpiry:number|undefined;
   let fulfilment:Fulfilment='discuss';
   let revision=0;
   let grant:Grant|null=null;
@@ -96,15 +97,31 @@ export function mountCounter(root:HTMLElement){
     return q+p.step<=p.max&&(!last||assessQuantity(last,p,q+p.step).kind!=='blocked');
   };
 
-  function persist(){
+  function expireDraft():boolean{
+    if(!startedAt||(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS))return false;
+    // Expiration is local to this basket. Never erase a newer valid draft
+    // written by another tab merely because this tab has reached its deadline.
     try{
-      if(!items.length){startedAt=0;localStorage.removeItem(STORAGE_KEY);}
-      else{
-        startedAt||=Date.now();
-        if(Date.now()-startedAt>RETENTION_MS)localStorage.removeItem(STORAGE_KEY);
-        else localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt));
-      }
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw!==null&&!decodeDraft(raw,products))localStorage.removeItem(STORAGE_KEY);
+    }catch{/* Storage denial does not prevent in-memory expiry. */}
+    clearBasketFromStorage();
+    return true;
+  }
+  function scheduleDraftExpiry(){
+    window.clearTimeout(draftExpiry);
+    if(!startedAt)return;
+    const delay=Math.max(1,RETENTION_MS-(Date.now()-startedAt)+1);
+    draftExpiry=window.setTimeout(()=>{if(!expireDraft())scheduleDraftExpiry();},delay);
+  }
+  function persist(){
+    if(!items.length)startedAt=0;
+    else startedAt||=Date.now();
+    try{
+      if(!items.length)localStorage.removeItem(STORAGE_KEY);
+      else if(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS)localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt));
     }catch{/* Storage denial is not an ordering failure. */}
+    scheduleDraftExpiry();
   }
   function revoke(){
     grant=null;
@@ -382,7 +399,7 @@ export function mountCounter(root:HTMLElement){
   function forgetOrderDetails(){orderNote.value='';fulfilment='discuss';otherOpen.clear();}
   function clearBasketFromStorage(){
     if(!items.length)return;
-    items=[];startedAt=0;forgetOrderDetails();edited();render();
+    items=[];startedAt=0;window.clearTimeout(draftExpiry);forgetOrderDetails();edited();render();
     if(dialog.open)button(empty,'close').focus();
   }
   function change(id:string,delta:-1|1){
@@ -424,12 +441,12 @@ export function mountCounter(root:HTMLElement){
     }
   }
   async function checkLatest(){
-    if(checking||!items.length)return;
+    if(expireDraft()||checking||!items.length)return;
     const previous=current(),rev=revision,epoch=openEpoch;
     checking=true;revoke();notice='';renderAction();
     try{
       const next=await session.refresh();
-      if(revision!==rev||openEpoch!==epoch||!dialog.open)return;
+      if(expireDraft()||revision!==rev||openEpoch!==epoch||!dialog.open)return;
       if(next.kind!=='ready'){
         if(blocked())notice='Previously restricted selections could not be rechecked. Change or remove the affected items, retry, or call the shop.';
         else{grant={snapshot:next,message:message(),at:Date.now()};notice='Live rates and availability could not be checked. You can send an unpriced enquiry and ask the shop to confirm.';}
@@ -448,6 +465,7 @@ export function mountCounter(root:HTMLElement){
   root.addEventListener('click',event=>{
     const el=event.target instanceof Element?event.target.closest<HTMLElement>('button,a[data-action]'):null;
     if(!el||!root.contains(el))return;
+    if(expireDraft()){event.preventDefault();return;}
     const filterValue=el.dataset.categoryFilter;
     if(filterValue&&categories.includes(filterValue as typeof category)){const changed=category!==filterValue;category=filterValue as typeof category;filter();if(changed)motion.categories();return;}
     const mode=el.dataset.fulfil;
@@ -476,6 +494,7 @@ export function mountCounter(root:HTMLElement){
   });
   search.addEventListener('input',filter);
   dialog.addEventListener('input',event=>{
+    if(expireDraft())return;
     const target=event.target;
     if(target===orderNote){orderNote.value=orderNote.value.slice(0,MAX_ORDER_NOTE);edited();}
     else if(target instanceof HTMLInputElement&&target.dataset.role==='cut-input'){
@@ -494,7 +513,7 @@ export function mountCounter(root:HTMLElement){
   window.addEventListener('storage',event=>{if((event.key===STORAGE_KEY||event.key===null)&&event.newValue===null){try{if(event.storageArea===localStorage)clearBasketFromStorage();}catch{/* Storage disabled. */}}});
   function resumeCounter(){
     if(document.visibilityState!=='visible')return;
-    if(startedAt&&(Date.now()<startedAt||Date.now()-startedAt>RETENTION_MS)){clearBasketFromStorage();try{localStorage.removeItem(STORAGE_KEY);}catch{/* Storage disabled. */}}
+    if(!expireDraft())scheduleDraftExpiry();
     if(session.needsRefresh())void session.refresh();
     refreshCampaigns();
   }
@@ -524,10 +543,10 @@ export function mountCounter(root:HTMLElement){
     },delay);
   }
   session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();scheduleCatalogueExpiry();render();});
-  window.addEventListener('pagehide',event=>{if(!event.persisted)window.clearTimeout(catalogueExpiry);});
+  window.addEventListener('pagehide',event=>{if(!event.persisted){window.clearTimeout(catalogueExpiry);window.clearTimeout(draftExpiry);}});
   copy.subscribe(renderCopy);
   try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
-  filter();render();syncHistory();void session.refresh();refreshCampaigns();
+  scheduleDraftExpiry();filter();render();syncHistory();void session.refresh();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
 }

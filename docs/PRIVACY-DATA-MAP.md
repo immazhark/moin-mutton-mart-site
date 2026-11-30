@@ -4,7 +4,7 @@
 
 | Data / source | Purpose and location | Retention / control |
 |---|---|---|
-| Customer product IDs, quantities and first selection time | localStorage key moin-request-v2; restore basket | fixed 24h; discarded on validation/return; may remain on closed/suspended device. Clear saved basket control removes the key; open counter tabs receiving storage deletion clear active basket, notes, fulfilment and handoff. |
+| Customer product IDs, quantities and first selection time | localStorage key moin-request-v2; restore basket | fixed 24h; local timer clears active basket and notes at expiry, with validation on interaction/return; may remain on closed/suspended device. An expired tab does not erase a newer valid draft. Clear saved basket control removes the key; open counter tabs receiving storage deletion clear active basket, notes, fulfilment and handoff. |
 | Preparation notes, order note, fulfilment choice | Memory in customer tab, compose message | reset on reload or last item removal; no analytics, database or localStorage. |
 | Request text and phone destination | WhatsApp handoff URL, clipboard if explicitly chosen | user chooses to open and send; external browser/app/clipboard may retain it. No customer request is automatically sent or written to Firebase. Ask delivery address directly in WhatsApp only when needed. |
 | Public catalogue and connection metadata | Firestore REST GET, hosting delivery | no auth on public read, no client persistent cache; provider logs/retention need review. Saved rates are public even when hidden from display. |
