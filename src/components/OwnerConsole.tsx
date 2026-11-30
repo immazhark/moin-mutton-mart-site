@@ -205,7 +205,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   }
   async function leave(){
     if(busy.current||memberCheck.current)return;
-    if((dirty||unresolved||campaignActivity==='dirty'||campaignActivity==='uncertain')&&!window.confirm('Sign out and discard the local draft and recovery record? An uncertain save may already have committed. Check its audit before another save.'))return;
+    if((dirty||unresolved||recoveryWarning||campaignActivity==='dirty'||campaignActivity==='uncertain')&&!window.confirm('Sign out and discard the local draft and recovery record? An uncertain save may already have committed. Check its audit before another save.'))return;
     busy.current=true;setChecking(true);
     try{await signOut(services.auth);clearRecovery();clearCampaignRecovery();}catch{if(isCurrent())setError('Sign-out failed. Try again.');}
     finally{busy.current=false;if(isCurrent())setChecking(false);}
