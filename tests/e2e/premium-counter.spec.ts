@@ -14,6 +14,18 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(page.locator('.approved-categories .approved-category-mark')).toHaveCount(3);
     await expect(page.locator('.categories')).toBeInViewport();
     await expect(hero.getByText('Cooking inspiration')).toBeVisible();
+    // The approved hero is the only hero variant. Keep the actual winning styles
+    // and both photo treatments when pruning superseded legacy declarations.
+    await expect(hero).toHaveCSS('background-color','rgb(35, 27, 15)');
+    await expect(hero.locator('img')).toHaveCSS('object-fit',width<640?'cover':'contain');
+    await expect(hero.locator('.market-cta')).toHaveCSS('background-color','rgb(237, 203, 143)');
+    await expect(hero.locator('.hero-seal')).toHaveCSS('width',width<640?'64px':'84px');
+    await expect(hero.locator('.hero-seal')).toHaveCSS('transform','none');
+    if(width===390||width===1280){
+      const screenshot=await page.screenshot({type:'jpeg',quality:55,animations:'disabled'});
+      await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
+      console.log('MOIN_HERO_CASCADE_'+width+' '+screenshot.toString('base64'));
+    }
     const first=page.locator('.product-card').first();
     await expect(first.locator('.unit-amount')).toHaveText('500 g');
     expect(await first.locator('.unit-amount').evaluate(el=>getComputedStyle(el).whiteSpace)).toBe('nowrap');
