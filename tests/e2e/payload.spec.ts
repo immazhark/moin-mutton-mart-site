@@ -230,3 +230,36 @@ test('unselected products share inert quantity markup and retain selected contro
   await expect(add).toBeFocused();
   await expect(page.locator('.product-card .stepper')).toHaveCount(0);
 });
+
+test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
+  const response=await page.goto('/');
+  const html=await response!.text();
+  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(57000);
+  const names=['message','phone','pin','truck','scale','basket','store','arrow'];
+  const inspect=async(p:typeof page)=>{
+    for(const name of names){
+      const definition=p.locator('symbol[id="moin-g-'+name+'"]');
+      await expect(definition).toHaveCount(1);
+      const uses=p.locator('use[href="#moin-g-'+name+'"]');
+      expect(await uses.count()).toBeGreaterThanOrEqual(2);
+    }
+    const call=p.getByRole('link',{name:'Call',exact:true});
+    await expect(call).toBeVisible();
+    const geometry=await call.locator('svg use').evaluate(el=>{
+      const box=(el as SVGGraphicsElement).getBBox();
+      return {width:box.width,height:box.height};
+    });
+    expect(geometry.width).toBeGreaterThan(0);
+    expect(geometry.height).toBeGreaterThan(0);
+  };
+  await inspect(page);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try{
+    const staticPage=await context.newPage();await staticPage.goto('/');
+    await inspect(staticPage);
+    await expect(staticPage.getByRole('link',{name:'Ask on WhatsApp',exact:true})).toBeVisible();
+  }finally{await context.close();}
+});
