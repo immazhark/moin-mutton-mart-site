@@ -108,7 +108,7 @@ function unitHint(p:Product){
   </details>
   <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
-    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <ChevronRight size={16} aria-hidden="true"/></button>
+    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <CounterGlyph name="chevron" size={16}/></button>
   </div>
   <nav class="app-dock" aria-label="Shop navigation">
     <a href="#catalogue" data-dock="home"><Home size={22} aria-hidden="true"/><span>Home</span></a>
@@ -155,7 +155,7 @@ function unitHint(p:Product){
       <div class="detail-qty" data-role="detail-quantity-group"><strong id="detail-qty-label">Choose quantity</strong><div class="chips" role="group" aria-labelledby="detail-qty-label" data-role="detail-pills"></div></div>
       <p data-role="detail-current" class="detail-current"></p>
       <p class="detail-constraint" data-role="detail-constraint" hidden></p>
-      <button type="button" class="btn-primary" data-action="detail-add"><Plus size={20} aria-hidden="true"/><span data-role="detail-add-label">Add to basket</span></button>
+      <button type="button" class="btn-primary" data-action="detail-add"><CounterGlyph name="plus" size={20}/><span data-role="detail-add-label">Add to basket</span></button>
     </div>
   </dialog>
   <template data-role="card-stepper-template">
@@ -168,7 +168,7 @@ function unitHint(p:Product){
   <template data-role="line-template">
     <li class="line">
       <div class="line-top"><div class="line-product"><span class="line-art" data-role="line-art" aria-hidden="true"></span><h3></h3></div><button type="button" class="link-btn" data-action="remove"><Trash2 size={16} aria-hidden="true"/> Remove</button></div>
-      <div class="stepper"><button type="button" data-action="decrease"><Minus size={18} aria-hidden="true"/></button><output aria-live="polite"></output><button type="button" data-action="increase"><Plus size={18} aria-hidden="true"/></button></div>
+      <div class="stepper"><button type="button" data-action="decrease"><CounterGlyph name="minus" size={18}/></button><output aria-live="polite"></output><button type="button" data-action="increase"><CounterGlyph name="plus" size={18}/></button></div>
       <p class="unit-hint" data-role="line-rate" hidden></p><p class="qualify" role="alert" data-role="line-restriction" hidden></p>
       <div class="chips" role="group" data-role="cuts" hidden></div>
       <label class="field" data-role="cut-field"><span data-role="cut-label">Cut or preparation (optional)</span><input data-role="cut-input" dir="auto" maxlength={MAX_LINE_NOTE}/></label>
