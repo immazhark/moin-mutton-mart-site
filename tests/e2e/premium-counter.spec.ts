@@ -344,3 +344,42 @@ test('search and category filters announce result counts and actionable empty st
   await expect(search).toHaveValue('');
   await expect(status).toHaveText('13 cuts in All categories.');
 });
+
+test('desktop secondary meal artwork reduces delivered bytes while retaining responsive bitmap geometry',async({page})=>{
+  await page.setViewportSize({width:1280,height:844});
+  await page.goto('/');
+  const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
+  await meal.scrollIntoViewIfNeeded();
+  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  // Measure the exact 480px candidate identified by the desktop lab; do not
+  // confuse the browser's density-corrected naturalWidth with bitmap size.
+  const candidate=await meal.evaluate((img:HTMLImageElement)=>{
+    const entry=img.srcset.split(',').map(value=>value.trim().split(/\s+/)).find(([,width])=>width==='480w');
+    return entry?new URL(entry[0],document.baseURI).href:null;
+  });
+  expect(candidate).toBeTruthy();
+  const response=await page.request.get(candidate!);
+  expect(response.ok()).toBe(true);
+  const bytes=(await response.body()).byteLength;
+  expect(bytes).toBeLessThanOrEqual(21000);
+  const size=await page.evaluate(async url=>{
+    const bitmap=await createImageBitmap(await (await fetch(url)).blob());
+    try{return {width:bitmap.width,height:bitmap.height};}finally{bitmap.close();}
+  },candidate!);
+  expect(size).toEqual({width:480,height:320});
+  await expect(meal).toHaveAttribute('loading','lazy');
+  await expect(meal).toHaveAttribute('fetchpriority','low');
+  await expect(page.locator('.market-banner figcaption')).toHaveText('Cooking inspiration');
+  await expect(page.locator('.market-banner')).toBeInViewport();
+  console.log('MOIN_MEAL_480_BYTES '+bytes);
+  const capture=async(width:number)=>{
+    const screenshot=await page.locator('.market-banner').screenshot({type:'png',animations:'disabled'});
+    await test.info().attach('meal-banner-'+width,{body:screenshot,contentType:'image/png'});
+    console.log('MOIN_MEAL_BANNER_'+width+' '+screenshot.toString('base64'));
+  };
+  await capture(1280);
+  await page.setViewportSize({width:390,height:844});
+  await meal.scrollIntoViewIfNeeded();
+  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await capture(390);
+});
