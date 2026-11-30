@@ -331,3 +331,39 @@ test('controller initialization failure restores the static direct-contact fallb
   await expect(page.locator('.product-card')).toHaveCount(13);
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
 });
+
+test('static card state is not rewritten on startup or unchanged catalogue renders',async({page})=>{
+  await page.addInitScript(()=>{
+    const counts:Record<string,number>={};
+    Object.defineProperty(window,'__moinCardWrites',{value:counts});
+    new MutationObserver(records=>{
+      for(const record of records){
+        const element=record.target;
+        if(!(element instanceof HTMLElement)||!element.closest('.product-card'))continue;
+        const key=record.attributeName;
+        if(key)counts[key]=(counts[key]??0)+1;
+      }
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-kind','data-selected','data-restricted']});
+  });
+  await page.goto('/');
+  await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  const writes=()=>page.evaluate(()=> (window as Window&{__moinCardWrites:Record<string,number>}).__moinCardWrites);
+  const initial=await writes();
+  expect(initial['data-kind']??0).toBe(0);
+  expect(initial['data-selected']).toBe(13);
+  expect(initial['data-restricted']).toBe(13);
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  const card=page.locator('.product-card[data-product="mutton-bone"]');
+  await expect(card).toHaveAttribute('data-selected','true');
+  await expect(card.getByRole('button',{name:'Reduce Mutton with bone',exact:true})).toBeVisible();
+  const selected=await writes();
+  expect(selected['data-selected']).toBe(14);
+  expect(selected['data-kind']??0).toBe(0);
+  expect(selected['data-restricted']).toBe(13);
+  await card.getByRole('button',{name:'Reduce Mutton with bone',exact:true}).click();
+  await expect(card).toHaveAttribute('data-selected','false');
+  await expect(card.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  expect((await writes())['data-selected']).toBe(15);
+  console.log('MOIN_STARTUP_CARD_WRITES '+JSON.stringify({initial,selected,final:await writes()}));
+});
