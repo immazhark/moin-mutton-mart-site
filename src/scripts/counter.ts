@@ -77,6 +77,7 @@ export function mountCounter(root:HTMLElement){
   let category:(typeof categories)[number]='All';
   let items:Selection[]=[];
   let startedAt=0;
+  let savedDraftPresent=false;
   let draftExpiry:number|undefined;
   let fulfilment:Fulfilment='discuss';
   let revision=0;
@@ -118,8 +119,8 @@ export function mountCounter(root:HTMLElement){
     if(!items.length)startedAt=0;
     else startedAt||=Date.now();
     try{
-      if(!items.length)localStorage.removeItem(STORAGE_KEY);
-      else if(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS)localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt));
+      if(!items.length){localStorage.removeItem(STORAGE_KEY);savedDraftPresent=false;}
+      else if(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS){localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt));savedDraftPresent=true;}
     }catch{/* Storage denial is not an ordering failure. */}
     scheduleDraftExpiry();
   }
@@ -400,6 +401,7 @@ export function mountCounter(root:HTMLElement){
   function render(){renderCards();renderLines();renderAction();renderSpecials();}
   function forgetOrderDetails(){orderNote.value='';fulfilment='discuss';otherOpen.clear();}
   function clearBasketFromStorage(){
+    savedDraftPresent=false;
     if(!items.length)return;
     items=[];startedAt=0;window.clearTimeout(draftExpiry);forgetOrderDetails();edited();render();
     if(dialog.open)button(empty,'close').focus();
@@ -515,7 +517,15 @@ export function mountCounter(root:HTMLElement){
   window.addEventListener('storage',event=>{if((event.key===STORAGE_KEY||event.key===null)&&event.newValue===null){try{if(event.storageArea===localStorage)clearBasketFromStorage();}catch{/* Storage disabled. */}}});
   function resumeCounter(){
     if(document.visibilityState!=='visible')return;
-    if(!expireDraft())scheduleDraftExpiry();
+    if(!expireDraft()){
+      // A suspended document can miss a storage event. Only a basket known
+      // to have been saved can infer deletion from an absent key; a memory-only
+      // basket must survive quota errors or denied storage access.
+      if(savedDraftPresent){
+        try{if(localStorage.getItem(STORAGE_KEY)===null)clearBasketFromStorage();}catch{/* Storage unavailable. */}
+      }
+      scheduleDraftExpiry();
+    }
     if(session.needsRefresh())void session.refresh();
     refreshCampaigns();
   }
@@ -547,7 +557,7 @@ export function mountCounter(root:HTMLElement){
   session.subscribe(()=>{if(grant&&grant.snapshot!==session.getSnapshot())revoke();scheduleCatalogueExpiry();render();});
   window.addEventListener('pagehide',event=>{if(!event.persisted){window.clearTimeout(catalogueExpiry);window.clearTimeout(draftExpiry);}});
   copy.subscribe(renderCopy);
-  try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
+  try{const draft=decodeDraft(localStorage.getItem(STORAGE_KEY),products);if(draft){items=draft.items;startedAt=draft.startedAt;savedDraftPresent=true;}else localStorage.removeItem(STORAGE_KEY);}catch{/* Memory-only. */}
   scheduleDraftExpiry();filter();render();syncHistory();void session.refresh();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
