@@ -101,8 +101,8 @@ test('dialog-only styles are deferred but ready before shopping controls enable'
   const initialCss=styles.join('\n');
   expect(initialCss).not.toMatch(/\.basket-bar\s*button\b|\.today-specials\s*button\b|\.app-dock\s+a\b/);
   expect(initialCss).toMatch(/\.app-bottom\s*\{\s*display:\s*none/);
-  // Previous exact emitted initial CSS was 34,065 code units. Guard the approved-hero cascade reduction.
-  expect(Buffer.byteLength(initialCss)).toBeLessThanOrEqual(33500);
+  // Verified 32,078B after hero pruning; preserve the next category cascade reduction.
+  expect(Buffer.byteLength(initialCss)).toBeLessThanOrEqual(31000);
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeEnabled();
   await add.click();await page.getByRole('button',{name:'Review request'}).click();

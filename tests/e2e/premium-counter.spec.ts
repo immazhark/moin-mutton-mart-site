@@ -12,6 +12,13 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(hero.locator('img')).toBeVisible();
     expect(await hero.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
     await expect(page.locator('.approved-categories .approved-category-mark')).toHaveCount(3);
+    const categories=page.getByRole('group',{name:'Categories'});
+    await expect(categories).toHaveCSS('display','grid');
+    const chicken=categories.getByRole('button',{name:'Chicken',exact:true});
+    await expect(chicken).toHaveCSS('min-height',width<640?'83px':'58px');
+    await expect(chicken).toHaveCSS('border-radius','13px');
+    await expect(chicken).toHaveCSS('background-color','rgb(251, 239, 215)');
+    await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
     await expect(page.locator('.categories')).toBeInViewport();
     await expect(hero.getByText('Cooking inspiration')).toBeVisible();
     // The approved hero is the only hero variant. Keep the actual winning styles
@@ -38,6 +45,8 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(page.locator('.product-card').nth(2).getByRole('heading')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.getByRole('button',{name:'Chicken',exact:true}).click();
+    await expect(chicken).toHaveAttribute('aria-pressed','true');
+    await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
