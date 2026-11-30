@@ -4,6 +4,11 @@ import type {Product} from '../order/order';
 
 export const RECOVERY_KEY='moin-owner-pending-v1';
 export const RECOVERY_TTL_MS=2*60*60*1000;
+// Preserve the need for explicit audit review without retaining the discarded payload.
+export const AUDIT_REVIEW_MARKER='audit-review-required';
+export function markAuditReview(key:string):void{
+  try{sessionStorage.setItem(key,AUDIT_REVIEW_MARKER);}catch{/* Best effort; current UI still requires review. */}
+}
 export type RecoveryScope={projectId:string;uid:string};
 export type RecoveryIntent=SaveIntent&{draft:CatalogueDraft};
 export type RecoveryRecord={createdAt:number;intent:RecoveryIntent};
@@ -48,7 +53,7 @@ export function clearRecovery():void{
   try{sessionStorage.removeItem(RECOVERY_KEY);}catch{/* Storage may be unavailable. */}
 }
 export function storeRecovery(scope:RecoveryScope,intent:SaveIntent,products:readonly Product[],createdAt:number):boolean{
-  try{const now=Date.now();if(createdAt>now||now-createdAt>RECOVERY_TTL_MS){clearRecovery();return false;}sessionStorage.setItem(RECOVERY_KEY,encodeRecovery(scope,intent,products,createdAt));return true;}
+  try{const now=Date.now();if(createdAt>now||now-createdAt>RECOVERY_TTL_MS){markAuditReview(RECOVERY_KEY);return false;}sessionStorage.setItem(RECOVERY_KEY,encodeRecovery(scope,intent,products,createdAt));return true;}
   catch{return false;}
 }
 export function readRecovery(scope:RecoveryScope,products:readonly Product[]):{kind:'none'|'invalid'|'unavailable'}|{kind:'pending';record:RecoveryRecord}{
@@ -57,7 +62,7 @@ export function readRecovery(scope:RecoveryScope,products:readonly Product[]):{k
     if(raw===null)return {kind:'none'};
     const record=decodeRecovery(raw,scope,products);
     if(record)return {kind:'pending',record};
-    clearRecovery();
+    if(raw!==AUDIT_REVIEW_MARKER)markAuditReview(RECOVERY_KEY);
     return {kind:'invalid'};
   }catch{return {kind:'unavailable'};}
 }

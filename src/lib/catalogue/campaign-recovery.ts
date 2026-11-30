@@ -1,6 +1,6 @@
 import {normalizeSpecials} from './campaigns';
 import type {CampaignIntent} from './campaigns-firestore';
-import {RECOVERY_TTL_MS,type RecoveryScope} from './owner-recovery';
+import {RECOVERY_TTL_MS,AUDIT_REVIEW_MARKER,markAuditReview,type RecoveryScope} from './owner-recovery';
 import type {Product} from '../order/order';
 
 const storageName='moin-campaign-pending-v1';
@@ -49,7 +49,7 @@ export function clearCampaignRecovery():void{
 export function storeCampaignRecovery(scope:RecoveryScope,intent:CampaignIntent,products:readonly Product[],createdAt:number):boolean{
   try{
     const now=Date.now();
-    if(createdAt>now||now-createdAt>RECOVERY_TTL_MS)return false;
+    if(createdAt>now||now-createdAt>RECOVERY_TTL_MS){markAuditReview(CAMPAIGN_RECOVERY_KEY);return false;}
     sessionStorage.setItem(CAMPAIGN_RECOVERY_KEY,encodeCampaignRecovery(scope,intent,products,createdAt));return true;
   }catch{return false;}
 }
@@ -58,7 +58,9 @@ export function readCampaignRecovery(scope:RecoveryScope,products:readonly Produ
     const raw=sessionStorage.getItem(CAMPAIGN_RECOVERY_KEY);
     if(raw===null)return {kind:'none'};
     const record=decodeCampaignRecovery(raw,scope,products);
-    // Keep an invalid/expired marker until explicitly acknowledged; do not expose its contents.
-    return record?{kind:'pending',record}:{kind:'invalid'};
+    if(record)return {kind:'pending',record};
+    // Keep only the warning, not an expired or untrusted payload.
+    if(raw!==AUDIT_REVIEW_MARKER)markAuditReview(CAMPAIGN_RECOVERY_KEY);
+    return {kind:'invalid'};
   }catch{return {kind:'unavailable'};}
 }
