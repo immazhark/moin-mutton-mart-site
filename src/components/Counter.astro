@@ -1,5 +1,5 @@
 ---
-import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap,Truck} from 'lucide-react';
+import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap,Truck,MapPin} from 'lucide-react';
 import {Image} from 'astro:assets';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
@@ -27,6 +27,15 @@ function unitHint(p:Product){
       <symbol id="moin-g-plus" viewBox="0 0 18 18"><Plus size={18} aria-hidden="true"/></symbol>
       <symbol id="moin-g-minus" viewBox="0 0 18 18"><Minus size={18} aria-hidden="true"/></symbol>
       <symbol id="moin-g-chevron" viewBox="0 0 18 18"><ChevronRight size={18} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-message" viewBox="0 0 24 24"><MessageCircle size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-phone" viewBox="0 0 24 24"><Phone size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-pin" viewBox="0 0 24 24"><MapPin size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-truck" viewBox="0 0 24 24"><Truck size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-scale" viewBox="0 0 24 24"><Scale size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-basket" viewBox="0 0 24 24"><ShoppingBasket size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-store" viewBox="0 0 24 24"><Store size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-arrow" viewBox="0 0 24 24"><ArrowRight size={24} aria-hidden="true"/></symbol>
+      <symbol id="moin-g-close" viewBox="0 0 24 24"><X size={24} aria-hidden="true"/></symbol>
     </defs>
   </svg>
   <section class="market-hero approved-hero" aria-label="Welcome to Moin Mutton Mart">
@@ -34,7 +43,7 @@ function unitHint(p:Product){
       <p class="market-kicker"><span class="hero-rule" aria-hidden="true"></span> THE MALLEPALLY COUNTER</p>
       <p class="market-headline"><em>From our<br/>counter to<br/>your kitchen.</em></p>
       <p class="market-intro">Fresh halal mutton, chicken &amp; speciality cuts.</p>
-      <a class="market-cta" href="#cut-range">Explore cuts <ArrowRight size={17} aria-hidden="true"/></a>
+      <a class="market-cta" href="#cut-range">Explore cuts <CounterGlyph name="arrow" size={17}/></a>
     </div>
     <figure class="market-hero-photo">
       <img src="/art/approved-hero.webp" width="105" height="144" alt="Illustrative meat chops with herbs from the approved concept" loading="eager" fetchpriority="high" decoding="sync"/>
@@ -42,7 +51,7 @@ function unitHint(p:Product){
     </figure>
     <svg class="hero-seal" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="44" fill="#e9bd6e"/><circle cx="46" cy="46" r="38" fill="none" stroke="#542c28" stroke-width="1" stroke-dasharray="2 3"/><path d="M25 26H67M25 65H67" stroke="#542c28"/><text x="46" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#542c28">HALAL</text><text x="46" y="55" text-anchor="middle" lang="ar" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#542c28">حلال</text><text x="46" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#542c28">MOIN</text></svg>
   </section>
-  <div class="shop-promises" aria-label="Shop highlights"><p><strong>Halal · Farm fresh daily · Hygienic</strong><span>Fresh cuts</span></p><p class="delivery-promise"><Truck size={18} aria-hidden="true"/><span>{deliveryNote}</span></p></div>
+  <div class="shop-promises" aria-label="Shop highlights"><p><strong>Halal · Farm fresh daily · Hygienic</strong><span>Fresh cuts</span></p><p class="delivery-promise"><CounterGlyph name="truck" size={18}/><span>{deliveryNote}</span></p></div>
   <div id="cut-range"><div class="app-search"><label class="search"><Search size={18} aria-hidden="true"/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" placeholder="Search the range"/></label></div></div>
   <div class="categories approved-categories" role="group" aria-label="Categories">
     {categories.filter(category=>category!=='All').map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-label={category} aria-pressed="false">
@@ -57,7 +66,7 @@ function unitHint(p:Product){
       <p class="counter-instruction">Add cuts. Review, then send on WhatsApp.</p>
     </div>
     <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
-    <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} rel="noreferrer" hidden><MessageCircle size={18} aria-hidden="true"/> Ask on WhatsApp</a>
+    <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} rel="noreferrer" hidden><CounterGlyph name="message" size={18}/> Ask on WhatsApp</a>
   </div>
   
 
@@ -91,35 +100,35 @@ function unitHint(p:Product){
   <p class="no-results" data-role="no-results" hidden></p>
   <section class="market-banner" data-motion-reveal aria-label="Meal planning">
     <figure><Image src={meal} width={480} widths={[240,360,480,720]} sizes="(max-width: 639px) 50vw, (max-width: 1120px) 46vw, 510px" format="webp" quality={62} alt="Illustrative bowl of biryani" loading="lazy" fetchpriority="low" decoding="async"/><figcaption>Cooking inspiration</figcaption></figure>
-    <div><p class="market-kicker">Make it your way</p><h2>From the counter to your kitchen.</h2><p>Choose your quantities and tell us your preparation preference in your request.</p><a href="#cut-range">Browse the range <ArrowRight size={16} aria-hidden="true"/></a></div>
+    <div><p class="market-kicker">Make it your way</p><h2>From the counter to your kitchen.</h2><p>Choose your quantities and tell us your preparation preference in your request.</p><a href="#cut-range">Browse the range <CounterGlyph name="arrow" size={16}/></a></div>
   </section>
   <details class="quantity-guide">
-    <summary><Scale size={18} aria-hidden="true"/><span>Choosing quantities &amp; cuts</span><ChevronRight className="guide-chevron" size={18} aria-hidden="true"/></summary>
+    <summary><CounterGlyph name="scale" size={18}/><span>Choosing quantities &amp; cuts</span><ChevronRight className="guide-chevron" size={18} aria-hidden="true"/></summary>
     <div class="guide-copy"><p>Choose by weight, piece or set as shown. These are requested quantities; the shop confirms the actual weight and charging unit.</p><p>Add your preparation preference in the review. The shop confirms whether it can provide the cut.</p></div>
   </details>
   <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
-    <span class="basket-icon" data-motion-target="basket"><ShoppingBasket size={23} aria-hidden="true"/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <ChevronRight size={16} aria-hidden="true"/></button>
+    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <ChevronRight size={16} aria-hidden="true"/></button>
   </div>
   <nav class="app-dock" aria-label="Shop navigation">
     <a href="#catalogue" data-dock="home"><Home size={22} aria-hidden="true"/><span>Home</span></a>
     <a href="#cut-range" data-dock="shop"><LayoutGrid size={22} aria-hidden="true"/><span>Shop</span></a>
     <a href="#cut-range" data-dock="quick" data-action="quick"><Zap size={22} aria-hidden="true"/><span>Quick order</span></a>
-    <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span class="dock-cart"><ShoppingBasket size={23} aria-hidden="true"/><span data-role="dock-count" class="dock-count" hidden>0</span></span><span>Basket</span></button>
-    <a href="#visit-title" data-dock="contact"><Store size={22} aria-hidden="true"/><span>Contact</span></a>
+    <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span class="dock-cart"><CounterGlyph name="basket" size={23}/><span data-role="dock-count" class="dock-count" hidden>0</span></span><span>Basket</span></button>
+    <a href="#visit-title" data-dock="contact"><CounterGlyph name="store" size={22}/><span>Contact</span></a>
   </nav>
   </div>
   <dialog class="sheet" aria-labelledby="sheet-title">
-    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn" aria-label="Close" data-action="close"><X size={22} aria-hidden="true"/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn" aria-label="Close" data-action="close"><CounterGlyph name="close" size={22}/></button></div>
     <div class="empty" data-role="empty"><p>Nothing selected yet.</p><button type="button" class="btn-primary" data-action="close">Back to the counter</button></div>
     <div class="review-content" data-role="review" hidden>
       <div class="receipt-intro"><span aria-hidden="true">01</span><div><strong>Your selection</strong><small>Check cuts and quantities before sending.</small></div></div>
       <ul class="lines" data-role="lines"></ul>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Make it yours</strong><small>Choose collection or delivery preference.</small></div></div>
       <fieldset class="fulfil"><legend>Pickup or delivery</legend><div class="segmented fulfil-cards">
-        <button type="button" data-fulfil="pickup" aria-pressed="false"><Store size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
-        <button type="button" data-fulfil="delivery" aria-pressed="false"><Truck size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
-        <button type="button" data-fulfil="discuss" aria-pressed="true"><MessageCircle size={22} aria-hidden="true"/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
+        <button type="button" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={22}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
+        <button type="button" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="truck" size={22}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
+        <button type="button" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="message" size={22}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="qualify">No payment here. Rates, availability and final weight are confirmed by the shop.</p>
@@ -127,21 +136,21 @@ function unitHint(p:Product){
       <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with Moin</strong><small>Check current rates before WhatsApp.</small></div></div>
       <div class="review-stage" data-stage="review"><Check size={18} aria-hidden="true" className="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
       <p class="qualify" role="status" data-role="review-notice" hidden></p>
-      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><MessageCircle size={20} aria-hidden="true"/> <span data-role="handoff-label">Continue on WhatsApp</span></a>
+      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message" size={20}/> <span data-role="handoff-label">Continue on WhatsApp</span></a>
       <p data-role="long-link" tabindex="-1" class="qualify" role="alert" hidden>This request is too long for a WhatsApp link. Copy the unpriced request or call the shop.</p>
-      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><MessageCircle size={20} aria-hidden="true"/> <span data-role="check-label">Check latest rates &amp; availability</span></button>
+      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><CounterGlyph name="message" size={20}/> <span data-role="check-label">Check latest rates &amp; availability</span></button>
       <p class="destination">Opens a chat with {shop.phoneDisplay}. You send the message yourself.</p>
-      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary"><Copy size={18} aria-hidden="true"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary" href={callUrl}><Phone size={18} aria-hidden="true"/> Call instead</a></div>
+      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary"><Copy size={18} aria-hidden="true"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={18}/> Call instead</a></div>
       <p class="destination">Copy request always copies an unpriced enquiry, not an estimate.</p>
       <p role="status" aria-label="Clipboard status" class="copy-status"></p>
       <textarea class="copy-fallback" dir="auto" aria-label="Request text" readonly hidden></textarea>
     </div>
   </dialog>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
-    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><X size={22} aria-hidden="true"/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={22}/></button></div>
     <div class="detail-art" data-role="detail-art" aria-hidden="true"></div>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
-      <div class="detail-facts"><Scale size={22} aria-hidden="true"/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
+      <div class="detail-facts"><CounterGlyph name="scale" size={22}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
       <div class="detail-qty" data-role="detail-quantity-group"><strong id="detail-qty-label">Choose quantity</strong><div class="chips" role="group" aria-labelledby="detail-qty-label" data-role="detail-pills"></div></div>
       <p data-role="detail-current" class="detail-current"></p>
