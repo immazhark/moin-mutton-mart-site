@@ -45,6 +45,7 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   ]};
 }
 export const questions=[
+  {question:'What are kaleji, gurda, bheja and paya?',answer:'Kaleji is liver, gurda is kidney, bheja is brain and paya means trotters. Search using either local or English cut names. Confirm availability with the shop.'},
   {question:'Is the meat halal?',answer:'Yes. Moin Mutton Mart offers halal mutton and chicken, with an emphasis on fresh cuts and hygienic handling.'},
   {question:'Can I order meat in bulk for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken orders for weddings, functions and other events. Confirm the quantity, rate and timing directly.'},
   {question:'How do I know today’s rate?',answer:'The counter shows a rate when current information and the charging unit are confirmed. Otherwise, ask the shop for today’s rate. The final price and weight are confirmed by the shop.'},

@@ -30,3 +30,24 @@ export const products: Product[] = [
   row('skinless', 'Skinless chicken', 'Chicken', 'g', 500, 10000),
   row('desi', 'Desi chicken', 'Chicken', 'piece', 1, 10),
 ];
+
+// Search vocabulary only: no new products, preparation or pricing claims.
+// Keep stable product IDs, charging units and WhatsApp names unchanged.
+const aliases:Readonly<Record<string,readonly string[]>>={
+  'mutton-bone':['bone-in mutton','bone in mutton'],
+  'liver':['kaleji'],
+  'liver-set':['kaleji set'],
+  'kidney':['gurda'],
+  'brain':['bheja'],
+  'paya':['trotters'],
+  'desi':['desi murgi','country chicken'],
+};
+const normalizeSearch=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const searchIndex=new Map(products.map(p=>[p.id,[p.name,...(aliases[p.id]??[])].map(normalizeSearch).join(' ')]));
+export function productSearch(query:string):ReadonlySet<string>{
+  const normalized=normalizeSearch(query);
+  const terms=normalized.split(' ').filter(Boolean);
+  // Punctuation-only queries are not an invented product match.
+  if(query.trim()&&!terms.length)return new Set();
+  return new Set(products.filter(p=>terms.every(term=>searchIndex.get(p.id)?.includes(term))).map(p=>p.id));
+}

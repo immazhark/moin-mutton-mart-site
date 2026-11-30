@@ -1,4 +1,4 @@
-import {products,categories} from '../data/products';
+import {products,categories,productSearch} from '../data/products';
 import {createCounterMotion} from './counter-motion';
 import {CatalogueSession,FRESH_FOR_MS,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
 import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
@@ -118,10 +118,10 @@ export function mountCounter(root:HTMLElement){
     renderAction();
   }
   function filter(){
-    const q=search.value.trim().toLowerCase();
+    const matches=productSearch(search.value);
     let visible=0;
     for(const p of products){
-      const match=(category==='All'||p.category===category)&&(!q||p.name.toLowerCase().includes(q));
+      const match=(category==='All'||p.category===category)&&matches.has(p.id);
       show(getCard(p.id),match);
       if(match)visible++;
     }
