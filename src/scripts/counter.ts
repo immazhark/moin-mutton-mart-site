@@ -57,6 +57,7 @@ export function mountCounter(root:HTMLElement){
   let detailId:string|undefined;
   let detailSteps=1;
   let detailTrigger:HTMLElement|null=null;
+  let reviewTrigger:HTMLElement|null=null;
   const dialog=node<HTMLDialogElement>(root,'dialog');
   const motion=createCounterMotion(root);
   const close=button(dialog,'close');
@@ -420,8 +421,9 @@ export function mountCounter(root:HTMLElement){
   function remove(id:string){
     items=items.filter(s=>s.productId!==id);if(!items.length)forgetOrderDetails();persist();edited();render();
   }
-  function begin(){
+  function begin(trigger:HTMLElement){
     if(dialog.open||detail.open||closing||!items.length)return;
+    reviewTrigger=trigger;
     revoke();notice='';
     render();dialog.showModal();close.focus();document.body.classList.add('sheet-open');openEpoch++;
     try{if(!history.state?.moinReview)history.pushState({...history.state,moinReview:true},'');}catch{/* Native close remains usable. */}
@@ -479,7 +481,7 @@ export function mountCounter(root:HTMLElement){
       case 'increase':if(id)change(id,1);break;
       case 'decrease':if(id)change(id,-1);break;
       case 'remove':if(id)remove(id);break;
-      case 'open':case 'basket-nav':begin();break;
+      case 'open':case 'basket-nav':begin(el);break;
       case 'quick':event.preventDefault();category='All';search.value='';filter();search.focus();search.scrollIntoView({block:'center'});break;
       case 'detail':if(id)openDetail(id,el);break;
       case 'detail-close':detail.close();break;
@@ -511,7 +513,10 @@ export function mountCounter(root:HTMLElement){
   dialog.addEventListener('close',()=>{
     if(dialog.open)return;
     document.body.classList.remove('sheet-open');openEpoch++;revoke();notice='';renderAction();
-    (items.length?opener:search).focus();
+    const trigger=reviewTrigger;
+    reviewTrigger=null;
+    const usable=trigger?.isConnected&&!trigger.matches(':disabled')&&trigger.getClientRects().length>0;
+    (items.length?(usable?trigger:opener):search).focus();
   });
   window.addEventListener('popstate',syncHistory);
   window.addEventListener('storage',event=>{if((event.key===STORAGE_KEY||event.key===null)&&event.newValue===null){try{if(event.storageArea===localStorage)clearBasketFromStorage();}catch{/* Storage disabled. */}}});
