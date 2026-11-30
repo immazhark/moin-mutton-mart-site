@@ -34,6 +34,11 @@ for(const width of [360,390,768,1280,1920,3840]){
       console.log('MOIN_HERO_CASCADE_'+width+' '+screenshot.toString('base64'));
     }
     const first=page.locator('.product-card').first();
+    const rate=first.locator('[data-role="rate"]');
+    await expect(rate).toHaveText('Ask for today’s rate');
+    await expect(rate).toHaveAttribute('data-kind','ask');
+    await expect(rate).toHaveCSS('color','rgb(104, 81, 67)');
+    await expect(rate).toHaveCSS('font-weight','500');
     await expect(first.locator('.unit-amount')).toHaveText('500 g');
     expect(await first.locator('.unit-amount').evaluate(el=>getComputedStyle(el).whiteSpace)).toBe('nowrap');
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeInViewport();
