@@ -304,3 +304,30 @@ test('static storefront keeps responsive geometry and contact paths with one ini
     }
   }
 });
+
+test('controller initialization failure restores the static direct-contact fallback',async({page})=>{
+  // Break the required search role in the isolated HTML only, while allowing
+  // the real controller and stylesheet to load normally.
+  let mutated=false;
+  await page.route('**/',async route=>{
+    if(route.request().resourceType()!=='document')return route.continue();
+    const response=await route.fetch();
+    const html=await response.text();
+    expect(html.split('data-role="search"')).toHaveLength(2);
+    mutated=true;
+    await route.fulfill({response,body:html.replace('data-role="search"','data-role="qa-missing-search"')});
+  });
+  await page.goto('/');
+  expect(mutated).toBe(true);
+  await expect(page.locator('[data-role="status"]')).toHaveText('Shopping controls unavailable · call or message the shop to enquire.');
+  const controls=page.locator('[data-style-gated]');
+  expect(await controls.count()).toBeGreaterThan(13);
+  for(const control of await controls.all())await expect(control).toBeDisabled();
+  await expect(page.getByRole('navigation',{name:'Shop navigation',includeHidden:true})).toBeHidden();
+  const fallback=page.getByRole('link',{name:'Ask on WhatsApp',exact:true});
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveAttribute('href',/wa\.me\/918143730054$/);
+  await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
+  await expect(page.locator('.product-card')).toHaveCount(13);
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
+});
