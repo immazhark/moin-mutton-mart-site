@@ -302,3 +302,24 @@ test('local cut vocabulary finds the existing catalogue without changing product
   await expect(page.locator('.product-card:visible')).toHaveCount(1);
   await expect(page.getByRole('heading',{name:'Desi chicken',exact:true})).toBeVisible();
 });
+
+test('search and category filters announce result counts and actionable empty states',async({page})=>{
+  await page.goto('/');
+  const search=page.getByRole('searchbox',{name:'Search the range'});
+  const status=page.locator('[data-role="filter-status"]');
+  await expect(status).toHaveAttribute('role','status');
+  await expect(status).toHaveText('13 cuts in All categories.');
+  await search.fill('kaleji');
+  await expect(status).toHaveText('2 cuts in All categories.');
+  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await expect(status).toHaveText('0 cuts in Chicken.');
+  await expect(page.locator('[data-role="no-results"]')).toContainText('clear your search or choose All');
+  await search.fill('desi murgi');
+  await expect(status).toHaveText('1 cut in Chicken.');
+  await expect(page.locator('[data-role="no-results"]')).toBeHidden();
+  await expect(search).toHaveAttribute('maxlength','80');
+  await page.getByRole('link',{name:'Quick order',exact:true}).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(status).toHaveText('13 cuts in All categories.');
+});
