@@ -82,6 +82,22 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(rate).toBeVisible();
   await expect(rate).toBeEnabled();
   expect((await mutton.boundingBox())!.height).toBeGreaterThan(compactHeight+100);
+  const ownerSearch=page.getByRole('searchbox',{name:'Find a product'});
+  await expect(ownerSearch).toHaveAttribute('maxlength','80');
+  await rate.fill('1100');
+  await ownerSearch.fill('  KALEJI  ');
+  await expect(page.locator('.owner-product:visible')).toHaveCount(2);
+  await expect(page.getByRole('group',{name:'Liver only',exact:true})).toBeVisible();
+  await expect(rate).not.toBeVisible();
+  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await expect(page.locator('.owner-product:visible')).toHaveCount(0);
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await expect(ownerSearch).toBeFocused();
+  await expect(ownerSearch).toHaveValue('');
+  await expect(page.locator('.owner-product:visible')).toHaveCount(13);
+  await expect(rate).toHaveValue('1100');
+  await rate.fill('1000.00');
+
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     const item=page.getByRole('group',{name:'Mutton with bone',exact:true});
