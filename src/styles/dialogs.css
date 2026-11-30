@@ -1,3 +1,32 @@
+/* Quantity, selection and empty-result states exist only after the interactive stylesheet loads. Preserve original rule order. */
+.product-body .stepper { margin-top: auto; }
+.stepper {
+  display: flex; align-items: center; justify-content: space-between;
+  border: 1px solid var(--green); border-radius: var(--r-sm); background: var(--green-tint); color: var(--green); width: 100%;
+}
+.stepper button { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 48px; border: 0; border-radius: calc(var(--r-sm) - 1px); background: transparent; display: grid; place-items: center; }
+.stepper output { font-weight: 700; font-size: 0.9375rem; text-align: center; flex: 1; min-width: 0; padding-inline: 2px; font-variant-numeric: tabular-nums; }
+.no-results { padding: var(--s5) 0; color: var(--muted); }
+.availability{font-size:.8125rem;color:var(--muted);line-height:1.35;margin:0 0 var(--s2)}
+.product-card[data-restricted='true'] .availability{color:var(--maroon);font-weight:650}
+.storefront .stepper button:not(:disabled):active{background:#cfe5d7}
+.storefront .stepper button svg{transition:transform 100ms ease-out}
+.storefront .stepper button:not(:disabled):active svg{transform:scale(.82)}
+.storefront .stepper output{font-size:.875rem;overflow-wrap:normal;white-space:nowrap}
+@media(forced-colors:active){.storefront .product-card[data-selected='true']{border:2px solid Highlight}}
+@media(max-width:639px){@container (min-width:18rem){.storefront .product-body .stepper{grid-column:2;grid-row:1/span 4;align-self:center;margin:0;min-width:0}}}
+.storefront .product-card[data-selected='true']{border-color:#176343;background:#edf6ef}
+.storefront .stepper{border-radius:5px 13px 5px 5px}
+.storefront .product-body .stepper{min-height:46px}
+.storefront .product-body .stepper{border-radius:999px}
+.storefront .product-body .stepper output{font-size:.78rem}
+.storefront .product-body .stepper button{min-height:44px}
+.storefront .product-body .stepper{min-width:0}
+@media(max-width:639px){.storefront .product-body .stepper button{flex:0 0 44px}}
+.storefront .product-body .stepper{grid-column:1/-1;grid-row:auto}
+.storefront .product-body .stepper{justify-self:end;width:100%;max-width:205px;margin-top:4px}
+.storefront .product-card[data-selected=true]{background:#f0f5e9;border-color:#4d7553}
+
 /* Runtime-only basket, dock, specials and motion styles: loaded before controls enable. */
 
 .basket-bar{
