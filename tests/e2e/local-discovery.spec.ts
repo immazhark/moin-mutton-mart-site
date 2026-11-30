@@ -18,6 +18,26 @@ test('local discovery is static and factual without making previews indexable',a
     const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()??'');
     const store=graph['@graph'].find((n:Record<string,unknown>)=>n['@type']==='Store');
     expect(store.telephone).toBe('+918143730054');
+    await expect(page).toHaveTitle(/Halal Mutton & Chicken in Mallepally/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',store.description);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',store.description);
+    const highlights=page.locator('.shop-promises');
+    await expect(highlights).toBeVisible();
+    await expect(highlights).toContainText('Halal');
+    await expect(highlights).toContainText('Farm fresh daily');
+    await expect(highlights).toContainText('Hygienic');
+    await expect(highlights).toContainText('Fresh cuts');
+    await expect(highlights).toContainText('Free home delivery');
+    await expect(highlights).toContainText('confirm area and minimum order');
+    await expect(page.locator('.hero-seal')).toContainText('حلال');
+    expect(store).not.toHaveProperty('hasCertification');
+    expect(store).not.toHaveProperty('shippingDetails');
+    await expect(page.getByText('Is the meat halal?',{exact:true})).toBeVisible();
+    await expect(page.getByText('Can I order meat in bulk for a function?',{exact:true})).toBeVisible();
+    for(const width of [320,390,768,1280]){
+      await page.setViewportSize({width,height:844});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    }
     expect(store).not.toHaveProperty('openingHoursSpecification');
     expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
     expect(store.hasMap).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');

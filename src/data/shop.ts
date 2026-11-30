@@ -19,8 +19,11 @@ export const locality=shop.neighbourhood+', '+shop.city;
 export const callUrl='tel:'+shop.phone;
 export const whatsappUrl='https://wa.me/'+SHOP_WHATSAPP;
 export const localityMapUrl=shop.mapPin??('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(locality+', India'));
-export const homeTitle=shop.name+' | Mutton & Chicken in '+locality;
-export const homeDescription='Browse the mutton, chicken and speciality cuts at Moin Mutton Mart in Mallepally, Hyderabad. Prepare a WhatsApp request and confirm rates and availability with the shop.';
+// Owner flyer (Nov 2026) and renewed project direction, 30 Nov: public business
+// claims, not independently audited certification or sourcing guarantees.
+export const homeTitle='Halal Mutton & Chicken in Mallepally | '+shop.name;
+export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyderabad. Fresh cuts, hygienic handling, bulk orders and free home delivery. Confirm eligibility on WhatsApp.';
+export const deliveryNote='Free home delivery — confirm area and minimum order with the shop.';
 export const canonicalUrl=(path:'/'|'/privacy/')=>shop.origin+path;
 export const socialLogo=shop.origin+'/images/logo.png';
 type GraphNode=Record<string,unknown>&{address?:Record<string,string>};
@@ -42,8 +45,10 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   ]};
 }
 export const questions=[
+  {question:'Is the meat halal?',answer:'Yes. Moin Mutton Mart offers halal mutton and chicken, with an emphasis on fresh cuts and hygienic handling.'},
+  {question:'Can I order meat in bulk for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken orders for weddings, functions and other events. Confirm the quantity, rate and timing directly.'},
   {question:'How do I know today’s rate?',answer:'The counter shows a rate when current information and the charging unit are confirmed. Otherwise, ask the shop for today’s rate. The final price and weight are confirmed by the shop.'},
   {question:'How do I request my preferred cut?',answer:'Choose an item and quantity, review your request, then write your preparation preference next to the item. The shop confirms whether that cut is available.'},
-  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup, delivery or Not sure yet when reviewing your request. Confirm the collection time or delivery area, charges and timing directly with the shop.'},
+  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available subject to eligibility; confirm your area, minimum order and timing with the shop.'},
   {question:'Is my order confirmed when I open WhatsApp?',answer:'No. You review and send the message yourself. The shop confirms availability, final weight, price and timing. There is no payment on this website.'},
 ] as const;

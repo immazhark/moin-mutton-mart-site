@@ -37,3 +37,12 @@ Current official sources reviewed 28 November 2026:
 - OpenAI crawler settings: https://developers.openai.com/api/docs/bots
 
 Evidence: see docs/HANDOFF.md and docs/qa/DESIGN-IMPLEMENTATION.md. Existing noindex deliberately prevents search launch; ordinary crawlability, visible facts and metadata are foundations only, not current ranking or indexing.
+
+
+## 30 November 2026 — approved trust messaging and search intent
+
+Project owner direction renews original owner-flyer wording: Fresh, Halal, Hygienic, Farm Fresh Daily, Free Home Delivery and Bulk Orders (functions/events). These are business-supplied claims, not independently audited certification or food-safety findings. Public UI now uses a generic Arabic/English halal wordmark, not an accredited certification mark; no “certified”, FSSAI mark, licence number, guaranteed safety, delivery time or unrestricted delivery promise. Fast, safe and reliable is expressed as a service aim. Free delivery explicitly requires confirmation of area and minimum order; these conditions remain unknown. Farm/sourcing evidence and hygiene procedures should be documented before production sign-off. No new terms inferred from competitors.
+
+Search intent research (qualitative, no keyword-volume figures): halal meat shop / halal mutton / halal chicken near me; fresh mutton shop in Mallepally; fresh chicken and boneless mutton in Hyderabad; hygienic fresh cuts; paya, boti, liver and desi chicken; home delivery / free home delivery eligibility; bulk meat for weddings, functions and events; today’s mutton and chicken rate. Use factual visible HTML, clear FAQs, consistent title/description/OG and Store description, address and approved map. No keyword stuffing, false product offers, reviews, fake service areas, meta-keyword tag or invented ranking guarantee. Existing noindex, canonical and launch gates remain. No external profile updates or submission.
+
+Research: https://hydmeathub.com/ ; https://marrowfresh.com/faq ; https://www.godavaricuts.com/ ; https://halalcut.in/ ; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ; https://developers.google.com/search/docs/appearance/structured-data/local-business ; https://fssai.gov.in/food-law/regulations/amendments/advertising-claims . Competitor examples establish relevant themes, not Moin's delivery promises or search volumes.

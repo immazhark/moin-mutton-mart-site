@@ -53,7 +53,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
       <Counter />
       <section class="visit" aria-labelledby="visit-title">
         <h2 id="visit-title">Visit the shop</h2>
-        <p class="visit-intro">{shop.name} is a local meat shop in {locality}, Telangana, India. Browse mutton, chicken and speciality cuts, prepare a request, and confirm the final rate, weight and availability with the counter by WhatsApp or phone.</p>
+        <p class="visit-intro">{shop.name} is a local halal meat shop in {locality}, Telangana, India. Browse fresh bone-in or boneless mutton, chicken, paya and speciality cuts. We aim for fast, safe and reliable service. Ask about bulk orders for functions or home delivery by WhatsApp or phone.</p>
         <address class="visit-address">
           <strong>{shop.streetAddress??locality}</strong>
           {shop.streetAddress&&<span>{shop.city}, {shop.region} {shop.postalCode}, India</span>}
