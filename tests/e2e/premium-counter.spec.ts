@@ -269,3 +269,31 @@ test('quantity controls retain DOM identity and keyboard focus during catalogue 
   await expect(detail).not.toBeVisible();
   await expect(page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true})).toBeFocused();
 });
+
+test('local cut vocabulary finds the existing catalogue without changing product identities',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const search=page.getByRole('searchbox',{name:'Search the range'});
+  for(const [query,ids] of [
+    ['  KALEJI  ',['liver','liver-set']],
+    ['kaleji set',['liver-set']],
+    ['gurda',['kidney']],
+    ['bheja',['brain']],
+    ['trotters',['paya']],
+    ['desi murgi',['desi']],
+    ['bone-in mutton',['mutton-bone']],
+    ['boneless',['boneless']],
+    ['fish',[]]
+  ] as const){
+    await search.fill(query);
+    await expect.poll(()=>page.locator('.product-card:visible').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-product')))).toEqual([...ids]);
+  }
+  await search.fill('');
+  await expect(page.locator('.product-card:visible')).toHaveCount(13);
+  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await search.fill('kaleji');
+  await expect(page.locator('.product-card:visible')).toHaveCount(0);
+  await search.fill('desi murgi');
+  await expect(page.locator('.product-card:visible')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Desi chicken',exact:true})).toBeVisible();
+});

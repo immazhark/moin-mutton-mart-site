@@ -77,7 +77,6 @@ test('storefront blocks injected event handlers and foreign scripts while keepin
       if(event.disposition!=='enforce')return;
       if(event.effectiveDirective==='script-src-attr')document.documentElement.dataset.qaHandlerBlocked='yes';
       if(event.effectiveDirective.startsWith('script-src')&&event.blockedURI.startsWith('https://example.invalid'))document.documentElement.dataset.qaForeignBlocked='yes';
-      if(event.effectiveDirective==='form-action')document.documentElement.dataset.qaFormBlocked='yes';
       console.log('QA_CSP_ENFORCED',event.effectiveDirective,event.blockedURI);
     },true);
     const button=document.createElement('button');
@@ -99,17 +98,37 @@ test('storefront blocks injected event handlers and foreign scripts while keepin
   await expect(page.locator('html')).toHaveAttribute('data-qa-foreign-blocked','yes');
   await expect(page.locator('html')).not.toHaveAttribute('data-qa-foreign-ran','yes');
   expect(foreignRequests).toBe(0);
-  // Do not initiate the form probe before the script's violation is observed:
-  // a navigation attempt can interrupt asynchronous security event delivery.
-  await page.evaluate(()=>{
-    document.getElementById('qa-script-probe')?.remove();
-    const form=document.createElement('form');form.id='qa-form-probe';form.action='https://example.invalid/probe';form.method='post';
-    document.body.append(form);form.submit();
-  });
-  await expect(page.locator('html')).toHaveAttribute('data-qa-form-blocked','yes');
-  expect(foreignRequests).toBe(0);
-  await page.evaluate(()=>document.getElementById('qa-form-probe')?.remove());
+  await page.evaluate(()=>document.getElementById('qa-script-probe')?.remove());
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('storefront CSP rejects external form navigation before any request leaves the browser',async({page})=>{
+  let foreignRequests=0;
+  await page.route('https://example.invalid/**',route=>{
+    foreignRequests++;
+    return route.fulfill({status:200,contentType:'text/html',body:'Unexpected form submission'});
+  });
+  const evidence:string[]=[];
+  const record=(message:string)=>{
+    if(/form-action/i.test(message)&&/example\.invalid/i.test(message)&&/block|refus/i.test(message)&&!/report.only/i.test(message))evidence.push(message);
+  };
+  page.on('console',message=>record(message.text()));
+  // Chromium browser-process security messages can survive a failed navigation
+  // even when an in-document violation event cannot be delivered.
+  const cdp=await page.context().newCDPSession(page);
+  cdp.on('Log.entryAdded',({entry})=>record(entry.text));
+  await cdp.send('Log.enable');
+  try{
+    await page.goto('/');
+    await page.evaluate(()=>{
+      const form=document.createElement('form');form.action='https://example.invalid/probe';form.method='post';
+      const submit=document.createElement('button');submit.type='submit';submit.textContent='Submit security probe';
+      form.append(submit);document.body.prepend(form);
+    });
+    await page.getByRole('button',{name:'Submit security probe'}).click({noWaitAfter:true});
+    await expect.poll(()=>evidence.length,{message:'Browser must report enforced form-action blocking'}).toBeGreaterThan(0);
+    expect(foreignRequests).toBe(0);
+  }finally{await cdp.detach();}
 });
