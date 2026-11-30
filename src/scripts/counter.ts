@@ -116,7 +116,7 @@ export function mountCounter(root:HTMLElement){
     draftExpiry=window.setTimeout(()=>{if(!expireDraft())scheduleDraftExpiry();},delay);
   }
   function persist(){
-    if(!items.length)startedAt=0;
+    if(!items.length){startedAt=0;savedDraftPresent=false;}
     else startedAt||=Date.now();
     try{
       if(!items.length){localStorage.removeItem(STORAGE_KEY);savedDraftPresent=false;}
