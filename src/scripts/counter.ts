@@ -45,7 +45,7 @@ export function mountCounter(root:HTMLElement){
   const otherOpen=new Set<string>();
   const search=role<HTMLInputElement>(root,'search');
   const grid=role(root,'grid');
-  const none=role(root,'no-results');
+  const none=role(root,'no-results'),filterStatus=role(root,'filter-status');
   const status=role(root,'status');
   const basket=role(root,'basket');
   const opener=button(basket,'open');
@@ -147,7 +147,9 @@ export function mountCounter(root:HTMLElement){
       show(group,!!group.querySelector('.product-card:not([hidden])'));
     }
     show(grid,visible>0);show(none,visible===0);
-    text(none,'Nothing in the range matches “'+search.value+'”. Try another word or call the shop.');
+    const summary=visible+' '+(visible===1?'cut':'cuts')+' in '+(category==='All'?'All categories':category)+'.';
+    if(filterStatus.textContent!==summary)text(filterStatus,summary);
+    text(none,'No matching cuts. Try another word, clear your search or choose All. You can also call the shop.');
   }
   function renderStepper(stepper:HTMLElement,p:Product,q:number){
     const output=node<HTMLOutputElement>(stepper,'output');
