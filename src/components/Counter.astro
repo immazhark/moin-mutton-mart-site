@@ -197,7 +197,6 @@ function unitHint(p:Product){
   </template>
 </section>
 <script>
-  import {mountCounter} from '../scripts/counter';
   import dialogStyles from '../styles/dialogs.css?url';
   const counter=document.querySelector<HTMLElement>('#catalogue');
   if(counter){
@@ -207,6 +206,8 @@ function unitHint(p:Product){
     styles.rel='stylesheet';
     styles.href=dialogStyles;
     let settled=false;
+    let stylesLoaded=false;
+    let mount:typeof import('../scripts/counter').mountCounter|undefined;
     const fail=()=>{
       if(settled)return;
       settled=true;
@@ -220,20 +221,24 @@ function unitHint(p:Product){
       if(fallback)fallback.hidden=false;
     };
     const timeout=window.setTimeout(fail,8000);
-    styles.addEventListener('load',()=>{
-      if(settled)return;
+    const ready=()=>{
+      if(settled||!stylesLoaded||!mount)return;
       try{
-        // Mount can validate markup and adjust availability-driven disabled
-        // states synchronously. Do not settle until initialization succeeds.
+        // Both resources are required. Enable only when markup can be mounted
+        // with its styles, and restore the fallback if validation fails.
         for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=false;
-        mountCounter(counter);
+        mount(counter);
         settled=true;
         window.clearTimeout(timeout);
       }catch{
         fail();
       }
-    },{once:true});
+    };
+    styles.addEventListener('load',()=>{stylesLoaded=true;ready();},{once:true});
     styles.addEventListener('error',fail,{once:true});
+    // Fetch styles and the controller graph concurrently, not in series.
+    // Rejections and late completions share the bounded fail-closed startup.
+    void import('../scripts/counter').then(module=>{mount=module.mountCounter;ready();},fail);
     document.head.append(styles);
   }
 </script>
