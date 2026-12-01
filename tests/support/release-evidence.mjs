@@ -227,6 +227,17 @@ async function accessibility(){
       await page.emulateMedia({reducedMotion:'no-preference',forcedColors:'none'});
       await page.getByRole('button',{name:'Close',exact:true}).click();
       await page.getByRole('dialog').waitFor({state:'hidden'});
+      // Scan the actual open detail state; route and review scans do not
+      // exercise its header, photograph, quantity controls or disclosure.
+      await page.locator('.product-card[data-product="boneless"] .cut-visual').click();
+      const detail=page.getByRole('dialog',{name:'Boneless mutton'});
+      await detail.waitFor({state:'visible'});
+      await detail.locator('.detail-art img').evaluate(img=>img.decode());
+      await detail.evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{})));});
+      await scan('detail-approved-photo');
+      await page.screenshot({path:join(output,'detail-approved-photo-390.png')});
+      await detail.getByRole('button',{name:'Close cut details'}).click();
+      await detail.waitFor({state:'hidden'});
       await context.close();
       for(const width of [320,360,390,768,1280,1920]){
         const clean=await browser.newContext({viewport:{width,height:844}});
