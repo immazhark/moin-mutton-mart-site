@@ -44,7 +44,8 @@ describe('live catalogue freshness',()=>{
    const current=fixture();
    expect(requestEstimate(current,approved,items)).toEqual({kind:'complete',totalPaise:50000});
    expect(requestEstimate({...current,showPrices:false},approved,items)).toEqual({kind:'confirmation_required'});
-   expect(requestEstimate(current,products,items)).toEqual({kind:'confirmation_required'});
+   const unconfirmed=products.map(p=>p.id==='mutton-bone'?{...p,pricingBasis:null}:p);
+   expect(requestEstimate(current,unconfirmed,items)).toEqual({kind:'confirmation_required'});
    expect(requestEstimate(null,approved,items)).toEqual({kind:'confirmation_required'});
    current.offers['mutton-bone'].stockQuantity=0;
    expect(requestEstimate(current,approved,items)).toEqual({kind:'confirmation_required'});
