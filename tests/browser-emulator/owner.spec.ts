@@ -312,6 +312,36 @@ test('owner membership gates editing, session is separate from public, audited s
     const audit=(await getDocFromServer(doc(db,'audit',current.operationId))).data()!;
     expect(audit.actorUid).toBe(uid);
     expect(audit.snapshot).toEqual(current);
+  });
+  // A newer server revision while access is paused must not rebase an
+  // unsaved local draft implicitly or permit publication of stale values.
+  await rate.fill('1300');
+  await page.evaluate(()=>{sessionStorage.setItem('qa-campaign-access-fail','1');window.dispatchEvent(new Event('focus'));});
+  await expect(retryInventory).toBeVisible({timeout:15000});
+  await expect(rate).toBeDisabled();
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    const ref=doc(db,'public','catalogue');
+    const current=(await getDocFromServer(ref)).data()!;
+    // Simulate a concurrent publication in the disposable emulator only.
+    await setDoc(ref,{...current,revision:3,operationId:'qa-concurrent-inventory',offers:{
+      ...current.offers,'mutton-bone':{...current.offers['mutton-bone'],pricePaise:140000}
+    }});
+  });
+  await retryInventory.click();
+  await expect(page.getByText('The catalogue changed while editing was paused. Export your draft, then reload and review the latest revision before saving.')).toBeVisible({timeout:15000});
+  await expect(rate).toHaveValue('1300');
+  await expect(rate).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  const pausedBackup=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export draft'}).click();
+  expect(await (await pausedBackup).path()).toBeTruthy();
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    const current=(await getDocFromServer(doc(db,'public','catalogue'))).data()!;
+    expect(current.revision).toBe(3);
+    expect(current.operationId).toBe('qa-concurrent-inventory');
+    expect(current.offers['mutton-bone'].pricePaise).toBe(140000);
     await setDoc(doc(db,'admins',uid!),{active:false});
   });
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
