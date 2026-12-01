@@ -12,7 +12,17 @@ type Props={services:FirebaseServices;uid:string;blocked:boolean;onDenied:()=>vo
 type Status='loading'|'ready'|'error'|'saving'|'uncertain'|'conflict';
 export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity}:Props){
   const [base,setBase]=useState<Campaigns|null>(null);
-  const [draft,setDraft]=useState<Special[]>([]);
+  // Row identity is local UI state, never part of a published special.
+  const [rows,setRows]=useState<{id:number;special:Special}[]>([]);
+  const sequence=useRef(0);
+  const focusAfterEdit=useRef<number|'add'|null>(null);
+  const sectionRef=useRef<HTMLElement>(null);
+  const addRef=useRef<HTMLButtonElement>(null);
+  const draft=rows.map(row=>row.special);
+  function replaceDraft(specials:readonly Special[]){
+    focusAfterEdit.current=null;
+    setRows(specials.map(special=>({id:++sequence.current,special})));
+  }
   const [status,setStatus]=useState<Status>('loading');
   const [warning,setWarning]=useState(false);
   const [notice,setNotice]=useState('');
@@ -40,12 +50,12 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
       if(!current())return;
       const latest=await getCampaignsFromServer(services.db,products);
       if(!current())return;
-      setBase(latest);setDraft(latest.specials);setStatus('ready');
+      setBase(latest);replaceDraft(latest.specials);setStatus('ready');
       if(!checked.current){
         checked.current=true;
         const recovery=readCampaignRecovery(scope,products);
         if(recovery.kind==='pending'){
-          pending.current=recovery.record;setDraft(recovery.record.intent.specials);setStatus('uncertain');
+          pending.current=recovery.record;replaceDraft(recovery.record.intent.specials);setStatus('uncertain');
           setError('An interrupted campaign save was recovered. Verify the same operation before making another change.');
         }else if(recovery.kind==='invalid'){
           setWarning(true);setError('A previous campaign save could not be restored. Check its audit before publishing again.');
@@ -59,18 +69,32 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     return()=>{alive.current=false;};
   },[services,uid]);
   const editable=!blocked&&status==='ready'&&!warning;
+  useEffect(()=>{
+    const target=focusAfterEdit.current;
+    if(target===null)return;
+    focusAfterEdit.current=null;
+    if(!editable)return;
+    const control=target==='add'?addRef.current:sectionRef.current?.querySelector<HTMLSelectElement>('[data-campaign-row="'+target+'"] select');
+    if(control&&!control.disabled)control.focus();
+  },[rows,editable]);
   function patch(index:number,change:Partial<Special>){
     if(!editable||busy.current)return;
-    setDraft(previous=>previous.map((item,i)=>i===index?{...item,...change}:item));setNotice('');setError('');
+    setRows(previous=>previous.map((row,i)=>i===index?{...row,special:{...row.special,...change}}:row));setNotice('');setError('');
   }
   function add(){
     if(!editable||busy.current||draft.length>=MAX_SPECIALS)return;
     const product=products.find(p=>!draft.some(s=>s.productId===p.id));
-    if(product){setDraft(previous=>[...previous,{productId:product.id,headline:'',enabled:false}]);setNotice('');setError('');}
+    if(product){
+      const id=++sequence.current;
+      focusAfterEdit.current=id;
+      setRows(previous=>[...previous,{id,special:{productId:product.id,headline:'',enabled:false}}]);setNotice('');setError('');
+    }
   }
   function remove(index:number){
     if(!editable||busy.current)return;
-    setDraft(previous=>previous.filter((_,i)=>i!==index));setNotice('');setError('');
+    if(!rows[index])return;
+    focusAfterEdit.current=rows[index+1]?.id??rows[index-1]?.id??'add';
+    setRows(previous=>previous.filter((_,i)=>i!==index));setNotice('');setError('');
   }
   async function save(retry=false){
     if(blocked||busy.current||!base||warning)return;
@@ -79,7 +103,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
       if(!editable||record||!dirty)return;
       try{
         const specials=normalizeSpecials(draft,products);
-        if(sameSpecials(specials,base.specials)){setDraft(base.specials);setNotice('No changes to publish.');return;}
+        if(sameSpecials(specials,base.specials)){replaceDraft(base.specials);setNotice('No changes to publish.');return;}
         record={intent:{expectedRevision:base.revision,operationId:crypto.randomUUID(),specials},createdAt:Date.now()};
       }catch(e){setError(e instanceof Error?e.message:'Check the special fields.');return;}
       pending.current=record;
@@ -103,7 +127,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     setNotice(result.kind==='unchanged'?'No changes to publish.':'Campaign saved. Revision '+result.revision+'.');
     await refresh();
   }
-  return <section className="owner-campaigns" aria-labelledby="campaign-title">
+  return <section ref={sectionRef} className="owner-campaigns" aria-labelledby="campaign-title">
     <div className="owner-counter-status"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2 id="campaign-title">Daily specials</h2><p>Feature up to three cuts from the existing range. No discounts, unverified claims or rates.</p></div>
       <div className="owner-counter-metrics"><div><small>Revision</small><strong>{base?.revision??'—'}</strong></div><div><small>Enabled draft</small><strong>{draft.filter(s=>s.enabled).length}</strong></div><div><small>Slots</small><strong>{draft.length}/{MAX_SPECIALS}</strong></div></div>
     </div>
@@ -114,7 +138,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     {base&&<>
       <p className="owner-muted">Customers see enabled specials only when the cut is available for requests. Specials are separate from stock and rates.</p>
       {!draft.length&&<p className="owner-panel">No specials in this draft. Add a cut when you have a genuine feature to share.</p>}
-      <div className="owner-grid">{draft.map((item,index)=><fieldset className="owner-product" key={index} disabled={!editable}>
+      <div className="owner-grid">{rows.map(({id,special:item},index)=><fieldset className="owner-product" key={id} data-campaign-row={id} disabled={!editable}>
         <legend>Special {index+1}</legend>
         <label>Cut<select aria-label={'Special '+(index+1)+' product'} value={item.productId} onChange={event=>patch(index,{productId:event.target.value})}>{products.filter(p=>p.id===item.productId||!draft.some(s=>s.productId===p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
         <label>Headline<input aria-label={'Special '+(index+1)+' headline'} value={item.headline} maxLength={MAX_HEADLINE} onChange={event=>patch(index,{headline:event.target.value})} placeholder="Write a factual headline"/></label>
@@ -122,7 +146,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
         <label className="owner-toggle"><input type="checkbox" aria-label={'Special '+(index+1)+' enabled'} checked={item.enabled} onChange={event=>patch(index,{enabled:event.target.checked})}/> Enabled</label>
         <button className="owner-secondary" type="button" onClick={()=>remove(index)} aria-label={'Remove special '+(index+1)}><Trash2 size={17} aria-hidden="true"/> Remove</button>
       </fieldset>)}</div>
-      <button className="owner-secondary owner-add-special" disabled={!editable||draft.length>=MAX_SPECIALS} onClick={add}><Plus size={17} aria-hidden="true"/> Add special</button>
+      <button ref={addRef} className="owner-secondary owner-add-special" disabled={!editable||draft.length>=MAX_SPECIALS} onClick={add}><Plus size={17} aria-hidden="true"/> Add special</button>
     </>}
     <div className="owner-save"><div><strong>{status==='uncertain'?'Campaign save needs verification':status==='conflict'?'Campaign revision conflict':dirty?'Unsaved specials':'Daily specials'}</strong><small>Separate audited publication</small></div><div className="owner-actions">
       {status!=='uncertain'&&<button className="owner-secondary" disabled={blocked||status==='loading'||status==='saving'||warning} onClick={()=>{if(!dirty||window.confirm('Discard the draft and reload the latest specials?'))void refresh();}}><RefreshCw size={17} aria-hidden="true"/> Reload specials</button>}
