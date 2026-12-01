@@ -291,7 +291,7 @@ export function mountCounter(root:HTMLElement){
     const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true));
     for(const image of artwork)if(image instanceof HTMLImageElement&&image.hasAttribute('data-product-photo')){
       const path=image.getAttribute('src')??'';
-      if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){image.src=path.replace('-320.webp','-800.webp');image.width=800;image.height=800;image.loading='eager';}
+      if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=path.replace('-320.webp','-800.webp');image.width=800;image.height=800;image.loading='eager';}
     }
     art.replaceChildren(...artwork);
     renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();

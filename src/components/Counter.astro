@@ -1,6 +1,9 @@
 ---
 import {Search,ShoppingBasket,Plus,Minus,X,Trash2,MessageCircle,Phone,Copy,ChevronRight,Check,Scale,LayoutGrid,ArrowRight,Home,Store,Zap,Truck,MapPin} from 'lucide-react';
-import {Image} from 'astro:assets';
+import {Image,getImage} from 'astro:assets';
+import bonelessThumb from '../assets/product-thumbnails/boneless-mutton-320.webp';
+import legThumb from '../assets/product-thumbnails/mutton-leg-320.webp';
+import liverThumb from '../assets/product-thumbnails/mutton-liver-320.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
@@ -10,6 +13,13 @@ import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
 import {shop,callUrl,whatsappUrl,deliveryNote} from '../data/shop';
 import {MAX_LINE_NOTE,MAX_ORDER_NOTE,minimumQuantity,formatQuantity,type Product} from '../lib/order/order';
+// These three source blobs are exact copies of the approved public thumbnails.
+// Generate smaller static derivatives only; the original 320/800 paths remain
+// the high-density fallback and full-size detail source.
+const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb};
+const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(async([id,src])=>
+  [id,(await getImage({src,width:192,format:'webp',quality:80})).src] as const
+)));
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
@@ -81,10 +91,11 @@ function unitHint(p:Product){
       <div class="product-grid">
     {group.products.map(p=>{
       const photo=cataloguePhoto(p.id);
+      const smallThumb=smallThumbs.get(p.id);
       const visualLabel=photo?'Product photo':p.id==='mutton-bone'?'Concept illustration':p.id==='skinless'?'Category photo':'Cut illustration';
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo src={photoPath(photo,320)} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo src={photoPath(photo,320)} srcset={smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined} sizes={smallThumb?'auto, 104px':undefined} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class="cut-visual-label" aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
