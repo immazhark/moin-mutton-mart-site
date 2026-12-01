@@ -40,6 +40,24 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(html).toHaveAttribute('data-qa-owner-user',uid!);
   await expect(html).toHaveAttribute('data-qa-public-user','absent');
   await page.screenshot({path:testInfo.outputPath('qa-owner-overview.png'),animations:'disabled'});
+  // A phone owner should reach the daily product controls directly, without
+  // scrolling past two summary panels and shop-wide settings.
+  const shortcut=page.getByRole('button',{name:'Find a product',exact:true});
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(()=>scrollTo(0,0));
+    await expect(shortcut).toBeInViewport();
+    const bounds=await shortcut.boundingBox();
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    await shortcut.focus();
+    await page.keyboard.press('Enter');
+    const search=page.getByRole('searchbox',{name:'Find a product'});
+    await expect(search).toBeFocused();
+    await expect(search).toBeInViewport();
+    await expect(search).toHaveValue('');
+    await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  }
+  await page.setViewportSize({width:390,height:844});
   const rate=page.getByRole('textbox',{name:'Mutton with bone rate in rupees'});
   const mutton=page.getByRole('group',{name:'Mutton with bone',exact:true});
   const muttonEdit=mutton.locator('details.owner-edit > summary');
