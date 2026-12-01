@@ -125,7 +125,16 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.getByRole('checkbox',{name:'Changed only'}).check();
   await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).not.toBeVisible();
   await expect(rate).toBeVisible();
-  await page.getByRole('checkbox',{name:'Changed only'}).uncheck();
+  await rate.fill('1000.00');
+  await expect(mutton).toBeHidden();
+  await expect(ownerSearch).toBeFocused();
+  await expect(page.getByText('0 of 13 shown. Your draft is preserved.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await expect(ownerSearch).toBeFocused();
+  await expect(rate).toBeVisible();
+  await rate.fill('1200');
+  await expect(rate).toBeFocused();
   // QA-only wrapper throws after the real transaction has committed.
   await page.evaluate(()=>sessionStorage.setItem('qa-lose-ack','1'));
   await page.getByRole('button',{name:'Save changes'}).click();
