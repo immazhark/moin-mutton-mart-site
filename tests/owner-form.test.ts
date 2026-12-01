@@ -3,7 +3,7 @@ import {products} from '../src/data/products';
 import {parsePrice, parseStock, encodeBackup, decodeBackup, buildDraft, formFromCatalogue} from '../src/lib/catalogue/owner-form';
 import {parseCatalogue} from '../src/lib/catalogue/contract';
 
-const current = () => parseCatalogue({schemaVersion:1, revision:1, updatedAt:100, operationId:'bootstrap', acceptingRequests:true, showPrices:true, offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:100050,priceVisibility:'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:100,availabilityUpdatedAt:100}]))},products);
+const current = () => parseCatalogue({schemaVersion:1, revision:1, updatedAt:100, operationId:'bootstrap', acceptingRequests:true, showPrices:true, offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.allowUnconfirmedAsk?null:100050,priceVisibility:p.allowUnconfirmedAsk?'ask':'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:100,availabilityUpdatedAt:100}]))},products);
 describe('owner form and backup',()=>{
   it('converts decimal rupees without floating point rounding or permissive coercion',()=>{
     expect(parsePrice('1000.50')).toBe(100050);
@@ -30,9 +30,12 @@ describe('owner form and backup',()=>{
     const policy=products.map(p=>p.id==='live-chicken'?{...p,allowUnconfirmedAsk:true as const}:p);
     const form=formFromCatalogue(current());
     const id='live-chicken';
+    form.offers[id].price='1000';
     form.offers[id].priceVisibility='ask';
     expect(()=>buildDraft(form,policy)).toThrow(/leave rate blank/);
-    const old=encodeBackup(buildDraft(form,products),products);
+    // A backup from before daily-ask activation must now be rejected.
+    const legacy=products.map(p=>({...p,allowUnconfirmedAsk:undefined}));
+    const old=encodeBackup(buildDraft(form,legacy),legacy);
     expect(()=>decodeBackup(old,policy)).toThrow(/leave rate blank/);
     form.offers[id].price='';
     const draft=buildDraft(form,policy);
