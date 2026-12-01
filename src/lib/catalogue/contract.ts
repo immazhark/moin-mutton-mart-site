@@ -91,10 +91,24 @@ export function displayedRate(catalogue: Catalogue, id: string): DisplayedRate {
   return { kind: 'visible', pricePaise: offer.pricePaise };
 }
 
+/** An opted-in unresolved product must have no numeric rate, even if hidden. */
+export function requiresUnconfirmedAsk(product:Product):boolean {
+  return product.pricingBasis===null && product.allowUnconfirmedAsk===true;
+}
+export function unconfirmedAskProblem(product:Product,offer:Pick<Offer,'pricePaise'|'priceVisibility'>):string|null {
+  return requiresUnconfirmedAsk(product)&&(offer.pricePaise!==null||offer.priceVisibility!=='ask')
+    ? product.id+': leave rate blank and explicitly select Ask for rate' : null;
+}
+
 /** Structural validity and publication readiness are distinct. Never manufacture missing rates. */
 export function publicationProblems(catalogue: Catalogue, products: readonly Product[]): string[] {
   const problems: string[] = [];
   for (const product of products) {
+    if(requiresUnconfirmedAsk(product)){
+      const problem=unconfirmedAskProblem(product,catalogue.offers[product.id]);
+      if(problem)problems.push(problem);
+      continue;
+    }
     if (!product.pricingBasis) problems.push(`${product.id}: charging basis unconfirmed`);
     if (displayedRate(catalogue, product.id).kind === 'missing') problems.push(`${product.id}: rate missing`);
   }

@@ -1,4 +1,4 @@
-import {MAX_RATE_PAISE, MAX_STOCK_QUANTITY, parseCatalogue, type Catalogue, type Availability, type PriceVisibility} from './contract';
+import {MAX_RATE_PAISE, MAX_STOCK_QUANTITY, parseCatalogue, unconfirmedAskProblem, type Catalogue, type Availability, type PriceVisibility} from './contract';
 import {editableDraft, type CatalogueDraft, type EditableOffer} from './publication';
 import type {Product} from '../order/order';
 
@@ -40,7 +40,9 @@ function validatedDraft(value:unknown,products:readonly Product[]):CatalogueDraf
     if(o.pricePaise===null&&o.priceVisibility!=='ask') throw Error(p.name+': enter a rate or explicitly select Ask for rate.');
     return [p.id,{...o,priceUpdatedAt:0,availabilityUpdatedAt:0}];
   }));
-  return editableDraft(parseCatalogue({schemaVersion:1,revision:1,updatedAt:0,operationId:'local-validation',acceptingRequests:raw.acceptingRequests,showPrices:raw.showPrices,offers:normalized},products));
+  const catalogue=parseCatalogue({schemaVersion:1,revision:1,updatedAt:0,operationId:'local-validation',acceptingRequests:raw.acceptingRequests,showPrices:raw.showPrices,offers:normalized},products);
+  for(const product of products){const problem=unconfirmedAskProblem(product,catalogue.offers[product.id]);if(problem)throw Error(problem);}
+  return editableDraft(catalogue);
 }
 export function buildDraft(form:OwnerForm,products:readonly Product[]):CatalogueDraft {
   exact(form,['acceptingRequests','showPrices','offers']);

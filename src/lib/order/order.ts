@@ -11,6 +11,8 @@ export interface Product {
   max: number;
   /** Null until the shop confirms how the product is charged. */
   pricingBasis: 'kg' | 'piece' | 'set' | null;
+  /** Explicitly authorized ask-only publication when the charging basis is unresolved. */
+  allowUnconfirmedAsk?: true;
   /** What a "set" contains, only when the shop has said so. */
   setContents?: string;
   /** Owner-approved cut choices. Absent means free text only. */

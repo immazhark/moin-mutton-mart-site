@@ -55,6 +55,18 @@ describe('publication decision', () => {
     expect(planPublication(c, request, actor, null, approved).kind).toBe('write');
     expect(() => planPublication(c, request, actor, null, products)).toThrow();
   });
+  it('plans a write with an opted-in ask-only product but rejects a hidden numeric rate', () => {
+    const id='live-chicken';
+    const policy:Product[]=approved.map(p=>p.id===id?{...p,pricingBasis:null,allowUnconfirmedAsk:true}:p);
+    const c=current(),request=intent(c);
+    request.draft.offers[id].priceVisibility='ask';
+    expect(()=>planPublication(c,request,actor,null,policy)).toThrow(/leave rate blank/);
+    request.draft.offers[id].pricePaise=null;
+    const result=planPublication(c,request,actor,null,policy);
+    expect(result.kind).toBe('write');
+    if(result.kind==='write')expect(result.draft.offers[id]).toMatchObject({pricePaise:null,priceVisibility:'ask'});
+    expect(()=>planPublication(c,request,actor,null,products)).toThrow(/charging basis unconfirmed/);
+  });
   it('returns an isolated draft snapshot, not a mutable alias', () => {
     const c = current(); const request = intent(c); request.draft.showPrices = false;
     const result = planPublication(c, request, actor, null, approved);

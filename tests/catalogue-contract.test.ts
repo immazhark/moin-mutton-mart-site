@@ -47,6 +47,19 @@ describe('catalogue boundary', () => {
     const catalogue = parseCatalogue(fixture(), products);
     expect(publicationProblems(catalogue, products).length).toBe(13);
   });
+  it('permits only explicit null ask rates for opted-in unresolved charging bases', () => {
+    const id='live-chicken';
+    const policy:Product[]=approved.map(p=>p.id===id?{...p,pricingBasis:null,allowUnconfirmedAsk:true}:p);
+    for(const change of [{pricePaise:100000,priceVisibility:'ask'},{pricePaise:100000,priceVisibility:'show'},{pricePaise:null,priceVisibility:'inherit'},{pricePaise:null,priceVisibility:'show'}]){
+      const raw=fixture();
+      const catalogue=parseCatalogue({...raw,offers:{...raw.offers,[id]:{...offer(),...change}}},policy);
+      expect(publicationProblems(catalogue,policy)).toContain(id+': leave rate blank and explicitly select Ask for rate');
+    }
+    const raw=fixture();
+    const candidate=parseCatalogue({...raw,offers:{...raw.offers,[id]:{...offer(),pricePaise:null,priceVisibility:'ask'}}},policy);
+    expect(publicationProblems(candidate,policy)).toEqual([]);
+    expect(publicationProblems(candidate,policy.map(p=>p.id===id?{...p,allowUnconfirmedAsk:undefined}:p))).toContain(id+': charging basis unconfirmed');
+  });
   it('respects explicit visibility overrides without modifying saved prices', () => {
     const raw = fixture();
     const catalogue = parseCatalogue({ ...raw, showPrices: false, offers: { ...raw.offers, 'mutton-bone': { ...offer(), priceVisibility: 'show' } } }, approved);

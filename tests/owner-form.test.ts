@@ -26,6 +26,21 @@ describe('owner form and backup',()=>{
     form.offers.paya.priceVisibility='ask';
     expect(buildDraft(form,products).offers.paya.pricePaise).toBeNull();
   });
+  it('rejects priced ask-only drafts and imported backups, including hidden rates',()=>{
+    const policy=products.map(p=>p.id==='live-chicken'?{...p,allowUnconfirmedAsk:true as const}:p);
+    const form=formFromCatalogue(current());
+    const id='live-chicken';
+    form.offers[id].priceVisibility='ask';
+    expect(()=>buildDraft(form,policy)).toThrow(/leave rate blank/);
+    const old=encodeBackup(buildDraft(form,products),products);
+    expect(()=>decodeBackup(old,policy)).toThrow(/leave rate blank/);
+    form.offers[id].price='';
+    const draft=buildDraft(form,policy);
+    expect(draft.offers[id]).toMatchObject({pricePaise:null,priceVisibility:'ask'});
+    expect(decodeBackup(encodeBackup(draft,policy),policy)).toEqual(draft);
+    form.offers[id].priceVisibility='show';
+    expect(()=>buildDraft(form,policy)).toThrow();
+  });
   it('round trips a private backup without operation IDs or timestamps',()=>{
     const draft=buildDraft(formFromCatalogue(current()),products);
     const encoded=encodeBackup(draft,products);
