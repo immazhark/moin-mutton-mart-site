@@ -91,12 +91,12 @@ export function displayedRate(catalogue: Catalogue, id: string): DisplayedRate {
   return { kind: 'visible', pricePaise: offer.pricePaise };
 }
 
-/** An opted-in unresolved product must have no numeric rate, even if hidden. */
+/** Only an explicitly opted-in unresolved product may bypass the publication basis lock. */
 export function requiresUnconfirmedAsk(product:Product):boolean {
   return product.pricingBasis===null && product.allowUnconfirmedAsk===true;
 }
 export function unconfirmedAskProblem(product:Product,offer:Pick<Offer,'pricePaise'|'priceVisibility'>):string|null {
-  return requiresUnconfirmedAsk(product)&&(offer.pricePaise!==null||offer.priceVisibility!=='ask')
+  return product.pricingBasis===null&&(offer.pricePaise!==null||offer.priceVisibility!=='ask')
     ? product.id+': leave rate blank and explicitly select Ask for rate' : null;
 }
 
@@ -109,7 +109,11 @@ export function publicationProblems(catalogue: Catalogue, products: readonly Pro
       if(problem)problems.push(problem);
       continue;
     }
-    if (!product.pricingBasis) problems.push(`${product.id}: charging basis unconfirmed`);
+    if (!product.pricingBasis) {
+      problems.push(`${product.id}: charging basis unconfirmed`);
+      const problem=unconfirmedAskProblem(product,catalogue.offers[product.id]);
+      if(problem)problems.push(problem);
+    }
     if (displayedRate(catalogue, product.id).kind === 'missing') problems.push(`${product.id}: rate missing`);
   }
   return problems;

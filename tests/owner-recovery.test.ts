@@ -6,7 +6,7 @@ import {parseCatalogue} from '../src/lib/catalogue/contract';
 
 const scope={projectId:'demo-moin-security',uid:'fixture-owner'};
 const now=1000000;
-const base=()=>parseCatalogue({schemaVersion:1,revision:2,updatedAt:100,operationId:'previous',acceptingRequests:true,showPrices:true,offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.allowUnconfirmedAsk?null:100000,priceVisibility:p.allowUnconfirmedAsk?'ask':'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:100,availabilityUpdatedAt:100}]))},products);
+const base=()=>parseCatalogue({schemaVersion:1,revision:2,updatedAt:100,operationId:'previous',acceptingRequests:true,showPrices:true,offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.pricingBasis===null?null:100000,priceVisibility:p.pricingBasis===null?'ask':'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:100,availabilityUpdatedAt:100}]))},products);
 const intent=()=>{const form=formFromCatalogue(base());form.offers['mutton-bone'].price='1200.50';return {expectedRevision:2,operationId:'same-op',draft:buildDraft(form,products)};};
 describe('bounded, account-scoped owner save recovery',()=>{
   it('round-trips the exact operation and immutable draft without credentials',()=>{
