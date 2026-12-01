@@ -4,6 +4,7 @@ import {mkdirSync,writeFileSync,readFileSync,readdirSync,lstatSync} from 'node:f
 import {join,relative,isAbsolute} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 
 const origin='http://127.0.0.1:4324';
 const mode=process.env.MODE;
@@ -245,6 +246,19 @@ async function accessibility(){
   }finally{await browser.close();}
   write('axe-summary.json',reports);
   inventory();
+  // Preserve exact, public-approved reference bytes with the actual rendered
+  // captures. Diagnostic only: no application, timing, or acceptance changes.
+  // Never copy arbitrary repository directories or private inputs.
+  const boardNames=['moin_mutton_mart_app_concept_board.png','moin_mutton_mart_ux_concept_board.png'];
+  const boards=boardNames.map(name=>{
+    const source=join('docs','design','approved',name);
+    const data=readFileSync(source);
+    if(!lstatSync(source).isFile()||data.length>10_000_000||data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Invalid approved reference '+name);
+    const artifact='reference-'+name;
+    writeFileSync(join(output,artifact),data);
+    return {source,artifact,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')};
+  });
+  write('approved-board-manifest.json',boards);
 }
 if(mode==='accessibility')await accessibility();
 else await laboratory();
