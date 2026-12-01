@@ -48,3 +48,26 @@ Search intent research (qualitative, no keyword-volume figures): halal meat shop
 Research: https://hydmeathub.com/ ; https://marrowfresh.com/faq ; https://www.godavaricuts.com/ ; https://halalcut.in/ ; https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ; https://developers.google.com/search/docs/appearance/structured-data/local-business ; https://fssai.gov.in/food-law/regulations/amendments/advertising-claims . Competitor examples establish relevant themes, not Moin's delivery promises or search volumes.
 
 Local catalogue search now supports kaleji, gurda, bheja, trotters, desi murgi, country chicken and bone-in mutton as synonyms for existing product IDs. A visible FAQ explains organ-cut vocabulary. No additional stock, preparation, origin or certification claim. References: https://hydmeathub.com/collections/mutton and https://zimme.in/halal-meat-home-delivery-in-hyderabad-fresh-hygienic-trusted-meat-at-your-doorstep/ .
+
+
+## 1 December 2026 — owner-provided rate board (photo dated 30 November)
+
+The photographed shop sign supplied by the project owner has been read visually; this is a dated business-data input, not a live catalogue, a stock confirmation or permission to seed production. Store the original photo outside public Git. Preserve all 13 product IDs. Values below are rupees; Firestore uses integer paise. Do not publish fixture values or assume stock.
+
+| ID | Rate INR | Board charging basis | Reconciliation |
+|---|---:|---|---|
+| mutton-bone | 1000 | kg | weight request; confirm step/max |
+| boneless | 1200 | kg | weight request; confirm step/max |
+| leg | 1100 | kg | current request unit piece; confirm whether request by grams or whole leg, no per-piece estimate |
+| liver | 620 | kg | weight request; confirm step/max |
+| liver-set | 220 | set | set contents not supplied |
+| kidney | 350 | 12 pieces | current unit piece; confirm whether sold only in packs of 12 or individual pieces also; no per-piece rounding or invented rates |
+| boti | 220 | set | set contents not supplied |
+| brain | 130 | rupees, unit not printed | confirm per piece |
+| head | 220 | rupees, unit not printed | confirm per piece |
+| paya | 280 | 4 pieces | existing 4-piece set |
+| live-chicken | unknown | kg | current request unit piece; confirm live/cleaned weight and request preference |
+| skinless | unknown | kg | confirm chargeable weight basis |
+| desi | unknown | kg | current request unit piece; confirm live/cleaned weight and request preference |
+
+Both printed contacts match existing shop handover; free home delivery and functions order supply are printed, but area/minimum/timing not specified. Unknown chicken rates should remain null/ask-rate. Existing global publication gate requires approved metadata for all products; test a compatible per-product publication lock if owner chooses to launch with unresolved chicken charging details. No rate changes to src/data/products.ts or production data in this documentation-only checkpoint. Confirm remaining owner inputs, revise quantity metadata and stored draft compatibility, test integer-paise calculations, explicit unknown/ask state, stock units, owner editor and rules, then seed exact approved values via authorized trusted-console operation. Do not store current rates in static SEO Offer or customer source bundle.
