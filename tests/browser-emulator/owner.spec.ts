@@ -301,6 +301,14 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(rate).toBeHidden();
   await muttonEdit.click();
   await expect(rate).toHaveValue('1200.00');
+  // A campaign-only membership retry cannot establish inventory freshness.
+  await expect(retryInventory).toBeVisible();
+  await expect(rate).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  await retryInventory.click();
+  await expect(rate).toBeEnabled({timeout:15000});
+  await expect(rate).toHaveValue('1200.00');
+  await expect(page.getByText('Access verified. Your inventory draft is preserved.')).toBeVisible();
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();
   console.log('OWNER_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
   await env.withSecurityRulesDisabled(async context=>{

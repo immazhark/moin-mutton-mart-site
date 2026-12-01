@@ -65,6 +65,8 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const [recoveryWarning,setRecoveryWarning]=useState(false);
   const scope={projectId:services.db.app.options.projectId??'',uid:user.uid};
   const alive=useRef(false), serial=useRef(0), busy=useRef(false), memberCheck=useRef(false);
+  // A successful campaign retry verifies membership, not inventory freshness.
+  const inventoryNeedsRecheck=useRef(false);
   const fileRef=useRef<HTMLInputElement>(null);
   const searchRef=useRef<HTMLInputElement>(null);
   const errorRef=useRef<HTMLParagraphElement>(null);
@@ -93,7 +95,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       if(!member){deny();return;}
       const catalogue=await getCatalogueFromServer(services.db,products);
       if(!isCurrent()||version!==serial.current)return;
-      setBase(catalogue);setLoad('ready');
+      inventoryNeedsRecheck.current=false;setBase(catalogue);setLoad('ready');
       if(!recoveryChecked.current){
         recoveryChecked.current=true;
         const recovery=readRecovery(scope,products);
@@ -143,7 +145,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     memberCheck.current=true;setChecking(true);setError('');
     try{
       if(!await getActiveMembership(services.db,user.uid)){deny();return;}
-      if(isCurrent())setLoad('ready');
+      if(isCurrent()){inventoryNeedsRecheck.current=true;setLoad('ready');}
     }catch{if(isCurrent())setError('Access could not be reverified. Reconnect and retry.');}
     finally{memberCheck.current=false;if(isCurrent())setChecking(false);}
   }
@@ -160,7 +162,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
         setError('The catalogue changed while editing was paused. Export your draft, then reload and review the latest revision before saving.');
         return;
       }
-      setLoad('ready');setNotice('Access verified. Your inventory draft is preserved.');
+      inventoryNeedsRecheck.current=false;setLoad('ready');setNotice('Access verified. Your inventory draft is preserved.');
     }catch{
       if(isCurrent())setError('Access or the current catalogue could not be verified. Reconnect and retry.');
     }finally{busy.current=false;memberCheck.current=false;if(isCurrent())setChecking(false);}
@@ -246,7 +248,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     {load==='denied'&&<section className="owner-panel"><h2>Access not authorised</h2><p>This account is not an active shop administrator. Sign out and use the authorised account.</p></section>}
     {load==='error'&&<section className="owner-panel"><h2>Catalogue unavailable</h2><button className="owner-secondary" disabled={checking} onClick={()=>void refresh()}>Retry connection</button></section>}
     {form&&base&&load!=='denied'&&<div className="owner-workspace-switch" role="group" aria-label="Owner workspace">
-      <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');}}>Inventory</button>
+      <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');if(inventoryNeedsRecheck.current){setLoad('refresh-required');setNotice('');setError('Verify access and the current inventory revision before resuming inventory editing.');}}}>Inventory</button>
       <button type="button" aria-pressed={workspace==='campaigns'} disabled={operationBusy||saveState!=='idle'||recoveryWarning||load!=='ready'||campaignActivity==='uncertain'} onClick={()=>setWorkspace('campaigns')}>Campaigns</button>
     </div>}
     {workspace==='campaigns'&&load==='refresh-required'&&<section className="owner-panel"><p>Campaign editing is paused until administrator access is verified again. Your current draft is preserved.</p><button className="owner-secondary" disabled={checking} onClick={()=>void reverifyCampaignAccess()}>Retry access check</button></section>}
