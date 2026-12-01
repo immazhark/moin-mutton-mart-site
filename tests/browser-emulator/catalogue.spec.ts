@@ -22,7 +22,7 @@ test.beforeAll(async()=>{
   await env.clearFirestore();
 });
 test.afterAll(async()=>{await env?.cleanup();});
-test('configured catalogue reviews changed rates, preserves blocked stock through outage, and recovers',async({page})=>{
+test('configured catalogue reviews changed rates, preserves blocked stock through outage, and recovers',async({page},testInfo)=>{
   // Browser cannot contact any external service; never send the WhatsApp message.
   const external:string[]=[];
   let offline=false;
@@ -70,6 +70,17 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   expect(message).toContain('Cut: Medium curry pieces & తెలుగు');
   expect(message).toContain('Delivery chahiye');
   expect(message).toMatch(/Andaza:.*600/);
+  await continueLink.scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('qa-reviewed-ready.png'),animations:'disabled'});
+  // Preserve the real application handoff state without opening a popup or
+  // contacting WhatsApp. The root click handler runs before document bubble.
+  await page.evaluate(()=>document.addEventListener('click',event=>{
+    if(event.target instanceof Element&&event.target.closest('a[data-action="handoff"]'))event.preventDefault();
+  },{once:true}));
+  await continueLink.click();
+  await expect(sheet.locator('[data-role="review-state"]')).toHaveText('Continue in WhatsApp');
+  await sheet.locator('[data-role="review-notice"]').scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('qa-attempted-handoff.png'),animations:'disabled'});
 
   await seed(3,120000,'sold_out');
   await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
@@ -125,7 +136,7 @@ test('configured cold customer stays under the hard static payload budget',async
 });
 
 
-test('live stock shrink preserves valid detail focus and safely handles sold-out cuts',async({page})=>{
+test('live stock shrink preserves valid detail focus and safely handles sold-out cuts',async({page},testInfo)=>{
   const external:string[]=[];
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
@@ -161,7 +172,7 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await expect(detail.getByRole('status')).toHaveText('Sold out');
   await expect(detail.getByRole('group',{name:'Choose quantity'})).toHaveCount(0);
   await expect(detail.getByText('This cut cannot be added right now. Browse other cuts or call the shop.')).toBeVisible();
-  console.log('DETAIL_SOLD_OUT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-detail-sold-out.png'),animations:'disabled'});
   await seed(4,100000,'available',1500);
   await refresh();
   await expect(detail.getByRole('status')).toHaveText('Available');
@@ -172,6 +183,15 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await page.keyboard.press('Escape');
   await expect(detail).not.toBeVisible();
   await expect(trigger).toBeFocused();
+  await page.locator('.product-card[data-product="boneless"] .cut-visual').click();
+  const photo=page.getByRole('dialog').locator('.detail-art img[data-product-photo]');
+  await expect.poll(()=>photo.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===800)).toBe(true);
+  await expect(page.getByRole('dialog')).toHaveCSS('opacity','1');
+  await expect(photo).toBeInViewport();
+  await photo.evaluate((img:HTMLImageElement)=>img.decode());
+  // Capture the settled image/dialog, not a transient animation frame.
+  await page.screenshot({path:testInfo.outputPath('qa-detail-approved-photo.png')});
+  await page.getByRole('button',{name:'Close cut details'}).click();
   expect(external).toEqual([]);
 });
 
