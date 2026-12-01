@@ -281,3 +281,7 @@ body.sheet-open { overflow: hidden; }
 .storefront .fulfil-cards button[aria-pressed=true] svg{color:#145038}
 .detail-constraint{font-size:.875rem;line-height:1.5;color:#523c2e;border-inline-start:3px solid #9a6940;padding:8px 12px;margin:10px 0;background:#f4e5c9;border-radius:0 6px 6px 0}
 @media(forced-colors:active){.detail-constraint{color:CanvasText;border-color:CanvasText}}
+/* An attempted chat handoff is informational, not an order confirmation. */
+.storefront .review-stage[data-stage=handoff]{background:#efe3c8;color:#493620}
+.storefront [data-role=review-notice][data-kind=handoff]{border:1px solid #c6a77a;border-radius:8px;padding:12px;background:#fff8ec;color:#493620;line-height:1.55}
+@media(forced-colors:active){.storefront .review-stage[data-stage=handoff],.storefront [data-role=review-notice][data-kind=handoff]{background:Canvas;color:CanvasText;border:1px solid CanvasText}}

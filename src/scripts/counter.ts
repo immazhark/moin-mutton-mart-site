@@ -9,6 +9,7 @@ import {formatQuantity,formatRequest,buildWhatsAppUrl,linkFits,MAX_LINE_NOTE,MAX
 import {decodeDraft,encodeDraft,RETENTION_MS,STORAGE_KEY} from '../lib/order/storage';
 
 const HOLD_MS=15000;
+const HANDOFF_NOTICE='WhatsApp is opening in a new tab. Your request is only sent when you press send there, and the shop has not confirmed anything yet. You can keep shopping or call the shop.';
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
 function node<T extends HTMLElement>(parent:ParentNode,selector:string):T{
   const el=parent.querySelector<T>(selector);
@@ -350,14 +351,16 @@ export function mountCounter(root:HTMLElement){
     show(handoff,link);show(longLink,oversized);show(check,!valid);
     const stage=role(dialog,'review-state');
     const stageContainer=stage.parentElement;
-    if(stageContainer)stageContainer.dataset.stage=link?'ready':checking?'checking':'review';
-    text(stage,link?'Ready to enquire':checking?'Checking your selection…':'Review your selection');
+    const handedOff=notice===HANDOFF_NOTICE;
+    if(stageContainer)stageContainer.dataset.stage=handedOff?'handoff':link?'ready':checking?'checking':'review';
+    text(stage,handedOff?'Continue in WhatsApp':link?'Ready to enquire':checking?'Checking your selection…':'Review your selection');
     check.setAttribute('aria-disabled',String(checking));
     text(role(check,'check-label'),checking?'Checking latest information…':'Check latest rates & availability');
     if(dialog.open&&[handoff,longLink,check].some(el=>el===active&&el.hidden))(link?handoff:oversized?longLink:check).focus();
     const estimate=requestEstimate(current(),products,items);
     show(estimateNode,estimate.kind==='complete'&&!restricted);
     if(estimate.kind==='complete')text(estimateNode,'Estimated total: '+currency.format(estimate.totalPaise/100));
+    if(handedOff)noticeNode.dataset.kind='handoff';else delete noticeNode.dataset.kind;
     show(noticeNode,!!notice);text(noticeNode,notice);
     copy.setMessage(restricted?'':message());
     renderCopy();
@@ -500,7 +503,7 @@ export function mountCounter(root:HTMLElement){
       case 'copy':if(!blocked())void copy.copy(value=>navigator.clipboard.writeText(value));break;
       case 'handoff':
         if(!grant||grant.snapshot!==session.getSnapshot()||blocked()||Date.now()-grant.at>HOLD_MS||Date.now()<grant.at){event.preventDefault();void checkLatest();}
-        else{notice='WhatsApp is opening in a new tab. Your request is only sent when you press send there, and the shop has not confirmed anything yet. You can keep shopping or call the shop.';renderAction();}
+        else{notice=HANDOFF_NOTICE;renderAction();}
         break;
       case 'cut':if(id){const s=selection(id);if(s&&el.dataset.cut!==undefined){s.note=s.note===el.dataset.cut?'':el.dataset.cut;edited();renderLines();}}break;
       case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line)role<HTMLInputElement>(line,'cut-input').focus();}break;

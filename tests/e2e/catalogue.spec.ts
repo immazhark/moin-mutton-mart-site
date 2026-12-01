@@ -164,15 +164,26 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
   const sheet=page.getByRole('dialog');
   await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
   const link=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await expect(sheet.locator('.review-stage')).toHaveAttribute('data-stage','ready');
   const popup=context.waitForEvent('page');
   await link.click();
   await (await popup).close();
+  const stage=sheet.locator('.review-stage');
+  await expect(stage).toHaveAttribute('data-stage','handoff');
+  await expect(stage).toHaveText('Continue in WhatsApp');
+  await expect(stage.locator('.ready-check')).toBeHidden();
   const note=sheet.getByRole('status').filter({hasText:'only sent when you press send'});
   await expect(note).toBeVisible();
   await expect(note).toContainText('has not confirmed');
+  await expect(note).toHaveAttribute('data-kind','handoff');
+  await expect(note).toHaveCSS('border-top-width','1px');
+  await expect(note).toHaveCSS('background-color','rgb(255, 248, 236)');
   await expect(sheet.getByText(/order (is )?confirmed|order placed|on its way/i)).toHaveCount(0);
   await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
   await expect(note).toBeHidden();
+  await expect(stage).toHaveAttribute('data-stage','review');
+  await expect(stage).toHaveText('Review your selection');
+  await expect(sheet.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
 });
 
 
