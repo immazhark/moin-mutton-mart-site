@@ -4,6 +4,8 @@ export type Fulfilment = 'pickup' | 'delivery' | 'discuss';
 export interface Product {
   id: string;
   name: string;
+  /** Owner-confirmed Roman Hindi/Urdu cut name. */
+  localName?: string;
   category: string;
   unit: Unit;
   /** Smallest request and the increment, in grams for weighted goods. */
@@ -134,7 +136,7 @@ export function formatRequest(
   const items = selections.map((s, i) => {
     const p = validateSelection(products, s);
     const cut = sanitizeText(s.note, MAX_LINE_NOTE);
-    return [`${i + 1}. ${p.name}`, `   Quantity: ${formatQuantity(p, s.quantity)}`, ...(cut ? [`   Cut: ${cut}`] : [])].join('\n');
+    return [`${i + 1}. ${p.name}${p.localName?' ('+p.localName+')':''}`, `   Quantity: ${formatQuantity(p, s.quantity)}`, ...(cut ? [`   Cut: ${cut}`] : [])].join('\n');
   });
   const note = sanitizeText(orderNote, MAX_ORDER_NOTE);
   return [

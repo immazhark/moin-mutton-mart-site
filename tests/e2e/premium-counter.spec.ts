@@ -167,8 +167,8 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(11);
-  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(2);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(8);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(5);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
@@ -423,4 +423,53 @@ test('desktop secondary meal artwork reduces delivered bytes while retaining res
   await meal.scrollIntoViewIfNeeded();
   await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
   await capture(390);
+});
+
+
+test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
+  const details:string[]=[];
+  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  for(const [id,slug,local] of [['boneless','boneless-mutton','Baghair Haddi'],['leg','mutton-leg','Raan'],['liver','mutton-liver','Kaleji']]){
+    const card=page.locator('[data-product="'+id+'"]');
+    await expect(card.locator('.local-cut-name')).toHaveText(local);
+    const image=card.locator('img[data-product-photo]');
+    await expect(image).toHaveAttribute('src','/art/products/batch-01/'+slug+'-320.webp');
+    await expect(image).toHaveAttribute('loading','lazy');
+    await expect(image).toHaveAttribute('fetchpriority','low');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
+  }
+  expect(details).toEqual([]);
+  await page.getByRole('button',{name:'View Boneless mutton — Product photo',exact:true}).click();
+  const detail=page.getByRole('dialog');
+  await expect(detail.locator('[data-role="detail-local"]')).toHaveText('Baghair Haddi');
+  await expect(detail.locator('.detail-art img')).toHaveAttribute('src','/art/products/batch-01/boneless-mutton-800.webp');
+  await expect.poll(()=>detail.locator('.detail-art img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===800)).toBe(true);
+  await detail.getByRole('button',{name:'Close cut details'}).click();
+  const search=page.getByRole('searchbox',{name:'Search the range'});
+  await search.fill('Baghair Haddi');
+  await expect(page.locator('.product-card:visible')).toHaveCount(1);
+  await search.fill('Dasti');
+  await expect(page.locator('.product-card:visible')).toHaveCount(0);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(1);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toContainText('Mutton Shoulder');
+  await expect(page.locator('[data-role="no-results"]')).toBeHidden();
+  await search.fill('');
+  await expect(page.locator('.product-card:visible')).toHaveCount(13);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(6);
+  await expect(page.locator('[data-role="photo-range"] button')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    await expect(page.locator('[data-role="photo-range"]')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-role="photo-range"]').scrollIntoViewIfNeeded();
+  const screenshot=await page.screenshot({type:'jpeg',quality:65,animations:'disabled'});
+  await test.info().attach('confirmed-photo-range-390',{body:screenshot,contentType:'image/jpeg'});
+  console.log('MOIN_PHOTO_RANGE_390 '+screenshot.toString('base64'));
 });

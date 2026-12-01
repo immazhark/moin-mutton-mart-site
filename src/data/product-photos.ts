@@ -1,0 +1,71 @@
+// Batch 01: exact English and Roman Hindi/Urdu names supplied by the project owner.
+// Enhanced product photography, not evidence of current stock or a particular order.
+export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null}
+export const productPhotos:readonly ProductPhoto[]=[
+  {
+    "slug": "chicken-gizzards",
+    "name": "Chicken Gizzards",
+    "localName": "Sangdane",
+    "category": "Chicken",
+    "productId": null
+  },
+  {
+    "slug": "mutton-loin",
+    "name": "Mutton Loin",
+    "localName": "Puth",
+    "category": "Mutton",
+    "productId": null
+  },
+  {
+    "slug": "chicken-leg-pieces",
+    "name": "Chicken Leg Pieces",
+    "localName": "Chicken Raan",
+    "category": "Chicken",
+    "productId": null
+  },
+  {
+    "slug": "mutton-liver",
+    "name": "Liver",
+    "localName": "Kaleji",
+    "category": "Speciality cuts",
+    "productId": "liver"
+  },
+  {
+    "slug": "mutton-neck",
+    "name": "Mutton Neck",
+    "localName": "Garden",
+    "category": "Mutton",
+    "productId": null
+  },
+  {
+    "slug": "mutton-chops",
+    "name": "Mutton Chops",
+    "localName": "Chanp",
+    "category": "Mutton",
+    "productId": null
+  },
+  {
+    "slug": "mutton-leg",
+    "name": "Mutton Leg",
+    "localName": "Raan",
+    "category": "Mutton",
+    "productId": "leg"
+  },
+  {
+    "slug": "boneless-mutton",
+    "name": "Boneless Mutton",
+    "localName": "Baghair Haddi",
+    "category": "Mutton",
+    "productId": "boneless"
+  },
+  {
+    "slug": "mutton-shoulder",
+    "name": "Mutton Shoulder",
+    "localName": "Dasti",
+    "category": "Mutton",
+    "productId": null
+  }
+];
+export const cataloguePhoto=(id:string)=>productPhotos.find(photo=>photo.productId===id);
+export const enquiryPhotos=productPhotos.filter(photo=>photo.productId===null);
+export const photoPath=(photo:ProductPhoto,size:320|800)=>'/art/products/batch-01/'+photo.slug+'-'+size+'.webp';

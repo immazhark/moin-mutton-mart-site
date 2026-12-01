@@ -1,4 +1,4 @@
-import {products,categories,productSearch} from '../data/products';
+import {products,categories,productSearch,normalizeSearch} from '../data/products';
 import {createCounterMotion} from './counter-motion';
 import {CatalogueSession,FRESH_FOR_MS,reviewChanges,requestEstimate,type CatalogueSnapshot} from '../lib/catalogue/freshness';
 import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
@@ -49,6 +49,8 @@ export function mountCounter(root:HTMLElement){
   const otherOpen=new Set<string>();
   const search=role<HTMLInputElement>(root,'search');
   const grid=role(root,'grid');
+  const photoRange=role(root,'photo-range');
+  const photoCards=Array.from(photoRange.querySelectorAll<HTMLElement>('[data-photo-search]'));
   const none=role(root,'no-results'),filterStatus=role(root,'filter-status');
   const status=role(root,'status');
   const basket=role(root,'basket');
@@ -152,8 +154,14 @@ export function mountCounter(root:HTMLElement){
     for(const group of grid.querySelectorAll<HTMLElement>('[data-group]')){
       show(group,!!group.querySelector('.product-card:not([hidden])'));
     }
-    show(grid,visible>0);show(none,visible===0);
-    const summary=visible+' '+(visible===1?'cut':'cuts')+' in '+(category==='All'?'All categories':category)+'.';
+    const terms=normalizeSearch(search.value).split(' ').filter(Boolean);
+    let extra=0;
+    for(const photo of photoCards){
+      const match=(category==='All'||photo.dataset.photoCategory===category)&&(!search.value.trim()||terms.length>0&&terms.every(term=>normalizeSearch(photo.dataset.photoSearch??'').includes(term)));
+      show(photo,match);if(match)extra++;
+    }
+    show(photoRange,extra>0);show(grid,visible>0);show(none,visible===0&&extra===0);
+    const summary=visible+' '+(visible===1?'cut':'cuts')+' in '+(category==='All'?'All categories':category)+'.'+(search.value.trim()&&extra?' '+extra+' additional '+(extra===1?'cut':'cuts')+' to enquire about.':'');
     if(filterStatus.textContent!==summary)text(filterStatus,summary);
     text(none,'No matching cuts. Try another word, clear your search or choose All. You can also call the shop.');
   }
@@ -217,6 +225,7 @@ export function mountCounter(root:HTMLElement){
     const p=detailId?indexed.get(detailId):undefined;if(!p)return;
     const card=getCard(p.id),q=selection(p.id)?.quantity??0;
     text(role(detail,'detail-title'),p.name);
+    const local=role(detail,'detail-local');text(local,p.localName??'');show(local,!!p.localName);
     text(role(detail,'detail-rate'),role(card,'rate').textContent??'');
     const availability=role(card,'availability');
     text(role(detail,'detail-availability'),availability.hidden?'Confirm availability with the shop':availability.textContent??'');
@@ -260,7 +269,9 @@ export function mountCounter(root:HTMLElement){
     const visual=node(getCard(id),'.cut-visual');
     const art=role(detail,'detail-art');
     // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
-    art.replaceChildren(...Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true)));
+    const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true));
+    for(const image of artwork)if(image instanceof HTMLImageElement&&visual.dataset.detailSrc){image.src=visual.dataset.detailSrc;image.width=800;image.height=800;image.loading='eager';}
+    art.replaceChildren(...artwork);
     renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();
   }
   detail.addEventListener('close',()=>{
@@ -279,7 +290,7 @@ export function mountCounter(root:HTMLElement){
     if(!(source instanceof HTMLElement))throw Error('Missing review line template');
     const line=source.cloneNode(true) as HTMLElement;
     line.dataset.product=p.id;
-    text(node(line,'h3'),p.name);
+    text(node(line,'h3'),p.name+(p.localName?' ('+p.localName+')':''));
     const art=role(line,'line-art');
     const visual=node(getCard(p.id),'.cut-visual');
     art.replaceChildren(...Array.from(visual.children).filter(el=>el.matches('img,.cut-art')).map(el=>el.cloneNode(true)));

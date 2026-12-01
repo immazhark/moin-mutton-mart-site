@@ -133,3 +133,5 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 .owner-edit[open]>summary{border-bottom:1px solid var(--line)}
 .owner-product .owner-edit>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media(forced-colors:active){.owner-edit-action{color:ButtonText}.owner-edit[open]>summary{border-color:CanvasText}}
+
+.owner-cut-photo{object-fit:cover;padding:0}.owner-local-cut{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}

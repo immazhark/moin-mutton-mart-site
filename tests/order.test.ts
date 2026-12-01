@@ -101,3 +101,11 @@ describe('WhatsApp request', () => {
   });
   it('refuses an empty request', () => expect(() => formatRequest([bone], [], 'pickup', '')).toThrow());
 });
+
+
+it('includes the approved local cut name in the WhatsApp request without changing quantity semantics',()=>{
+  const local={...bone,localName:'Baghair Haddi'};
+  const message=formatRequest([local],[sel('bone',500)],'pickup','');
+  expect(message).toContain('Mutton with bone (Baghair Haddi)');
+  expect(message).toContain('Quantity: 500 g');
+});

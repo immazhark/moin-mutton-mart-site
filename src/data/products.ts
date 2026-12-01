@@ -11,15 +11,16 @@ const row = (
   step: number,
   max: number,
   setContents?: string,
-): Product => ({ id, name, category, unit, step, max, pricingBasis: null, ...(setContents ? { setContents } : {}) });
+  localName?: string,
+): Product => ({ id, name, category, unit, step, max, pricingBasis: null, ...(setContents ? { setContents } : {}), ...(localName ? {localName}: {}) });
 
 export const categories = ['All', 'Mutton', 'Chicken', 'Speciality cuts'] as const;
 
 export const products: Product[] = [
   row('mutton-bone', 'Mutton with bone', 'Mutton', 'g', 500, 10000),
-  row('boneless', 'Boneless mutton', 'Mutton', 'g', 500, 10000),
-  row('leg', 'Mutton leg piece', 'Mutton', 'piece', 1, 10),
-  row('liver', 'Liver only', 'Speciality cuts', 'g', 250, 2000),
+  row('boneless', 'Boneless mutton', 'Mutton', 'g', 500, 10000, undefined, 'Baghair Haddi'),
+  row('leg', 'Mutton leg piece', 'Mutton', 'piece', 1, 10, undefined, 'Raan'),
+  row('liver', 'Liver only', 'Speciality cuts', 'g', 250, 2000, undefined, 'Kaleji'),
   row('liver-set', 'Liver set', 'Speciality cuts', 'set', 1, 10),
   row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 20),
   row('boti', 'Boti set', 'Speciality cuts', 'set', 1, 10),
@@ -42,8 +43,8 @@ const aliases:Readonly<Record<string,readonly string[]>>={
   'paya':['trotters'],
   'desi':['desi murgi','country chicken'],
 };
-const normalizeSearch=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const searchIndex=new Map(products.map(p=>[p.id,[p.name,...(aliases[p.id]??[])].map(normalizeSearch).join(' ')]));
+export const normalizeSearch=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const searchIndex=new Map(products.map(p=>[p.id,[p.name,p.localName??'',...(aliases[p.id]??[])].map(normalizeSearch).join(' ')]));
 export function productSearch(query:string):ReadonlySet<string>{
   const normalized=normalizeSearch(query);
   const terms=normalized.split(' ').filter(Boolean);
