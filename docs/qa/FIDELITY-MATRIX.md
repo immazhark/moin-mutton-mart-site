@@ -24,3 +24,18 @@ A3: focus reconciliation verified at 9a43b3c; sold-out screenshot reviewed. Foll
 
 
 B3: prior owner illustration and row rendering verified at 7d894bb; compact tap-to-edit draft rows implemented on isolated follow-up. Actual new screenshot, configured browser acceptance and genuine photos pending.
+
+### 1 December 2026 — actual approved-board comparison
+
+Retrieved both original 1448×1086 PNGs through accessibility artifact [15503717902](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46678574792/artifacts/15503717902). SHA-256: app 40baac0fd1428eabbac2d17661d5ebb44aee69081c78feb8e881188e7d5d40db; UX d907d154ecf4142128fafc6bcadaddcdcca4b0415f9bb9e4fc2fd77dddb20843. Inspected both authentic boards and actual 390px home/review captures. No screenshot or original art substituted.
+
+| Screen | Current evidence and remaining delta |
+|---|---|
+| A1 Home | Palette, original logo, serif three-line hero, gold CTA, engraved category marks, green dock align. Split image has a sharp seam and low-resolution illustrative crop; board uses integrated cinematic hero. First product partially below fold due to factual trust/availability content. Improve density and blend without changing truthful claims or hero asset provenance. Menu, bell and profile not invented; Call and Contact remain real actions. |
+| A2 Listing | Current same-page category and real search/selection instead of separate fictitious departments. Three approved product photos; other line marks and explicitly illustrative category assets retained; six additional photos enquiry-only. No unsupported cut/weight/prep filters or fabricated favourite accounts. |
+| A3 Detail | Implemented real quantity pills, 800px detail image when approved, fallback art, constraints and keyboard focus; current actual detail screenshot comparison still required. No fictitious popular badges or product claims. |
+| A4/B1 Cart/review | Actual 390px receipt has thumbnail, one-row stepper, explicit preparation field and fulfilment cards. Taller than board to keep touch targets, truthful request checking and no invented fees/totals. At 320px/200% #43 RED 46679070556 revealed hidden/clipped handoff focus after notice mutation; fix cecc012 pending exact green. |
+| B2 Handoff | Truthful unpriced/ready enquiry and attempted chat state only, never fake order confirmation or tracking. Dedicated branded confirmation artwork is not approval to imply message sent; retain functional feedback. Actual post-handoff render still to inspect. |
+| B3/B4 Owner/campaigns | Unconfigured screenshot is not configured dashboard evidence. Prior isolated configured journeys verify compact inventory, true draft counts, campaigns, conflict/retry; compare current configured captures separately. No fabricated order counts, kg sold, sales, discounts or campaign timing. |
+
+Source-level conservative sRGB contrast checks for unresolved gradient nodes: hero kicker/headline/intro 5.61/6.46/7.71:1 against lightest modeled #63251c plus #e5bb771a overlay; hero CTA 9.35:1, caption 15.31:1, decorative seal 6.77:1 before opacity. Owner kicker/headline/intro 6.37/9.46/7.06:1 against #6b1722 plus #dbb16a16. Visit muted 5.77:1; review secondary #62594c on #fff4e1 6.32:1. These color pair bounds are not an automated contrast pass for every node; overlap, device, screen reader and configured manual review remain. #28's old Gloock preload, broad CSS, hidden illustration labels and floating blur not reintroduced: would overwrite verified visual, disclosure, reflow and payload choices. Preserve alternative history; targeted new improvements only. Do not award B3 or weighted visual scores without full evidence.
