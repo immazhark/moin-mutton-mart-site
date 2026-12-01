@@ -145,6 +145,24 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     }catch{if(isCurrent())setError('Access could not be reverified. Reconnect and retry.');}
     finally{memberCheck.current=false;if(isCurrent())setChecking(false);}
   }
+  async function reverifyInventoryAccess(){
+    if(busy.current||memberCheck.current||workspace!=='inventory'||load!=='refresh-required'||saveState!=='idle'||!base)return;
+    busy.current=true;memberCheck.current=true;setChecking(true);setError('');
+    try{
+      if(!await getActiveMembership(services.db,user.uid)){deny();return;}
+      if(!isCurrent())return;
+      const latest=await getCatalogueFromServer(services.db,products);
+      if(!isCurrent())return;
+      if(latest.revision!==base.revision||latest.operationId!==base.operationId||
+        JSON.stringify(formFromCatalogue(latest))!==JSON.stringify(formFromCatalogue(base))){
+        setError('The catalogue changed while editing was paused. Export your draft, then reload and review the latest revision before saving.');
+        return;
+      }
+      setLoad('ready');setNotice('Access verified. Your inventory draft is preserved.');
+    }catch{
+      if(isCurrent())setError('Access or the current catalogue could not be verified. Reconnect and retry.');
+    }finally{busy.current=false;memberCheck.current=false;if(isCurrent())setChecking(false);}
+  }
   function patch(id:string,change:Partial<OfferForm>){
     if(busy.current||memberCheck.current||saveState!=='idle'||load!=='ready')return;
     // Reverting the last changed field can immediately hide this card under
@@ -235,7 +253,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       <div className="owner-summary"><div><small>Catalogue revision</small><strong>{base.revision}</strong></div><div><small>Products</small><strong>{products.length}</strong></div><div><small>Draft</small><strong>{dirty?'Unsaved':'Up to date'}</strong></div></div>
       <section className="owner-counter-status" aria-label="Draft inventory overview"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2>Inventory at a glance</h2><p>Current draft, not published stock.</p></div><div className="owner-counter-metrics"><div><small>Listed</small><strong>{products.filter(p=>form.offers[p.id].enabled).length}</strong></div><div><small>Sold out</small><strong>{products.filter(p=>form.offers[p.id].enabled&&(form.offers[p.id].availability==='sold_out'||form.offers[p.id].stock.trim()==='0')).length}</strong></div><div><small>Edited</small><strong>{changedIds.size}</strong></div></div></section>
       {missingBasis.length>0&&<p className="owner-warning">Publication is locked until the charging units are approved for {missingBasis.length} products. You can prepare and export a draft; no unconfirmed rates will be published.</p>}
-      {load==='refresh-required'&&!unresolved&&<p className="owner-warning">Editing is paused until access and current data are verified. Export your draft before reloading if you need to retain changes.</p>}
+      {load==='refresh-required'&&!unresolved&&<section className="owner-panel" aria-label="Inventory access paused"><p className="owner-warning">Editing is paused until access and current data are verified. Your draft is preserved. If the catalogue changed, export your draft before reloading.</p>{saveState==='idle'&&<button type="button" className="owner-secondary" disabled={operationBusy} onClick={()=>void reverifyInventoryAccess()}>Retry inventory access</button>}</section>}
       <fieldset className="owner-panel owner-settings" disabled={controlsDisabled}><legend><Store size={18}/> Shop settings</legend>
         <label className="owner-toggle"><input type="checkbox" checked={form.acceptingRequests} onChange={e=>{setForm({...form,acceptingRequests:e.target.checked});setNotice('');}}/> Accept customer requests</label>
         <label className="owner-toggle"><input type="checkbox" checked={form.showPrices} onChange={e=>{setForm({...form,showPrices:e.target.checked});setNotice('');}}/> Show saved rates by default</label>
