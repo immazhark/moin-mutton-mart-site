@@ -6,4 +6,4 @@ interface Props {
 const {name,size=18}=Astro.props;
 const view=name==='plus'||name==='minus'||name==='chevron'?18:24;
 ---
-<svg width={size} height={size} viewBox={`0 0 ${view} ${view}`} aria-hidden="true" focusable="false"><use href={'#moin-g-'+name} width={view} height={view}/></svg>
+<svg width={size} height={size} viewBox={`0 0 ${view} ${view}`} aria-hidden="true" focusable="false"><use href={'#moin-g-'+name}/></svg>

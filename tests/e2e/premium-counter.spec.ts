@@ -428,10 +428,16 @@ test('desktop secondary meal artwork reduces delivered bytes while retaining res
 
 test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
   const details:string[]=[];
-  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());});
+  const extraRequests:string[]=[];
+  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());if(/\/(chicken-gizzards|mutton-loin|chicken-leg-pieces|mutton-neck|mutton-chops|mutton-shoulder)-320\.webp$/.test(request.url()))extraRequests.push(request.url());});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  await page.waitForLoadState('networkidle');
+  const gallery=page.locator('details[data-role="photo-range"]');
+  await expect(gallery).not.toHaveAttribute('open','');
+  await expect(gallery.locator('img')).toHaveCount(0);
+  expect(extraRequests).toEqual([]);
   for(const [id,slug,local] of [['boneless','boneless-mutton','Baghair Haddi'],['leg','mutton-leg','Raan'],['liver','mutton-liver','Kaleji']]){
     const card=page.locator('[data-product="'+id+'"]');
     await expect(card.locator('.local-cut-name')).toHaveText(local);
@@ -456,6 +462,10 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
   await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(1);
   await expect(page.locator('[data-role="photo-range"] li:visible')).toContainText('Mutton Shoulder');
+  await expect(gallery).toHaveAttribute('open','');
+  const shoulder=gallery.getByRole('link',{name:/Mutton Shoulder\s*Dasti/});
+  await expect(shoulder).toHaveAttribute('href','/art/products/batch-01/mutton-shoulder-800.webp');
+  await expect.poll(()=>shoulder.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');
   await expect(page.locator('.product-card:visible')).toHaveCount(13);
@@ -472,4 +482,22 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   const screenshot=await page.screenshot({type:'jpeg',quality:65,animations:'disabled'});
   await test.info().attach('confirmed-photo-range-390',{body:screenshot,contentType:'image/jpeg'});
   console.log('MOIN_PHOTO_RANGE_390 '+screenshot.toString('base64'));
+});
+
+
+test('additional photo range remains keyboard accessible with JavaScript disabled',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try{
+    const page=await context.newPage();await page.goto('/');
+    const gallery=page.locator('details[data-role="photo-range"]');
+    const summary=gallery.locator('summary');await summary.focus();await page.keyboard.press('Enter');
+    await expect(gallery).toHaveAttribute('open','');
+    const links=gallery.locator('li a');await expect(links).toHaveCount(6);
+    for(const link of await links.all()){
+      await expect(link).toBeVisible();
+      const path=await link.getAttribute('href');expect(path).toMatch(/^\/art\/products\/batch-01\/[a-z-]+-800\.webp$/);
+      const response=await page.request.get(path!);expect(response.ok()).toBe(true);
+    }
+    await expect(gallery.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();
+  }finally{await context.close();}
 });

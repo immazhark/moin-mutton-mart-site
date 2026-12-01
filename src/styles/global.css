@@ -448,3 +448,6 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .photo-range img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;object-fit:cover}
 .photo-range strong,.photo-range li span{display:block;padding-inline:3px;overflow-wrap:anywhere}.photo-range strong{margin-top:5px;font-size:.85rem}.photo-range li span{color:#685143;font-size:.75rem;margin-bottom:4px}
 @media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
+
+.photo-range>summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
+@media(forced-colors:active){.photo-range>summary{color:CanvasText}}

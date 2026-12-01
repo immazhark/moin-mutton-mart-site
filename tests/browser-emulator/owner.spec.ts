@@ -87,7 +87,10 @@ test('owner membership gates editing, session is separate from public, audited s
   await rate.fill('1100');
   await ownerSearch.fill('  KALEJI  ');
   await expect(page.locator('.owner-product:visible')).toHaveCount(2);
-  await expect(page.getByRole('group',{name:'Liver only',exact:true})).toBeVisible();
+  const liverGroup=page.getByRole('group',{name:/^Liver only\s*Kaleji$/});
+  await expect(liverGroup).toBeVisible();
+  await expect(liverGroup.locator('.owner-local-cut')).toHaveText('Kaleji');
+  await expect(liverGroup.locator('img.owner-cut-photo')).toHaveAttribute('src','/art/products/batch-01/mutton-liver-320.webp');
   await expect(rate).not.toBeVisible();
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.owner-product:visible')).toHaveCount(0);

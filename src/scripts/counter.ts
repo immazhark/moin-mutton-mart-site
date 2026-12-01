@@ -49,8 +49,23 @@ export function mountCounter(root:HTMLElement){
   const otherOpen=new Set<string>();
   const search=role<HTMLInputElement>(root,'search');
   const grid=role(root,'grid');
-  const photoRange=role(root,'photo-range');
-  const photoCards=Array.from(photoRange.querySelectorAll<HTMLElement>('[data-photo-search]'));
+  const photoRange=role<HTMLDetailsElement>(root,'photo-range');
+  const photoCards=Array.from(photoRange.querySelectorAll<HTMLElement>('[data-photo-category]'),card=>{
+    const link=node<HTMLAnchorElement>(card,'a');
+    const path=link.getAttribute('href')??'';
+    if(!/^\/art\/products\/batch-01\/[a-z-]+-800\.webp$/.test(path))throw Error('Invalid additional photo path');
+    const label=normalizeSearch(Array.from(link.children,child=>child.textContent??'').join(' '));
+    return {card,link,label,thumbnail:path.replace('-800.webp','-320.webp')};
+  });
+  function revealPhotos(){
+    if(!photoRange.open||photoRange.hidden)return;
+    for(const {card,link,thumbnail} of photoCards){
+      if(card.hidden||link.querySelector('img'))continue;
+      const image=document.createElement('img');
+      image.width=320;image.height=320;image.alt='';image.loading='lazy';image.decoding='async';image.fetchPriority='low';
+      image.src=thumbnail;link.prepend(image);
+    }
+  }
   const none=role(root,'no-results'),filterStatus=role(root,'filter-status');
   const status=role(root,'status');
   const basket=role(root,'basket');
@@ -156,11 +171,13 @@ export function mountCounter(root:HTMLElement){
     }
     const terms=normalizeSearch(search.value).split(' ').filter(Boolean);
     let extra=0;
-    for(const photo of photoCards){
-      const match=(category==='All'||photo.dataset.photoCategory===category)&&(!search.value.trim()||terms.length>0&&terms.every(term=>normalizeSearch(photo.dataset.photoSearch??'').includes(term)));
-      show(photo,match);if(match)extra++;
+    for(const {card,label} of photoCards){
+      const match=(category==='All'||card.dataset.photoCategory===category)&&(!search.value.trim()||terms.length>0&&terms.every(term=>label.includes(term)));
+      show(card,match);if(match)extra++;
     }
     show(photoRange,extra>0);show(grid,visible>0);show(none,visible===0&&extra===0);
+    if(extra&&search.value.trim())photoRange.open=true;
+    revealPhotos();
     const summary=visible+' '+(visible===1?'cut':'cuts')+' in '+(category==='All'?'All categories':category)+'.'+(search.value.trim()&&extra?' '+extra+' additional '+(extra===1?'cut':'cuts')+' to enquire about.':'');
     if(filterStatus.textContent!==summary)text(filterStatus,summary);
     text(none,'No matching cuts. Try another word, clear your search or choose All. You can also call the shop.');
@@ -270,7 +287,10 @@ export function mountCounter(root:HTMLElement){
     const art=role(detail,'detail-art');
     // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
     const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true));
-    for(const image of artwork)if(image instanceof HTMLImageElement&&visual.dataset.detailSrc){image.src=visual.dataset.detailSrc;image.width=800;image.height=800;image.loading='eager';}
+    for(const image of artwork)if(image instanceof HTMLImageElement&&image.hasAttribute('data-product-photo')){
+      const path=image.getAttribute('src')??'';
+      if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){image.src=path.replace('-320.webp','-800.webp');image.width=800;image.height=800;image.loading='eager';}
+    }
     art.replaceChildren(...artwork);
     renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();
   }
@@ -521,6 +541,7 @@ export function mountCounter(root:HTMLElement){
     }
   });
   search.addEventListener('input',filter);
+  photoRange.addEventListener('toggle',revealPhotos);
   dialog.addEventListener('input',event=>{
     if(expireDraft())return;
     const target=event.target;
