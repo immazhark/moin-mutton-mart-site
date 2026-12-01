@@ -78,15 +78,26 @@ for(const newerDraft of [false,true]){
 }
 
 
-test('saved basket with a different request unit is discarded rather than silently converted',async({page})=>{
-  await page.goto('/');
-  await page.evaluate(()=>localStorage.setItem('moin-request-v2',JSON.stringify({version:3,startedAt:Date.now(),items:[{productId:'leg',quantity:1,unit:'g'}]})));
-  await page.reload();
-  await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Review request'})).toHaveCount(0);
-  expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBeNull();
-  await page.getByRole('button',{name:'Add Mutton leg piece',exact:true}).click();
-  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('moin-request-v2')??'null'));
-  expect(stored.version).toBe(3);
-  expect(stored.items).toEqual([{productId:'leg',quantity:1,unit:'piece'}]);
-});
+// 500 is deliberately valid in the new gram contract: rejection must depend
+// on the recorded/legacy unit, not merely on the numeric quantity.
+for(const oldDraft of [
+  {version:2,items:[{productId:'leg',quantity:500}]},
+  {version:3,items:[{productId:'leg',quantity:500,unit:'piece'}]},
+  {version:3,items:[{productId:'leg',quantity:1,unit:'piece'}]},
+]){
+  test('incompatible leg draft is discarded before a fresh 500 g request (v'+oldDraft.version+', '+oldDraft.items[0].quantity+')',async({page})=>{
+    await page.goto('/');
+    await page.evaluate(draft=>localStorage.setItem('moin-request-v2',JSON.stringify({...draft,startedAt:Date.now()})),oldDraft);
+    await page.reload();
+    await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Review request'})).toHaveCount(0);
+    expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBeNull();
+    await page.getByRole('button',{name:'Add Mutton leg piece',exact:true}).click();
+    const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('moin-request-v2')??'null'));
+    expect(stored.version).toBe(3);
+    expect(stored.items).toEqual([{productId:'leg',quantity:500,unit:'g'}]);
+    await page.reload();
+    await expect(page.getByRole('button',{name:'Review request'})).toBeVisible();
+    expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('moin-request-v2')??'null').items)).toEqual(stored.items);
+  });
+}
