@@ -208,10 +208,14 @@ function unitHint(p:Product){
     let settled=false;
     let stylesLoaded=false;
     let mount:typeof import('../scripts/counter').mountCounter|undefined;
+    let started=false;
+    let paintDeadline=0,firstFrame=0,secondFrame=0;
+    const hero=counter.querySelector<HTMLImageElement>('.market-hero img');
     const fail=()=>{
       if(settled)return;
       settled=true;
       window.clearTimeout(timeout);
+      cancelPaintWait();
       styles.remove();
       // A synchronous mount error must not leave enabled but inert controls.
       for(const control of counter.querySelectorAll<HTMLInputElement|HTMLButtonElement>('[data-style-gated]'))control.disabled=true;
@@ -236,9 +240,37 @@ function unitHint(p:Product){
     };
     styles.addEventListener('load',()=>{stylesLoaded=true;ready();},{once:true});
     styles.addEventListener('error',fail,{once:true});
-    // Fetch styles and the controller graph concurrently, not in series.
-    // Rejections and late completions share the bounded fail-closed startup.
-    void import('../scripts/counter').then(module=>{mount=module.mountCounter;ready();},fail);
-    document.head.append(styles);
+    function cancelPaintWait(){
+      window.clearTimeout(paintDeadline);
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+      hero?.removeEventListener('load',afterHero);
+      hero?.removeEventListener('error',afterHero);
+    }
+    function start(){
+      if(started||settled)return;
+      started=true;
+      cancelPaintWait();
+      // Keep the stylesheet and controller parallel after the bounded paint wait.
+      void import('../scripts/counter').then(module=>{mount=module.mountCounter;ready();},fail);
+      document.head.append(styles);
+    }
+    function afterHero(){
+      if(started||settled||firstFrame)return;
+      // Two frame callbacks allow a rendering opportunity between them.
+      firstFrame=window.requestAnimationFrame(()=>{
+        secondFrame=window.requestAnimationFrame(start);
+      });
+    }
+    // Never make shopping depend on a successful image download or a frame
+    // callback. The existing eight-second fail-closed deadline starts above.
+    paintDeadline=window.setTimeout(start,120);
+    if(document.visibilityState==='hidden')start();
+    else if(!hero||hero.complete)afterHero();
+    else{
+      hero.addEventListener('load',afterHero,{once:true});
+      hero.addEventListener('error',afterHero,{once:true});
+      if(hero.complete)afterHero();
+    }
   }
 </script>
