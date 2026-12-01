@@ -135,3 +135,6 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 @media(forced-colors:active){.owner-edit-action{color:ButtonText}.owner-edit[open]>summary{border-color:CanvasText}}
 
 .owner-cut-photo{object-fit:cover;padding:0}.owner-local-cut{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}
+
+/* Daily tasks are directly reachable without bypassing membership or save gates. */
+.owner-product-shortcut{display:flex;width:100%;justify-content:space-between;margin:0 0 12px;background:#fff9ed;color:#145038}
