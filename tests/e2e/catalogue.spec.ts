@@ -235,3 +235,18 @@ test('kidney starts at two, allows one-piece additions and removes below the min
   await expect(link).toBeVisible();
   expect(new URL((await link.getAttribute('href'))!).searchParams.get('text')).toContain('Quantity: 3 pieces');
 });
+
+test('leg requests use weight and preserve the unit in the reviewed message',async({page})=>{
+  await page.goto('/');
+  const card=page.locator('.product-card[data-product="leg"]');
+  await card.getByRole('button',{name:'Add Mutton leg piece',exact:true}).click();
+  await expect(card.locator('output')).toHaveText('500 g');
+  await card.getByRole('button',{name:'Increase Mutton leg piece',exact:true}).click();
+  await expect(card.locator('output')).toHaveText('1 kg');
+  await page.getByRole('button',{name:'Review request'}).click();
+  const review=page.getByRole('dialog');
+  await review.getByRole('button',{name:'Check latest rates & availability'}).click();
+  const link=review.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await expect(link).toBeVisible();
+  expect(new URL((await link.getAttribute('href'))!).searchParams.get('text')).toContain('Quantity: 1 kg');
+});
