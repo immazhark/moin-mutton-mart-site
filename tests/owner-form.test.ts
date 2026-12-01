@@ -72,3 +72,18 @@ it('rejects stock quantities from a backup whose request units changed',()=>{
   draft.offers.leg.stockQuantity=null;
   expect(decodeBackup(JSON.stringify({format:'moin-catalogue-backup',version:1,draft}),weighted).offers.leg.stockQuantity).toBeNull();
 });
+
+it('rejects unconfirmed kidney draft and backup prices without enabling publication',()=>{
+  const form=formFromCatalogue(current());
+  const kidney=form.offers.kidney;
+  for(const visibility of ['ask','show','inherit'] as const){
+    kidney.price='350';kidney.priceVisibility=visibility;form.showPrices=false;
+    expect(()=>buildDraft(form,products)).toThrow(/kidney: leave rate blank/);
+  }
+  kidney.price='';kidney.priceVisibility='ask';
+  const draft=buildDraft(form,products);
+  expect(draft.offers.kidney).toMatchObject({pricePaise:null,priceVisibility:'ask'});
+  const envelope=JSON.parse(encodeBackup(draft,products));
+  envelope.draft.offers.kidney.pricePaise=35000;
+  expect(()=>decodeBackup(JSON.stringify(envelope),products)).toThrow(/kidney: leave rate blank/);
+});
