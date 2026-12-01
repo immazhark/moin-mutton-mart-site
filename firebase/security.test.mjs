@@ -327,3 +327,23 @@ test('daily chicken ask policy rejects numeric rates even when hidden by display
     assert.equal(stored.offers[id].priceVisibility, 'ask');
   }
 });
+
+test('unconfirmed kidney charging basis rejects numeric rates even when hidden', async () => {
+  const db = owner();
+  for (const priceVisibility of ['ask', 'show', 'inherit']) {
+    const value = next('kidney-denied-' + priceVisibility);
+    value.showPrices = false;
+    value.offers.kidney.pricePaise = 35000;
+    value.offers.kidney.priceVisibility = priceVisibility;
+    await assertFails(publish(db, value));
+    assert.equal((await getDoc(catalogue(db))).data().revision, 1);
+    assert.equal((await getDoc(audit(db, value.operationId))).exists(), false);
+  }
+  const allowed = next('kidney-null-ask');
+  allowed.offers.kidney.pricePaise = null;
+  allowed.offers.kidney.priceVisibility = 'ask';
+  await assertSucceeds(publish(db, allowed));
+  const stored = (await getDoc(catalogue(db))).data();
+  assert.equal(stored.offers.kidney.pricePaise, null);
+  assert.equal(stored.offers.kidney.priceVisibility, 'ask');
+});
