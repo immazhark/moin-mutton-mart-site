@@ -9,7 +9,7 @@ import chickenPhoto from '../assets/chicken-reference.jpg';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
 import {shop,callUrl,whatsappUrl,deliveryNote} from '../data/shop';
-import {MAX_LINE_NOTE,MAX_ORDER_NOTE,formatQuantity,type Product} from '../lib/order/order';
+import {MAX_LINE_NOTE,MAX_ORDER_NOTE,minimumQuantity,formatQuantity,type Product} from '../lib/order/order';
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
@@ -17,6 +17,7 @@ const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:strin
   Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and desi chicken',mark:'live-chicken'}
 };
 function unitHint(p:Product){
+  if(p.minimum!==undefined)return 'From '+formatQuantity(p,minimumQuantity(p));
   if(p.unit==='g')return 'From';
   if(p.unit==='set')return p.setContents?'Per set ·':'Per set';
   return 'Per piece';

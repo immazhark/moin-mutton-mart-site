@@ -8,8 +8,10 @@ export interface Product {
   localName?: string;
   category: string;
   unit: Unit;
-  /** Smallest request and the increment, in grams for weighted goods. */
+  /** Increment, in grams for weighted goods; also the default minimum. */
   step: number;
+  /** Optional minimum independent of the increment. */
+  minimum?: number;
   max: number;
   /** Null until the shop confirms how the product is charged. */
   pricingBasis: 'kg' | 'piece' | 'set' | null;
@@ -34,12 +36,14 @@ export const MAX_ORDER_NOTE = 400;
 /** Conservative ceiling for the encoded wa.me URL; beyond it we offer copy/call instead. */
 export const MAX_LINK_LENGTH = 2000;
 
+export function minimumQuantity(product: Product): number { return product.minimum ?? product.step; }
+
 export function validateSelection(products: readonly Product[], s: Selection): Product {
   const p = products.find((x) => x.id === s.productId);
   if (
     !p ||
     !Number.isSafeInteger(s.quantity) ||
-    s.quantity < p.step ||
+    s.quantity < minimumQuantity(p) ||
     s.quantity > p.max ||
     s.quantity % p.step !== 0 ||
     typeof s.note !== 'string' ||

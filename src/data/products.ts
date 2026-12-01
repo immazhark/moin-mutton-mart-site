@@ -22,7 +22,8 @@ export const products: Product[] = [
   row('leg', 'Mutton leg piece', 'Mutton', 'piece', 1, 10, undefined, 'Raan'),
   row('liver', 'Liver only', 'Speciality cuts', 'g', 250, 2000, undefined, 'Kaleji'),
   row('liver-set', 'Liver set', 'Speciality cuts', 'set', 1, 10),
-  row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 20),
+  // Minimum confirmed; existing increments/max remain provisional request preferences.
+  {...row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 20), minimum: 2},
   row('boti', 'Boti set', 'Speciality cuts', 'set', 1, 10),
   row('brain', 'Brain', 'Speciality cuts', 'piece', 1, 10),
   row('head', 'Head', 'Speciality cuts', 'piece', 1, 5),

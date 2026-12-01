@@ -407,3 +407,8 @@ PR #15 verified exact-tree and integrated into development via guarded ff-only (
 
 ### 29 November — bounded storefront failure recovery
 fd3e7e4 verified 125 unit, 66 browser, Rules 19, SDK 12 + 6 journeys; deferred CSS separation verified, LCP 1995.50ms still FAIL. Test-first 69994e9 adds stalled stylesheet fallback. Bounded 8s failure and direct user-initiated WhatsApp path; exact small hero sync decode experiment, no imagery or thresholds changed. Verify latest head. See HANDOFF.md.
+
+
+### 1 December — confirmed kidney minimum
+
+PR #31: independent request minimum two pieces, existing provisional increment retained, stock assessment and saved-basket validation share the minimum; card/detail/review controls remove below minimum. Test-only 1987538 produced three expected failures (run 46653871611). Implementation exact-tree verification pending. Kidney charging/odd-quantity sale approval, production, physical-device and mobile LCP gates remain open. No visual acceptance claimed.

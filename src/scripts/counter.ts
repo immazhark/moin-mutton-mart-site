@@ -5,7 +5,7 @@ import {assessQuantity,displayedRate} from '../lib/catalogue/contract';
 import {loadPublicCatalogue,loadPublicCampaigns} from '../lib/catalogue/public-read';
 import {eligibleSpecials,CampaignSession} from '../lib/catalogue/campaigns';
 import {CopySession} from '../lib/order/copy-session';
-import {formatQuantity,formatRequest,buildWhatsAppUrl,linkFits,MAX_LINE_NOTE,MAX_ORDER_NOTE,type Product,type Selection,type Fulfilment} from '../lib/order/order';
+import {minimumQuantity,formatQuantity,formatRequest,buildWhatsAppUrl,linkFits,MAX_LINE_NOTE,MAX_ORDER_NOTE,type Product,type Selection,type Fulfilment} from '../lib/order/order';
 import {decodeDraft,encodeDraft,RETENTION_MS,STORAGE_KEY} from '../lib/order/storage';
 
 const HOLD_MS=15000;
@@ -117,7 +117,8 @@ export function mountCounter(root:HTMLElement){
   const message=()=>items.length?formatRequest(products,items,fulfilment,orderNote.value):'';
   const canIncrease=(p:Product,q:number)=>{
     const last=known();
-    return q+p.step<=p.max&&(!last||assessQuantity(last,p,q+p.step).kind!=='blocked');
+    const next=q===0?minimumQuantity(p):q+p.step;
+    return next<=p.max&&(!last||assessQuantity(last,p,next).kind!=='blocked');
   };
 
   function expireDraft():boolean{
@@ -205,7 +206,7 @@ export function mountCounter(root:HTMLElement){
         node(stepper,'output').setAttribute('aria-label',p.name+' quantity');
         add.after(stepper);
       }
-      const next=last?assessQuantity(last,p,q+p.step):null;
+      const next=last?assessQuantity(last,p,q===0?minimumQuantity(p):q+p.step):null;
       const rate=catalogue&&p.pricingBasis?displayedRate(catalogue,p.id):null;
       const offer=catalogue?.offers[p.id];
       const restricted=next?.kind==='blocked';
@@ -248,7 +249,8 @@ export function mountCounter(root:HTMLElement){
     text(role(detail,'detail-availability'),availability.hidden?'Confirm availability with the shop':availability.textContent??'');
     text(role(detail,'detail-unit'),(card.querySelector('.unit-hint')?.textContent??'').trim());
     text(role(detail,'detail-current'),q>0?formatQuantity(p,q)+' already selected':'');
-    const fits=(n:number)=>q+n*p.step<=p.max&&canIncrease(p,q+(n-1)*p.step);
+    const addedQuantity=(n:number)=>q===0?minimumQuantity(p)+(n-1)*p.step:n*p.step;
+    const fits=(n:number)=>{const next=q+addedQuantity(n),last=known();return next<=p.max&&(!last||assessQuantity(last,p,next).kind!=='blocked');};
     const options=[1,2,3,4].filter(fits);
     if(!options.includes(detailSteps))detailSteps=options.at(-1)??1;
     // Retain existing quantity controls through live catalogue updates. Replacing
@@ -268,13 +270,13 @@ export function mountCounter(root:HTMLElement){
         pills.insertBefore(b,pills.children.item(index));
       }
       b.setAttribute('aria-pressed',String(n===detailSteps));
-      text(b,formatQuantity(p,n*p.step));
+      text(b,formatQuantity(p,addedQuantity(n)));
     });
     const constraint=role(detail,'detail-constraint');
     show(role(detail,'detail-quantity-group'),options.length>0);
     text(constraint,options.length?'':q>0?'No additional quantity can be requested right now. Review your basket or call the shop.':'This cut cannot be added right now. Browse other cuts or call the shop.');
     show(constraint,!options.length);
-    text(role(detail,'detail-add-label'),options.length?'Add '+formatQuantity(p,detailSteps*p.step)+' to basket':'No quantity available');
+    text(role(detail,'detail-add-label'),options.length?'Add '+formatQuantity(p,addedQuantity(detailSteps))+' to basket':'No quantity available');
     add.disabled=!options.length;
     if(detail.open&&(lostFocus||(active===add&&add.disabled))){
       (pills.querySelector<HTMLButtonElement>('[aria-pressed="true"]')??button(detail,'detail-close')).focus();
@@ -451,9 +453,9 @@ export function mountCounter(root:HTMLElement){
   }
   function change(id:string,delta:-1|1){
     const p=indexed.get(id);if(!p)return;
-    const before=selection(id),q=(before?.quantity??0)+delta*p.step;
+    const before=selection(id),q=before?before.quantity+delta*p.step:delta>0?minimumQuantity(p):0;
     if(q>p.max||delta>0&&!canIncrease(p,before?.quantity??0))return;
-    if(q<=0)items=items.filter(s=>s.productId!==id);
+    if(q<minimumQuantity(p))items=items.filter(s=>s.productId!==id);
     else if(before)before.quantity=q;
     else items.push({productId:id,quantity:q,note:''});
     if(!items.length)forgetOrderDetails();

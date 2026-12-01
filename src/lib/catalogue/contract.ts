@@ -1,4 +1,4 @@
-import type { Product } from '../order/order';
+import {minimumQuantity, type Product} from '../order/order';
 
 export const MAX_RATE_PAISE = 10_000_000;
 // A technical storage safety ceiling, not an owner-approved sales or stock limit.
@@ -117,7 +117,7 @@ export function publicationProblems(catalogue: Catalogue, products: readonly Pro
 
 export type QuantityAssessment = { kind: 'requestable'; confirmationRequired: boolean } | { kind: 'blocked'; reason: 'invalid_quantity' | 'closed' | 'disabled' | 'sold_out' | 'insufficient_stock' };
 export function assessQuantity(catalogue: Catalogue, product: Product, quantity: number): QuantityAssessment {
-  if (!Number.isSafeInteger(quantity) || quantity < product.step || quantity > product.max || quantity % product.step !== 0) return { kind: 'blocked', reason: 'invalid_quantity' };
+  if (!Number.isSafeInteger(quantity) || quantity < minimumQuantity(product) || quantity > product.max || quantity % product.step !== 0) return { kind: 'blocked', reason: 'invalid_quantity' };
   if (!catalogue.acceptingRequests) return { kind: 'blocked', reason: 'closed' };
   const offer = Object.hasOwn(catalogue.offers, product.id) ? catalogue.offers[product.id] : undefined;
   if (!offer?.enabled) return { kind: 'blocked', reason: 'disabled' };
