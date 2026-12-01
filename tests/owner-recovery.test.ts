@@ -58,6 +58,9 @@ it('does not resume a stock-bearing operation under changed request units',()=>{
   const weighted=products.map(p=>p.id==='leg'?{...p,unit:'g' as const,step:500,pricingBasis:'kg' as const}:p);
   const data=intent();
   data.draft.offers.leg.stockQuantity=2;
+  // Keep the historic unresolved offer valid so this isolates the stock-unit mismatch.
+  data.draft.offers.leg.pricePaise=null;
+  data.draft.offers.leg.priceVisibility='ask';
   const raw=encodeRecovery(scope,data,legacy,now);
   expect(decodeRecovery(raw,scope,weighted,now+1)).toBeNull();
   const old=JSON.stringify({version:1,projectId:scope.projectId,uid:scope.uid,createdAt:now,intent:data});

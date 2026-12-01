@@ -47,7 +47,10 @@ describe('catalogue boundary', () => {
     const catalogue = parseCatalogue(fixture(), products);
     const problems=publicationProblems(catalogue,products);
     expect(problems).toContain('kidney: charging basis unconfirmed');
-    expect(problems).toHaveLength(4); // kidney plus three forbidden numeric chicken rates
+    expect(problems).toEqual([
+      'kidney: charging basis unconfirmed',
+      ...['kidney','live-chicken','skinless','desi'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
+    ]);
   });
   it('permits only explicit null ask rates for opted-in unresolved charging bases', () => {
     const id='live-chicken';
