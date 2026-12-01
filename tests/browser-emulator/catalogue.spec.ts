@@ -186,7 +186,11 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await page.locator('.product-card[data-product="boneless"] .cut-visual').click();
   const photo=page.getByRole('dialog').locator('.detail-art img[data-product-photo]');
   await expect.poll(()=>photo.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===800)).toBe(true);
-  await page.screenshot({path:testInfo.outputPath('qa-detail-approved-photo.png'),animations:'disabled'});
+  await expect(page.getByRole('dialog')).toHaveCSS('opacity','1');
+  await expect(photo).toBeInViewport();
+  await photo.evaluate((img:HTMLImageElement)=>img.decode());
+  // Capture the settled image/dialog, not a transient animation frame.
+  await page.screenshot({path:testInfo.outputPath('qa-detail-approved-photo.png')});
   await page.getByRole('button',{name:'Close cut details'}).click();
   expect(external).toEqual([]);
 });
