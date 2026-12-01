@@ -305,20 +305,24 @@ test('static storefront keeps responsive geometry and contact paths with one ini
   }
 });
 
-test('controller initialization failure restores the static direct-contact fallback',async({page})=>{
-  // Break the required search role in the isolated HTML only, while allowing
-  // the real controller and stylesheet to load normally.
+for(const missing of ['search','rate'] as const){
+  test('controller initialization failure ('+missing+') restores the static direct-contact fallback',async({page})=>{
+  // Break required markup in isolated HTML; real modules and CSS still load.
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
   let mutated=false;
   await page.route('**/',async route=>{
     if(route.request().resourceType()!=='document')return route.continue();
     const response=await route.fetch();
     const html=await response.text();
-    expect(html.split('data-role="search"')).toHaveLength(2);
+    const marker='data-role="'+missing+'"';
+    expect(html).toContain(marker);
     mutated=true;
-    await route.fulfill({response,body:html.replace('data-role="search"','data-role="qa-missing-search"')});
+    await route.fulfill({response,body:html.replace(marker,'data-role="qa-missing-'+missing+'"')});
   });
   await page.goto('/');
   expect(mutated).toBe(true);
+  await page.waitForLoadState('networkidle');
   await expect(page.locator('[data-role="status"]')).toHaveText('Shopping controls unavailable · call or message the shop to enquire.');
   const controls=page.locator('[data-style-gated]');
   expect(await controls.count()).toBeGreaterThan(13);
@@ -330,7 +334,9 @@ test('controller initialization failure restores the static direct-contact fallb
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
   await expect(page.locator('.product-card')).toHaveCount(13);
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-});
+  expect(errors).toEqual([]);
+  });
+}
 
 test('static card state is not rewritten on startup or unchanged catalogue renders',async({page})=>{
   await page.addInitScript(()=>{

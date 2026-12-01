@@ -30,18 +30,20 @@ export function mountCounter(root:HTMLElement){
   const session=new CatalogueSession(()=>loadPublicCatalogue(products));
   const copy=new CopySession();
   const indexed=new Map(products.map(p=>[p.id,p]));
-  const cards=new Map<string,HTMLElement>();
+  // Resolve required card controls before registering listeners or reading the catalogue.
+  const cards=new Map<string,{card:HTMLElement;add:HTMLButtonElement;rate:HTMLElement;availability:HTMLElement}>();
   for(const el of root.querySelectorAll<HTMLElement>('.product-card[data-product]')){
     const id=el.dataset.product;
     if(!id||!indexed.has(id)||cards.has(id))throw Error('Invalid counter product markup');
-    cards.set(id,el);
+    cards.set(id,{card:el,add:node<HTMLButtonElement>(el,'.add'),rate:role(el,'rate'),availability:role(el,'availability')});
   }
   if(cards.size!==products.length)throw Error('Incomplete counter product markup');
-  function getCard(id:string):HTMLElement{
-    const card=cards.get(id);
-    if(!card)throw Error('Missing counter product '+id);
-    return card;
+  function getCardParts(id:string){
+    const parts=cards.get(id);
+    if(!parts)throw Error('Missing counter product '+id);
+    return parts;
   }
+  function getCard(id:string):HTMLElement{return getCardParts(id).card;}
   const lines=new Map<string,HTMLElement>();
   const otherOpen=new Set<string>();
   const search=role<HTMLInputElement>(root,'search');
@@ -163,8 +165,7 @@ export function mountCounter(root:HTMLElement){
     const live=session.getSnapshot(),catalogue=current(),last=known();
     text(status,live.kind==='loading'?'Checking current availability…':live.kind==='unavailable'?'Live rates unavailable · ask the shop':!catalogue?'Rates need rechecking · ask the shop':catalogue.acceptingRequests?'Current rates and stock · subject to confirmation':'The shop is not taking requests right now');
     for(const p of products){
-      const card=getCard(p.id),q=selection(p.id)?.quantity??0;
-      const add=node<HTMLButtonElement>(card,'.add');
+      const {card,add,rate:rateNode,availability:availabilityNode}=getCardParts(p.id),q=selection(p.id)?.quantity??0;
       let stepper=card.querySelector<HTMLElement>('.stepper');
       const active=document.activeElement;
       const switchToStepper=q>0&&!add.hidden&&active===add;
@@ -182,7 +183,6 @@ export function mountCounter(root:HTMLElement){
       const rate=catalogue&&p.pricingBasis?displayedRate(catalogue,p.id):null;
       const offer=catalogue?.offers[p.id];
       const restricted=next?.kind==='blocked';
-      const rateNode=role(card,'rate');
       if(rate?.kind==='visible'&&p.pricingBasis){
         text(rateNode,currency.format(rate.pricePaise/100)+' / '+p.pricingBasis);
         setCardState(rateNode,'kind','price');
@@ -190,7 +190,6 @@ export function mountCounter(root:HTMLElement){
         text(rateNode,'Ask for today’s rate');
         setCardState(rateNode,'kind','ask');
       }
-      const availabilityNode=role(card,'availability');
       text(availabilityNode,!catalogue?(restricted?'Previously restricted · check with shop':'Confirm with shop'):!catalogue.acceptingRequests?'Requests paused':!offer?.enabled?'Not listed today':offer.availability==='sold_out'||offer.stockQuantity===0?'Sold out':offer.availability==='ask'||offer.stockQuantity===null?'Confirm availability':restricted?'Quantity limit':'Available');
       show(availabilityNode,!!catalogue||!!restricted);
       setCardState(card,'selected',String(q>0));
