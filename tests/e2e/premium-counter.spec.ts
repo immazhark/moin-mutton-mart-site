@@ -43,6 +43,21 @@ for(const width of [360,390,768,1280,1920,3840]){
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
       console.log('MOIN_HERO_CASCADE_'+width+' '+screenshot.toString('base64'));
     }
+    // Guard the final search and chapter cascade while removing superseded rules.
+    const search=page.locator('.app-search .search');
+    await expect(search).toHaveCSS('min-height','44px');
+    await expect(search).toHaveCSS('background-color','rgb(255, 247, 232)');
+    await expect(search).toHaveCSS('border-radius','999px');
+    const shopHead=page.locator('.shop-head');
+    await expect(shopHead).toHaveCSS('flex-direction','column');
+    await expect(shopHead).toHaveCSS('align-items','stretch');
+    await expect(shopHead).toHaveCSS('gap','2px');
+    await expect(shopHead.locator('.status')).toHaveCSS('text-align','left');
+    for(const chapter of await page.locator('.counter-chapter').all()){
+      await expect(chapter).toHaveCSS('min-height','31px');
+      await expect(chapter).toHaveCSS('padding','3px 0px');
+      await expect(chapter.locator('.chapter-mark')).toHaveCSS('width','40px');
+    }
     const grids=page.locator('.product-grid');
     for(const grid of await grids.all()){
       await expect(grid).toHaveCSS('display','grid');
