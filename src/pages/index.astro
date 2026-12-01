@@ -5,7 +5,7 @@ import Counter from '../components/Counter.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import '../styles/global.css';
-import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions} from '../data/shop';
+import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote} from '../data/shop';
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---
 <!doctype html>
@@ -57,7 +57,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         <address class="visit-address">
           <strong>{shop.streetAddress??locality}</strong>
           {shop.streetAddress&&<span>{shop.city}, {shop.region} {shop.postalCode}, India</span>}
-          <span>Opening hours: call to confirm.</span>
+          <span>{openingHoursNote}</span>
           <span>Call to confirm collection time.</span>
         </address>
         <div class="visit-actions">

@@ -7,13 +7,13 @@ interface ShopFacts {
   streetAddress:string|null;postalCode:string|null;mapPin:string|null;hours:HoursSchedule|null;
 }
 /** Public-safe facts already supplied in docs/ARCHITECTURE.md.
- * The address and listing URL were supplied by the project owner on 29 November 2026; coordinates and weekly hours remain unverified. */
+ * The address and listing URL were supplied by the project owner on 29 November 2026; coordinates remain unverified. Regular hours supplied 1 December 2026; holiday exceptions not supplied. */
 export const shop:Readonly<ShopFacts>=Object.freeze({
   name:'Moin Mutton Mart',origin:'https://moinmuttonmart.in',
   neighbourhood:'Mallepally',city:'Hyderabad',region:'Telangana',country:'IN',
   phone:'+'+SHOP_WHATSAPP,phoneDisplay:'+91 81437 30054',
   instagram:'https://www.instagram.com/moin_mutton_mart/',
-  streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001',mapPin:'https://maps.app.goo.gl/pPSioxT4mY2cRuAN9',hours:null,
+  streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001',mapPin:'https://maps.app.goo.gl/pPSioxT4mY2cRuAN9',hours:{weekly:{mon:[{start:540,end:1260}],tue:[{start:540,end:1260}],wed:[{start:540,end:1260}],thu:[{start:540,end:1260}],fri:[{start:540,end:1260}],sat:[{start:540,end:1260}],sun:[{start:540,end:1260}]},exceptions:{}},
 });
 export const locality=shop.neighbourhood+', '+shop.city;
 export const callUrl='tel:'+shop.phone;
@@ -22,13 +22,14 @@ export const localityMapUrl=shop.mapPin??('https://www.google.com/maps/search/?a
 // Owner flyer (Nov 2026) and renewed project direction, 30 Nov: public business
 // claims, not independently audited certification or sourcing guarantees.
 export const homeTitle='Halal Mutton & Chicken in Mallepally | '+shop.name;
-export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyderabad. Fresh cuts, hygienic handling, bulk orders and free home delivery. Confirm eligibility on WhatsApp.';
-export const deliveryNote='Free home delivery — confirm area and minimum order with the shop.';
+export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyderabad. Fresh cuts, hygienic handling, bulk orders, daily 9 AM–9 PM opening hours and free delivery within approximately 4–5 km. Ask on WhatsApp about farther delivery.';
+export const openingHoursNote='Opening hours: 9 AM – 9 PM daily.';
+export const deliveryNote='Free home delivery within approx. 4–5 km. Farther away? Ask about Rapido.';
 export const canonicalUrl=(path:'/'|'/privacy/')=>shop.origin+path;
 export const socialLogo=shop.origin+'/images/logo.png';
 type GraphNode=Record<string,unknown>&{address?:Record<string,string>};
 /** Deliberately partial LocalBusiness entity, not a claim of rich-result eligibility.
- * No product offers, reviews, coordinates, delivery area or hours until verified.
+ * No product offers, reviews, coordinates or precise delivery boundaries. Regular hours are owner-supplied.
  * Update visible facts and schema together at the launch gate. */
 export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   const home=canonicalUrl('/');
@@ -39,6 +40,7 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
       address:{'@type':'PostalAddress',addressLocality:shop.city,addressRegion:shop.region,addressCountry:shop.country,
         ...(shop.streetAddress?{streetAddress:shop.streetAddress}:{}),...(shop.postalCode?{postalCode:shop.postalCode}:{})},
       ...(shop.mapPin?{hasMap:shop.mapPin}:{}),
+      ...(shop.hours?{openingHoursSpecification:[{ '@type':'OpeningHoursSpecification', dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens:'09:00', closes:'21:00' }]}:{}),
       sameAs:[shop.instagram]},
     {'@type':'WebSite','@id':site,name:shop.name,url:home,publisher:{'@id':business},inLanguage:'en-IN'},
     {'@type':'WebPage','@id':page,name:homeTitle,url:home,description:homeDescription,isPartOf:{'@id':site},about:{'@id':business},inLanguage:'en-IN'},
@@ -50,6 +52,6 @@ export const questions=[
   {question:'Can I order meat in bulk for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken orders for weddings, functions and other events. Confirm the quantity, rate and timing directly.'},
   {question:'How do I know today’s rate?',answer:'The counter shows a rate when current information and the charging unit are confirmed. Otherwise, ask the shop for today’s rate. The final price and weight are confirmed by the shop.'},
   {question:'How do I request my preferred cut?',answer:'Choose an item and quantity, review your request, then write your preparation preference next to the item. The shop confirms whether that cut is available.'},
-  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available subject to eligibility; confirm your area, minimum order and timing with the shop.'},
+  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available within approximately 4–5 km of the shop. For farther addresses, ask the shop to arrange Rapido and confirm any charges and timing before ordering.'},
   {question:'Is my order confirmed when I open WhatsApp?',answer:'No. You review and send the message yourself. The shop confirms availability, final weight, price and timing. There is no payment on this website.'},
 ] as const;
