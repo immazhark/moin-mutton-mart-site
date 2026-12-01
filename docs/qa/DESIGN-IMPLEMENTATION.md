@@ -412,3 +412,8 @@ fd3e7e4 verified 125 unit, 66 browser, Rules 19, SDK 12 + 6 journeys; deferred C
 ### 1 December — confirmed kidney minimum
 
 PR #31: independent request minimum two pieces, existing provisional increment retained, stock assessment and saved-basket validation share the minimum; card/detail/review controls remove below minimum. Test-only 1987538 produced three expected failures (run 46653871611). Implementation exact-tree verification pending. Kidney charging/odd-quantity sale approval, production, physical-device and mobile LCP gates remain open. No visual acceptance claimed.
+
+
+### 1 December — counter startup dependency ordering
+
+PR #32: current source serializes controller graph before dialog CSS. Real network-ordering and aborted-module tests failed at e37343e (46654681051), 108 prior browser tests passed. Dynamic controller import and CSS now start together; both required before enabling controls, eight-second timeout/failure fallback preserved. Exact-tree verification pending; no LCP or visual improvement claim. Quantity candidate 86f07ff passed mobile release at 1728.3759ms but remaining WebKit check was still installing.
