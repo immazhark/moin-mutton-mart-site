@@ -199,8 +199,36 @@ test('owner membership gates editing, session is separate from public, audited s
   // Campaigns have a separate audited revision and exact lost-ack recovery.
   await page.getByRole('button',{name:'Campaigns',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Daily specials'})).toBeVisible({timeout:15000});
-  await page.getByRole('button',{name:'Add special'}).click();
-  await page.getByRole('combobox',{name:'Special 1 product'}).selectOption('mutton-bone');
+  // Local draft editing only: retain surviving row identity, restore focus
+  // after deletion, and keep select focus when the product changes.
+  const addSpecial=page.getByRole('button',{name:'Add special'});
+  await addSpecial.click();
+  const firstSpecial=page.getByRole('combobox',{name:'Special 1 product'});
+  await expect(firstSpecial).toBeFocused();
+  await firstSpecial.selectOption('leg');
+  await expect(firstSpecial).toBeFocused();
+  await page.getByRole('textbox',{name:'Special 1 headline'}).fill('Temporary first draft');
+  await addSpecial.click();
+  const secondSpecial=page.getByRole('combobox',{name:'Special 2 product'});
+  await expect(secondSpecial).toBeFocused();
+  await secondSpecial.selectOption('boneless');
+  await expect(secondSpecial).toBeFocused();
+  await page.getByRole('textbox',{name:'Special 2 headline'}).fill('Surviving draft');
+  const survivingRow=await secondSpecial.locator('xpath=ancestor::fieldset').getAttribute('data-campaign-row');
+  expect(survivingRow).toBeTruthy();
+  await page.getByRole('button',{name:'Remove special 1'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(firstSpecial).toBeFocused();
+  await expect(firstSpecial).toHaveValue('boneless');
+  await expect(firstSpecial.locator('xpath=ancestor::fieldset')).toHaveAttribute('data-campaign-row',survivingRow!);
+  await expect(page.getByRole('textbox',{name:'Special 1 headline'})).toHaveValue('Surviving draft');
+  await page.getByRole('button',{name:'Remove special 1'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(addSpecial).toBeFocused();
+  await expect(page.getByRole('button',{name:'Publish specials'})).toBeDisabled();
+  await addSpecial.click();
+  await expect(firstSpecial).toBeFocused();
+  await firstSpecial.selectOption('mutton-bone');
   await page.getByRole('textbox',{name:'Special 1 headline'}).fill('Counter selection');
   await page.getByRole('checkbox',{name:'Special 1 enabled'}).check();
   await page.evaluate(()=>sessionStorage.setItem('qa-campaign-lose-ack','1'));
