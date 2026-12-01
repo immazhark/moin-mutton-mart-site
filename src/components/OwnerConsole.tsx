@@ -147,6 +147,13 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   }
   function patch(id:string,change:Partial<OfferForm>){
     if(busy.current||memberCheck.current||saveState!=='idle'||load!=='ready')return;
+    // Reverting the last changed field can immediately hide this card under
+    // Changed only. Move focus before React hides the currently active field.
+    if(changedOnly&&form&&savedForm&&
+      document.activeElement?.closest<HTMLElement>('[data-owner-product]')?.dataset.ownerProduct===id&&
+      JSON.stringify({...form.offers[id],...change})===JSON.stringify(savedForm.offers[id])){
+      searchRef.current?.focus();
+    }
     setForm(previous=>previous?{...previous,offers:{...previous.offers,[id]:{...previous.offers[id],...change}}}:previous);setError('');setNotice('');
   }
   async function save(retry=false){
@@ -245,7 +252,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
       {!visibleProducts.length&&<section className="owner-panel"><p>No matching products. Reset filters to see the range. Your draft is preserved.</p><button type="button" className="owner-secondary" onClick={()=>{setSearch('');setCategory('All');setChangedOnly(false);searchRef.current?.focus();}}>Reset filters</button></section>}
       <div className="owner-grid">{products.map(product=>{
         const o=form.offers[product.id];const unit=product.unit==='g'?'grams':product.unit==='piece'?'pieces':'sets';
-        return <fieldset className="owner-product" data-owner-theme={product.category} data-owner-listed={String(o.enabled)} key={product.id} hidden={!visibleProducts.includes(product)} disabled={controlsDisabled}>
+        return <fieldset className="owner-product" data-owner-product={product.id} data-owner-theme={product.category} data-owner-listed={String(o.enabled)} key={product.id} hidden={!visibleProducts.includes(product)} disabled={controlsDisabled}>
           <legend className="owner-cut-legend"><svg className="owner-cut-mark" viewBox="0 0 64 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{cutMarkPaths(product.id).map((d,i)=><path key={i} d={d}/>)}</svg><span>{product.name}</span></legend>{(()=>{const sold=o.availability==='sold_out'||o.stock.trim()==='0';const st=!o.enabled?'unlisted':sold?'sold':'listed';return <span className="owner-state" data-state={st}>{st==='unlisted'?'Not listed':st==='sold'?'Sold out':'Listed'}</span>;})()}{changedIds.has(product.id)&&<span className="owner-changed">Edited</span>}<p className="owner-muted">{product.category} · Rate basis: {product.pricingBasis??'unconfirmed'}</p>
           <label className="owner-toggle owner-list-toggle"><input type="checkbox" checked={o.enabled} onChange={e=>patch(product.id,{enabled:e.target.checked})}/><span>Listed in shop</span><span className="owner-toggle-track" aria-hidden="true"></span></label>
           <details className="owner-edit">
