@@ -208,3 +208,30 @@ test('fulfilment controls expose visible names and descriptions', async ({page})
     await expect(control).toHaveAccessibleName(fullName);
   }
 });
+
+test('kidney starts at two, allows one-piece additions and removes below the minimum',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Add Kidney',exact:true}).click();
+  const card=page.locator('.product-card[data-product="kidney"]');
+  await expect(card.locator('output')).toHaveText('2 pieces');
+  await card.getByRole('button',{name:'Increase Kidney',exact:true}).click();
+  await expect(card.locator('output')).toHaveText('3 pieces');
+  await card.getByRole('button',{name:'Reduce Kidney',exact:true}).click();
+  await expect(card.locator('output')).toHaveText('2 pieces');
+  await card.getByRole('button',{name:'Reduce Kidney',exact:true}).click();
+  await expect(card.getByRole('button',{name:'Add Kidney',exact:true})).toBeVisible();
+  await card.locator('.cut-visual').click();
+  const detail=page.getByRole('dialog',{name:'Kidney',exact:true});
+  await expect(detail.getByRole('button',{name:'2 pieces',exact:true})).toBeVisible();
+  await expect(detail.getByRole('button',{name:'1 piece',exact:true})).toHaveCount(0);
+  await detail.getByRole('button',{name:'3 pieces',exact:true}).click();
+  await detail.getByRole('button',{name:'Add 3 pieces to basket',exact:true}).click();
+  await expect(card.locator('output')).toHaveText('3 pieces');
+  await page.getByRole('button',{name:'Review request'}).click();
+  const review=page.getByRole('dialog');
+  await expect(review.locator('output')).toHaveText('3 pieces');
+  await review.getByRole('button',{name:'Check latest rates & availability'}).click();
+  const link=review.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await expect(link).toBeVisible();
+  expect(new URL((await link.getAttribute('href'))!).searchParams.get('text')).toContain('Quantity: 3 pieces');
+});
