@@ -96,6 +96,23 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(ownerSearch).toHaveValue('');
   await expect(page.locator('.owner-product:visible')).toHaveCount(13);
   await expect(rate).toHaveValue('1100');
+  // Simulate the existing test-only membership-read failure while inventory
+  // has an unsaved edit. Recovery must not discard or publish the draft.
+  await page.evaluate(()=>{sessionStorage.setItem('qa-campaign-access-fail','1');window.dispatchEvent(new Event('focus'));});
+  const retryInventory=page.getByRole('button',{name:'Retry inventory access'});
+  await expect(retryInventory).toBeVisible({timeout:15000});
+  await expect(rate).toBeDisabled();
+  await expect(rate).toHaveValue('1100');
+  await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
+  await retryInventory.click();
+  await expect(rate).toBeEnabled({timeout:15000});
+  await expect(rate).toHaveValue('1100');
+  await expect(page.getByText('Access verified. Your inventory draft is preserved.')).toBeVisible();
+  await env.withSecurityRulesDisabled(async context=>{
+    const data=(await getDocFromServer(doc(context.firestore(),'public','catalogue'))).data()!;
+    expect(data.revision).toBe(1);
+    expect(data.offers['mutton-bone'].pricePaise).toBe(100000);
+  });
   await rate.fill('1000.00');
 
   for(const width of [320,390,768]){
