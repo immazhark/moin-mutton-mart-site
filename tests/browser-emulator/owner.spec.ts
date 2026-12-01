@@ -16,7 +16,7 @@ test.beforeAll(async()=>{
   }));
 });
 test.afterAll(async()=>{await env?.cleanup();});
-test('owner membership gates editing, session is separate from public, audited save and revocation work',async({page})=>{
+test('owner membership gates editing, session is separate from public, audited save and revocation work',async({page},testInfo)=>{
   const external:string[]=[];
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
@@ -39,6 +39,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(page.getByRole('heading',{name:"Today's counter"})).toBeVisible({timeout:15000});
   await expect(html).toHaveAttribute('data-qa-owner-user',uid!);
   await expect(html).toHaveAttribute('data-qa-public-user','absent');
+  await page.screenshot({path:testInfo.outputPath('qa-owner-overview.png'),animations:'disabled'});
   const rate=page.getByRole('textbox',{name:'Mutton with bone rate in rupees'});
   const mutton=page.getByRole('group',{name:'Mutton with bone',exact:true});
   const muttonEdit=mutton.locator('details.owner-edit > summary');
@@ -73,10 +74,10 @@ test('owner membership gates editing, session is separate from public, audited s
   await enlarged.evaluate(el=>el.parentNode?.removeChild(el));
   await page.setViewportSize({width:390,height:844});
   await filters.scrollIntoViewIfNeeded();
-  console.log('OWNER_FILTERS_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-owner-filters.png'),animations:'disabled'});
   await mutton.scrollIntoViewIfNeeded();
   const compactHeight=(await mutton.boundingBox())!.height;
-  console.log('OWNER_COMPACT_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-owner-inventory.png'),animations:'disabled'});
   await muttonEdit.focus();
   await page.keyboard.press('Enter');
   await expect(rate).toBeVisible();
@@ -128,7 +129,7 @@ test('owner membership gates editing, session is separate from public, audited s
   }
   await page.setViewportSize({width:390,height:844});
   await rate.scrollIntoViewIfNeeded();
-  console.log('OWNER_CUT_MARK_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:70})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-owner-edit.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(rate).not.toBeVisible();
   const chicken=page.getByRole('group',{name:'Desi chicken',exact:true});
@@ -296,7 +297,7 @@ test('owner membership gates editing, session is separate from public, audited s
     expect(audit.snapshot).toEqual(current);
   });
   await page.getByRole('heading',{name:'Daily specials'}).scrollIntoViewIfNeeded();
-  console.log('CAMPAIGN_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-campaigns.png'),animations:'disabled'});
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     const headline=page.getByRole('textbox',{name:'Special 1 headline'});
@@ -306,7 +307,7 @@ test('owner membership gates editing, session is separate from public, audited s
   }
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('textbox',{name:'Special 1 headline'}).focus();
-  console.log('CAMPAIGN_FIELD_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-campaign-edit.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Inventory',exact:true}).click();
   await expect(muttonEdit).toContainText('₹1200.00');
   await expect(rate).toBeHidden();
@@ -321,7 +322,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(rate).toHaveValue('1200.00');
   await expect(page.getByText('Access verified. Your inventory draft is preserved.')).toBeVisible();
   await page.locator('.owner-tools').scrollIntoViewIfNeeded();
-  console.log('OWNER_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
+  await page.screenshot({path:testInfo.outputPath('qa-owner-recovered.png'),animations:'disabled'});
   await env.withSecurityRulesDisabled(async context=>{
     const db=context.firestore();
     const current=(await getDocFromServer(doc(db,'public','catalogue'))).data()!;
