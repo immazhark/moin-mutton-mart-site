@@ -399,7 +399,7 @@ export function mountCounter(root:HTMLElement){
     text(stage,handedOff?'Continue in WhatsApp':link?'Ready to enquire':checking?'Checking your selection…':'Review your selection');
     check.setAttribute('aria-disabled',String(checking));
     text(role(check,'check-label'),checking?'Checking latest information…':'Check latest rates & availability');
-    if(dialog.open&&[handoff,longLink,check].some(el=>el===active&&el.hidden))(link?handoff:oversized?longLink:check).focus();
+    const transferFocus=dialog.open&&[handoff,longLink,check].some(el=>el===active&&el.hidden);
     const estimate=requestEstimate(current(),products,items);
     show(estimateNode,estimate.kind==='complete'&&!restricted);
     if(estimate.kind==='complete')text(estimateNode,'Estimated total: '+currency.format(estimate.totalPaise/100));
@@ -407,6 +407,13 @@ export function mountCounter(root:HTMLElement){
     show(noticeNode,!!notice);text(noticeNode,notice);
     copy.setMessage(restricted?'':message());
     renderCopy();
+    // A newly visible rate/notice can push the replacement below the viewport
+    // at enlarged text sizes. Transfer focus only after those layout changes.
+    if(transferFocus){
+      const replacement=link?handoff:oversized?longLink:check;
+      replacement.focus({preventScroll:true});
+      replacement.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
   }
   const specialsBox=role(root,'specials'),specialsList=role(root,'specials-list');
   const campaignSession=new CampaignSession(()=>loadPublicCampaigns(products));
