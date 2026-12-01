@@ -135,6 +135,8 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(chicken).toBeVisible();
   await chicken.locator('details.owner-edit > summary').click();
   await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeDisabled();
+  await expect(chicken.getByText('Daily rate · confirm with the shop', {exact:true})).toBeVisible();
   await page.getByRole('button',{name:'All',exact:true}).click();
   await rate.fill('1200');
   await muttonEdit.click();

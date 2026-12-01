@@ -299,3 +299,30 @@ test('campaigns: reject whitespace-only and embedded ASCII control characters', 
   }
   await assertSucceeds(publishCampaigns(db, campaignDoc({specials:[special({headline:'Fresh today'})]})));
 });
+
+test('daily chicken ask policy rejects numeric rates even when hidden by display settings', async () => {
+  const db = owner();
+  const askValue = id => {
+    const value = next(id);
+    for (const chicken of ['live-chicken', 'skinless', 'desi']) {
+      value.offers[chicken].pricePaise = null;
+      value.offers[chicken].priceVisibility = 'ask';
+    }
+    return value;
+  };
+  for (const id of ['live-chicken', 'skinless', 'desi']) {
+    for (const priceVisibility of ['ask', 'show', 'inherit']) {
+      const value = askValue('denied-' + id + '-' + priceVisibility);
+      value.showPrices = false;
+      value.offers[id].pricePaise = 100000;
+      value.offers[id].priceVisibility = priceVisibility;
+      await assertFails(publish(db, value));
+    }
+  }
+  await assertSucceeds(publish(db, askValue('daily-ask-allowed')));
+  const stored = (await getDoc(catalogue(db))).data();
+  for (const id of ['live-chicken', 'skinless', 'desi']) {
+    assert.equal(stored.offers[id].pricePaise, null);
+    assert.equal(stored.offers[id].priceVisibility, 'ask');
+  }
+});

@@ -90,3 +90,16 @@ describe('catalogue boundary', () => {
     expect(assessQuantity(parseCatalogue({ ...raw, acceptingRequests: false }, approved), p, 500)).toEqual({ kind: 'blocked', reason: 'closed' });
   });
 });
+
+it('publishes daily chicken only as explicit unpriced enquiries under actual metadata',()=>{
+  const ids=['live-chicken','skinless','desi'];
+  const policy:Product[]=products.map(p=>ids.includes(p.id)?p:{...p,pricingBasis:p.unit==='g'?'kg':p.unit});
+  const source=fixture();
+  const raw={...source,offers:Object.fromEntries(Object.entries(source.offers).map(([id,o])=>[id,ids.includes(id)?{...o,pricePaise:null,priceVisibility:'ask'}:o]))};
+  const catalogue=parseCatalogue(raw,policy);
+  expect(publicationProblems(catalogue,policy)).toEqual([]);
+  for(const id of ids){
+    const priced=parseCatalogue({...raw,offers:{...raw.offers,[id]:{...raw.offers[id],pricePaise:100000}}},policy);
+    expect(publicationProblems(priced,policy)).toContain(id+': leave rate blank and explicitly select Ask for rate');
+  }
+});
