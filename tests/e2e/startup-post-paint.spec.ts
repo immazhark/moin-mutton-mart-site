@@ -53,3 +53,31 @@ test('a stalled hero cannot hold up the counter beyond the short enhancement dea
     await page.waitForLoadState('load');
   }
 });
+
+test('frames alone cannot bypass an available but not yet delivered paint signal',async({page})=>{
+  await page.addInitScript(()=>{
+    // Model a browser with paint-timing support whose first-contentful-paint
+    // notification has not arrived. Real frame callbacks still run normally.
+    const Native=window.PerformanceObserver;
+    window.PerformanceObserver=class extends Native{
+      observe(options?:PerformanceObserverInit){
+        if(options?.type==='paint'||options?.entryTypes?.includes('paint'))return;
+        super.observe(options);
+      }
+    };
+    const entries=performance.getEntriesByName.bind(performance);
+    performance.getEntriesByName=(name,type)=>name==='first-contentful-paint'?[]:entries(name,type);
+  });
+  await freeze(page);
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  const css=page.locator('head link[rel="stylesheet"][href*="dialogs."]');
+  const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await page.clock.runFor(64);
+  await expect(css).toHaveCount(0);
+  await expect(add).toBeDisabled();
+  await page.clock.runFor(80);
+  await expect(css).toHaveCount(1);
+  await expect(add).toBeEnabled();
+});
