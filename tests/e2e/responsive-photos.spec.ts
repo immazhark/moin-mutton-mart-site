@@ -30,6 +30,8 @@ for(const density of [1.75,3]){
         await card.locator('.cut-visual').click();
         const detail=page.getByRole('dialog').locator('.detail-art img');
         await expect(detail).not.toHaveAttribute('srcset',/.+/);
+        await expect(detail).not.toHaveAttribute('sizes',/.+/);
+        await expect(detail).toHaveAttribute('src','/art/products/batch-01/'+slug+'-800.webp');
         await expect.poll(()=>detail.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===800?new URL(img.currentSrc).pathname:'')).toBe('/art/products/batch-01/'+slug+'-800.webp');
         await page.getByRole('button',{name:'Close cut details'}).click();
       }

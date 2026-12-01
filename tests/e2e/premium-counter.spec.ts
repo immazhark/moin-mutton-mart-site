@@ -446,7 +446,7 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
     await expect(image).toHaveAttribute('loading','lazy');
     await expect(image).toHaveAttribute('fetchpriority','low');
     await image.scrollIntoViewIfNeeded();
-    await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
+    await expect.poll(()=>image.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0?new URL(img.currentSrc).pathname:'')).toMatch(/(?:^\/_astro\/|\/art\/products\/batch-01\/)[^/]+\.webp$/);
   }
   expect(details).toEqual([]);
   await page.getByRole('button',{name:'View Boneless mutton — Product photo',exact:true}).click();

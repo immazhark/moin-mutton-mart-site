@@ -288,11 +288,21 @@ export function mountCounter(root:HTMLElement){
     const visual=node(getCard(id),'.cut-visual');
     const art=role(detail,'detail-art');
     // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
-    const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>el.cloneNode(true));
-    for(const image of artwork)if(image instanceof HTMLImageElement&&image.hasAttribute('data-product-photo')){
-      const path=image.getAttribute('src')??'';
-      if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=path.replace('-320.webp','-800.webp');image.width=800;image.height=800;image.loading='eager';}
-    }
+    const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>{
+      if(el instanceof HTMLImageElement&&el.hasAttribute('data-product-photo')){
+        const path=el.getAttribute('src')??'';
+        if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){
+          // A fresh image has no inherited responsive candidate or density state.
+          const image=document.createElement('img');
+          image.setAttribute('data-product-photo','');
+          image.alt=el.alt;image.width=800;image.height=800;
+          image.loading='eager';image.decoding='async';
+          image.src=path.replace('-320.webp','-800.webp');
+          return image;
+        }
+      }
+      return el.cloneNode(true);
+    });
     art.replaceChildren(...artwork);
     renderDetail();detail.showModal();document.body.classList.add('sheet-open');button(detail,'detail-close').focus();
   }
