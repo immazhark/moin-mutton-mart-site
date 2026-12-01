@@ -429,3 +429,8 @@ Leg: grams/500 g steps, per-kg charging. Head per whole head; other recorded con
 #39 ca5416d: 152 unit/115 Chromium, 12 SDK/8 configured; all six development workflows pass; release mobile 1995.683ms fails 1800, desktop/accessibility pass. #40 c0cc4de: RED 46669985889 reproduced unconfirmed kidney draft acceptance; exact development 46670386867 153 unit/115 Chromium, all six development workflows pass. Unresolved basis now rejects numeric rates in local draft, backup/recovery and owner UI while retaining separate global publication lock. Production client and confirmed selling units unchanged. Release mobile 2045.222ms fails 1800; no gate relaxation. Actual #39 review screenshots inspected, zero axe violations but incomplete contrast/manual design/device remain. See HANDOFF.md.
 
 #40 final release: accessibility pass; desktop unmeasured due Ubuntu font download timeout. Mobile gate remains failed. Two actual prior artifacts show identical storefront payloads despite divergent simulated LCP; no causal regression claim.
+
+
+### 1 December — integrated development, original boards and focused audit
+
+#41 766fa6a integrated non-force to approved development; 153 unit/117 Chromium, all seven workflows pass, mobile LCP 1579.364ms. #42 cedd95c archive diagnostic only, authentic boards retrieved/hash verified (15503717902), actual partial home/review comparison in FIDELITY-MATRIX.md. Same runtime mobile LCP 2140.504ms fails hard limit, no stable-performance claim. #43 RED at 320px/200% after rate check, focus transfer fix cecc012 pending. #44 RED confirms frames can start enhancement before paint; 22c1e3d implementation pending fresh checks. No production or live configuration changes. 
