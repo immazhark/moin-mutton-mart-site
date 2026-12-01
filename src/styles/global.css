@@ -451,3 +451,26 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 
 .photo-range>summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
 @media(forced-colors:active){.photo-range>summary{color:CanvasText}}
+
+/* Approved mobile home: blend the existing illustrative hero into its paper-
+   counter composition and return the first complete cut to the first view.
+   No fixed heights: enlarged text, long labels and narrow screens still reflow. */
+@media(min-width:351px) and (max-width:639px){
+  .storefront .approved-hero{grid-template-columns:minmax(0,54fr) minmax(0,46fr);min-height:204px}
+  .approved-hero .market-hero-copy{padding:10px 0 10px 16px}
+  .approved-hero .market-kicker{gap:4px;margin-bottom:5px}
+  .approved-hero .hero-rule{width:10px}
+  .approved-hero .market-headline{margin-bottom:6px}
+  .approved-hero .market-intro{margin-bottom:6px}
+  .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px}
+  .storefront .approved-categories{padding-top:7px}
+  .storefront .approved-categories button{min-height:76px}
+  .storefront .approved-categories .category-visual{height:38px}
+  .storefront .shop-head{margin-top:6px;margin-bottom:3px}
+  .counter-chapter{margin-bottom:5px}
+}
+@media(max-width:639px) and (forced-colors:none){
+  .approved-hero .market-hero-photo{background:transparent}
+  .approved-hero .market-hero-photo img{mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
+  .approved-hero .market-hero-photo::after{background:none}
+}
