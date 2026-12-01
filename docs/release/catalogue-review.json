@@ -1,0 +1,161 @@
+{
+  "status": "review-only-not-authorized-for-upload",
+  "rateBoardDate": "2026-11-30",
+  "requestUnits": {
+    "mutton-bone": "g",
+    "boneless": "g",
+    "leg": "g",
+    "liver": "g",
+    "liver-set": "set",
+    "kidney": "piece",
+    "boti": "set",
+    "brain": "piece",
+    "head": "piece",
+    "paya": "set",
+    "live-chicken": "piece",
+    "skinless": "g",
+    "desi": "piece"
+  },
+  "chargingBases": {
+    "mutton-bone": "kg",
+    "boneless": "kg",
+    "leg": "kg",
+    "liver": "kg",
+    "liver-set": "set",
+    "kidney": null,
+    "boti": "set",
+    "brain": "piece",
+    "head": "piece",
+    "paya": "set",
+    "live-chicken": null,
+    "skinless": null,
+    "desi": null
+  },
+  "catalogue": {
+    "schemaVersion": 1,
+    "revision": 1,
+    "updatedAt": 0,
+    "operationId": "offline-review-only",
+    "acceptingRequests": false,
+    "showPrices": false,
+    "offers": {
+      "mutton-bone": {
+        "enabled": false,
+        "pricePaise": 100000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "boneless": {
+        "enabled": false,
+        "pricePaise": 120000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "leg": {
+        "enabled": false,
+        "pricePaise": 110000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "liver": {
+        "enabled": false,
+        "pricePaise": 62000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "liver-set": {
+        "enabled": false,
+        "pricePaise": 22000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "kidney": {
+        "enabled": false,
+        "pricePaise": null,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "boti": {
+        "enabled": false,
+        "pricePaise": 22000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "brain": {
+        "enabled": false,
+        "pricePaise": 13000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "head": {
+        "enabled": false,
+        "pricePaise": 22000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "paya": {
+        "enabled": false,
+        "pricePaise": 28000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "live-chicken": {
+        "enabled": false,
+        "pricePaise": null,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "skinless": {
+        "enabled": false,
+        "pricePaise": null,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "desi": {
+        "enabled": false,
+        "pricePaise": null,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      }
+    }
+  }
+}
