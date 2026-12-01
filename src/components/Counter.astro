@@ -210,6 +210,8 @@ function unitHint(p:Product){
     let mount:typeof import('../scripts/counter').mountCounter|undefined;
     let started=false;
     let paintDeadline=0,firstFrame=0,secondFrame=0;
+    let framesReady=false,paintReady=false;
+    let paintObserver:PerformanceObserver|undefined;
     const hero=counter.querySelector<HTMLImageElement>('.market-hero img');
     const fail=()=>{
       if(settled)return;
@@ -244,6 +246,7 @@ function unitHint(p:Product){
       window.clearTimeout(paintDeadline);
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
+      paintObserver?.disconnect();
       hero?.removeEventListener('load',afterHero);
       hero?.removeEventListener('error',afterHero);
     }
@@ -255,22 +258,36 @@ function unitHint(p:Product){
       void import('../scripts/counter').then(module=>{mount=module.mountCounter;ready();},fail);
       document.head.append(styles);
     }
+    function startAfterPaint(){if(framesReady&&paintReady)start();}
     function afterHero(){
       if(started||settled||firstFrame)return;
-      // Two frame callbacks allow a rendering opportunity between them.
+      // Frame callbacks alone are not proof that the browser painted.
       firstFrame=window.requestAnimationFrame(()=>{
-        secondFrame=window.requestAnimationFrame(start);
+        secondFrame=window.requestAnimationFrame(()=>{framesReady=true;startAfterPaint();});
       });
+    }
+    function observePaint(){
+      try{
+        if(performance.getEntriesByName('first-contentful-paint','paint').length){paintReady=true;return;}
+        if(typeof PerformanceObserver==='undefined'||!PerformanceObserver.supportedEntryTypes?.includes('paint')){paintReady=true;return;}
+        paintObserver=new PerformanceObserver(list=>{
+          if(list.getEntries().some(entry=>entry.name==='first-contentful-paint')){paintReady=true;startAfterPaint();}
+        });
+        paintObserver.observe({type:'paint',buffered:true});
+      }catch{paintReady=true;}
     }
     // Never make shopping depend on a successful image download or a frame
     // callback. The existing eight-second fail-closed deadline starts above.
     paintDeadline=window.setTimeout(start,120);
     if(document.visibilityState==='hidden')start();
-    else if(!hero||hero.complete)afterHero();
     else{
-      hero.addEventListener('load',afterHero,{once:true});
-      hero.addEventListener('error',afterHero,{once:true});
-      if(hero.complete)afterHero();
+      observePaint();
+      if(!hero||hero.complete)afterHero();
+      else{
+        hero.addEventListener('load',afterHero,{once:true});
+        hero.addEventListener('error',afterHero,{once:true});
+        if(hero.complete)afterHero();
+      }
     }
   }
 </script>
