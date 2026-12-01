@@ -25,7 +25,13 @@ for(const width of [360,390,768,1280,1920,3840]){
     const categories=page.getByRole('group',{name:'Categories'});
     await expect(categories).toHaveCSS('display','grid');
     const chicken=categories.getByRole('button',{name:'Chicken',exact:true});
-    await expect(chicken).toHaveCSS('min-height',width<640?'83px':'58px');
+    // The refined mobile tiles are 76px, with the actual touch geometry still guarded.
+    await expect(chicken).toHaveCSS('min-height',width<640?'76px':'58px');
+    for(const tile of await categories.getByRole('button').all()){
+      const bounds=await tile.boundingBox();
+      expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    }
     await expect(chicken).toHaveCSS('border-radius','13px');
     await expect(chicken).toHaveCSS('background-color','rgb(251, 239, 215)');
     await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
