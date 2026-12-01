@@ -12,7 +12,7 @@ test.beforeAll(async()=>{
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context=>setDoc(doc(context.firestore(),'public','catalogue'),{
     schemaVersion:1,revision:1,operationId:'bootstrap',updatedAt:stamp,acceptingRequests:true,showPrices:true,
-    offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:100000,priceVisibility:'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
+    offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.category==='Chicken'?null:100000,priceVisibility:p.category==='Chicken'?'ask':'inherit',availability:'available',stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
   }));
 });
 test.afterAll(async()=>{await env?.cleanup();});

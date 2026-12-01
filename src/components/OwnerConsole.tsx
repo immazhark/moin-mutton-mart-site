@@ -5,7 +5,7 @@ import {getFirebaseServices,type FirebaseServices} from '../lib/catalogue/fireba
 import {getActiveMembership,getCatalogueFromServer,saveCatalogue} from '../lib/catalogue/firestore';
 import {buildDraft,decodeBackup,encodeBackup,formFromCatalogue,formFromDraft,MAX_BACKUP_BYTES,visibilityOptions,availabilityOptions,type OwnerForm,type OfferForm} from '../lib/catalogue/owner-form';
 import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
-import type {Catalogue} from '../lib/catalogue/contract';
+import {requiresUnconfirmedAsk,type Catalogue} from '../lib/catalogue/contract';
 import {products,categories,productSearch} from '../data/products';
 import {cutMarkPaths} from '../data/cut-marks';
 import {cataloguePhoto,photoPath} from '../data/product-photos';
@@ -80,7 +80,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const visibleProducts=products.filter(p=>(category==='All'||p.category===category)&&
     matches.has(p.id)&&(!changedOnly||changedIds.has(p.id)));
   const unresolved=saveState==='uncertain';
-  const missingBasis=products.filter(p=>!p.pricingBasis);
+  const missingBasis=products.filter(p=>!p.pricingBasis&&!requiresUnconfirmedAsk(p));
   const isCurrent=()=>alive.current&&services.auth.currentUser?.uid===user.uid;
   function deny(){
     if(!isCurrent())return;
@@ -280,11 +280,12 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
           <label className="owner-toggle owner-list-toggle"><input type="checkbox" checked={o.enabled} onChange={e=>patch(product.id,{enabled:e.target.checked})}/><span>Listed in shop</span><span className="owner-toggle-track" aria-hidden="true"></span></label>
           <details className="owner-edit">
             <summary><span className="owner-edit-values"><span className="owner-edit-rate"><small>Draft rate</small><strong>{o.price?'₹'+o.price:'No rate'}</strong></span><span className="owner-edit-stock"><small>Draft stock</small><strong>{o.stock.trim()?o.stock+' '+unit:'Stock unknown'}</strong></span></span><span className="owner-edit-action"><span className="owner-edit-open">Edit</span><span className="owner-edit-close">Close</span><ChevronDown size={18} aria-hidden="true"/></span></summary>
-            <div className="owner-fields"><label>Rate (₹)<input aria-label={product.name+' rate in rupees'} inputMode="decimal" maxLength={10} value={o.price} onChange={e=>patch(product.id,{price:e.target.value})} placeholder="No rate"/></label>
+            <div className="owner-fields"><label>Rate (₹)<input aria-label={product.name+' rate in rupees'} disabled={requiresUnconfirmedAsk(product)} inputMode="decimal" maxLength={10} value={o.price} onChange={e=>patch(product.id,{price:e.target.value})} placeholder="No rate"/></label>
           <label>Availability<select aria-label={product.name+' availability'} value={o.availability} onChange={e=>patch(product.id,{availability:e.target.value as OfferForm['availability']})}>{availabilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label></div>
           <label>Stock ({unit})<input aria-label={product.name+' stock in '+unit} inputMode="numeric" maxLength={10} value={o.stock} onChange={e=>patch(product.id,{stock:e.target.value})} placeholder="Unknown"/></label><small className="owner-muted">Blank = unknown. Zero = none available.</small>
+          {requiresUnconfirmedAsk(product)&&<p className="owner-muted">Daily rate · confirm with the shop{(o.price!==''||o.priceVisibility!=='ask')&&<><br/><button type="button" className="owner-secondary" onClick={()=>patch(product.id,{price:'',priceVisibility:'ask'})}>Use daily ask rate</button></>}</p>}
           <details><summary>Rate visibility</summary>
-            <label>Rate display<select aria-label={product.name+' rate display'} value={o.priceVisibility} onChange={e=>patch(product.id,{priceVisibility:e.target.value as OfferForm['priceVisibility']})}>{visibilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+            <label>Rate display<select aria-label={product.name+' rate display'} disabled={requiresUnconfirmedAsk(product)} value={o.priceVisibility} onChange={e=>patch(product.id,{priceVisibility:e.target.value as OfferForm['priceVisibility']})}>{visibilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
           </details>
           </details>
         </fieldset>;

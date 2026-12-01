@@ -14,6 +14,9 @@ const row = (
   localName?: string,
 ): Product => ({ id, name, category, unit, step, max, pricingBasis: null, ...(setContents ? { setContents } : {}), ...(localName ? {localName}: {}) });
 
+// Daily chicken rates are intentionally unpriced until separately confirmed.
+const dailyAsk=(product:Product):Product=>({...product,pricingBasis:null,allowUnconfirmedAsk:true});
+
 export const categories = ['All', 'Mutton', 'Chicken', 'Speciality cuts'] as const;
 
 export const products: Product[] = [
@@ -28,9 +31,9 @@ export const products: Product[] = [
   row('brain', 'Brain', 'Speciality cuts', 'piece', 1, 10),
   row('head', 'Head', 'Speciality cuts', 'piece', 1, 5),
   row('paya', 'Paya', 'Speciality cuts', 'set', 1, 10, '4 pieces'),
-  row('live-chicken', 'Live chicken', 'Chicken', 'piece', 1, 10),
-  row('skinless', 'Skinless chicken', 'Chicken', 'g', 500, 10000),
-  row('desi', 'Desi chicken', 'Chicken', 'piece', 1, 10),
+  dailyAsk(row('live-chicken', 'Live chicken', 'Chicken', 'piece', 1, 10)),
+  dailyAsk(row('skinless', 'Skinless chicken', 'Chicken', 'g', 500, 10000)),
+  dailyAsk(row('desi', 'Desi chicken', 'Chicken', 'piece', 1, 10)),
 ];
 
 // Search vocabulary only: no new products, preparation or pricing claims.

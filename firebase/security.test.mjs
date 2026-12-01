@@ -9,12 +9,13 @@ if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') {
   throw new Error('Refusing to run against anything except the local Firestore emulator on port 8088.');
 }
 const ids = ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi'];
+const dailyChicken = id => ['live-chicken', 'skinless', 'desi'].includes(id);
 const oldTime = Timestamp.fromMillis(1000);
 const fixture = () => ({
   schemaVersion: 1, revision: 1, updatedAt: oldTime, operationId: 'bootstrap',
   acceptingRequests: true, showPrices: true,
   offers: Object.fromEntries(ids.map(id => [id, {
-    enabled: true, pricePaise: 100000, priceVisibility: 'inherit',
+    enabled: true, pricePaise: dailyChicken(id) ? null : 100000, priceVisibility: dailyChicken(id) ? 'ask' : 'inherit',
     availability: 'available', stockQuantity: null,
     priceUpdatedAt: oldTime, availabilityUpdatedAt: oldTime,
   }])),
@@ -24,8 +25,8 @@ const next = (operationId = 'op-1') => {
   value.revision = 2;
   value.operationId = operationId;
   value.updatedAt = serverTimestamp();
-  for (const offer of Object.values(value.offers)) {
-    offer.pricePaise = 110000;
+  for (const [id, offer] of Object.entries(value.offers)) {
+    if (!dailyChicken(id)) offer.pricePaise = 110000;
     offer.stockQuantity = 100;
     offer.priceUpdatedAt = serverTimestamp();
     offer.availabilityUpdatedAt = serverTimestamp();

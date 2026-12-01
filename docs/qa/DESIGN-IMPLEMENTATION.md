@@ -412,3 +412,8 @@ fd3e7e4 verified 125 unit, 66 browser, Rules 19, SDK 12 + 6 journeys; deferred C
 ### 1 December — confirmed kidney minimum
 
 PR #31: independent request minimum two pieces, existing provisional increment retained, stock assessment and saved-basket validation share the minimum; card/detail/review controls remove below minimum. Test-only 1987538 produced three expected failures (run 46653871611). Implementation exact-tree verification pending. Kidney charging/odd-quantity sale approval, production, physical-device and mobile LCP gates remain open. No visual acceptance claimed.
+
+
+### 1 December — daily chicken ask-only boundary
+
+PR #33: explicit null-rate/ask-only policy for live-chicken, skinless and desi in Rules, actual metadata and owner controls. Test-only 2fcc6f2 reproduced unauthorized numeric-price acceptance and missing actual-metadata opt-in; implementation verification pending. Remaining non-chicken charging bases still block publication. Preview isolation and all release/live-data gates unchanged.

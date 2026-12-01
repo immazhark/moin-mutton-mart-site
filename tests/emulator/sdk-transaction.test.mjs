@@ -8,11 +8,11 @@ import { editableDraft } from '../../src/lib/catalogue/publication.ts';
 import { getCampaignsFromServer, saveCampaigns } from '../../src/lib/catalogue/campaigns-firestore.ts';
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') throw Error('Refusing non-local Firestore');
-const approved = products.map(p => ({ ...p, pricingBasis: p.unit === 'g' ? 'kg' : p.unit }));
+const approved = products.map(p => p.allowUnconfirmedAsk ? p : ({ ...p, pricingBasis: p.unit === 'g' ? 'kg' : p.unit }));
 const stamp = new Timestamp(1, 123456000);
 const fixture = () => ({
   schemaVersion: 1, revision: 1, updatedAt: stamp, operationId: 'bootstrap', acceptingRequests: true, showPrices: true,
-  offers: Object.fromEntries(approved.map(p => [p.id, { enabled: true, pricePaise: 100000, priceVisibility: 'inherit', availability: 'available', stockQuantity: null, priceUpdatedAt: stamp, availabilityUpdatedAt: stamp }])),
+  offers: Object.fromEntries(approved.map(p => [p.id, { enabled: true, pricePaise: p.allowUnconfirmedAsk ? null : 100000, priceVisibility: p.allowUnconfirmedAsk ? 'ask' : 'inherit', availability: 'available', stockQuantity: null, priceUpdatedAt: stamp, availabilityUpdatedAt: stamp }])),
 });
 let env;
 const owner = () => env.authenticatedContext('owner').firestore();
@@ -50,7 +50,7 @@ describe('real Firestore Web SDK transaction', () => {
   it('atomically saves all 13 offers with a matching audit and genuine server timestamps', async () => {
     const db = owner();
     const change = await intent(db, 'all-13');
-    for (const offer of Object.values(change.draft.offers)) { offer.pricePaise += 1000; offer.stockQuantity = 100; }
+    for (const offer of Object.values(change.draft.offers)) { if (offer.pricePaise !== null) offer.pricePaise += 1000; offer.stockQuantity = 100; }
     expect(await saveCatalogue(db, 'owner', change, approved)).toEqual({ kind: 'saved', revision: 2 });
     const raw = (await getDocFromServer(currentRef(db))).data();
     const audit = (await getDocFromServer(auditRef(db, 'all-13'))).data();
@@ -58,7 +58,7 @@ describe('real Firestore Web SDK transaction', () => {
     expect(audit.snapshot).toEqual(raw);
     expect(audit.createdAt.isEqual(raw.updatedAt)).toBe(true);
     for (const offer of Object.values(raw.offers)) {
-      expect(offer.priceUpdatedAt.isEqual(raw.updatedAt)).toBe(true);
+      expect(offer.priceUpdatedAt.isEqual(offer.pricePaise === null ? stamp : raw.updatedAt)).toBe(true);
       expect(offer.availabilityUpdatedAt.isEqual(raw.updatedAt)).toBe(true);
     }
   });

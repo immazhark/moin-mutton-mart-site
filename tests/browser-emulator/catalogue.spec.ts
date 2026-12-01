@@ -13,7 +13,7 @@ async function seed(revision:number,rate:number,availability:Availability='avail
   await env.withSecurityRulesDisabled(async context=>{
     await setDoc(doc(context.firestore(),'public','catalogue'),{
       schemaVersion:1,revision,operationId:'qa-'+revision,updatedAt:stamp,acceptingRequests:true,showPrices:true,
-      offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.id==='mutton-bone'?rate:100000,priceVisibility:'inherit',availability:p.id==='mutton-bone'?availability:'available',stockQuantity:p.id==='mutton-bone'?stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
+      offers:Object.fromEntries(products.map(p=>[p.id,{enabled:true,pricePaise:p.category==='Chicken'?null:p.id==='mutton-bone'?rate:100000,priceVisibility:p.category==='Chicken'?'ask':'inherit',availability:p.id==='mutton-bone'?availability:'available',stockQuantity:p.id==='mutton-bone'?stockQuantity:null,priceUpdatedAt:stamp,availabilityUpdatedAt:stamp}]))
     });
   });
 }
