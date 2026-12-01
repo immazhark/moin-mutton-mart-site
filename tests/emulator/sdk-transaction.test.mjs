@@ -8,7 +8,9 @@ import { editableDraft } from '../../src/lib/catalogue/publication.ts';
 import { getCampaignsFromServer, saveCampaigns } from '../../src/lib/catalogue/campaigns-firestore.ts';
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') throw Error('Refusing non-local Firestore');
-const approved = products.map(p => p.allowUnconfirmedAsk ? p : ({ ...p, pricingBasis: p.unit === 'g' ? 'kg' : p.unit }));
+// The disposable integration model exercises all other authorized writes while
+// the real customer/owner metadata retains its unresolved kidney publication lock.
+const approved = products.map(p => p.id === 'kidney' ? {...p,allowUnconfirmedAsk:true} : p);
 const stamp = new Timestamp(1, 123456000);
 const fixture = () => ({
   schemaVersion: 1, revision: 1, updatedAt: stamp, operationId: 'bootstrap', acceptingRequests: true, showPrices: true,

@@ -9,13 +9,13 @@ if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') {
   throw new Error('Refusing to run against anything except the local Firestore emulator on port 8088.');
 }
 const ids = ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi'];
-const dailyChicken = id => ['live-chicken', 'skinless', 'desi'].includes(id);
+const unpricedOffer = id => ['kidney', 'live-chicken', 'skinless', 'desi'].includes(id);
 const oldTime = Timestamp.fromMillis(1000);
 const fixture = () => ({
   schemaVersion: 1, revision: 1, updatedAt: oldTime, operationId: 'bootstrap',
   acceptingRequests: true, showPrices: true,
   offers: Object.fromEntries(ids.map(id => [id, {
-    enabled: true, pricePaise: dailyChicken(id) ? null : 100000, priceVisibility: dailyChicken(id) ? 'ask' : 'inherit',
+    enabled: true, pricePaise: unpricedOffer(id) ? null : 100000, priceVisibility: unpricedOffer(id) ? 'ask' : 'inherit',
     availability: 'available', stockQuantity: null,
     priceUpdatedAt: oldTime, availabilityUpdatedAt: oldTime,
   }])),
@@ -26,7 +26,7 @@ const next = (operationId = 'op-1') => {
   value.operationId = operationId;
   value.updatedAt = serverTimestamp();
   for (const [id, offer] of Object.entries(value.offers)) {
-    if (!dailyChicken(id)) offer.pricePaise = 110000;
+    if (!unpricedOffer(id)) offer.pricePaise = 110000;
     offer.stockQuantity = 100;
     offer.priceUpdatedAt = serverTimestamp();
     offer.availabilityUpdatedAt = serverTimestamp();
@@ -326,4 +326,24 @@ test('daily chicken ask policy rejects numeric rates even when hidden by display
     assert.equal(stored.offers[id].pricePaise, null);
     assert.equal(stored.offers[id].priceVisibility, 'ask');
   }
+});
+
+test('unconfirmed kidney charging basis rejects numeric rates even when hidden', async () => {
+  const db = owner();
+  for (const priceVisibility of ['ask', 'show', 'inherit']) {
+    const value = next('kidney-denied-' + priceVisibility);
+    value.showPrices = false;
+    value.offers.kidney.pricePaise = 35000;
+    value.offers.kidney.priceVisibility = priceVisibility;
+    await assertFails(publish(db, value));
+    assert.equal((await getDoc(catalogue(db))).data().revision, 1);
+    assert.equal((await getDoc(audit(db, value.operationId))).exists(), false);
+  }
+  const allowed = next('kidney-null-ask');
+  allowed.offers.kidney.pricePaise = null;
+  allowed.offers.kidney.priceVisibility = 'ask';
+  await assertSucceeds(publish(db, allowed));
+  const stored = (await getDoc(catalogue(db))).data();
+  assert.equal(stored.offers.kidney.pricePaise, null);
+  assert.equal(stored.offers.kidney.priceVisibility, 'ask');
 });

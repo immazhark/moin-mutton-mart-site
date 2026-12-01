@@ -36,20 +36,20 @@ service cloud.firestore {
         && validOffer(offers['leg'], old['leg'])
         && validOffer(offers['liver'], old['liver'])
         && validOffer(offers['liver-set'], old['liver-set'])
-        && validOffer(offers['kidney'], old['kidney'])
+        && validExplicitAsk(offers['kidney'], old['kidney'])
         && validOffer(offers['boti'], old['boti']);
     }
-    // Owner policy: daily chicken rates remain explicitly unpriced, even when hidden.
-    function validDailyAsk(o, old) {
+    // Owner policy: daily chicken and unconfirmed kidney rates remain explicitly unpriced, even when hidden.
+    function validExplicitAsk(o, old) {
       return o.pricePaise == null && o.priceVisibility == 'ask' && validOffer(o, old);
     }
     function validOffersB(offers, old) {
       return validOffer(offers['brain'], old['brain'])
         && validOffer(offers['head'], old['head'])
         && validOffer(offers['paya'], old['paya'])
-        && validDailyAsk(offers['live-chicken'], old['live-chicken'])
-        && validDailyAsk(offers['skinless'], old['skinless'])
-        && validDailyAsk(offers['desi'], old['desi']);
+        && validExplicitAsk(offers['live-chicken'], old['live-chicken'])
+        && validExplicitAsk(offers['skinless'], old['skinless'])
+        && validExplicitAsk(offers['desi'], old['desi']);
     }
     function validCatalogue(next, old) {
       return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'acceptingRequests', 'showPrices', 'offers'])

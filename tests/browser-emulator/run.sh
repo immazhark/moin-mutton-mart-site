@@ -38,7 +38,9 @@ edit('src/components/OwnerConsole.tsx','result=await saveCatalogue(services.db,u
 edit('src/components/OwnerConsole.tsx','try{if(!await getActiveMembership(services.db,user.uid))deny();}',"try{if(sessionStorage.getItem('qa-campaign-access-fail')==='1'){sessionStorage.removeItem('qa-campaign-access-fail');throw Error('Synthetic unavailable membership read');}if(!await getActiveMembership(services.db,user.uid))deny();}");
 // Lost campaign acknowledgement only after the real audited commit.
 edit('src/components/OwnerCampaigns.tsx','result=await saveCampaigns(services.db,uid,intent,products);',"result=await saveCampaigns(services.db,uid,intent,products); if(sessionStorage.getItem('qa-campaign-lose-ack')==='1'){sessionStorage.removeItem('qa-campaign-lose-ack');throw Error('Synthetic lost campaign acknowledgement');}");
-edit('src/data/products.ts','pricingBasis: confirmedChargingBasis[id] ?? null,','pricingBasis: confirmedChargingBasis[id] ?? (unit === \'g\' ? \'kg\' : unit),');
+// Only the disposable emulator owner can exercise publication with the unresolved
+// kidney explicitly unpriced. Production metadata retains its global lock.
+edit('src/data/products.ts', "minimum: 2},", "minimum: 2, allowUnconfirmedAsk: true},");
 NODE
 (
   cd "$qa"
