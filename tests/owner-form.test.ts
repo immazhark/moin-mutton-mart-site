@@ -59,3 +59,16 @@ describe('owner form and backup',()=>{
     expect(()=>decodeBackup('not json',products)).toThrow();
   });
 });
+
+it('rejects stock quantities from a backup whose request units changed',()=>{
+  const legacy=products.map(p=>p.id==='leg'?{...p,unit:'piece' as const,step:1,pricingBasis:null}:p);
+  const weighted=products.map(p=>p.id==='leg'?{...p,unit:'g' as const,step:500,pricingBasis:'kg' as const}:p);
+  const form=formFromCatalogue(current());
+  form.offers.leg.stock='2';
+  const draft=buildDraft(form,legacy);
+  const old=JSON.stringify({format:'moin-catalogue-backup',version:1,draft});
+  expect(()=>decodeBackup(old,weighted)).toThrow(/unit/i);
+  expect(()=>decodeBackup(encodeBackup(draft,legacy),weighted)).toThrow(/unit/i);
+  draft.offers.leg.stockQuantity=null;
+  expect(decodeBackup(JSON.stringify({format:'moin-catalogue-backup',version:1,draft}),weighted).offers.leg.stockQuantity).toBeNull();
+});

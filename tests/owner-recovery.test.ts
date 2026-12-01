@@ -52,3 +52,14 @@ it('retains only an audit-review marker after invalid or expired recovery, inclu
     expect(readRecovery(scope,products)).toMatchObject({kind:'pending'});
   }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
 });
+
+it('does not resume a stock-bearing operation under changed request units',()=>{
+  const legacy=products.map(p=>p.id==='leg'?{...p,unit:'piece' as const,step:1,pricingBasis:null}:p);
+  const weighted=products.map(p=>p.id==='leg'?{...p,unit:'g' as const,step:500,pricingBasis:'kg' as const}:p);
+  const data=intent();
+  data.draft.offers.leg.stockQuantity=2;
+  const raw=encodeRecovery(scope,data,legacy,now);
+  expect(decodeRecovery(raw,scope,weighted,now+1)).toBeNull();
+  const old=JSON.stringify({version:1,projectId:scope.projectId,uid:scope.uid,createdAt:now,intent:data});
+  expect(decodeRecovery(old,scope,weighted,now+1)).toBeNull();
+});
