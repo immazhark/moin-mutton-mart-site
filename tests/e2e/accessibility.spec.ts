@@ -46,7 +46,9 @@ test('keyboard focus survives quantity controls and final removal',async({page})
   await page.keyboard.press('Enter');
   await expect(page.locator('#catalogue')).toBeFocused();
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
-  await add.focus();await page.keyboard.press('Enter');
+  // Startup intentionally gates native controls until the controller and CSS are ready.
+  await expect(add).toBeEnabled();
+  await add.focus();await expect(add).toBeFocused();await page.keyboard.press('Enter');
   const inc=page.getByRole('button',{name:'Increase Mutton with bone',exact:true});
   await expect(inc).toBeFocused();
   const dec=page.getByRole('button',{name:'Reduce Mutton with bone',exact:true});
