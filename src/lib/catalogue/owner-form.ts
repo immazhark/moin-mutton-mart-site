@@ -1,6 +1,7 @@
 import {MAX_RATE_PAISE, MAX_STOCK_QUANTITY, parseCatalogue, unconfirmedAskProblem, type Catalogue, type Availability, type PriceVisibility} from './contract';
 import {editableDraft, type CatalogueDraft, type EditableOffer} from './publication';
 import type {Product} from '../order/order';
+import {legacyUnits} from '../order/storage';
 
 export const MAX_BACKUP_BYTES = 65536;
 export type OfferForm = Omit<EditableOffer, 'pricePaise' | 'stockQuantity'> & {price: string; stock: string};
@@ -56,16 +57,29 @@ export function buildDraft(form:OwnerForm,products:readonly Product[]):Catalogue
   }));
   return validatedDraft({acceptingRequests:form.acceptingRequests,showPrices:form.showPrices,offers},products);
 }
-export function encodeBackup(draft:CatalogueDraft,products:readonly Product[]):string {
-  return JSON.stringify({format:'moin-catalogue-backup',version:1,draft:validatedDraft(draft,products)},null,2);
+/** Persist units so stock cannot silently change meaning across metadata revisions. */
+export function stockUnits(products:readonly Product[]){return Object.fromEntries(products.map(p=>[p.id,p.unit]));}
+export function assertStockUnits(units:unknown,draft:CatalogueDraft,products:readonly Product[]):void{
+  if(units===null){
+    for(const p of products)if(legacyUnits[p.id]!==p.unit&&draft.offers[p.id].stockQuantity!==null)throw Error('Stock unit changed. Review quantities before restoring.');
+  }else{
+    const stored=exact(units,products.map(p=>p.id));
+    if(products.some(p=>stored[p.id]!==p.unit))throw Error('Stock unit changed. Review quantities before restoring.');
+  }
+}
+export function encodeBackup(draft:unknown,products:readonly Product[]):string {
+  return JSON.stringify({format:'moin-catalogue-backup',version:2,units:stockUnits(products),draft:validatedDraft(draft,products)},null,2);
 }
 export function decodeBackup(text:string,products:readonly Product[]):CatalogueDraft {
   if(new TextEncoder().encode(text).length>MAX_BACKUP_BYTES) throw Error('Backup file is too large.');
   let parsed:unknown;
   try{parsed=JSON.parse(text);}catch{throw Error('Backup is not valid JSON.');}
-  const raw=exact(parsed,['format','version','draft']);
-  if(raw.format!=='moin-catalogue-backup'||raw.version!==1) throw Error('Unsupported backup format.');
-  return validatedDraft(raw.draft,products);
+  const legacy=typeof parsed==='object'&&parsed!==null&&'version' in parsed&&parsed.version===1;
+  const raw=exact(parsed,legacy?['format','version','draft']:['format','version','units','draft']);
+  if(raw.format!=='moin-catalogue-backup'||raw.version!==(legacy?1:2)) throw Error('Unsupported backup format.');
+  const draft=validatedDraft(raw.draft,products);
+  assertStockUnits(legacy?null:raw.units,draft,products);
+  return draft;
 }
 export const visibilityOptions:readonly [PriceVisibility,string][]=[['inherit','Use shop setting'],['show','Show rate'],['ask','Ask for rate']];
 export const availabilityOptions:readonly [Availability,string][]=[['available','Available'],['sold_out','Sold out'],['ask','Confirm with shop']];

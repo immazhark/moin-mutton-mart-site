@@ -1,4 +1,4 @@
-import {decodeBackup,MAX_BACKUP_BYTES} from './owner-form';
+import {decodeBackup,encodeBackup,stockUnits,assertStockUnits,MAX_BACKUP_BYTES} from './owner-form';
 import type {CatalogueDraft,SaveIntent} from './publication';
 import type {Product} from '../order/order';
 
@@ -28,25 +28,29 @@ function validatedIntent(value:unknown,products:readonly Product[]):RecoveryInte
   const revision=i.expectedRevision;
   if(typeof revision!=='number'||!Number.isSafeInteger(revision)||revision<1||revision>=Number.MAX_SAFE_INTEGER||
      typeof i.operationId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(i.operationId))throw Error('Invalid recovery intent');
-  const draft=decodeBackup(JSON.stringify({format:'moin-catalogue-backup',version:1,draft:i.draft}),products);
+  const draft=decodeBackup(encodeBackup(i.draft,products),products);
   return {expectedRevision:revision,operationId:i.operationId,draft};
 }
 /** Only a validated, explicitly submitted operation. No tokens, email, or ordinary draft.
  * Same-tab sessionStorage is a best-effort recovery aid, not a secure vault or queue. */
 export function encodeRecovery(scope:RecoveryScope,intent:SaveIntent,products:readonly Product[],createdAt=Date.now()):string{
   if(!validScope(scope)||!Number.isSafeInteger(createdAt)||createdAt<0)throw Error('Invalid recovery scope or time');
-  const raw=JSON.stringify({version:1,projectId:scope.projectId,uid:scope.uid,createdAt,intent:validatedIntent(intent,products)});
+  const raw=JSON.stringify({version:2,units:stockUnits(products),projectId:scope.projectId,uid:scope.uid,createdAt,intent:validatedIntent(intent,products)});
   if(new TextEncoder().encode(raw).length>MAX_BACKUP_BYTES)throw Error('Recovery record too large');
   return raw;
 }
 export function decodeRecovery(raw:string|null,scope:RecoveryScope,products:readonly Product[],now=Date.now()):RecoveryRecord|null{
   try{
     if(!raw||new TextEncoder().encode(raw).length>MAX_BACKUP_BYTES||!validScope(scope)||!Number.isSafeInteger(now))return null;
-    const value=exact(JSON.parse(raw),['version','projectId','uid','createdAt','intent']);
+    const parsed:unknown=JSON.parse(raw);
+    const legacy=typeof parsed==='object'&&parsed!==null&&'version' in parsed&&parsed.version===1;
+    const value=exact(parsed,legacy?['version','projectId','uid','createdAt','intent']:['version','units','projectId','uid','createdAt','intent']);
     const createdAt=value.createdAt;
-    if(value.version!==1||value.projectId!==scope.projectId||value.uid!==scope.uid||
+    if(value.version!==(legacy?1:2)||value.projectId!==scope.projectId||value.uid!==scope.uid||
        typeof createdAt!=='number'||!Number.isSafeInteger(createdAt)||createdAt<0||createdAt>now||now-createdAt>RECOVERY_TTL_MS)return null;
-    return {createdAt,intent:validatedIntent(value.intent,products)};
+    const intent=validatedIntent(value.intent,products);
+    assertStockUnits(legacy?null:value.units,intent.draft,products);
+    return {createdAt,intent};
   }catch{return null;}
 }
 export function clearRecovery():void{

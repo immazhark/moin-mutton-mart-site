@@ -1,8 +1,12 @@
 import type { Product, Unit } from '../lib/order/order';
 
-// Quantity steps are proposed request preferences; the owner must approve them before launch.
-// `cuts` stays empty until the shop supplies approved cut names. `pricingBasis` stays null
-// until the shop confirms how each product is charged (including chicken weight basis).
+// Leg's 500 g step and kidney's minimum are confirmed. Other request steps and
+// technical caps remain provisional; no cap here is a statement of current stock.
+// Stable charging units contain no prices. Kidney pricing remains unresolved.
+const confirmedChargingBasis:Readonly<Partial<Record<string,NonNullable<Product['pricingBasis']>>>>={
+  'mutton-bone':'kg',boneless:'kg',leg:'kg',liver:'kg','liver-set':'set',
+  boti:'set',brain:'piece',head:'piece',paya:'set',
+};
 const row = (
   id: string,
   name: string,
@@ -12,7 +16,7 @@ const row = (
   max: number,
   setContents?: string,
   localName?: string,
-): Product => ({ id, name, category, unit, step, max, pricingBasis: null, ...(setContents ? { setContents } : {}), ...(localName ? {localName}: {}) });
+): Product => ({ id, name, category, unit, step, max, pricingBasis: confirmedChargingBasis[id] ?? null, ...(setContents ? { setContents } : {}), ...(localName ? {localName}: {}) });
 
 // Daily chicken rates are intentionally unpriced until separately confirmed.
 const dailyAsk=(product:Product):Product=>({...product,pricingBasis:null,allowUnconfirmedAsk:true});
@@ -22,11 +26,12 @@ export const categories = ['All', 'Mutton', 'Chicken', 'Speciality cuts'] as con
 export const products: Product[] = [
   row('mutton-bone', 'Mutton with bone', 'Mutton', 'g', 500, 10000),
   row('boneless', 'Boneless mutton', 'Mutton', 'g', 500, 10000, undefined, 'Baghair Haddi'),
-  row('leg', 'Mutton leg piece', 'Mutton', 'piece', 1, 10, undefined, 'Raan'),
+  row('leg', 'Mutton leg piece', 'Mutton', 'g', 500, 10000, undefined, 'Raan'),
   row('liver', 'Liver only', 'Speciality cuts', 'g', 250, 2000, undefined, 'Kaleji'),
   row('liver-set', 'Liver set', 'Speciality cuts', 'set', 1, 10),
-  // Minimum confirmed; existing increments/max remain provisional request preferences.
-  {...row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 20), minimum: 2},
+  // Any higher whole-number quantity may be requested, subject to availability.
+  // One billion is a numeric safety cap, not a commercial or stock maximum.
+  {...row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 1_000_000_000), minimum: 2},
   row('boti', 'Boti set', 'Speciality cuts', 'set', 1, 10),
   row('brain', 'Brain', 'Speciality cuts', 'piece', 1, 10),
   row('head', 'Head', 'Speciality cuts', 'piece', 1, 5),

@@ -3,7 +3,7 @@ import { validateSelection, type Product, type Selection, type Unit } from './or
 export const STORAGE_KEY = 'moin-request-v2';
 export const RETENTION_MS = 24 * 60 * 60 * 1000;
 // Frozen v2 units: never derive these from mutable catalogue metadata.
-const legacyUnits:Readonly<Record<string,Unit>>=Object.freeze({'mutton-bone':'g',boneless:'g',leg:'piece',liver:'g','liver-set':'set',kidney:'piece',boti:'set',brain:'piece',head:'piece',paya:'set','live-chicken':'piece',skinless:'g',desi:'piece'});
+export const legacyUnits:Readonly<Record<string,Unit>>=Object.freeze({'mutton-bone':'g',boneless:'g',leg:'piece',liver:'g','liver-set':'set',kidney:'piece',boti:'set',brain:'piece',head:'piece',paya:'set','live-chicken':'piece',skinless:'g',desi:'piece'});
 
 export interface Draft {
   items: Selection[];

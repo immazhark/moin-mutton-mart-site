@@ -81,3 +81,11 @@ Both printed contacts match existing shop handover; free home delivery and funct
 - Chicken: all three daily prices intentionally ask-rate for now, not missing owner input or a reason to block launch. Weight calculation basis remains unconfirmed; never manufacture estimates. A targeted explicit ask-only publication path for unresolved basis must preserve backend validation, reject a priced offer and pass tests before activation.
 - Regular opening hours 9 AM–9 PM daily (Asia/Kolkata); no holiday exceptions supplied. Free delivery approximately 4–5 km; farther addresses may be arranged via Rapido, with any charges and timing confirmed directly. No minimum order or exact boundary supplied. No implied Rapido integration or automatic booking.
 - User requires premium app-like mobile-first refinement to continue alongside launch readiness. No compromise on approved B+C, accessibility, performance, security, real rendered evidence or existing production gates. Prepare a tested immutable release candidate and staged production runbook; promotion, DNS, live Firebase Rules/data, indexing and public launch remain explicit approval gates. No production changes authorized by preparation alone.
+
+
+## 1 December 2026 — owner clarification during implementation
+
+- Leg requests: weight in 500 g steps, charged at ₹1,100/kg. Frozen old piece-based customer drafts must be discarded, never numerically converted to grams.
+- Kidneys: minimum two; any higher whole-number request subject to availability. No commercial maximum supplied. The existing 20-piece request cap is removed in favour of the shared scale of numeric safety limits; no stock promise. Kidney charging/rate remains unconfirmed; do not derive a pair or per-piece price from ₹350/12.
+- Head: ₹220 per whole head confirmed. Brain ₹130/piece, boti ₹220/set and other explicitly recorded board bases remain confirmed.
+- Before any separately authorized live unit migration, review/reset existing leg stock in the trusted catalogue; old piece counts must not be treated as grams. No production Rules/data or owner-account action performed here. Owner backups and pending saves now need recorded request units; legacy unit-bearing stock under changed metadata is refused for review.

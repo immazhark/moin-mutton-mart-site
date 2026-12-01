@@ -30,17 +30,18 @@ describe('basket persistence', () => {
 describe('draft request-unit compatibility',()=>{
   const leg=[{productId:'leg',quantity:1,note:''}];
   // Equal numeric quantities can mean different things after a metadata change.
-  const changed=products.map(p=>p.id==='leg'?{...p,unit:'g' as const,step:1}:p);
+  const legacy=products.map(p=>p.id==='leg'?{...p,unit:'piece' as const,step:1}:p);
+  const weighted=[{productId:'leg',quantity:500,note:''}];
   const old=JSON.stringify({version:2,startedAt:1000,items:[{productId:'leg',quantity:1}]});
   it('retains valid legacy selections only under their original request units',()=>{
-    expect(decodeDraft(old,products,1001)?.items).toEqual(leg);
-    expect(decodeDraft(old,changed,1001)).toBeNull();
+    expect(decodeDraft(old,legacy,1001)?.items).toEqual(leg);
+    expect(decodeDraft(old,products,1001)).toBeNull();
   });
   it('records the unit without persisting notes, and rejects a mismatched unit',()=>{
-    const raw=encodeDraft(leg,1000,products);
+    const raw=encodeDraft(leg,1000,legacy);
     expect(JSON.parse(raw)).toEqual({version:3,startedAt:1000,items:[{productId:'leg',quantity:1,unit:'piece'}]});
-    expect(decodeDraft(raw,changed,1001)).toBeNull();
-    expect(decodeDraft(encodeDraft(leg,1000,changed),changed,1001)?.items).toEqual(leg);
+    expect(decodeDraft(raw,products,1001)).toBeNull();
+    expect(decodeDraft(encodeDraft(weighted,1000,products),products,1001)?.items).toEqual(weighted);
     expect(decodeDraft(raw.replace('"piece"','"unknown"'),products,1001)).toBeNull();
   });
 });

@@ -417,3 +417,8 @@ PR #31: independent request minimum two pieces, existing provisional increment r
 ### 1 December — daily chicken ask-only boundary
 
 PR #33: explicit null-rate/ask-only policy for live-chicken, skinless and desi in Rules, actual metadata and owner controls. Test-only 2fcc6f2 reproduced unauthorized numeric-price acceptance and missing actual-metadata opt-in; implementation verification pending. Remaining non-chicken charging bases still block publication. Preview isolation and all release/live-data gates unchanged.
+
+
+### 1 December — confirmed units and unit-safe owner recovery
+
+Leg: grams/500 g steps, per-kg charging. Head per whole head; other recorded confirmed bases encoded without static prices. Kidney minimum two, higher integer requests subject to availability, price unresolved. Backup and pending-operation v2 record units; old incompatible leg stock cannot be restored as grams. Six expected red regressions at 5e75a74, 141 prior tests passed. Fresh combined verification pending. Quantity minimum 86f07ff all seven workflows passed and integrated into development candidate only. Parallel-startup release remains failed at 2039.676ms; production/live-data/field/design acceptance gates unchanged.

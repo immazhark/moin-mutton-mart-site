@@ -25,7 +25,7 @@ describe('bounded, account-scoped owner save recovery',()=>{
   });
   it('rejects injected fields, invalid revisions, operation IDs and invalid draft',()=>{
     const record=JSON.parse(encodeRecovery(scope,intent(),products,now));
-    for(const value of [{...record,token:'fake'},{...record,version:2},{...record,intent:{...record.intent,expectedRevision:0}},{...record,intent:{...record.intent,expectedRevision:Number.MAX_SAFE_INTEGER}},{...record,intent:{...record.intent,operationId:'a/b'}},{...record,intent:{...record.intent,draft:{}}}]){
+    for(const value of [{...record,token:'fake'},{...record,version:99},{...record,intent:{...record.intent,expectedRevision:0}},{...record,intent:{...record.intent,expectedRevision:Number.MAX_SAFE_INTEGER}},{...record,intent:{...record.intent,operationId:'a/b'}},{...record,intent:{...record.intent,draft:{}}}]){
       expect(decodeRecovery(JSON.stringify(value),scope,products,now)).toBeNull();
     }
     expect(decodeRecovery('x'.repeat(65537),scope,products,now)).toBeNull();

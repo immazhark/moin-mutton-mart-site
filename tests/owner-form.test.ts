@@ -54,7 +54,7 @@ describe('owner form and backup',()=>{
   it('rejects oversized, malformed, injected and incomplete backups',()=>{
     const draft=buildDraft(formFromCatalogue(current()),products);
     const envelope=JSON.parse(encodeBackup(draft,products));
-    for(const value of [{...envelope,uid:'private'},{...envelope,version:2},{...envelope,draft:{...draft,offers:{}}},{...envelope,draft:{...draft,offers:{...draft.offers,paya:{...draft.offers.paya,stockQuantity:-1}}}},{...envelope,draft:{...draft,offers:{...draft.offers,paya:{...draft.offers.paya,pricePaise:null}}}}]) expect(()=>decodeBackup(JSON.stringify(value),products)).toThrow();
+    for(const value of [{...envelope,uid:'private'},{...envelope,version:99},{...envelope,draft:{...draft,offers:{}}},{...envelope,draft:{...draft,offers:{...draft.offers,paya:{...draft.offers.paya,stockQuantity:-1}}}},{...envelope,draft:{...draft,offers:{...draft.offers,paya:{...draft.offers.paya,pricePaise:null}}}}]) expect(()=>decodeBackup(JSON.stringify(value),products)).toThrow();
     expect(()=>decodeBackup('x'.repeat(65537),products)).toThrow();
     expect(()=>decodeBackup('not json',products)).toThrow();
   });
