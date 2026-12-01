@@ -5,13 +5,13 @@ import { products } from '../src/data/products';
 const items = [{ productId: 'mutton-bone', quantity: 500, note: 'private note' }];
 
 describe('basket persistence', () => {
-  it('stores only ids and quantities', () => {
-    const raw = encodeDraft(items, 1000);
+  it('stores only ids, quantities and request units', () => {
+    const raw = encodeDraft(items, 1000, products);
     expect(raw).not.toContain('private note');
     expect(decodeDraft(raw, products, 1001)).toEqual({ items: [{ productId: 'mutton-bone', quantity: 500, note: '' }], startedAt: 1000 });
   });
   it('expires exactly 24 h after the basket was started, however often it is edited', () => {
-    const raw = encodeDraft(items, 1000); // re-saving an edited basket reuses startedAt
+    const raw = encodeDraft(items, 1000, products); // re-saving an edited basket reuses startedAt
     expect(decodeDraft(raw, products, 1000 + RETENTION_MS)).not.toBeNull();
     expect(decodeDraft(raw, products, 1000 + RETENTION_MS + 1)).toBeNull();
   });
@@ -27,9 +27,27 @@ describe('basket persistence', () => {
   });
 });
 
+describe('draft request-unit compatibility',()=>{
+  const leg=[{productId:'leg',quantity:1,note:''}];
+  // Equal numeric quantities can mean different things after a metadata change.
+  const changed=products.map(p=>p.id==='leg'?{...p,unit:'g' as const,step:1}:p);
+  const old=JSON.stringify({version:2,startedAt:1000,items:[{productId:'leg',quantity:1}]});
+  it('retains valid legacy selections only under their original request units',()=>{
+    expect(decodeDraft(old,products,1001)?.items).toEqual(leg);
+    expect(decodeDraft(old,changed,1001)).toBeNull();
+  });
+  it('records the unit without persisting notes, and rejects a mismatched unit',()=>{
+    const raw=encodeDraft(leg,1000,products);
+    expect(JSON.parse(raw)).toEqual({version:3,startedAt:1000,items:[{productId:'leg',quantity:1,unit:'piece'}]});
+    expect(decodeDraft(raw,changed,1001)).toBeNull();
+    expect(decodeDraft(encodeDraft(leg,1000,changed),changed,1001)?.items).toEqual(leg);
+    expect(decodeDraft(raw.replace('"piece"','"unknown"'),products,1001)).toBeNull();
+  });
+});
+
 describe('strict local draft boundary',()=>{
   it('rejects unnecessary or injected fields rather than retaining a contaminated draft',()=>{
-    const valid=JSON.parse(encodeDraft(items,1000));
+    const valid=JSON.parse(encodeDraft(items,1000,products));
     for(const input of [
       {...valid,phone:'fixture'},
       {...valid,items:[{...valid.items[0],note:'private'}]},

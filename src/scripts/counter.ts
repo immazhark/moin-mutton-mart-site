@@ -125,7 +125,7 @@ export function mountCounter(root:HTMLElement){
     else startedAt||=Date.now();
     try{
       if(!items.length){localStorage.removeItem(STORAGE_KEY);savedDraftPresent=false;}
-      else if(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS){localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt));savedDraftPresent=true;}
+      else if(Date.now()>=startedAt&&Date.now()-startedAt<=RETENTION_MS){localStorage.setItem(STORAGE_KEY,encodeDraft(items,startedAt,products));savedDraftPresent=true;}
     }catch{/* Storage denial is not an ordering failure. */}
     scheduleDraftExpiry();
   }

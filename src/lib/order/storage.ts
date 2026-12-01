@@ -1,7 +1,9 @@
-import { validateSelection, type Product, type Selection } from './order';
+import { validateSelection, type Product, type Selection, type Unit } from './order';
 
 export const STORAGE_KEY = 'moin-request-v2';
 export const RETENTION_MS = 24 * 60 * 60 * 1000;
+// Frozen v2 units: never derive these from mutable catalogue metadata.
+const legacyUnits:Readonly<Record<string,Unit>>=Object.freeze({'mutton-bone':'g',boneless:'g',leg:'piece',liver:'g','liver-set':'set',kidney:'piece',boti:'set',brain:'piece',head:'piece',paya:'set','live-chicken':'piece',skinless:'g',desi:'piece'});
 
 export interface Draft {
   items: Selection[];
@@ -14,12 +16,12 @@ function exact(value:unknown,keys:readonly string[]):value is Record<string,unkn
     Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 }
 
-/** Only product ids and quantities are stored: no notes, contact details, prices or identity. */
-export function encodeDraft(items: Selection[], startedAt: number): string {
+/** Only product ids, quantities and request units: no notes, prices or identity. */
+export function encodeDraft(items: Selection[], startedAt: number, products:readonly Product[]): string {
   return JSON.stringify({
-    version: 2,
+    version: 3,
     startedAt,
-    items: items.map(({ productId, quantity }) => ({ productId, quantity })),
+    items: items.map(item=>({productId:item.productId,quantity:item.quantity,unit:validateSelection(products,item).unit})),
   });
 }
 
@@ -29,7 +31,7 @@ export function decodeDraft(raw: string | null, products: readonly Product[], no
     const v:unknown = JSON.parse(raw);
     if(!exact(v,['version','startedAt','items'])||!Number.isSafeInteger(now)||now<0)return null;
     if (
-      v.version !== 2 ||
+      (v.version !== 2 && v.version !== 3) ||
       typeof v.startedAt!=='number'||!Number.isSafeInteger(v.startedAt)||v.startedAt<0 ||
       v.startedAt > now ||
       now - v.startedAt > RETENTION_MS ||
@@ -41,9 +43,11 @@ export function decodeDraft(raw: string | null, products: readonly Product[], no
     }
     const seen = new Set<string>();
     const items = v.items.map((i:unknown) => {
-      if(!exact(i,['productId','quantity'])||typeof i.productId!=='string'||typeof i.quantity!=='number')throw Error('Invalid saved item');
+      if(!exact(i,v.version===2?['productId','quantity']:['productId','quantity','unit'])||typeof i.productId!=='string'||typeof i.quantity!=='number')throw Error('Invalid saved item');
       const s: Selection = { productId: i.productId, quantity: i.quantity, note: '' };
-      validateSelection(products, s);
+      const product=validateSelection(products,s);
+      const storedUnit=v.version===2?(Object.hasOwn(legacyUnits,s.productId)?legacyUnits[s.productId]:undefined):i.unit;
+      if(storedUnit!==product.unit)throw Error('Request unit changed');
       if (seen.has(s.productId)) throw new Error('Duplicate');
       seen.add(s.productId);
       return s;

@@ -76,3 +76,17 @@ for(const newerDraft of [false,true]){
     await expect(sheet.getByRole('button',{name:'Not sure yet'})).toHaveAttribute('aria-pressed','true');
   });
 }
+
+
+test('saved basket with a different request unit is discarded rather than silently converted',async({page})=>{
+  await page.goto('/');
+  await page.evaluate(()=>localStorage.setItem('moin-request-v2',JSON.stringify({version:3,startedAt:Date.now(),items:[{productId:'leg',quantity:1,unit:'g'}]})));
+  await page.reload();
+  await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Review request'})).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBeNull();
+  await page.getByRole('button',{name:'Add Mutton leg piece',exact:true}).click();
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('moin-request-v2')??'null'));
+  expect(stored.version).toBe(3);
+  expect(stored.items).toEqual([{productId:'leg',quantity:1,unit:'piece'}]);
+});
