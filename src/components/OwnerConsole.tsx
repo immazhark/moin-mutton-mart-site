@@ -120,10 +120,12 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   },[services,user.uid]);
   useEffect(()=>{
     async function verify(){
-      if(document.visibilityState!=='visible'||busy.current||memberCheck.current||load!=='ready')return;
+      // Paused drafts remain private: recheck membership on return, but
+      // only the explicit revision-aware retry may resume editing.
+      if(document.visibilityState!=='visible'||busy.current||memberCheck.current||(load!=='ready'&&load!=='refresh-required'))return;
       memberCheck.current=true;setChecking(true);
       try{if(!await getActiveMembership(services.db,user.uid))deny();}
-      catch{if(isCurrent()){setError('Access could not be reverified. Reconnect and retry before editing or saving.');setLoad('refresh-required');}}
+      catch{if(isCurrent()&&load==='ready'){setError('Access could not be reverified. Reconnect and retry before editing or saving.');setLoad('refresh-required');}}
       finally{memberCheck.current=false;if(isCurrent())setChecking(false);}
     }
     const onVisible=()=>{void verify();};
