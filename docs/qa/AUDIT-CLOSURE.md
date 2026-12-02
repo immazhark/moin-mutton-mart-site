@@ -17,6 +17,29 @@ Remaining moderate audit: actual [SDK run 46800112319](https://github.com/immazh
 
 **2 December — continuation:** #56 integrated at `d144a51`, exact tree `13be491dcf8e9bdf55eaf09101e804c81dd74993` matched tested head `300f319` and synthetic merge. Actual [SDK audit and emulator run](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46806429805): root zero vulnerabilities; isolated CLI 13 moderate, zero high/critical; 12 SDK cases and eight configured journeys pass. #54 closed as diagnostic-only, original branch retained. Remaining direct advisory roots require versions outside the checked-in parent ranges; no compatible same-major/no-force resolution found in #54 beyond this fix. No forced CLI downgrade or unsupported overrides. #58 integrated `874674c7`, exact tree `377cdb4a0732aac237ea52e12b7af550c494a30e` matched tested head `2b7691a` and merge ref. [Actual detail contrast regression](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808382838): 153 unit/124 Chromium, quantity pills 11.38:1 selected and 15.64:1 unselected, add control 9.69:1 with controls hit-test clear after scroll. Other incomplete axe nodes and physical assistive-tech acceptance remain. #57 narrow regression RED at 957b192 (153 unit, 123 other browser cases pass); dc8f39d reproduced a clear first product and passed release jobs but failed initial CSS caps (31,606/31,067 bytes vs 31,000). Candidate consolidates mobile rules without relaxing any cap; fresh exact combined verification required. No production or live changes.
 
+
+
+## 2 December — verified narrow-screen integration and immutable development checkpoint
+
+#57 squash `a64d453f7d9cb154f9de66b62f686a76d71f58aa` on approved development, tree `9edc4b0d51b45cb6418f6693178a066f99ef44be` identical to tested head b7ff900 and synthetic merge 9833b94. Eleven checks passed, including [153 unit/125 Chromium](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808835026), [Rules](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808835015), [SDK](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808835079), [cross-browser](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808834987), [security](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808834979), [unused code](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808835019) and [release](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808834990). Initial CSS 30,311 B (strict 31,000), total raw CSS 47,892 B, customer JS gzip 18,053 B, first-view static estimate 69,231 B, inline CSS 0, hero 2,394 B. Mobile isolated home LCP 1,651.6673 ms (strict 1,800), CLS 0, TBT 0; Lighthouse performance/accessibility/best-practices 100, SEO 69 because intentional noindex. Field INP/edge TTFB not measured. Desktop and accessibility release jobs pass. [Final accessibility artifact 15570116352](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/46808834990/artifacts/15570116352) contains both original boards and actual 320/390 captures; inspected both boards and both screenshots. First whole cut now visible above dock at each viewport, 44px controls and genuine business facts preserved. Eight axe states zero automated violations; incomplete contrast remains for gradient/illustration, review and visit nodes. #58 independently measured opaque detail pills and add action; #60 adds review/visit measurement, dev run 46810505822 green at capture, cross-browser pending. #59 reproduces potential configured rate/restriction grid overlap, SDK browser test pending. #61 offline-only canonical indexing proposal, three new unit checks passed, cross-browser pending. Do not integrate incomplete exact-head checks.
+
+Read-only Cloudflare 2 Dec: actual Pages production branch feat/modern-market-storefront, successful canonical deployment 09954dd3-1976-4337-a785-c17d734c9202 at cad4cc3; no attached custom domain, active free apex zone, two proxied apex A records, preview/production environment variable names NODE_VERSION only. #57 preview ID 32e5e9ce-c649-4cda-9405-3b84b5d50b9f (successful check, not an HTTP acceptance). No Firebase console/actual live Rules/data or real login evidence. No production mutation. Local git ls-remote DNS failed again; authenticated GitHub exact trees and runner evidence used.
+
+### Tested immutable pair (development only)
+
+| Object | Exact Git blob SHA |
+|---|---|
+| Firestore Rules | 9f7d9cfe91cbd5b0d8e1f3160d6525b5aac72c2d |
+| Root manifest | befa7248227b03365b4aecd5227a5f09ddcf7c50 |
+| Root lock | 5a17d88ec5d7222fa56e14ef08848a4920f60c44 |
+| Firebase manifest | 4b8eb0337d03b33ae1710b8a5ec11131e7865f63 |
+| Firebase lock | 43d62a4ea980fadcafb0365f5c44ed3981e8f8d9 |
+| Static header source | 41822dfa3062fc899e5d97b8e545ec8096d8b7b8 |
+| Static robots source | 4ab4500d09d7ae7d98cc962835e549ce8867abd7 |
+| Offline review JSON (never import) | 1371563a01dc794af3e81bfe9958f1163472ce58 |
+
+This records the tested development pair, not the deployed live Rules version or verified rollback compatibility. Prior production app is known, compatible deployed Rules/actual data not verified. Reconcile after subsequent development changes and obtain separate production/indexing approval.
+
 ## Original findings, current disposition
 
 | ID | Verified engineering / disposition | Remaining acceptance or work |
@@ -37,9 +60,9 @@ Remaining moderate audit: actual [SDK run 46800112319](https://github.com/immazh
 | 14 | English UI, Roman Hinglish handoff and local cut names; Unicode and multi-script note regressions. | Native speaker/device input, TalkBack/VoiceOver; no unapproved language expansion. |
 | 15 | No-JS contact fallback, call and direct enquiry; never claims functional JS-free basket. | Physical fallback test. |
 | 16 | Two-hour same-operation recovery, conflicts, backup validation, no offline queue, owner product shortcut tested. | Real account/device recovery. Hours/photo/text editing outside approved daily rates/availability/stock/campaign scope. |
-| 17 | Pinned checks, root/isolated audits and secret/unused-code scans; new tar high advisory candidate cleared actual Rules/SDK tests. | Integrated #52 exact-tree verification complete; 14 moderate advisory compatibility review (no force downgrade, no suppressions). |
+| 17 | Pinned checks, root/isolated audits and secret/unused-code scans; new tar high advisory candidate cleared actual Rules/SDK tests. | Integrated #52/#56 exact-tree verification complete; 13 moderate isolated tooling advisories; upstream compatibility remains (no force downgrade, no suppressions). |
 | 18 | Privacy notice/data map includes customer drafts, WhatsApp handoff, owner auth/recovery, backup and provider limits. | Actual provider retention/rights/contact process and owner/advisor sign-off. |
-| 19 | Actual approved B+C boards recovered and hash checked; photo disclosure, 3 genuine orderable photos, 6 enquiry photos, hero blend, first full card above dock, quantity/review/owner/campaign evidence. | Remaining approved genuine shop/hero/cut imagery, final stakeholder visual acceptance. No fabricated B3 score or fictitious claims. |
+| 19 | Actual approved B+C boards recovered and hash checked; photo disclosure, 3 genuine orderable photos, 6 enquiry photos, hero blend, first full card above dock, quantity/review/owner/campaign evidence. | 320/390 first-cut regression verified in #57. Remaining genuine shop/hero/cut imagery, final stakeholder visual acceptance. No fabricated B3 score or fictitious claims. |
 | 20 | 404, static no-JS fallback, owner runbook, configured screenshots, cross-engine smoke and release artifacts; no heavy PWA cache. | Device/a11y statement/terms approval, full visual rubric, release and rollback acceptance. Optional manifest/design-system route not an unconditional requirement; no extra public QA route without benefit. |
 
 ## Hold list (no duplicate owner requests)
