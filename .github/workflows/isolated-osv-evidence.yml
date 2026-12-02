@@ -1,0 +1,53 @@
+name: Isolated OSV lockfile evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/isolated-osv-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Obtain checksum-pinned official OSV scanner
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/moin-osv"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 'https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64' -o "$RUNNER_TEMP/moin-osv/osv-scanner"
+          cd "$RUNNER_TEMP/moin-osv"
+          echo 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner' | sha256sum --check --strict
+          chmod 0755 osv-scanner
+          ./osv-scanner --version
+      - name: Independently scan exact public lockfiles
+        run: |
+          set -euo pipefail
+          mkdir -p qa-osv
+          git rev-parse HEAD > qa-osv/commit.txt
+          git hash-object package-lock.json firebase/package-lock.json > qa-osv/lock-blobs.txt
+          result=0
+          for path in package-lock.json firebase/package-lock.json; do
+            name=root
+            if [ "$path" != package-lock.json ]; then name=firebase; fi
+            set +e
+            "$RUNNER_TEMP/moin-osv/osv-scanner" scan source --lockfile="$path" --format=json --output-file="qa-osv/$name.json" 2>"qa-osv/$name.stderr"
+            code=$?
+            set -e
+            cat "qa-osv/$name.stderr"
+            printf '%s exit=%s\n' "$name" "$code" | tee -a qa-osv/status.txt
+            if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then result=2; continue; fi
+            if ! python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get("results"),list); print(json.dumps([{"package":p.get("package"),"ids":[v["id"] for v in p.get("vulnerabilities",[])]} for r in d["results"] for p in r.get("packages",[]) if p.get("vulnerabilities")],indent=2))' "qa-osv/$name.json"; then result=2; continue; fi
+            if [ "$code" -eq 1 ] && [ "$result" -eq 0 ]; then result=1; fi
+          done
+          exit "$result"
+      - name: Preserve reports including findings or scanner errors
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: isolated-osv-${{ github.run_id }}
+          path: qa-osv/
+          retention-days: 14
+          if-no-files-found: error
