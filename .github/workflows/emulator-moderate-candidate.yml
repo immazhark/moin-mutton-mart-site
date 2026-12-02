@@ -1,0 +1,50 @@
+name: Isolated emulator moderate advisory candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/emulator-moderate-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Resolve supported same-major candidate in disposable directory
+        run: |
+          set -euo pipefail
+          mkdir -p qa-moderate-candidate
+          cp firebase/package.json firebase/package-lock.json qa-moderate-candidate/
+          cd qa-moderate-candidate
+          cp package.json baseline-package.json
+          cp package-lock.json baseline-package-lock.json
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high --json > baseline-audit.json
+          npm view firebase-tools@15 version dependencies engines --json > firebase-tools-15-metadata.json
+          npm install --save-dev --save-exact firebase-tools@15 --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --ignore-scripts --audit-level=high --no-fund > candidate-fix.log
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const read=p=>JSON.parse(readFileSync(p,"utf8"));const a=read("baseline-package.json"),b=read("package.json"),l=read("package-lock.json"); if(!/^15\./.test(b.devDependencies["firebase-tools"])||b.overrides.tar!=="8.0.4"||JSON.stringify(a.overrides)!==JSON.stringify(b.overrides)||Object.keys(a.devDependencies).some(k=>k!=="firebase-tools"&&a.devDependencies[k]!==b.devDependencies[k]))throw Error("Unexpected candidate manifest");if(l.packages["node_modules/firebase-tools"].version!==b.devDependencies["firebase-tools"])throw Error("Lock/manifest mismatch");'
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high --json > candidate-audit.json
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; for(const p of ["baseline-audit.json","candidate-audit.json"]){const a=JSON.parse(readFileSync(p,"utf8"));if(!a.metadata?.vulnerabilities)throw Error("Invalid audit report");console.log(p,JSON.stringify(a.metadata.vulnerabilities));}'
+      - name: Archive diagnostic evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: emulator-moderate-candidate-${{ github.run_id }}
+          path: |
+            qa-moderate-candidate/package.json
+            qa-moderate-candidate/package-lock.json
+            qa-moderate-candidate/baseline-package.json
+            qa-moderate-candidate/baseline-package-lock.json
+            qa-moderate-candidate/*-audit.json
+            qa-moderate-candidate/firebase-tools-15-metadata.json
+            qa-moderate-candidate/candidate-fix.log
+          if-no-files-found: error
+          retention-days: 7
