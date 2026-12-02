@@ -486,7 +486,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .approved-hero .market-headline{margin-bottom:4px}
   .approved-hero .market-intro{margin-bottom:4px}
   .approved-hero .market-cta{padding-inline:10px}
-  .approved-hero .hero-seal{width:52px;height:52px}
+  
   .shop-promises{gap:3px;margin-bottom:5px;padding:5px 6px}
   .shop-promises p{gap:3px}
   .shop-promises .delivery-promise{gap:5px}
