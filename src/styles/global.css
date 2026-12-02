@@ -149,7 +149,7 @@
   
   .group-title{font-size:1.5rem}
 }
-@media(min-width:960px){.counter-group[data-group='Speciality cuts'] .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 
 /* Visual commerce reset: warm counter paper and editorial photography. */
 
@@ -340,7 +340,7 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 .storefront .approved-hero{min-height:208px;border-radius:0;margin:0 -16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#231b0f;background-image:radial-gradient(ellipse at 0 100%,#63251c,transparent 75%)}
 .approved-hero::before{background:repeating-radial-gradient(ellipse at 0 100%,transparent 0 24px,#e5bb771a 25px 26px,transparent 27px 44px);z-index:0}
 .approved-hero .market-hero-copy{padding:14px 0 16px 24px;z-index:2}
-.approved-hero .market-headline{font-size:clamp(1.8rem,7.2vw,3.8rem);line-height:.99;font-weight:700;letter-spacing:-.05em;margin-bottom:8px}
+.approved-hero .market-headline{font-size:clamp(1.8rem,7.2vw,3.8rem);line-height:1.02;font-weight:700;letter-spacing:-.035em;margin-bottom:8px}
 .approved-hero .market-headline em{color:#f3d18d;font-weight:700}
 .approved-hero .market-kicker{font-size:.59rem;color:#e5c28b;letter-spacing:.045em}
 .approved-hero .market-intro{font-size:.78rem;color:#f8e5ce}
@@ -365,7 +365,7 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 .storefront .chapter-copy p{display:none}
 .storefront .chapter-subtitle{font-size:.66rem;color:#665043}
 .storefront .chapter-mark{color:var(--chapter-accent);width:40px;flex-basis:40px}
-.storefront .product-card{background:#fff9ed;border:1px solid #e1cdb0;border-radius:12px;box-shadow:0 2px 6px #6240240d;padding:7px;min-height:88px}
+.storefront .product-card{background:#fff9ed;border:1px solid #e1cdb0;border-radius:12px;padding:7px;min-height:88px}
 .storefront .product-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:0;text-align:left;padding:2px 0 2px 10px;min-width:0}.storefront .product-body>:not(.add):not(.stepper){grid-column:1}.storefront .product-body .add{grid-column:2;grid-row:1/span 3}
 .storefront .product-heading h3{font-size:1rem;font-weight:750;letter-spacing:-.018em}
 .storefront .product-body .unit-hint{color:#685143}
@@ -392,7 +392,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 
 /* Approved home screen: three engraved category tiles directly below the hero search. */
 .storefront .approved-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0 0;gap:9px}
-.storefront .approved-categories button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:83px;background:#fbefd7;border:1px solid #e3cda8;border-radius:13px;box-shadow:0 3px 5px #61432616;padding:5px}
+.storefront .approved-categories button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:83px;background:#fff9ed;border:1px solid #e3cda8;border-radius:12px;padding:5px}
 .storefront .approved-categories .category-visual{height:43px;width:52px;flex:0 0 auto;color:#806036;display:grid;place-items:center;background:none}
 .approved-category-mark{height:100%;width:100%;max-width:100%;display:block}
 .storefront .approved-categories .category-label{font-size:.9rem;color:inherit;line-height:1.15}
@@ -484,4 +484,19 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .shop-promises{padding-inline:6px}
   .storefront .approved-categories button{min-height:60px}
   .storefront .approved-categories .category-visual{height:30px;width:40px}
+}
+
+/* Impeccable + Taste: editorial counter at wide sizes, flatter merchandise
+   surfaces and a full text column before actions. Keep narrow phone geometry. */
+@media(min-width:900px){
+  .storefront .approved-hero{grid-template-columns:minmax(0,1fr) minmax(0,240px);min-height:216px}
+  .approved-hero .market-headline{font-size:clamp(2.4rem,3.8vw,3.2rem);line-height:1.06}
+  .approved-hero .market-headline br:first-of-type{display:none}
+  .approved-hero .market-intro{max-width:42ch}
+  .approved-hero .market-hero-photo img{object-fit:cover;object-position:center 58%}
+  .approved-hero .market-hero-photo::after{background:linear-gradient(90deg,#231b0f,transparent 24%)}
+}
+@media(min-width:640px){
+  .storefront .product-body>:not(.add):not(.stepper){grid-column:1/-1}
+  .storefront .product-body .add{grid-column:2;grid-row:auto;justify-self:end}
 }
