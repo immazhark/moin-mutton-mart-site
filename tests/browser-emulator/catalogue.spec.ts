@@ -88,6 +88,17 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await expect(sheet.getByRole('textbox',{name:'Request text'})).toBeVisible();
   await check.click();
   await expect(sheet.getByText('Some selections are not currently requestable.',{exact:false})).toBeVisible();
+  // A saved visible rate and the blocking stock explanation can coexist.
+  // Neither may occupy the other's painted or hit-tested rectangle.
+  const rate=sheet.locator('[data-role="line-rate"]');
+  const restriction=sheet.locator('[data-role="line-restriction"]');
+  await expect(rate).toBeVisible();
+  await expect(restriction).toBeVisible();
+  const rateRect=(await rate.boundingBox())!;
+  const restrictionRect=(await restriction.boundingBox())!;
+  expect(restrictionRect.y, 'Stock warning must follow, not cover, the visible rate').toBeGreaterThanOrEqual(rateRect.y+rateRect.height);
+  await restriction.scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('qa-stock-restriction-rate.png'),animations:'disabled'});
   await expect(continueLink).toHaveCount(0);
   await expect(sheet.getByRole('button',{name:'Copy request'})).toBeDisabled();
   await expect(sheet.getByRole('textbox',{name:'Request text'})).toHaveCount(0);
