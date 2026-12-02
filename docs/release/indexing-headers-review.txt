@@ -1,0 +1,6 @@
+# REVIEW ONLY. Do not copy to public/_headers or dist before explicit approval.
+# Append after the existing wildcard and route-specific rules, do not remove them.
+https://moinmuttonmart.in/
+  ! X-Robots-Tag
+https://moinmuttonmart.in/sitemap.xml
+  ! X-Robots-Tag

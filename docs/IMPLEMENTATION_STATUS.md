@@ -47,3 +47,8 @@ See docs/HANDOFF.md and docs/qa/DESIGN-IMPLEMENTATION.md for current status and 
 ## 28 November — Phase 8 visual refinement
 
 #7–13 integrated at f86aeb3. PR #14 f0547f0 implementation checkpoint 77 unit, 43 Chromium, 7 SDK, 3 configured and 4 cross-browser test executions passed. Actual 7-width screenshot review. Configured static JS 10,644 B. See docs/qa/VISUAL-REVIEW-8.md and HANDOFF.md for remaining design, real content, measurement and release gates. Final exact-head CI required. No production promotion.
+
+
+## 2 December 2026 — current status pointer
+
+The current integrated verified development checkpoint is #57 `a64d453f` (all eleven checks passed). The historical entries above are not the current backlog. See [HANDOFF.md](HANDOFF.md), [AUDIT-CLOSURE.md](qa/AUDIT-CLOSURE.md), [FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md), and [RELEASE-EVIDENCE-9.md](qa/RELEASE-EVIDENCE-9.md). All production, DNS, live data/Rules, notification, indexing and spending gates remain intact. Development and release acceptance are not yet certified complete.
