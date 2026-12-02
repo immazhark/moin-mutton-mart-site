@@ -319,7 +319,6 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
 @media(max-width:639px){.storefront .product-grid{grid-template-columns:1fr;gap:7px}.storefront .product-card:last-child:nth-child(odd){grid-column:auto}.storefront .product-body .product-heading{display:block}}
 @media(min-width:640px){.storefront .product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.storefront .product-card{grid-template-columns:minmax(0,104px) minmax(0,1fr);min-height:116px}}
-@media(max-width:350px){.storefront .product-card{grid-template-columns:minmax(0,76px) minmax(0,1fr)}.approved-hero .market-hero-copy{padding:12px 0 12px 10px}}
 /* Intrinsic reflow at user-scaled text, not viewport-only guesses. */
 @container (max-width:9rem){.storefront .product-card{grid-template-columns:1fr}.cut-visual{min-height:100px}.storefront .product-body{padding:8px 0 0}}
 
@@ -387,7 +386,7 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
 html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-height,0px) + 16px))}
 @media(min-width:640px){.storefront .approved-hero{margin:0;border-radius:18px 18px 0 0;min-height:220px;}.approved-hero .market-hero-copy{padding:16px 36px}.approved-hero .market-headline{font-size:clamp(2.15rem,3.2vw,2.9rem)}.approved-hero .market-intro{font-size:.94rem}.app-search{margin-inline:0;padding:9px 16px}.storefront .counter-chapter .group-title{font-size:1.6rem}}
-@media(max-width:350px){.storefront .approved-hero{min-height:195px}.approved-hero .market-hero-copy{padding-left:18px}.approved-hero .market-headline{font-size:1.55rem}.approved-hero .market-kicker{font-size:.54rem}}
+@media(max-width:350px){.approved-hero .market-headline{font-size:1.55rem}.approved-hero .market-kicker{font-size:.54rem}}
 
 @media(forced-colors:active){.storefront .counter-chapter .group-title,.storefront .chapter-subtitle{color:CanvasText!important}.app-search,.line-art{border:1px solid CanvasText}}
 
@@ -405,7 +404,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .storefront .counter-intro{min-width:0;flex:1}
 .storefront .counter-chapter{min-height:31px}
 @media(min-width:640px){.approved-hero .market-hero-photo{background:radial-gradient(ellipse at center,#594224 0%,#231b0f 72%)}.approved-hero .market-hero-photo img{object-fit:contain;object-position:center;background:transparent}.approved-hero .market-hero-photo::after{background:linear-gradient(90deg,#231b0f 0%,transparent 18%,transparent 83%,#231b0f 100%)}.storefront .approved-categories button{flex-direction:row;min-height:58px;gap:12px}.storefront .approved-categories .category-visual{width:45px;height:40px}.storefront .approved-categories .category-label{font-size:1rem}.app-range-heading{justify-content:flex-start;gap:14px}}
-@media(max-width:350px){.storefront .approved-categories button{min-height:77px}.storefront .approved-categories .category-label{font-size:.79rem}}
+@media(max-width:350px){.storefront .approved-categories .category-label{font-size:.79rem}}
 @media(forced-colors:active){.all-filter,.storefront .approved-categories button{border:1px solid ButtonText}}
 
 /* Fulfilment option cards (board 4): icon + label + factual one-liner; no fees or timings. */
@@ -455,7 +454,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 /* Approved mobile home: blend the existing illustrative hero into its paper-
    counter composition and return the first complete cut to the first view.
    No fixed heights: enlarged text, long labels and narrow screens still reflow. */
-@media(min-width:351px) and (max-width:639px){
+@media(max-width:639px){
   .storefront .approved-hero{grid-template-columns:minmax(0,54fr) minmax(0,46fr);min-height:204px}
   .approved-hero .market-hero-copy{padding:10px 0 10px 16px}
   .approved-hero .market-kicker{gap:4px;margin-bottom:5px}
@@ -463,7 +462,9 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .approved-hero .market-headline{margin-bottom:6px}
   .approved-hero .market-intro{margin-bottom:6px}
   .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px}
-  .storefront .approved-categories{padding-top:7px}
+  .shop-promises p{gap:3px}
+  .shop-promises .delivery-promise{gap:5px}
+  .storefront .approved-categories{padding-top:7px;gap:7px}
   .storefront .approved-categories button{min-height:76px}
   .storefront .approved-categories .category-visual{height:38px}
   .storefront .shop-head{margin-top:6px;margin-bottom:3px}
@@ -473,4 +474,14 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .approved-hero .market-hero-photo{background:transparent}
   .approved-hero .market-hero-photo img{mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
   .approved-hero .market-hero-photo::after{background:none}
+}
+
+/* Narrow phones need wider copy and smaller decorative category tiles.
+   Inherit shared mobile spacing; text and tap targets remain intrinsic. */
+@media(max-width:350px){
+  .storefront .approved-hero{grid-template-columns:minmax(0,60fr) minmax(0,40fr);min-height:188px}
+  .approved-hero .market-hero-copy{padding:8px 0 8px 12px}
+  .shop-promises{padding-inline:6px}
+  .storefront .approved-categories button{min-height:60px}
+  .storefront .approved-categories .category-visual{height:30px;width:40px}
 }
