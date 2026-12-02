@@ -12,7 +12,7 @@ test('preview headers protect documents, preserve cache separation and enforce s
     const structural="base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
     const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'; style-src 'self'; style-src-attr 'none'";
     const privacy="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'";
-    const expected=path==='/'||path==='/index.html'?structural+', '+storefront:path.startsWith('/privacy/')?structural+', '+privacy:structural;
+    const expected=path==='/'||path==='/index.html'?structural+', '+storefront:path.startsWith('/privacy/')?structural+', '+privacy:path.startsWith('/admin/')?structural+", script-src-attr 'none'; form-action 'self'":structural;
     expect(h['content-security-policy']).toBe(expected);
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
@@ -196,4 +196,49 @@ test('storefront blocks injected CSS while preserving trusted styles and dynamic
   await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-bottom-height')))).toBeGreaterThan(0);
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toHaveCSS('background-color','rgb(255, 244, 225)');
+});
+
+
+test('owner shell blocks injected inline event handlers without restricting provider scripts or frames',async({page})=>{
+  await page.goto('/admin/');
+  await expect(page.getByRole('heading',{name:'Owner access is not connected'})).toBeVisible();
+  await page.evaluate(()=>{
+    document.addEventListener('securitypolicyviolation',event=>{
+      if(event.disposition==='enforce'&&event.effectiveDirective==='script-src-attr')document.documentElement.dataset.qaOwnerHandlerBlocked='yes';
+    });
+    const button=document.createElement('button');
+    button.textContent='Owner security probe';
+    button.setAttribute('onclick',"document.documentElement.dataset.qaOwnerHandlerRan='yes'");
+    document.body.prepend(button);
+  });
+  await page.getByRole('button',{name:'Owner security probe',exact:true}).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-qa-owner-handler-ran','yes');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-owner-handler-blocked','yes');
+});
+
+test('owner shell blocks cross-origin form submission before any request',async({page})=>{
+  let requests=0;
+  await page.route('https://example.invalid/**',route=>{
+    requests++;
+    return route.fulfill({status:200,contentType:'text/html',body:'Unexpected form submission'});
+  });
+  const evidence:string[]=[];
+  const record=(message:string)=>{
+    if(/form-action/i.test(message)&&/example\\.invalid/i.test(message)&&/block|refus/i.test(message)&&!/report.only/i.test(message))evidence.push(message);
+  };
+  page.on('console',message=>record(message.text()));
+  const cdp=await page.context().newCDPSession(page);
+  cdp.on('Log.entryAdded',({entry})=>record(entry.text));
+  await cdp.send('Log.enable');
+  try{
+    await page.goto('/admin/');
+    await page.evaluate(()=>{
+      const form=document.createElement('form');form.action='https://example.invalid/probe';form.method='post';
+      const button=document.createElement('button');button.type='submit';button.textContent='Submit owner security probe';
+      form.append(button);document.body.prepend(form);
+    });
+    await page.getByRole('button',{name:'Submit owner security probe'}).click({noWaitAfter:true});
+    await expect.poll(()=>evidence.length,{message:'Enforced owner form-action violation required'}).toBeGreaterThan(0);
+    expect(requests).toBe(0);
+  }finally{await cdp.detach();}
 });
