@@ -54,3 +54,45 @@ test('detail quantity pills and add action remain readable in actual scrolled st
   await detail.getByRole('button',{name:'Close cut details'}).click();
   await expect(detail).toBeHidden();
 });
+
+
+test('review text and stock-independent actions have readable contrast when scrolled clear',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  const sheet=page.getByRole('dialog',{name:'Your request'});
+  await expect(sheet).toHaveCSS('opacity','1');
+  // Explicitly address the opaque receipt nodes in the saved incomplete axe
+  // reports; no assertion about gradients, photos or other screen-reader use.
+  for(const selector of [
+    '.receipt-intro > div > strong','.receipt-intro > div > small',
+    '.receipt-intro > span','.line-product > h3','.line .link-btn',
+    '[data-role="cut-label"]','.fulfil legend','.note > summary',
+    '.review-content > .qualify:not([hidden])',
+  ]){
+    const nodes=sheet.locator(selector);
+    expect(await nodes.count(),selector).toBeGreaterThan(0);
+    for(const node of await nodes.all())await verifyControl(node);
+  }
+  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  const handoff=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await verifyControl(handoff);
+  await verifyControl(sheet.locator('[data-role="review-notice"]'));
+  for(const node of await sheet.locator('.destination').all())await verifyControl(node);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
+test('visit details, contact actions and FAQs retain readable contrast after scrolling into view',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  for(const selector of ['.visit-address > strong','.visit-address > span','.visit-actions > a','.order-guide summary']){
+    const nodes=page.locator(selector);
+    expect(await nodes.count(),selector).toBeGreaterThan(0);
+    for(const node of await nodes.all())await verifyControl(node);
+  }
+});
