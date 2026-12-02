@@ -25,3 +25,8 @@ Read-only Cloudflare check: current branch/deployment SHA, preview vs production
 ## Independent acceptance
 
 Before authorized production switch, use the exact combined candidate: all essential workflows, mobile LCP <=1800 ms, visual B+C board comparison, physical-device/auth/request checks, header/security review, reviewed operational migration and rollback. Keep current release evidence failures visible. No publication authorization follows from passing an offline test.
+
+
+## Execution and rollback checklist
+
+Use [ACCEPTANCE-RUNBOOK.md](ACCEPTANCE-RUNBOOK.md) for the exact evidence ledger, device acceptance and stop/rollback sequence. This does not authorize any live action.
