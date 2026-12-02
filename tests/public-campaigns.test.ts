@@ -40,5 +40,7 @@ describe('public REST campaigns boundary',()=>{
     expect(await readPublicCampaigns(project,'fixture',products,async()=>new Response('{}',{status:404}))).toEqual({revision:0,operationId:null,specials:[]});
     await expect(readPublicCampaigns(project,'fixture',products,async()=>new Response('{}',{status:500}))).rejects.toThrow();
     await expect(readPublicCampaigns(project,'fixture',products,async()=>new Response('not json'))).rejects.toThrow();
+    // A successful HTTP response with JSON null is malformed, not a missing document.
+    await expect(readPublicCampaigns(project,'fixture',products,async()=>new Response('null',{status:200}))).rejects.toThrow();
   });
 });
