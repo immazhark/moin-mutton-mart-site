@@ -1,0 +1,39 @@
+name: Isolated tar security lockfile candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/tar-lockfile-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Generate a candidate from the checked-in emulator lockfile
+        run: |
+          set -euo pipefail
+          mkdir -p qa-lock-candidate
+          cp firebase/package.json firebase/package-lock.json qa-lock-candidate/
+          cd qa-lock-candidate
+          npm pkg set 'overrides.tar=8.0.4'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const l=JSON.parse(readFileSync("package-lock.json","utf8")); const tar=Object.entries(l.packages).filter(([k])=>k.endsWith("/node_modules/tar")||k==="node_modules/tar"); if(!tar.length||tar.some(([,p])=>p.version!=="8.0.4"||!p.integrity))throw Error("Unexpected tar resolution"); console.log(tar.map(([k,p])=>[k,p.version]));'
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high
+      - name: Archive generated candidate only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: emulator-tar-lock-candidate-${{ github.run_id }}
+          path: |
+            qa-lock-candidate/package.json
+            qa-lock-candidate/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
