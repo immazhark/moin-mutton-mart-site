@@ -224,7 +224,7 @@ test('owner shell blocks cross-origin form submission before any request',async(
   });
   const evidence:string[]=[];
   const record=(message:string)=>{
-    if(/form-action/i.test(message)&&/example\\.invalid/i.test(message)&&/block|refus/i.test(message)&&!/report.only/i.test(message))evidence.push(message);
+    if(/form-action/i.test(message)&&/example\.invalid/i.test(message)&&/block|refus/i.test(message)&&!/report.only/i.test(message))evidence.push(message);
   };
   page.on('console',message=>record(message.text()));
   const cdp=await page.context().newCDPSession(page);
