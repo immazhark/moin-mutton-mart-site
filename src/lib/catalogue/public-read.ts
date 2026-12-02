@@ -106,7 +106,9 @@ async function getPublicJson(projectId:string,apiKey:string,id:'catalogue'|'camp
       body+=decoder.decode(value,{stream:true});
     }
     body+=decoder.decode();
-    return JSON.parse(body);
+    const json:unknown=JSON.parse(body);
+    // Null is reserved for an explicitly allowed HTTP 404, never a 2xx body.
+    return json===null?fail():json;
   }finally{
     // Do not leave an unread response running after a status, size or decoder
     // rejection. Cancellation is best-effort; never await a stalled transport.
