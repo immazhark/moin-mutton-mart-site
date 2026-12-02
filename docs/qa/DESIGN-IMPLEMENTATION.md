@@ -434,3 +434,8 @@ Leg: grams/500 g steps, per-kg charging. Head per whole head; other recorded con
 ### 1 December — integrated development, original boards and focused audit
 
 #41 766fa6a integrated non-force to approved development; 153 unit/117 Chromium, all seven workflows pass, mobile LCP 1579.364ms. #42 cedd95c archive diagnostic only, authentic boards retrieved/hash verified (15503717902), actual partial home/review comparison in FIDELITY-MATRIX.md. Same runtime mobile LCP 2140.504ms fails hard limit, no stable-performance claim. #43 RED at 320px/200% after rate check, focus transfer fix cecc012 pending. #44 RED confirms frames can start enhancement before paint; 22c1e3d implementation pending fresh checks. No production or live configuration changes. 
+
+
+## 2 December — verified current development
+
+#57 a64d453f integrates the narrow 320px storefront fix and retained 31KB initial CSS gate. All 11 checks passed; 153 unit, 125 Chromium; 1,651.6673 ms mobile lab LCP, CLS/TBT 0. Actual final 320/390 screenshots and both approved boards inspected (artifact 15570116352). No field/device/visual score or production-readiness claim. Root audit zero, isolated emulator CLI 13 moderate, zero high/critical. See [handoff](../HANDOFF.md) and [audit closure](AUDIT-CLOSURE.md) for remaining independent and external tasks.
