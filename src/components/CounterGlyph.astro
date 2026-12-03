@@ -1,9 +1,10 @@
 ---
 interface Props {
-  name:'plus'|'minus'|'chevron'|'message'|'phone'|'pin'|'truck'|'scale'|'basket'|'store'|'arrow'|'close';
+  name:'plus'|'minus'|'chevron'|'message'|'phone'|'pin'|'truck'|'scale'|'basket'|'store'|'arrow'|'close'|'search'|'check'|'copy'|'trash'|'home'|'cleaver'|'bolt'|'insta';
+  class?:string;
   size?:number;
 }
-const {name,size=18}=Astro.props;
+const {name,size=18,class:cls}=Astro.props;
 const view=name==='plus'||name==='minus'||name==='chevron'?18:24;
 ---
-<svg width={size} height={size} viewBox={`0 0 ${view} ${view}`} aria-hidden="true" focusable="false"><use href={'#moin-g-'+name}/></svg>
+<svg class={cls} width={size} height={size} viewBox={`0 0 ${view} ${view}`} aria-hidden="true" focusable="false"><use href={'#moin-g-'+name}/></svg>
