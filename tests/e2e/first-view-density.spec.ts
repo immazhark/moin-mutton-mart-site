@@ -46,3 +46,27 @@ test('the first cut is fully discoverable above the dock at a narrow 320px viewp
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
 });
+
+
+test('wide counter keeps the full first merchandise row and primary action clear of the dock',async({page})=>{
+  await page.setViewportSize({width:1280,height:844});
+  await page.goto('/');
+  const cards=page.locator('.counter-group[data-group="Mutton"] .product-card');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
+  await expect(page.locator('.market-hero-photo figcaption')).toHaveText('Cooking inspiration');
+  await expect.poll(()=>page.evaluate(()=>{
+    const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
+    const cards=[...document.querySelectorAll('.counter-group[data-group="Mutton"] .product-card')];
+    return cards.every(card=>{
+      const bounds=card.getBoundingClientRect();
+      const name=card.querySelector('.product-heading')!.getBoundingClientRect();
+      const action=card.querySelector('.add')!.getBoundingClientRect();
+      const rate=card.querySelector('.rate')!.getBoundingClientRect();
+      return bounds.bottom<=dock.top-4&&name.bottom<=action.top&&rate.bottom<=action.top&&action.width>=44&&action.height>=44;
+    });
+  }),{message:'Wide merchandise names/rates and Add actions must fit and not overlap the dock'}).toBe(true);
+  await cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
+});

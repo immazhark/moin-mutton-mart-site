@@ -23,7 +23,7 @@ const storefrontPreload={
       }
       if(!styles.length||styles.length>3)throw Error('Unexpected storefront stylesheet count');
       const target=new URL('_headers',dir);
-      const headers=await readFile(target,'utf8');
+      const headers=(await readFile(target,'utf8')).replaceAll('\r\n','\n'); // tolerate CRLF checkouts on Windows
       const marker='  Link: </art/approved-hero.webp>; rel=preload; as=image; fetchpriority="high"';
       const routes=['/','/index.html'];
       if(headers.split(marker).length!==routes.length+1||routes.some(route=>!headers.includes('\n'+route+'\n  Cache-Control: public, max-age=0, must-revalidate\n'+marker+'\n')))throw Error('Unexpected storefront Link header templates');
