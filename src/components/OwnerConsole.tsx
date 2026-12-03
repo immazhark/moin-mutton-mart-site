@@ -7,6 +7,7 @@ import {buildDraft,decodeBackup,encodeBackup,formFromCatalogue,formFromDraft,MAX
 import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
 import type {Catalogue} from '../lib/catalogue/contract';
 import {products,categories} from '../data/products';
+import CampaignsPanel from './CampaignsPanel';
 import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-recovery';
 
 type AuthState = {kind:'loading'}|{kind:'unconfigured'}|{kind:'error'}|{kind:'ready';services:FirebaseServices;user:User|null};
@@ -234,6 +235,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
           </details>
         </fieldset>;
       })}</div>
+      {load==='ready'&&<CampaignsPanel services={services} uid={user.uid} disabled={controlsDisabled}/>}
       <section className="owner-panel owner-backup"><h2>Private backup</h2><p>Export a validated draft to your device or load a backup for review. Restoring never bypasses the normal audited save.</p><div className="owner-actions"><button className="owner-secondary" disabled={operationBusy} onClick={exportDraft}><Download size={17}/> Export draft</button><button className="owner-secondary" disabled={controlsDisabled} onClick={()=>fileRef.current?.click()}><Upload size={17}/> Load backup</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void importDraft(e)}/></div></section>
       <div className="owner-save"><div><strong>{unresolved?'Save needs verification':saveState==='conflict'?'Revision conflict':dirty?'Unsaved changes':'All changes saved'}</strong><small>{missingBasis.length?'Charging units need approval':unresolved?'Check the same operation, never a duplicate':'Changes publish together'}</small></div><div className="owner-actions">
         {!unresolved&&<button className="owner-secondary" disabled={operationBusy} onClick={()=>{if(!dirty||window.confirm('Discard this draft and load the current catalogue?'))void refresh(true);}}><RefreshCw size={17}/> Reload</button>}
