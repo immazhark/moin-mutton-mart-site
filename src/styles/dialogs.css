@@ -292,3 +292,6 @@ body.sheet-open { overflow: hidden; }
    brown catalogue caption color. Keep forced-colors contrast native. */
 .storefront .sheet-head .local-cut-name{color:#f1d1a3}
 @media(forced-colors:active){.storefront .sheet-head .local-cut-name{color:CanvasText}}
+
+/* Dock labels never wrap: a wider fallback font must not grow the fixed dock over the first cut. */
+.app-dock a>span,.app-dock button>span{white-space:nowrap}

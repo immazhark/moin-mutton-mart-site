@@ -78,7 +78,7 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(rate).toHaveText('Ask for today’s rate');
     await expect(rate).toHaveAttribute('data-kind','ask');
     await expect(rate).toHaveCSS('color','rgb(111, 90, 75)');
-    await expect(rate).toHaveCSS('font-weight','400');
+    await expect(rate).toHaveCSS('font-weight','500');
     await expect(first.locator('.unit-amount')).toHaveText('500 g');
     expect(await first.locator('.unit-amount').evaluate(el=>getComputedStyle(el).whiteSpace)).toBe('nowrap');
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeInViewport();

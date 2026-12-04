@@ -52,7 +52,7 @@
 .visit p { color: var(--muted); font-size: 0.9375rem; }
 .storefront .site-footer{background:#e8ede9;padding:var(--s4) var(--s4) max(160px,calc(var(--app-bottom-height,0px) + 16px));font-size:.875rem;color:var(--muted)}
 .storefront .site-footer nav{display:flex;flex-wrap:wrap;gap:var(--s4);margin-bottom:var(--s2)}
-.site-footer a { display: inline-flex; min-height: 44px; align-items: center; }
+.site-footer a { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; }
 .site-footer p { margin: 0; }
 
 
@@ -153,11 +153,11 @@
 
 /* Visual commerce reset: warm counter paper and editorial photography. */
 
-.market-hero{display:grid;color:#fff6e6;overflow:hidden;isolation:isolate}
-.market-hero-copy{align-self:center;min-width:0}
+.market-hero{display:grid;color:#fff6e6;overflow:hidden;isolation:isolate;position:relative}
+.market-hero-copy{align-self:center;min-width:0;position:relative}
 .market-kicker{font-size:.6875rem;font-weight:700;letter-spacing:.045em;color:#f0d69d;margin:0 0 8px}
 .market-headline{font-family:Georgia,'Times New Roman',serif;margin:0 0 9px}
-.market-intro{margin:0 0 10px;color:#f4e8d5}
+.market-intro{margin:0 0 10px;color:#f4e8d5;line-height:1.35}
 .market-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #f4d79a;font-size:.8125rem;font-weight:750;text-decoration:none}
 .market-cta:focus-visible{outline-color:#fff}
 .market-hero-photo,.market-banner figure{margin:0;position:relative;min-width:0;min-height:0}
@@ -192,13 +192,10 @@
 
 /* Moin Counter / art direction and choreography. Distinct chapter themes, not a generic card system. */
 
-.market-hero{position:relative}
 .market-hero::before{content:"";position:absolute;inset:0;pointer-events:none}
-.market-hero-copy{position:relative}
 .market-hero .market-kicker{display:flex;align-items:center;gap:6px}
 .hero-rule{width:17px;height:2px;flex:none;background:#e9bd6e}
 .market-headline em{font-style:italic}
-.market-intro{line-height:1.35}
 .market-cta{min-height:44px;padding:8px 11px}
 .market-hero-photo figcaption{font-size:.57rem}
 .hero-seal{position:absolute;pointer-events:none}
@@ -368,7 +365,7 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 .storefront .product-heading h3{font-size:1rem;font-weight:750;letter-spacing:-.018em}
 .storefront .product-body .unit-hint{color:#685143}
 .storefront .product-body .rate{color:#711b27;font-size:.88rem}
-.storefront .product-body .rate[data-kind=ask]{color:#6f5a4b;font-weight:400;font-size:.82rem}
+.storefront .product-body .rate[data-kind=ask]{color:#6f5a4b;font-weight:500;font-size:.82rem}
 @media(forced-colors:active){.storefront .product-body .rate[data-kind=ask]{color:CanvasText}}
 .storefront .product-body .add{align-self:center;width:auto;min-width:80px;margin-top:0;padding-inline:15px;background:#164b30;border-radius:9px;font-size:.84rem;min-height:44px}
 
@@ -384,7 +381,7 @@ html:has(.app-dock){scroll-padding-block-end:calc(12rem + var(--safe-bottom))}
 
 html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-height,0px) + 16px))}
 @media(min-width:640px){.storefront .approved-hero{margin:0;border-radius:18px 18px 0 0;min-height:220px;}.approved-hero .market-hero-copy{padding:16px 36px}.approved-hero .market-headline{font-size:clamp(2.15rem,3.2vw,2.9rem)}.approved-hero .market-intro{font-size:.94rem}.app-search{margin-inline:0;padding:9px 16px}.storefront .counter-chapter .group-title{font-size:1.6rem}}
-@media(max-width:350px){.approved-hero .market-headline{font-size:1.55rem}.approved-hero .market-kicker{font-size:.54rem}}
+@media(max-width:365px){.approved-hero .market-headline{font-size:1.55rem}}@media(max-width:350px){.approved-hero .market-kicker{font-size:.54rem}}
 
 @media(forced-colors:active){.storefront .counter-chapter .group-title,.storefront .chapter-subtitle{color:CanvasText!important}.app-search,.line-art{border:1px solid CanvasText}}
 
@@ -459,7 +456,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .approved-hero .hero-rule{width:10px}
   .approved-hero .market-headline{margin-bottom:6px}
   .approved-hero .market-intro{margin-bottom:6px}
-  .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px}
+  .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px;font-size:.75rem}
   .shop-promises p{gap:3px}
   .shop-promises .delivery-promise{gap:5px}
   .storefront .approved-categories{padding-top:7px;gap:7px}
