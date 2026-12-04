@@ -461,7 +461,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
   .approved-hero .hero-rule{width:10px}
   .approved-hero .market-headline{margin-bottom:6px}
   .approved-hero .market-intro{margin-bottom:6px}
-  .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px}
+  .shop-promises{gap:3px;margin-bottom:6px;padding-block:5px;font-size:.75rem}
   .shop-promises p{gap:3px}
   .shop-promises .delivery-promise{gap:5px}
   .storefront .approved-categories{padding-top:7px;gap:7px}
