@@ -70,3 +70,21 @@ test('wide counter keeps the full first merchandise row and primary action clear
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
 });
+
+test('the first cut clears the dock at 360px and footer links meet the 44px target',async({page})=>{
+  await page.setViewportSize({width:360,height:844});
+  await page.goto('/');
+  const add=page.locator('.product-card[data-product="mutton-bone"]').getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await expect(add).toBeEnabled();
+  await expect.poll(()=>page.evaluate(()=>{
+    const card=document.querySelector('.product-card[data-product="mutton-bone"]')!.getBoundingClientRect();
+    const bar=document.querySelector('.app-bottom')!.getBoundingClientRect();
+    const head=document.querySelector('.market-headline')!.getBoundingClientRect();
+    return scrollY!==0||card.top<0?-9999:Math.round(bar.top-4-card.bottom)+' headlineH='+Math.round(head.height)+' cardBottom='+Math.round(card.bottom)+' dockTop='+Math.round(bar.top);
+  }),{message:'A 360px phone should show the whole first cut above the dock (value is spare px, then measurements)'}).toMatch(/^\d/);
+  for(const link of await page.locator('.site-footer a').all()){
+    const box=await link.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+});

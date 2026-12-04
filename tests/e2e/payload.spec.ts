@@ -215,6 +215,7 @@ test('unselected products share inert quantity markup and retain selected contro
   expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(58000);
   const card=page.locator('.product-card[data-product="mutton-bone"]');
   const add=card.getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await expect(add).toBeEnabled();
   await add.focus();await add.press('Enter');
   const inc=card.getByRole('button',{name:'Increase Mutton with bone',exact:true});
   const dec=card.getByRole('button',{name:'Reduce Mutton with bone',exact:true});
