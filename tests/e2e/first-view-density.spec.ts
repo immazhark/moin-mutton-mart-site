@@ -88,3 +88,16 @@ test('the first cut clears the dock at 360px and footer links meet the 44px targ
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('a first-row Add stays reachable above the dock on a very short laptop window',async({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto('/');
+  const add=page.locator('.counter-group[data-group="Mutton"] .product-card').first().getByRole('button',{name:'Add Mutton with bone',exact:true});
+  await expect(add).toBeEnabled();
+  await add.focus();
+  await expect.poll(()=>add.evaluate(el=>{
+    const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
+    const box=el.getBoundingClientRect();
+    return box.bottom<=dock.top&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+  })).toBe(true);
+});

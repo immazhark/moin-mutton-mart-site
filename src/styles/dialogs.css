@@ -92,7 +92,7 @@
 
 .catalogue[data-mounted=true] .app-dock{display:grid;position:fixed;z-index:6;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;grid-template-columns:repeat(5,minmax(0,1fr));background:#16482e;color:#fff2d6;border:1px solid #426447;border-bottom:0;border-radius:18px 18px 0 0;padding:4px 4px calc(4px + var(--safe-bottom));gap:0}
 
-.app-dock a,.app-dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;padding:4px 2px;color:#fff0d6;background:transparent;border:0;text-decoration:none;font:inherit;font-weight:650;font-size:.65rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.app-dock a,.app-dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;padding:4px 2px;color:#fff0d6;background:transparent;border:0;text-decoration:none;font:inherit;font-weight:650;font-size:.69rem;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 
 .app-dock a:hover,.app-dock button:hover:not(:disabled){background:#315d3e;border-radius:10px}
 
@@ -109,7 +109,7 @@
 }
 
 @media(max-width:350px){
-.app-dock a,.app-dock button{font-size:.6rem}
+.app-dock a,.app-dock button{font-size:.69rem}
 }
 
 @media(max-height:30rem){
@@ -223,7 +223,7 @@ body.sheet-open { overflow: hidden; }
 .storefront .sheet{border:1px solid #d1c1a5;border-bottom:0}
 .storefront .sheet-head{color:#fff5df;border:0}
 .storefront .sheet-head .icon-btn{color:#f2ce88;background:transparent;border-color:#c49f64}
-.receipt-label{font-size:.65rem;letter-spacing:.11em;font-weight:650;color:#f1c777}
+.receipt-label{font-size:.69rem;letter-spacing:.11em;font-weight:650;color:#f1c777}
 .receipt-intro{display:flex;align-items:center;gap:10px;margin-block:12px 0;padding:12px 0;}
 .receipt-intro>span{border-radius:50%;display:grid;place-items:center;flex:0 0 31px;height:31px;font-family:Georgia,serif;font-size:.9rem;font-weight:700}
 .receipt-intro strong{display:block;font-size:.9rem;color:#35261e}
