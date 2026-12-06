@@ -703,3 +703,12 @@ Branch feat/premium-elegance off premium-counter-redesign. Replaced all generic 
 
 ## Gloock polish reconciliation closed — 3 December 2026
 feat/design-fidelity-reconcile (034682a) was cherry-picked onto this lineage and run against the full Chromium suite: 16 of 131 failed (base: 131 pass). Hard contracts broken: cold static payload 57,226 B vs 55,000 B cap, first cut above the dock at 320/360/390, wide first row vs dock, header gradient contrast, payload/CSS single-stylesheet geometry. Not integrated, no budget or assertion relaxed. The Gloock face (17.6 KB) and signboard header would need a ground-up rework inside these budgets; defer until genuine photography/hours land. Its sibling slice-4 campaigns editor was redundant with OwnerCampaigns.tsx (PR #75 closed). Remaining launch gates are owner inputs and approvals per RELEASE-EVIDENCE-9.md; main is 273 commits behind this line.
+
+## 6 December 2026 — audit follow-up (branch chore/audit-fixes, from f34af01)
+
+Independent audit of f34af01 passed 156 unit, 0 type errors, clean build, 132 Chromium e2e, 0 production advisories. Fixes made without owner input:
+- tests/indexing-release-plan.test.ts normalises CRLF before the `/*` assertion; .gitattributes pins public/_headers and public/robots.txt to LF (Windows autocrlf=true broke the test).
+- push triggers (feat/premium-counter-redesign, main) added to verify, security-scan, firestore-emulator and unused-code-audit so the merge head itself gets CI evidence. Not yet observed running; confirm on first push.
+- Removed the public footer "Manage shop" link; /admin/ stays reachable by direct URL (noindex, no-store, Rules enforce auth).
+- All text below 11 px (0.5–0.66 rem rules, dock, figcaptions, receipt label) raised to .69rem (11.04 px). Initial CSS budget unchanged-or-lower. Logo SVG text is exempt.
+Findings for later: holiday exceptions are already supported by openingStatus (data only is missing; JSON-LD ignores exceptions). PR #78 is green and mergeable. PR #79 fails only the mobile laboratory LCP budget (2,106 ms vs 1,800 ms in CI; TBT 2 ms, perf 99). The checked-out branch feat/design-fidelity-reconcile (PR #75 closed) is stranded; do not build on it. Still blocked on the owner: rates, units, kidney and chicken basis, claims evidence, FSSAI, hours exceptions, deploy/DNS/indexing approvals.

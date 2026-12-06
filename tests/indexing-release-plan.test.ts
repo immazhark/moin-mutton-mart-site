@@ -22,7 +22,7 @@ function reviewedNoindex(url:string):boolean{
 
 describe('offline indexing release review, never activated by a normal build',()=>{
   it('preserves the current wildcard hold and all document meta holds',()=>{
-    expect(ordinary).toContain('/*\n');
+    expect(ordinary.replace(/\r\n/g,'\n')).toContain('/*\n');
     expect(ordinary.match(/X-Robots-Tag: noindex, nofollow/g)).toHaveLength(1);
     expect(ordinary).not.toContain('! X-Robots-Tag');
     for(const path of ['src/pages/index.astro','src/pages/admin/index.astro','src/pages/privacy.astro','src/pages/404.astro']){
