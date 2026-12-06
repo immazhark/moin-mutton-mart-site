@@ -1,5 +1,7 @@
 name: Repository security scan
 on:
+  push:
+    branches: [feat/premium-counter-redesign, main]
   pull_request:
 permissions:
   contents: read

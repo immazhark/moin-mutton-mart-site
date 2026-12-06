@@ -54,7 +54,7 @@ html:has(.owner-page){scroll-padding-block-end:calc(11rem + var(--safe-bottom))}
 /* Daily counter: merchant information hierarchy and visible draft inventory state. */
 .owner-page{--surface:#fffdf7;--line:#d9cbb6;--muted:#62594c}
 .owner-counter-status{background:#44262c;border:1px solid #775049;border-radius:10px 10px 24px 10px;color:#fff5df;padding:15px;margin:0 0 16px}
-.owner-counter-heading span{font-size:.65rem;font-weight:750;letter-spacing:.08em;color:#edc784}
+.owner-counter-heading span{font-size:.69rem;font-weight:750;letter-spacing:.08em;color:#edc784}
 .owner-counter-heading h2{font-family:Georgia,serif;font-size:1.65rem;letter-spacing:-.04em;margin:4px 0}
 .owner-counter-heading p{font-size:.8rem;color:#f1e4d4;margin:0 0 12px}
 .owner-counter-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px dashed #d7b880;padding-top:10px}
