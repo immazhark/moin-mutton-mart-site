@@ -703,3 +703,8 @@ Branch feat/premium-elegance off premium-counter-redesign. Replaced all generic 
 
 ## Gloock polish reconciliation closed — 3 December 2026
 feat/design-fidelity-reconcile (034682a) was cherry-picked onto this lineage and run against the full Chromium suite: 16 of 131 failed (base: 131 pass). Hard contracts broken: cold static payload 57,226 B vs 55,000 B cap, first cut above the dock at 320/360/390, wide first row vs dock, header gradient contrast, payload/CSS single-stylesheet geometry. Not integrated, no budget or assertion relaxed. The Gloock face (17.6 KB) and signboard header would need a ground-up rework inside these budgets; defer until genuine photography/hours land. Its sibling slice-4 campaigns editor was redundant with OwnerCampaigns.tsx (PR #75 closed). Remaining launch gates are owner inputs and approvals per RELEASE-EVIDENCE-9.md; main is 273 commits behind this line.
+
+## Installable app shell (PR #79) — 7 December 2026
+Branch feat/mobile-app-feel off premium-counter-redesign: web manifest (standalone, icons from the approved logo), apple-touch-icon, iOS standalone meta, color-scheme, format-detection. No service worker, no offline claim, no CSS change (initial CSS has under 200 B headroom).
+A static `<link rel="manifest">` in the head moved mobile home LCP to 2105 ms (limit 1800) in the isolated lab. The link is now attached on window load from the counter controller (3c10c5c): lab LCP 1660 ms, all 11 checks and 132 Chromium tests pass. Lab numbers only; no field or real-device evidence.
+Open: install prompt on a real Android Chrome and Add to Home Screen on a real iPhone are unverified; the manifest is not present for crawlers that do not run script. No production, DNS, Rules or data change.
