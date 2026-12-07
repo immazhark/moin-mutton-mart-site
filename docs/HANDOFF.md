@@ -716,3 +716,6 @@ Findings for later: holiday exceptions are already supported by openingStatus (d
 Branch feat/mobile-app-feel off premium-counter-redesign: web manifest (standalone, icons from the approved logo), apple-touch-icon, iOS standalone meta, color-scheme, format-detection. No service worker, no offline claim, no CSS change (initial CSS has under 200 B headroom).
 A static `<link rel="manifest">` in the head moved mobile home LCP to 2105 ms (limit 1800) in the isolated lab. The link is now attached on window load from the counter controller (3c10c5c): lab LCP 1660 ms, all 11 checks and 132 Chromium tests pass. Lab numbers only; no field or real-device evidence.
 Open: install prompt on a real Android Chrome and Add to Home Screen on a real iPhone are unverified; the manifest is not present for crawlers that do not run script. No production, DNS, Rules or data change.
+
+## Maskable icon — 7 December 2026
+Branch feat/maskable-icon: public/images/icon-maskable-512.png (approved logo at 60% height on #591721, computed half-diagonal 0.384 within the 0.4 safe circle) and a purpose:maskable manifest entry; unit test added. 157 unit pass, build clean, manifest verified in dist. Browser suite runs in CI. Not checked on a real launcher. No production, DNS, Rules or data change.
