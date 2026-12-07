@@ -720,3 +720,5 @@ Open: install prompt on a real Android Chrome and Add to Home Screen on a real i
 ## Maskable icon — 7 December 2026
 Branch feat/maskable-icon: public/images/icon-maskable-512.png (approved logo at 60% height on #591721, computed half-diagonal 0.384 within the 0.4 safe circle) and a purpose:maskable manifest entry; unit test added. 157 unit pass, build clean, manifest verified in dist. Browser suite runs in CI. Not checked on a real launcher. No production, DNS, Rules or data change.
 Schema hours now derive from shop.hours (grouped by identical windows) and emit dated exception specs; output for the current 9 AMâ€“9 PM daily schedule is unchanged. No holiday data invented.
+
+Flaky-test check — 7 December 2026: payload.spec 'unselected products share inert quantity markup' passed 12/12 at 6 workers and 40/40 at 16 workers on this machine against the #87 build; the earlier flake did not reproduce, so the test was left unchanged. Re-open only with a failing trace.
