@@ -10,7 +10,7 @@ Maps named standards to evidence already in this repo and to what is still open.
 | Dependency hygiene | Root audit 0; firebase/ 13 moderate, 0 high (finding 17); firebase-tools 15.38.1 rechecked, no change | Upstream release or explicit risk acceptance by owner |
 | Secrets / least privilege CI | Secret scan, pinned actions, read-only token (finding 17) | None known |
 | schema.org / SEO | Store/WebSite/WebPage graph, canonical, OG, sitemap, robots (finding 11) | External validator and indexing, gated until launch |
-| Installability (web app manifest) | Manifest, icons 192/512, iOS standalone meta (#79); `id` pending #84 | Real Android install prompt and iPhone Add to Home Screen; maskable icon only after logo safe-zone check |
+| Installability (web app manifest) | Manifest, icons 192/512, iOS standalone meta (#79); `id` pending #84 | Real Android install prompt and iPhone Add to Home Screen; maskable 512 icon added (logo half-diagonal 0.384 of side, inside the 0.4 safe circle); visual check on a real Android launcher still open |
 | Privacy (DPDP Act 2023, India) | Privacy notice and data map (finding 18, PRIVACY-DATA-MAP) | Counsel review of notice, retention, rights and grievance contact; do not publish as compliant before |
 | Food labelling / licensing (FSSAI) | None asserted; no claims made | Owner to confirm licence display, allergen and weight/charging wording; not invented here |
 | Consumer terms (cancellation, delivery fees/area) | Delivery approx. 4–5 km free, farther via Rapido (finding 12) | Cancellation, refund and fee wording from owner or counsel |
