@@ -1,5 +1,6 @@
 import {SHOP_WHATSAPP} from '../lib/order/order';
-import type {HoursSchedule} from '../lib/shop/hours';
+import {DAYS} from '../lib/shop/hours';
+import type {HoursSchedule,HoursWindow} from '../lib/shop/hours';
 
 interface ShopFacts {
   name:string;origin:string;neighbourhood:string;city:string;region:string;country:string;
@@ -31,6 +32,18 @@ type GraphNode=Record<string,unknown>&{address?:Record<string,string>};
 /** Deliberately partial LocalBusiness entity, not a claim of rich-result eligibility.
  * No product offers, reviews, coordinates or precise delivery boundaries. Regular hours are owner-supplied.
  * Update visible facts and schema together at the launch gate. */
+const longDay={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'} as const;
+const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/** schema.org spec derived from the schedule so structured data cannot drift from the owner-supplied hours. An exception date with no windows is closed all day (opens=closes=00:00). */
+export function hoursSpec(h:HoursSchedule){
+  const out:object[]=[];
+  const groups=new Map<string,{days:string[];w:HoursWindow}>();
+  for(const day of DAYS)for(const w of h.weekly[day]){const k=w.start+'-'+w.end;(groups.get(k)??groups.set(k,{days:[],w}).get(k)!).days.push(longDay[day]);}
+  for(const {days,w} of groups.values())out.push({'@type':'OpeningHoursSpecification',dayOfWeek:days,opens:clock(w.start),closes:clock(w.end)});
+  for(const [date,ws] of Object.entries(h.exceptions))for(const w of ws.length?ws:[{start:0,end:0}])
+    out.push({'@type':'OpeningHoursSpecification',validFrom:date,validThrough:date,opens:clock(w.start),closes:clock(w.end)});
+  return out;
+}
 export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   const home=canonicalUrl('/');
   const business=home+'#shop',site=home+'#website',page=home+'#webpage';
@@ -40,7 +53,7 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
       address:{'@type':'PostalAddress',addressLocality:shop.city,addressRegion:shop.region,addressCountry:shop.country,
         ...(shop.streetAddress?{streetAddress:shop.streetAddress}:{}),...(shop.postalCode?{postalCode:shop.postalCode}:{})},
       ...(shop.mapPin?{hasMap:shop.mapPin}:{}),
-      ...(shop.hours?{openingHoursSpecification:[{ '@type':'OpeningHoursSpecification', dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens:'09:00', closes:'21:00' }]}:{}),
+      ...(shop.hours?{openingHoursSpecification:hoursSpec(shop.hours)}:{}),
       sameAs:[shop.instagram]},
     {'@type':'WebSite','@id':site,name:shop.name,url:home,publisher:{'@id':business},inLanguage:'en-IN'},
     {'@type':'WebPage','@id':page,name:homeTitle,url:home,description:homeDescription,isPartOf:{'@id':site},about:{'@id':business},inLanguage:'en-IN'},
