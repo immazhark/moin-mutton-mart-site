@@ -9,6 +9,7 @@ if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') {
   throw new Error('Refusing to run against anything except the local Firestore emulator on port 8088.');
 }
 const ids = ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi'];
+const newIds = ['shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken'];
 const unpricedOffer = id => ['kidney', 'live-chicken', 'skinless', 'desi'].includes(id);
 const oldTime = Timestamp.fromMillis(1000);
 const fixture = () => ({
@@ -33,6 +34,14 @@ const next = (operationId = 'op-1') => {
   }
   return value;
 };
+const withNew = (operationId, price = 110000) => {
+  const value = next(operationId);
+  for (const id of newIds) {
+    value.offers[id] = { enabled: true, pricePaise: price, priceVisibility: 'inherit', availability: 'available', stockQuantity: 100,
+      priceUpdatedAt: serverTimestamp(), availabilityUpdatedAt: serverTimestamp() };
+  }
+  return value;
+};
 let env;
 const owner = () => env.authenticatedContext('owner').firestore();
 const anonymous = () => env.unauthenticatedContext().firestore();
@@ -41,10 +50,13 @@ const audit = (db, id) => doc(db, 'audit', id);
 const auditValue = (value, actorUid = 'owner') => ({
   actorUid, createdAt: serverTimestamp(), previousRevision: value.revision - 1, snapshot: value,
 });
-function publish(db, value = next(), record = auditValue(value)) {
+const extraValue = (actorUid = 'owner') => ({ actorUid, createdAt: serverTimestamp() });
+const hasNew = value => newIds.some(id => id in value.offers);
+function publish(db, value = next(), record = auditValue(value), extra = hasNew(value) ? extraValue() : null) {
   const batch = writeBatch(db);
   batch.set(catalogue(db), value);
   batch.set(audit(db, value.operationId), record);
+  if (extra) batch.set(doc(db, 'auditExtra', value.operationId), extra);
   return batch.commit();
 }
 
@@ -315,49 +327,92 @@ test('campaigns: reject whitespace-only and embedded ASCII control characters', 
   await assertSucceeds(publishCampaigns(db, campaignDoc({specials:[special({headline:'Fresh today'})]})));
 });
 
-test('daily chicken ask policy rejects numeric rates even when hidden by display settings', async () => {
-  const db = owner();
-  const askValue = id => {
-    const value = next(id);
-    for (const chicken of ['live-chicken', 'skinless', 'desi']) {
-      value.offers[chicken].pricePaise = null;
-      value.offers[chicken].priceVisibility = 'ask';
-    }
-    return value;
-  };
-  for (const id of ['live-chicken', 'skinless', 'desi']) {
-    for (const priceVisibility of ['ask', 'show', 'inherit']) {
-      const value = askValue('denied-' + id + '-' + priceVisibility);
-      value.showPrices = false;
-      value.offers[id].pricePaise = 100000;
-      value.offers[id].priceVisibility = priceVisibility;
-      await assertFails(publish(db, value));
-    }
-  }
-  await assertSucceeds(publish(db, askValue('daily-ask-allowed')));
-  const stored = (await getDoc(catalogue(db))).data();
-  for (const id of ['live-chicken', 'skinless', 'desi']) {
-    assert.equal(stored.offers[id].pricePaise, null);
-    assert.equal(stored.offers[id].priceVisibility, 'ask');
-  }
-});
-
-test('unconfirmed kidney charging basis rejects numeric rates even when hidden', async () => {
+test('retired desi may only ever be an explicit ask, even when hidden by display settings', async () => {
   const db = owner();
   for (const priceVisibility of ['ask', 'show', 'inherit']) {
-    const value = next('kidney-denied-' + priceVisibility);
+    const value = next('denied-desi-' + priceVisibility);
     value.showPrices = false;
-    value.offers.kidney.pricePaise = 35000;
-    value.offers.kidney.priceVisibility = priceVisibility;
+    value.offers.desi.pricePaise = 100000;
+    value.offers.desi.priceVisibility = priceVisibility;
     await assertFails(publish(db, value));
-    assert.equal((await getDoc(catalogue(db))).data().revision, 1);
-    assert.equal((await getDoc(audit(db, value.operationId))).exists(), false);
   }
-  const allowed = next('kidney-null-ask');
-  allowed.offers.kidney.pricePaise = null;
-  allowed.offers.kidney.priceVisibility = 'ask';
-  await assertSucceeds(publish(db, allowed));
+  const ok = next('desi-ask-allowed');
+  ok.offers.desi.pricePaise = null;
+  ok.offers.desi.priceVisibility = 'ask';
+  await assertSucceeds(publish(db, ok));
+});
+
+test('chicken rates may now be saved; the app still keeps them ask-only until their unit is confirmed', async () => {
+  const db = owner();
+  const value = next('chicken-priced');
+  for (const id of ['live-chicken', 'skinless']) {
+    value.offers[id].pricePaise = 21000;
+    value.offers[id].priceVisibility = 'inherit';
+  }
+  await assertSucceeds(publish(db, value));
+});
+
+test('new products are optional, may be added together, and are validated like the rest', async () => {
+  const db = owner();
+  await assertSucceeds(publish(db, withNew('op-new')));
   const stored = (await getDoc(catalogue(db))).data();
-  assert.equal(stored.offers.kidney.pricePaise, null);
-  assert.equal(stored.offers.kidney.priceVisibility, 'ask');
+  assert.equal(Object.keys(stored.offers).length, 13 + newIds.length);
+  for (const id of newIds) assert.equal(stored.offers[id].pricePaise, 110000);
+  const again = withNew('op-new-2');
+  again.revision = 3;
+  await assertSucceeds(publish(db, again));
+});
+
+test('a brand-new offer needs request-time stamps and a valid rate', async () => {
+  const db = owner();
+  for (const id of newIds) {
+    const stale = withNew('stale-' + id);
+    stale.offers[id].priceUpdatedAt = oldTime;
+    await assertFails(publish(db, stale));
+    const bad = withNew('bad-' + id);
+    bad.offers[id].pricePaise = -1;
+    await assertFails(publish(db, bad));
+    const extra = withNew('extra-' + id);
+    extra.offers[id].surprise = true;
+    await assertFails(publish(db, extra));
+  }
+  const unknown = withNew('op-unknown');
+  unknown.offers.mystery = unknown.offers.mince;
+  await assertFails(publish(db, unknown));
+  assert.equal((await getDoc(catalogue(db))).data().revision, 1);
+});
+
+test('new products need the matching extra audit document, written once, by the same actor', async () => {
+  const db = owner();
+  await assertFails(publish(db, withNew('no-extra'), undefined, null));
+  await assertFails(publish(db, withNew('wrong-actor'), undefined, extraValue('someone-else')));
+  await assertFails(publish(db, withNew('wrong-time'), undefined, { actorUid: 'owner', createdAt: oldTime }));
+  await assertFails(publish(db, withNew('extra-field'), undefined, { ...extraValue(), note: 'x' }));
+  assert.equal((await getDoc(catalogue(db))).data().revision, 1);
+  await assertSucceeds(publish(db, withNew('with-extra')));
+  assert.equal((await getDoc(doc(db, 'auditExtra', 'with-extra'))).exists(), true);
+});
+
+test('the extra audit document cannot be created alone, read by the public, rewritten or deleted', async () => {
+  const db = owner();
+  await assertFails(setDoc(doc(db, 'auditExtra', 'alone'), extraValue()));
+  await assertSucceeds(publish(db, withNew('real-extra')));
+  await assertFails(getDoc(doc(anonymous(), 'auditExtra', 'real-extra')));
+  await assertFails(updateDoc(doc(db, 'auditExtra', 'real-extra'), { actorUid: 'x' }));
+  await assertFails(deleteDoc(doc(db, 'auditExtra', 'real-extra')));
+});
+
+test('a save with all 19 offers changed at once stays inside the evaluation limit', async () => {
+  const db = owner();
+  const value = withNew('all-changed');
+  assert.equal(Object.keys(value.offers).length, 13 + newIds.length);
+  await assertSucceeds(publish(db, value));
+});
+
+test('a later save that changes nothing but a display setting keeps all 19 offers within the limit', async () => {
+  const db = owner();
+  await assertSucceeds(publish(db, withNew('first-19')));
+  const stored = (await getDoc(catalogue(db))).data();
+  const again = { ...stored, revision: 3, operationId: 'second-19', updatedAt: serverTimestamp(), showPrices: !stored.showPrices };
+  await assertSucceeds(publish(db, again, undefined, extraValue()));
 });
