@@ -1,0 +1,31 @@
+# Migration, bootstrap and recovery proposal — review only (E04, E18)
+
+Proposal for Part 2 (M04, M05, M09, M12). Nothing here is executed. No script is provided. Never use `catalogue-review.json` as a seed. Real values stay in the trusted consoles, not in git.
+
+## Rules for every step
+
+- Read first. Write only after the owner approves the exact values.
+- Each step has one actor, one input, one pass condition and one stop condition.
+- A static rollback cannot undo Rules or data. Roll back only to a verified app/Rules pair.
+- If a write result is uncertain, read server state first. Never retry with a new operation ID.
+
+## Ordered steps
+
+| # | Step | Pass condition | Stop if |
+|---|---|---|---|
+| 1 | Freeze candidate SHA from RC-PACKET-1. Record current production deployment, deployed Rules revision and a private export of catalogue and campaign documents. | Backup stored privately; revisions noted | Any value missing |
+| 2 | Read-only inventory of live documents: fixed IDs, units, rates, stock, revision, audit entries, membership count. | Matches the 13 IDs, or differences listed | Unknown project or host |
+| 3 | Rehearse on emulator (`demo-moin-security`) with synthetic data: 13 IDs, active membership, deny tests, atomic audit, unknown price, legacy leg stock in pieces. Already covered by `npm run test:emulator` (12) and the Rules suite (21). | Both pass on the exact candidate | Any failure |
+| 4 | Create an isolated non-production Firebase project and preview host. Set the five PUBLIC_FIREBASE_* names on that preview only. | Preview rejects the production project; noindex holds | Preview points at production |
+| 5 | Compatible intermediate state: deploy Rules that accept both the old and new document shape, if the live shape differs. Do this before the app. | Old app still reads and writes | Live app breaks |
+| 6 | Owner decisions M02 applied through the audited owner console, not a script: current rates, availability, kidney basis, legacy leg stock reset to grams. | Revision and audit entries advance by one per save | Conflict or uncertain save |
+| 7 | Promote the exact candidate SHA to the production target. Production host moinmuttonmart.in. | Read-only smoke passes: reads, owner login, sign-out | Any permission regression |
+| 8 | Keep noindex. Indexing needs separate approval (M11) and the canonical-only artifact. | Edge headers checked on real host | Preview hosts lose noindex |
+
+## Negative controls (run before step 7)
+
+Unauthorised write denied. Revoked member denied. Anonymous write denied. Wrong project rejected. Offline save never queued. Kidney numeric rate rejected while the basis is unconfirmed.
+
+## Recovery
+
+Triggers: auth failure, permission regression, inconsistent revision or audit, incompatible units, wrong environment, unexpected quota or billing. Action: stop. If data changed since the backup, repair forward with an audited correction. Do not restore the backup over a newer revision and do not downgrade Rules blindly. Restore only the previous verified app/Rules pair. Record what happened.
