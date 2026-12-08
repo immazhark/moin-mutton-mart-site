@@ -22,7 +22,7 @@ describe('offline owner rate-board review',()=>{
     expect(Object.fromEntries(Object.entries(c.offers).map(([id,o])=>[id,o.pricePaise]))).toEqual({
       'mutton-bone':100000,boneless:120000,leg:110000,liver:62000,'liver-set':22000,
       kidney:null,boti:22000,brain:13000,head:22000,paya:28000,
-      'live-chicken':null,skinless:null,desi:null
+      'live-chicken':null,skinless:null
     });
   });
   it('keeps the snapshot closed, unverified, unpriced to customers and without inferred stock',()=>{

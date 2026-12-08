@@ -22,7 +22,7 @@ describe('pricing vectors',()=>{
     expect(total([sel('brain',2)],{brain:null})).toEqual({kind:'confirmation_required'});
   });
   it('keeps ask-only chicken unpriced even when a rate is supplied',()=>{
-    for(const [id,q] of [['live-chicken',1],['skinless',500],['desi',1]] as const)expect(total([sel(id,q)],{[id]:30000})).toEqual({kind:'confirmation_required'});
+    for(const [id,q] of [['live-chicken',1],['skinless',500]] as const)expect(total([sel(id,q)],{[id]:30000})).toEqual({kind:'confirmation_required'});
   });
   it('rejects invalid rates and duplicate lines',()=>{
     for(const rate of [NaN,-1,0,1.5,Infinity,10_000_001])expect(()=>total([sel('brain',2)],{brain:rate})).toThrow();

@@ -22,7 +22,7 @@ const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
   'Speciality cuts':{key:'speciality',chapter:'02 / THE SPECIALITY COUNTER',subtitle:'Paya, boti and traditional cuts',mark:'paya'},
-  Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and desi chicken',mark:'live-chicken'}
+  Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live and skinless chicken',mark:'live-chicken'}
 };
 function unitHint(p:Product){
   if(p.minimum!==undefined)return 'From '+formatQuantity(p,minimumQuantity(p));

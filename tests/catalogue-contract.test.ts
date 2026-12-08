@@ -9,12 +9,19 @@ const offer = () => ({ enabled: true, pricePaise: 100_000, priceVisibility: 'inh
 const fixture = () => ({ schemaVersion: 1, revision: 1, updatedAt: 100, operationId: 'test-operation-001', acceptingRequests: true, showPrices: true, offers: Object.fromEntries(products.map((p) => [p.id, offer()])) });
 
 describe('catalogue boundary', () => {
-  it('accepts all 13 offers and allows explicit unknown stock', () => {
+  it('accepts all 12 offers and allows explicit unknown stock', () => {
     const input = fixture();
     input.offers['mutton-bone'].stockQuantity = null;
     const catalogue = parseCatalogue(input, approved);
-    expect(Object.keys(catalogue.offers).length).toBe(13);
+    expect(Object.keys(catalogue.offers).length).toBe(12);
     expect(catalogue.offers['mutton-bone'].stockQuantity).toBe(null);
+  });
+  it('ignores the retired desi offer in older documents but still rejects any other extra offer', () => {
+    const old = fixture() as ReturnType<typeof fixture> & { offers: Record<string, ReturnType<typeof offer>> };
+    old.offers.desi = offer();
+    expect(Object.keys(parseCatalogue(old, approved).offers)).not.toContain('desi');
+    old.offers.other = offer();
+    expect(() => parseCatalogue(old, approved)).toThrow();
   });
   it('rejects missing, extra and malformed fields, invalid product IDs and actor identity', () => {
     for (const input of [
@@ -49,7 +56,7 @@ describe('catalogue boundary', () => {
     expect(problems).toContain('kidney: charging basis unconfirmed');
     expect(problems).toEqual([
       'kidney: charging basis unconfirmed',
-      ...['kidney','live-chicken','skinless','desi'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
+      ...['kidney','live-chicken','skinless'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
     ]);
   });
   it('permits only explicit null ask rates for opted-in unresolved charging bases', () => {
@@ -97,7 +104,7 @@ describe('catalogue boundary', () => {
 });
 
 it('publishes daily chicken only as explicit unpriced enquiries under actual metadata',()=>{
-  const ids=['live-chicken','skinless','desi'];
+  const ids=['live-chicken','skinless'];
   const policy:Product[]=products.map(p=>ids.includes(p.id)?p:{...p,pricingBasis:p.unit==='g'?'kg':p.unit});
   const source=fixture();
   const raw={...source,offers:Object.fromEntries(Object.entries(source.offers).map(([id,o])=>[id,ids.includes(id)?{...o,pricePaise:null,priceVisibility:'ask'}:o]))};

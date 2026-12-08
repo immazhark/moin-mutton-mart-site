@@ -13,8 +13,7 @@
     "head": "piece",
     "paya": "set",
     "live-chicken": "piece",
-    "skinless": "g",
-    "desi": "piece"
+    "skinless": "g"
   },
   "chargingBases": {
     "mutton-bone": "kg",
@@ -28,8 +27,7 @@
     "head": "piece",
     "paya": "set",
     "live-chicken": null,
-    "skinless": null,
-    "desi": null
+    "skinless": null
   },
   "catalogue": {
     "schemaVersion": 1,
@@ -139,15 +137,6 @@
         "availabilityUpdatedAt": 0
       },
       "skinless": {
-        "enabled": false,
-        "pricePaise": null,
-        "priceVisibility": "ask",
-        "availability": "ask",
-        "stockQuantity": null,
-        "priceUpdatedAt": 0,
-        "availabilityUpdatedAt": 0
-      },
-      "desi": {
         "enabled": false,
         "pricePaise": null,
         "priceVisibility": "ask",
