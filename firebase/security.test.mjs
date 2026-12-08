@@ -170,6 +170,20 @@ test('unchanged fields may retain their earlier timestamps while revision advanc
   await assertSucceeds(publish(db, value));
 });
 
+test('desi may be omitted or kept, but never priced', async () => {
+  const db = owner();
+  const without = next('op-nodesi');
+  delete without.offers.desi;
+  await assertSucceeds(publish(db, without));
+  const priced = next('op-priced');
+  priced.revision = 3;
+  await assertSucceeds(publish(db, priced));
+  const bad = next('op-bad');
+  bad.revision = 4;
+  bad.offers.desi.pricePaise = 5000;
+  bad.offers.desi.priceVisibility = 'inherit';
+  await assertFails(publish(db, bad));
+});
 test('every offer in both validation partitions rejects invalid prices', async () => {
   const db = owner();
   for (const id of ids) {

@@ -49,7 +49,8 @@ service cloud.firestore {
         && validOffer(offers['paya'], old['paya'])
         && validExplicitAsk(offers['live-chicken'], old['live-chicken'])
         && validExplicitAsk(offers['skinless'], old['skinless'])
-        && validExplicitAsk(offers['desi'], old['desi']);
+        // desi is retired from the storefront; stay compatible with documents and apps that still send it.
+        && (!('desi' in offers) || validExplicitAsk(offers['desi'], old['desi']));
     }
     function validCatalogue(next, old) {
       return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'acceptingRequests', 'showPrices', 'offers'])
