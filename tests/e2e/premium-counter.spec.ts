@@ -476,7 +476,7 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');
   await expect(page.locator('.product-card:visible')).toHaveCount(12);
-  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(6);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(7);
   await expect(page.locator('[data-role="photo-range"] button')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();
   for(const width of [320,390,1280]){
@@ -499,7 +499,7 @@ test('additional photo range remains keyboard accessible with JavaScript disable
     const gallery=page.locator('details[data-role="photo-range"]');
     const summary=gallery.locator('summary');await summary.focus();await page.keyboard.press('Enter');
     await expect(gallery).toHaveAttribute('open','');
-    const links=gallery.locator('li a');await expect(links).toHaveCount(6);
+    const links=gallery.locator('li a');await expect(links).toHaveCount(7);
     for(const link of await links.all()){
       await expect(link).toBeVisible();
       const path=await link.getAttribute('href');expect(path).toMatch(/^\/art\/products\/batch-01\/[a-z-]+-800\.webp$/);
