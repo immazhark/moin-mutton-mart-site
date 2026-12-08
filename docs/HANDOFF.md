@@ -726,3 +726,6 @@ Flaky-test check � 7 December 2026: payload.spec 'unselected products share iner
 ## Part 1 engineering pass — 8 December 2026
 Merged into feat/premium-counter-redesign: #88 docs, #89 pricing vector tests (7), #90 Maghaz search alias, #91 RC packet and research. Candidate `8925723`, tree `9220578e`. Verified on it: 0 type errors, 167 unit, 133 Chromium, Rules 21, SDK 12, root audit 0, mobile lab LCP 1654/1668/1657 ms. Branches are linear (production ⊂ main ⊂ candidate). Packet: docs/release/RC-PACKET-1.md. Plan for live data: docs/release/MIGRATION-PROPOSAL.md. Research: docs/qa/COMPETITIVE-RESEARCH.md.
 Open: enhanced images (15 PNGs) await owner mapping; shop-promise copy (halal, farm fresh daily, hygienic) comes from owner flyer wording and still needs evidence (M06). No production, DNS, Rules, data or indexing change.
+
+## Install fix - 8 December 2026
+#93 `c300b05` (tree `13d0802`): the manifest link was never attached because the controller starts after `load`; install icons were not square (154x192, 340x425, touch 144x180). Now attached at once when loaded; real square icons in public/images. New tests/e2e/manifest-install.spec.ts. 167 unit, 134 Chromium, all PR checks green, mobile lab LCP 1668 ms. This supersedes `8925723` as the release candidate. Real Android and iPhone install still unverified.
