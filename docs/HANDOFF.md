@@ -729,3 +729,6 @@ Open: enhanced images (15 PNGs) await owner mapping; shop-promise copy (halal, f
 
 ## Install fix - 8 December 2026
 #93 `c300b05` (tree `13d0802`): the manifest link was never attached because the controller starts after `load`; install icons were not square (154x192, 340x425, touch 144x180). Now attached at once when loaded; real square icons in public/images. New tests/e2e/manifest-install.spec.ts. 167 unit, 134 Chromium, all PR checks green, mobile lab LCP 1668 ms. This supersedes `8925723` as the release candidate. Real Android and iPhone install still unverified.
+
+## New brand logo - 8 December 2026
+Owner supplied MoinMuttonMartLogo.png (gold crest on black, 1254x1254) to replace the old logo everywhere. Replaced: header, 404 and admin brand image, favicon, social-share image, apple-touch and install icons (maskable at 70 percent for the safe zone). Manifest splash background is now black to match. The approved B+C boards still show the old logo and the maroon header; the new logo sits in the maroon header as a rounded black tile. This is an owner-directed deviation from those boards, not a fidelity claim.
