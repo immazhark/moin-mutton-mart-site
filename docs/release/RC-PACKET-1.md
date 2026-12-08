@@ -80,7 +80,7 @@ Old production deployment; no custom domain; Rules and data unverified live; no 
 
 | Done | Eligible, not done | Blocked on M items | Deferred | Unverified |
 |---|---|---|---|---|
-| E01, E02, E03 vectors, E06 recheck, E12, E14 scan, E15 | E10 image repair (no defect seen) | E04, E05 enforce, E09 activate, E13, E18 | E17, keema and curry-cut SKUs | E07 device, E08 AT, E11 real install on device |
+| E01, E02, E03 vectors, E06 recheck, E10 (no defect found; load and budget test added in #102), E12, E14 scan, E15 | None | E04, E05 enforce, E09 activate, E13, E18 | E17, keema and curry-cut SKUs | E07 device, E08 AT, E11 real install on device |
 
 ## Next action
 
