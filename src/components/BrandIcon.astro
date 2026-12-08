@@ -3,7 +3,6 @@ import {getImage} from 'astro:assets';
 import logo from '../assets/logo.png';
 // Generate a small, same-origin PNG from the approved logo, not a new brand mark.
 const icon=await getImage({src:logo,width:48,format:'png'});
-const touch=await getImage({src:logo,width:180,height:180,fit:'contain',background:'#591721',format:'png'});
 ---
-<link rel="apple-touch-icon" href={touch.src}/>
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png"/>
 <link rel="icon" type="image/png" href={icon.src}/>
