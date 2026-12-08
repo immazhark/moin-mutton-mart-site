@@ -3,6 +3,11 @@ import {Image,getImage} from 'astro:assets';
 import bonelessThumb from '../assets/product-thumbnails/boneless-mutton-320.webp';
 import legThumb from '../assets/product-thumbnails/mutton-leg-320.webp';
 import liverThumb from '../assets/product-thumbnails/mutton-liver-320.webp';
+import shoulderThumb from '../assets/product-thumbnails/mutton-shoulder-320.webp';
+import chopsThumb from '../assets/product-thumbnails/mutton-chops-320.webp';
+import neckThumb from '../assets/product-thumbnails/mutton-neck-320.webp';
+import loinThumb from '../assets/product-thumbnails/mutton-loin-320.webp';
+import minceThumb from '../assets/product-thumbnails/mutton-mince-320.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
@@ -11,10 +16,10 @@ import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
 import {shop,callUrl,whatsappUrl,deliveryNote} from '../data/shop';
 import {MAX_LINE_NOTE,MAX_ORDER_NOTE,minimumQuantity,formatQuantity,type Product} from '../lib/order/order';
-// These three source blobs are exact copies of the approved public thumbnails.
+// These source blobs are exact copies of the approved public thumbnails.
 // Generate smaller static derivatives only; the original 320/800 paths remain
 // the high-density fallback and full-size detail source.
-const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb};
+const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb,shoulder:shoulderThumb,chops:chopsThumb,neck:neckThumb,loin:loinThumb,mince:minceThumb};
 const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(async([id,src])=>
   [id,(await getImage({src,width:192,format:'webp',quality:80})).src] as const
 )));
