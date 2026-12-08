@@ -212,7 +212,7 @@ test('unselected products share inert quantity markup and retain selected contro
   const html=await response!.text();
   expect(await page.evaluate(markup=>new DOMParser().parseFromString(markup,'text/html').querySelectorAll('.product-card .stepper').length,html)).toBe(0);
   expect(await page.locator('.product-card .stepper').count()).toBe(0);
-  expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(58000);
+  expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(63000);
   const card=page.locator('.product-card[data-product="mutton-bone"]');
   const add=card.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeEnabled();
@@ -236,7 +236,7 @@ test('unselected products share inert quantity markup and retain selected contro
 test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
   const response=await page.goto('/');
   const html=await response!.text();
-  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(57000);
+  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62000);
   const names=['message','phone','pin','truck','scale','basket','store','arrow'];
   const inspect=async(p:typeof page)=>{
     for(const name of names){
@@ -291,7 +291,7 @@ test('static storefront keeps responsive geometry and contact paths with one ini
         await expect(hero.locator('.market-hero-photo img')).toHaveCSS('object-fit',width>=640?'contain':'cover');
         if(width>=640)await expect(hero).toHaveCSS('min-height','220px');
         await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-        await expect(page.locator('.product-card')).toHaveCount(12);
+        await expect(page.locator('.product-card')).toHaveCount(18);
         const direct=page.getByRole('link',{name:'Ask on WhatsApp',exact:true});
         await expect(direct).toBeVisible();
         expect(new URL((await direct.getAttribute('href'))!).pathname).toBe('/918143730054');
@@ -333,7 +333,7 @@ for(const missing of ['search','rate'] as const){
   await expect(fallback).toBeVisible();
   await expect(fallback).toHaveAttribute('href',/wa\.me\/918143730054$/);
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
-  await expect(page.locator('.product-card')).toHaveCount(12);
+  await expect(page.locator('.product-card')).toHaveCount(18);
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
   expect(errors).toEqual([]);
   });
@@ -358,19 +358,19 @@ test('static card state is not rewritten on startup or unchanged catalogue rende
   const writes=()=>page.evaluate(()=> (window as typeof window&{__moinCardWrites:Record<string,number>}).__moinCardWrites);
   const initial=await writes();
   expect(initial['data-kind']??0).toBe(0);
-  expect(initial['data-selected']).toBe(12);
-  expect(initial['data-restricted']).toBe(12);
+  expect(initial['data-selected']).toBe(18);
+  expect(initial['data-restricted']).toBe(18);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   const card=page.locator('.product-card[data-product="mutton-bone"]');
   await expect(card).toHaveAttribute('data-selected','true');
   await expect(card.getByRole('button',{name:'Reduce Mutton with bone',exact:true})).toBeVisible();
   const selected=await writes();
-  expect(selected['data-selected']).toBe(13);
+  expect(selected['data-selected']).toBe(19);
   expect(selected['data-kind']??0).toBe(0);
-  expect(selected['data-restricted']).toBe(12);
+  expect(selected['data-restricted']).toBe(18);
   await card.getByRole('button',{name:'Reduce Mutton with bone',exact:true}).click();
   await expect(card).toHaveAttribute('data-selected','false');
   await expect(card.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-  expect((await writes())['data-selected']).toBe(14);
+  expect((await writes())['data-selected']).toBe(20);
   console.log('MOIN_STARTUP_CARD_WRITES '+JSON.stringify({initial,selected,final:await writes()}));
 });

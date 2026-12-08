@@ -5,7 +5,7 @@ for(const width of [360,390,768,1280,1920,3840]){
     await page.setViewportSize({width,height:width===3840?2160:844});
     await page.goto('/');
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-    await expect(page.locator('.product-card')).toHaveCount(12);
+    await expect(page.locator('.product-card')).toHaveCount(18);
     const hero=page.locator('.market-hero');
     await expect(hero).toBeInViewport();
     await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
@@ -94,11 +94,11 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
     await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(243, 210, 150)');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
-    await expect(page.locator('.product-card:visible')).toHaveCount(2);
+    await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
     await page.getByRole('button',{name:'All',exact:true}).click();
-    await expect(page.locator('.product-card:visible')).toHaveCount(12);
+    await expect(page.locator('.product-card:visible')).toHaveCount(18);
     await expect(page.locator('.counter-group:visible')).toHaveCount(3);
   });
 }
@@ -172,9 +172,9 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.approved-hero img')).toHaveCSS('animation-name','none');
   await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
-  await expect(page.locator('.product-card .cut-visual')).toHaveCount(12);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(3);
-  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(9);
+  await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(14);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
@@ -356,14 +356,14 @@ test('local cut vocabulary finds the existing catalogue without changing product
     ['trotters',['paya']],
     
     ['bone-in mutton',['mutton-bone']],
-    ['boneless',['boneless']],
+    ['boneless',['boneless','boneless-chicken']],
     ['fish',[]]
   ] as const){
     await search.fill(query);
     await expect.poll(()=>page.locator('.product-card:visible').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-product')))).toEqual([...ids]);
   }
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(12);
+  await expect(page.locator('.product-card:visible')).toHaveCount(18);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await search.fill('kaleji');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
@@ -377,7 +377,7 @@ test('search and category filters announce result counts and actionable empty st
   const search=page.getByRole('searchbox',{name:'Search the range'});
   const status=page.locator('[data-role="filter-status"]');
   await expect(status).toHaveAttribute('role','status');
-  await expect(status).toHaveText('12 cuts in All categories.');
+  await expect(status).toHaveText('18 cuts in All categories.');
   await search.fill('kaleji');
   await expect(status).toHaveText('2 cuts in All categories.');
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
@@ -390,7 +390,7 @@ test('search and category filters announce result counts and actionable empty st
   await page.getByRole('link',{name:'Quick order',exact:true}).click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('');
-  await expect(status).toHaveText('12 cuts in All categories.');
+  await expect(status).toHaveText('18 cuts in All categories.');
 });
 
 test('desktop secondary meal artwork reduces delivered bytes while retaining responsive bitmap geometry',async({page})=>{
@@ -436,7 +436,7 @@ test('desktop secondary meal artwork reduces delivered bytes while retaining res
 test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
   const details:string[]=[];
   const extraRequests:string[]=[];
-  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());if(/\/(chicken-gizzards|mutton-loin|chicken-leg-pieces|mutton-neck|mutton-chops|mutton-shoulder)-320\.webp$/.test(request.url()))extraRequests.push(request.url());});
+  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());if(/\/(chicken-gizzards|chicken-leg-pieces)-320\.webp$/.test(request.url()))extraRequests.push(request.url());});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
@@ -466,17 +466,20 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await search.fill('Baghair Haddi');
   await expect(page.locator('.product-card:visible')).toHaveCount(1);
   await search.fill('Dasti');
+  await expect(page.locator('.product-card:visible')).toHaveCount(1);
+  await expect(page.locator('.product-card:visible')).toHaveAttribute('data-product','shoulder');
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(0);
+  await search.fill('Gizzard');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
   await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(1);
-  await expect(page.locator('[data-role="photo-range"] li:visible')).toContainText('Mutton Shoulder');
   await expect(gallery).toHaveAttribute('open','');
-  const shoulder=gallery.getByRole('link',{name:/Mutton Shoulder\s*Dasti/});
-  await expect(shoulder).toHaveAttribute('href','/art/products/batch-01/mutton-shoulder-800.webp');
-  await expect.poll(()=>shoulder.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
+  const gizzards=gallery.getByRole('link',{name:/Chicken Gizzards/});
+  await expect(gizzards).toHaveAttribute('href','/art/products/batch-01/chicken-gizzards-800.webp');
+  await expect.poll(()=>gizzards.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(12);
-  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(7);
+  await expect(page.locator('.product-card:visible')).toHaveCount(18);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(2);
   await expect(page.locator('[data-role="photo-range"] button')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();
   for(const width of [320,390,1280]){
@@ -499,7 +502,7 @@ test('additional photo range remains keyboard accessible with JavaScript disable
     const gallery=page.locator('details[data-role="photo-range"]');
     const summary=gallery.locator('summary');await summary.focus();await page.keyboard.press('Enter');
     await expect(gallery).toHaveAttribute('open','');
-    const links=gallery.locator('li a');await expect(links).toHaveCount(7);
+    const links=gallery.locator('li a');await expect(links).toHaveCount(2);
     for(const link of await links.all()){
       await expect(link).toBeVisible();
       const path=await link.getAttribute('href');expect(path).toMatch(/^\/art\/products\/batch-01\/[a-z-]+-800\.webp$/);

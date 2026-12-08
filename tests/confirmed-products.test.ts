@@ -18,9 +18,11 @@ describe('confirmed selling units',()=>{
       expect(estimateOrder(products,[selection(id,quantity)],{[id]:rate})).toEqual({kind:'complete',totalPaise:total});
     }
   });
-  it('keeps kidneys unpriced with no invented twenty-piece commercial maximum',()=>{
+  it('prices kidney per piece at the owner rate with no invented twenty-piece commercial maximum',()=>{
     for(const quantity of [2,3,21,100])expect(validateSelection(products,selection('kidney',quantity)).id).toBe('kidney');
-    expect(estimateOrder(products,[selection('kidney',3)],{kidney:35000})).toEqual({kind:'confirmation_required'});
+    expect(estimateOrder(products,[selection('kidney',3)],{kidney:3500})).toEqual({kind:'complete',totalPaise:10500});
+    expect(estimateOrder(products,[selection('kidney',2)],{kidney:3500})).toEqual({kind:'complete',totalPaise:7000});
+    expect(estimateOrder(products,[selection('kidney',3)],{})).toEqual({kind:'confirmation_required'});
   });
   it('discards old piece-based leg drafts without interpreting pieces as grams',()=>{
     for(const version of [2,3]){
