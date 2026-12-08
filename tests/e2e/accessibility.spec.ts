@@ -76,7 +76,7 @@ test('200% root text size, focused controls and forced colors remain usable',asy
   await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
-  await unobscured(page.getByRole('button',{name:'Add Desi chicken',exact:true}));
+  await unobscured(page.getByRole('button',{name:'Add Skinless chicken',exact:true}));
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
   await expect.poll(()=>sheet.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);

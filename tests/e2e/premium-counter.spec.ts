@@ -5,7 +5,7 @@ for(const width of [360,390,768,1280,1920,3840]){
     await page.setViewportSize({width,height:width===3840?2160:844});
     await page.goto('/');
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-    await expect(page.locator('.product-card')).toHaveCount(13);
+    await expect(page.locator('.product-card')).toHaveCount(12);
     const hero=page.locator('.market-hero');
     await expect(hero).toBeInViewport();
     await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
@@ -94,11 +94,11 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
     await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(243, 210, 150)');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
-    await expect(page.locator('.product-card:visible')).toHaveCount(3);
+    await expect(page.locator('.product-card:visible')).toHaveCount(2);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
     await page.getByRole('button',{name:'All',exact:true}).click();
-    await expect(page.locator('.product-card:visible')).toHaveCount(13);
+    await expect(page.locator('.product-card:visible')).toHaveCount(12);
     await expect(page.locator('.counter-group:visible')).toHaveCount(3);
   });
 }
@@ -172,8 +172,8 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.approved-hero img')).toHaveCSS('animation-name','none');
   await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
-  await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
+  await expect(page.locator('.product-card .cut-visual')).toHaveCount(12);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual img')).toHaveCount(9);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
@@ -354,7 +354,7 @@ test('local cut vocabulary finds the existing catalogue without changing product
     ['bheja',['brain']],
     ['maghaz',['brain']],
     ['trotters',['paya']],
-    ['desi murgi',['desi']],
+    
     ['bone-in mutton',['mutton-bone']],
     ['boneless',['boneless']],
     ['fish',[]]
@@ -363,13 +363,13 @@ test('local cut vocabulary finds the existing catalogue without changing product
     await expect.poll(()=>page.locator('.product-card:visible').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-product')))).toEqual([...ids]);
   }
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(13);
+  await expect(page.locator('.product-card:visible')).toHaveCount(12);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await search.fill('kaleji');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
-  await search.fill('desi murgi');
+  await search.fill('skinless');
   await expect(page.locator('.product-card:visible')).toHaveCount(1);
-  await expect(page.getByRole('heading',{name:'Desi chicken',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Skinless chicken',exact:true})).toBeVisible();
 });
 
 test('search and category filters announce result counts and actionable empty states',async({page})=>{
@@ -377,20 +377,20 @@ test('search and category filters announce result counts and actionable empty st
   const search=page.getByRole('searchbox',{name:'Search the range'});
   const status=page.locator('[data-role="filter-status"]');
   await expect(status).toHaveAttribute('role','status');
-  await expect(status).toHaveText('13 cuts in All categories.');
+  await expect(status).toHaveText('12 cuts in All categories.');
   await search.fill('kaleji');
   await expect(status).toHaveText('2 cuts in All categories.');
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(status).toHaveText('0 cuts in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toContainText('clear your search or choose All');
-  await search.fill('desi murgi');
+  await search.fill('skinless');
   await expect(status).toHaveText('1 cut in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await expect(search).toHaveAttribute('maxlength','80');
   await page.getByRole('link',{name:'Quick order',exact:true}).click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('');
-  await expect(status).toHaveText('13 cuts in All categories.');
+  await expect(status).toHaveText('12 cuts in All categories.');
 });
 
 test('desktop secondary meal artwork reduces delivered bytes while retaining responsive bitmap geometry',async({page})=>{
@@ -475,7 +475,7 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await expect.poll(()=>shoulder.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(13);
+  await expect(page.locator('.product-card:visible')).toHaveCount(12);
   await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(6);
   await expect(page.locator('[data-role="photo-range"] button')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();

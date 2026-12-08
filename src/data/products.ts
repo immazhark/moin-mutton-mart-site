@@ -38,7 +38,6 @@ export const products: Product[] = [
   row('paya', 'Paya', 'Speciality cuts', 'set', 1, 10, '4 pieces'),
   dailyAsk(row('live-chicken', 'Live chicken', 'Chicken', 'piece', 1, 10)),
   dailyAsk(row('skinless', 'Skinless chicken', 'Chicken', 'g', 500, 10000)),
-  dailyAsk(row('desi', 'Desi chicken', 'Chicken', 'piece', 1, 10)),
 ];
 
 // Search vocabulary only: no new products, preparation or pricing claims.
@@ -50,7 +49,6 @@ const aliases:Readonly<Record<string,readonly string[]>>={
   'kidney':['gurda'],
   'brain':['bheja','maghaz'],
   'paya':['trotters'],
-  'desi':['desi murgi','country chicken'],
 };
 export const normalizeSearch=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const searchIndex=new Map(products.map(p=>[p.id,[p.name,p.localName??'',...(aliases[p.id]??[])].map(normalizeSearch).join(' ')]));

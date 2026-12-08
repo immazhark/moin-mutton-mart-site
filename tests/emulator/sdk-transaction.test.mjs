@@ -49,14 +49,14 @@ describe('real Firestore Web SDK transaction', () => {
     expect(await getActiveMembership(other, 'other')).toBe(false);
     await expect(getActiveMembership(other, 'owner')).rejects.toThrow();
   });
-  it('atomically saves all 13 offers with a matching audit and genuine server timestamps', async () => {
+  it('atomically saves all 12 offers with a matching audit and genuine server timestamps', async () => {
     const db = owner();
     const change = await intent(db, 'all-13');
     for (const offer of Object.values(change.draft.offers)) { if (offer.pricePaise !== null) offer.pricePaise += 1000; offer.stockQuantity = 100; }
     expect(await saveCatalogue(db, 'owner', change, approved)).toEqual({ kind: 'saved', revision: 2 });
     const raw = (await getDocFromServer(currentRef(db))).data();
     const audit = (await getDocFromServer(auditRef(db, 'all-13'))).data();
-    expect(Object.keys(raw.offers)).toHaveLength(13);
+    expect(Object.keys(raw.offers)).toHaveLength(12);
     expect(audit.snapshot).toEqual(raw);
     expect(audit.createdAt.isEqual(raw.updatedAt)).toBe(true);
     for (const offer of Object.values(raw.offers)) {

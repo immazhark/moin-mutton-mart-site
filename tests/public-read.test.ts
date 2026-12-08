@@ -19,7 +19,7 @@ describe('public REST catalogue boundary',()=>{
     const result=decodePublicDocument(fixture(),project,products);
     expect(result.revision).toBe(2);
     expect(result.updatedAt).toBe(Date.parse(time));
-    expect(Object.keys(result.offers)).toHaveLength(13);
+    expect(Object.keys(result.offers)).toHaveLength(12);
     expect(result.offers['mutton-bone'].stockQuantity).toBeNull();
     expect(result.offers['mutton-bone'].pricePaise).toBe(100000);
   });
