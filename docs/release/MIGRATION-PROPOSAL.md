@@ -14,7 +14,7 @@ Proposal for Part 2 (M04, M05, M09, M12). Nothing here is executed. No script is
 | # | Step | Pass condition | Stop if |
 |---|---|---|---|
 | 1 | Freeze candidate SHA from RC-PACKET-1. Record current production deployment, deployed Rules revision and a private export of catalogue and campaign documents. | Backup stored privately; revisions noted | Any value missing |
-| 2 | Read-only inventory of live documents: fixed IDs, units, rates, stock, revision, audit entries, membership count. | Matches the 13 IDs, or differences listed | Unknown project or host |
+| 2 | Read-only inventory of live documents: fixed IDs, units, rates, stock, revision, audit entries, membership count. | Matches the 13 IDs (desi retired by owner, so 12 after step 5), or differences listed. No campaign special may name `desi`. | Unknown project or host |
 | 3 | Rehearse on emulator (`demo-moin-security`) with synthetic data: 13 IDs, active membership, deny tests, atomic audit, unknown price, legacy leg stock in pieces. Already covered by `npm run test:emulator` (12) and the Rules suite (21). | Both pass on the exact candidate | Any failure |
 | 4 | Create an isolated non-production Firebase project and preview host. Set the five PUBLIC_FIREBASE_* names on that preview only. | Preview rejects the production project; noindex holds | Preview points at production |
 | 5 | Compatible intermediate state: deploy Rules that accept both the old and new document shape, if the live shape differs. Do this before the app. | Old app still reads and writes | Live app breaks |
@@ -29,3 +29,7 @@ Unauthorised write denied. Revoked member denied. Anonymous write denied. Wrong 
 ## Recovery
 
 Triggers: auth failure, permission regression, inconsistent revision or audit, incompatible units, wrong environment, unexpected quota or billing. Action: stop. If data changed since the backup, repair forward with an audited correction. Do not restore the backup over a newer revision and do not downgrade Rules blindly. Restore only the previous verified app/Rules pair. Record what happened.
+
+## Update 8 December 2026: retiring desi
+
+Publish the Rules from #97 before promoting the app from #99. The new app ignores an older `desi` offer on read and never writes it. After the owner's next save the document holds 12 offers. Rules still allow `desi` as an unpriced ask, so a rollback to the older app also works.

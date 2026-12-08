@@ -7,12 +7,12 @@ Hand-off from Part 1 (engineering) to Part 2 (manual launch). Public-safe: no co
 | Item | Value |
 |---|---|
 | Branch | feat/premium-counter-redesign |
-| Commit | `c300b056860bb5b2e9f7fe3ccf998011e29ee0f2` (#93) |
-| Tree | `13d0802f4237594533c1ec59c1903f820dca18a3` |
-| Earlier checkpoint | `8925723` (#90), tree `9220578e`: superseded; it lacked the E11 fix |
-| Lineage | production `cad4cc3` ⊂ main `bc22635` ⊂ candidate. Main has 0 unique commits; production has 0. Candidate is 9 ahead of main and 286 ahead of production. No divergence to reconcile. |
-| PRs this session | #88 docs, #89 pricing tests, #90 Maghaz alias, #91 packet, #92 migration plan, #93 install fix (all merged) |
-| Blobs | firestore.rules `9f7d9cf…2d`, public/_headers `a4b80cc…0b`, robots.txt `4ab4500…7`, package-lock `5723fb3…59`, firebase/package-lock `430f856…5` |
+| Commit | `4a7c088676691c27cbd452f5c033e0917afeadf3` (#99) |
+| Tree | `ff8fe9b6fc2455a8350c2ac9475b6596856a08d8` |
+| Earlier checkpoints | `c300b05` (#93, tree `13d0802`) and `8925723` (#90, tree `9220578e`): both superseded. A docs-only PR may follow this commit; the tree above is the runtime content. |
+| Lineage | production `cad4cc3` ⊂ main `bc22635` ⊂ candidate. Main has 0 unique commits; production has 0. Candidate is 20 ahead of main and 297 ahead of production, 0 behind either. No divergence to reconcile. |
+| PRs this session | #88 docs, #89 pricing tests, #90 Maghaz alias, #91 packet, #92 migration plan, #93 install fix, #94 packet update, #95 structured-data test, #96 five approved product photos, #97 Rules: desi optional, #98 new brand logo, #99 desi retired from storefront (all merged) |
+| Blobs | firestore.rules `38e7970…` (changed by #97: desi optional; this must be published before the app, see Deploy order), public/_headers `a4b80cc…0b`, robots.txt `4ab4500…7`, package-lock `5723fb3…59`, firebase/package-lock `430f856…5` |
 | Build digest (of `8925723`, before #93; recompute for the final build) | sha256 of sorted file hashes of `dist/`: `c4943750cc2e75387cddc7a4ffb64811e0b5e3692d66a21c9cadaf28a4b204ef` (local Windows build, 4 pages) |
 | Prior compatible pair | production deployment `cad4cc3` (preview-era app; Rules and data compatibility unproven — M05/M09) |
 
@@ -22,12 +22,12 @@ Hand-off from Part 1 (engineering) to Part 2 (manual launch). Public-safe: no co
 |---|---|
 | `npm ci --ignore-scripts`, root audit | 0 vulnerabilities |
 | `npm run check` | 0 errors, 0 warnings, 98 files |
-| `npm test` | 167 passed (23 files; on #93 head) |
+| `npm test` | 168 passed (on #99 head) |
 | `npm run build` | clean |
-| `npm run test:e2e` (Chromium) | 134 passed (on #93 head, includes the new manifest test) |
-| Rules emulator (loopback demo project) | 21 of 21 (run on #88 head; Rules blob unchanged) |
-| SDK emulator | 12 of 12 (same note) |
-| Push CI on candidate | verification, security, emulator, unused-code: all success |
+| `npm run test:e2e` (Chromium) | All specs pass on the #99 head (run locally in two halves because of memory pressure, then the two corrected specs again; CI verify is also green) |
+| Rules emulator (loopback demo project) | 22 of 22 (run on #97 head, includes the desi optional test) |
+| SDK emulator | Green in CI on #99 (same suite, 12 offers) |
+| PR #99 head CI | verify, rules, sdk, secrets, knip, firefox and webkit smoke, three labs, Cloudflare preview: all success. Mobile lab LCP 1729.4 ms (limit 1800), CLS 0, TBT 0. This is closer to the limit than the earlier 1654 to 1668 ms: the new logo and approved photos moved it. Recheck on the final build. |
 | PR #93 head CI | verify, rules, sdk, secrets, knip, firefox and webkit smoke, three labs: all success. Mobile lab LCP 1668.3 ms, CLS 0, TBT 0. |
 | PR #90 head CI | also firefox and webkit smoke, sdk, three labs: success |
 | Flake E12 | `payload.spec` 30 repeats at 12 workers: 469 passed, 0 failed. Not reproduced. Test unchanged. |
@@ -61,6 +61,16 @@ PUBLIC_FIREBASE_API_KEY, PUBLIC_FIREBASE_AUTH_DOMAIN, PUBLIC_FIREBASE_PROJECT_ID
 3. M06 secondary phone public use. Safe default: keep out of the site.
 4. M08 accept 13 moderate dev-tooling advisories. Safe default: hold nothing; they are not shipped.
 5. M05 migration plan from live catalogue; legacy leg stock in pieces must be reset, not converted.
+6. Owner supplies images for mutton with bone, liver set, boti and brain (still illustrations). Provenance note per image (enhanced real photo or generated) is still not stated.
+
+## Deploy order for Part 2 (new this pass)
+
+1. Inventory first (read-only): no campaign special may point at `desi`. It would hide promotions.
+2. Publish the Rules from #97 (desi optional). The live Rules still require all 13 offers.
+3. Promote the app from #99. It ignores a `desi` offer in older documents and never writes it.
+4. Owner saves once in the console. The next document has 12 offers and no `desi`.
+
+Owner decisions applied 8 December 2026: new brand logo (#98; the approved B+C boards still show the old logo), approved photos for head, paya, kidney, skinless and live chicken (#96), desi chicken retired (#97, #99).
 
 ## Residual risk and blockers
 
