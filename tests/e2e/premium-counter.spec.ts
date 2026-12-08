@@ -173,8 +173,8 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(8);
-  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(5);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(9);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
@@ -258,7 +258,7 @@ test('cut detail: direct quantity pills add the chosen amount, keep focus and re
   await expect(page.getByRole('dialog',{name:'Your request'}).getByText('1.5 kg',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Close',exact:true}).click();
   // Head has a maximum of 5 pieces: only four options fit at first, and none once the cap is reached.
-  await page.getByRole('button',{name:'View Head — Cut illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Head — Product photo',exact:true}).click();
   const head=page.getByRole('dialog',{name:'Head'});
   await expect(head.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveCount(4);
 });

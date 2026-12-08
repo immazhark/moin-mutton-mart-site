@@ -1,3 +1,4 @@
+// Batch 02 (owner-approved 8 December 2026: head, paya, kidney, skinless chicken, live chicken) shares this folder.
 // Batch 01: exact English and Roman Hindi/Urdu names supplied by the project owner.
 // Enhanced product photography, not evidence of current stock or a particular order.
 export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null}
@@ -64,6 +65,41 @@ export const productPhotos:readonly ProductPhoto[]=[
     "localName": "Dasti",
     "category": "Mutton",
     "productId": null
+  },
+  {
+    "slug": "mutton-head",
+    "name": "Head",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "head"
+  },
+  {
+    "slug": "mutton-paya",
+    "name": "Paya",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "paya"
+  },
+  {
+    "slug": "mutton-kidney",
+    "name": "Kidney",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "kidney"
+  },
+  {
+    "slug": "skinless-chicken",
+    "name": "Skinless chicken",
+    "localName": "",
+    "category": "Chicken",
+    "productId": "skinless"
+  },
+  {
+    "slug": "live-chicken",
+    "name": "Live chicken",
+    "localName": "",
+    "category": "Chicken",
+    "productId": "live-chicken"
   }
 ];
 export const cataloguePhoto=(id:string)=>productPhotos.find(photo=>photo.productId===id);
