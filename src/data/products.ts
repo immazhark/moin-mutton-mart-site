@@ -48,7 +48,7 @@ const aliases:Readonly<Record<string,readonly string[]>>={
   'liver':['kaleji'],
   'liver-set':['kaleji set'],
   'kidney':['gurda'],
-  'brain':['bheja'],
+  'brain':['bheja','maghaz'],
   'paya':['trotters'],
   'desi':['desi murgi','country chicken'],
 };

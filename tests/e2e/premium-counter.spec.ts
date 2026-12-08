@@ -352,6 +352,7 @@ test('local cut vocabulary finds the existing catalogue without changing product
     ['kaleji set',['liver-set']],
     ['gurda',['kidney']],
     ['bheja',['brain']],
+    ['maghaz',['brain']],
     ['trotters',['paya']],
     ['desi murgi',['desi']],
     ['bone-in mutton',['mutton-bone']],
