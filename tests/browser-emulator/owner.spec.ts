@@ -116,7 +116,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await expect(ownerSearch).toBeFocused();
   await expect(ownerSearch).toHaveValue('');
-  await expect(page.locator('.owner-product:visible')).toHaveCount(12);
+  await expect(page.locator('.owner-product:visible')).toHaveCount(18);
   await expect(rate).toHaveValue('1100');
   // Simulate the existing test-only membership-read failure while inventory
   // has an unsaved edit. Recovery must not discard or publish the draft.
@@ -175,7 +175,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await rate.fill('1000.00');
   await expect(mutton).toBeHidden();
   await expect(ownerSearch).toBeFocused();
-  await expect(page.getByText('0 of 12 shown. Your draft is preserved.')).toBeVisible();
+  await expect(page.getByText('0 of 18 shown. Your draft is preserved.')).toBeVisible();
   await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await expect(ownerSearch).toBeFocused();
