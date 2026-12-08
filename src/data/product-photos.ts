@@ -39,6 +39,13 @@ export const productPhotos:readonly ProductPhoto[]=[
     "productId": null
   },
   {
+    "slug": "mutton-mince",
+    "name": "Mutton Mince",
+    "localName": "Keema",
+    "category": "Mutton",
+    "productId": null
+  },
+  {
     "slug": "mutton-chops",
     "name": "Mutton Chops",
     "localName": "Chanp",
