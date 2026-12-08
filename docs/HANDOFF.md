@@ -722,3 +722,7 @@ Branch feat/maskable-icon: public/images/icon-maskable-512.png (approved logo at
 Schema hours now derive from shop.hours (grouped by identical windows) and emit dated exception specs; output for the current 9 AM–9 PM daily schedule is unchanged. No holiday data invented.
 
 Flaky-test check � 7 December 2026: payload.spec 'unselected products share inert quantity markup' passed 12/12 at 6 workers and 40/40 at 16 workers on this machine against the #87 build; the earlier flake did not reproduce, so the test was left unchanged. Re-open only with a failing trace.
+
+## Part 1 engineering pass — 8 December 2026
+Merged into feat/premium-counter-redesign: #88 docs, #89 pricing vector tests (7), #90 Maghaz search alias, #91 RC packet and research. Candidate `8925723`, tree `9220578e`. Verified on it: 0 type errors, 167 unit, 133 Chromium, Rules 21, SDK 12, root audit 0, mobile lab LCP 1654/1668/1657 ms. Branches are linear (production ⊂ main ⊂ candidate). Packet: docs/release/RC-PACKET-1.md. Plan for live data: docs/release/MIGRATION-PROPOSAL.md. Research: docs/qa/COMPETITIVE-RESEARCH.md.
+Open: enhanced images (15 PNGs) await owner mapping; shop-promise copy (halal, farm fresh daily, hygienic) comes from owner flyer wording and still needs evidence (M06). No production, DNS, Rules, data or indexing change.
