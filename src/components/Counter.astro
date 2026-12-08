@@ -20,7 +20,7 @@ const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(asy
 )));
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
-  Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless, mince and traditional cuts',mark:'mutton-bone'},
+  Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
   'Speciality cuts':{key:'speciality',chapter:'02 / THE SPECIALITY COUNTER',subtitle:'Paya, boti and traditional cuts',mark:'paya'},
   Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and boneless chicken',mark:'live-chicken'}
 };
