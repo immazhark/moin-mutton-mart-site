@@ -10,7 +10,7 @@ Input: owner checkpoint of 9 December 2026 (M02, M06, M11, M12). Base: `origin/f
 |---|---|
 | Street address | **Fixed.** The site said "X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally". GBP says "Beside Al Ameen Hotel, Mallepally X Road". The site now uses the GBP form in the visible address and in the JSON-LD `streetAddress`. City, state and PIN were already equal. |
 | Name, hours, primary phone, Instagram | Already equal to the checkpoint. Hours are 09:00–21:00 on all seven days, and the JSON-LD hours are generated from the same schedule. |
-| Structured data | One `Store` node. It has no rating, no review, no coordinates and no price range. `sameAs` holds only the Instagram URL. A new test pins `sameAs`. |
+| Structured data | One `Store` node. It has no rating, no review, no coordinates and no price range. `sameAs` holds the Instagram URL and the verified map link (section 9). Tests pin it. |
 | WhatsApp destination | `wa.me/918143730054`, equal to the primary phone. Message format is covered by `tests/order.test.ts` and `unicode.test.ts`. No message was sent. |
 | Photographs | No stock or synthetic product image is in the product list. Products without an owner photograph show the labelled illustration. See section 4. |
 | Indexing | Unchanged. The site stays `noindex`. |
@@ -24,19 +24,19 @@ Input: owner checkpoint of 9 December 2026 (M02, M06, M11, M12). Base: `origin/f
 | `https://www.instagram.com/moin_mutton_mart/` | HTTP 200. Instagram can serve a 200 behind a login wall, so this proves only that the URL resolves. The owner must confirm that the profile is the official one. |
 | `https://moinmuttonmart.in/` | HTTP 200. |
 
-The review link is not shown on the site. See decision D3.
+The review link is now linked on the site (section 9).
 
 ## 3. Business facts: site against checkpoint
 
 | Fact | On the site | Status |
 |---|---|---|
 | Primary GBP category, Chicken & Mutton Shop | Not stated. JSON-LD type is `Store`. | Acceptable. schema.org has no closer type. |
-| Secondary phone +91 9347055856 | Not on the site or in JSON-LD | Decision D1 |
-| Cash and UPI accepted | Not stated. The site says "There is no payment on this website." | Decision D2 |
+| Secondary phone +91 9347055856 | Now shown and in JSON-LD (see section 9) | Done |
+| Cash and UPI accepted | Now stated and in JSON-LD (see section 9) | Done |
 | Delivery and in-store pickup | Both stated, with the condition "free within approx. 4–5 km; farther: ask about Rapido" | Match. GBP lacks the radius. See O4. |
 | Kerbside pickup unavailable, parking available, wheelchair features unavailable | Not stated | No claim made. Nothing to fix. |
 | Zero reviews | No rating or review markup anywhere | Match |
-| Google review URL | Not on the site | Decision D3 |
+| Google review URL | Now linked (see section 9) | Done |
 
 ## 4. Catalogue and photograph reconciliation
 
@@ -59,19 +59,19 @@ Rates (8 December sheet, integer paise, entered by the owner in the console): bo
 
 | # | Item | Needed from |
 |---|---|---|
-| O1 | Is Desi chicken retired (repository, owner note of 8 December) or still sold (this checkpoint lists its photo as outstanding)? If still sold, it needs a product, a photograph and a Rules change. The Rules still allow it only as an unpriced "ask". | Owner |
-| O2 | Which product is the GBP "Kaleji set": the per-kg liver (`liver`) or the Liver set (`liver-set`)? | Owner |
-| O3 | Chicken charging unit for skinless, live and boneless: per kg or per bird. | Owner |
-| O4 | GBP says "Free Home Delivery" with no radius. The site says free within about 4–5 km. Add the radius to the GBP description so the two agree. | Owner, GBP |
+| O1 (closed) | Is Desi chicken retired (repository, owner note of 8 December) or still sold (this checkpoint lists its photo as outstanding)? If still sold, it needs a product, a photograph and a Rules change. The Rules still allow it only as an unpriced "ask". | Owner |
+| O2 (closed) | Which product is the GBP "Kaleji set": the per-kg liver (`liver`) or the Liver set (`liver-set`)? | Owner |
+| O3 (answered; live chicken still open) | Chicken charging unit for skinless, live and boneless: per kg or per bird. | Owner |
+| O4 (answered) | GBP says "Free Home Delivery" with no radius. The site says free within about 4–5 km. Add the radius to the GBP description so the two agree. | Owner, GBP |
 | O5 | Explicit acceptance of the custom cutting and bulk order services. The site says bulk orders are possible and that the shop confirms a preferred cut. It does not promise custom cutting. | Owner |
 | O6 | Five missing original photographs (section 4). | Owner |
-| O7 | Confirm +91 8143730054 has WhatsApp. This is the number every request message goes to. No test message was sent. | Owner |
+| O7 (closed) | Confirm +91 8143730054 has WhatsApp. This is the number every request message goes to. No test message was sent. | Owner |
 | O8 | Google approval of the two phone numbers (support case 6-9974000042116). WhatsApp profile setup stays deferred. | Owner, Google |
 | O9 | Confirm the Instagram profile is the official one. | Owner |
 | O10 | GBP ownership handover and the pending account-manager invitation. | Owner |
 | O11 | Published GBP business description: keep it within the claims the site already makes. | Owner |
 
-## 6. Decisions that change the site (none made here)
+## 6. Decisions D1–D3 (answered by the owner; implemented, see section 9)
 
 - **D1** Show the secondary number, or add it to JSON-LD? Both change visible or machine-readable contact data. Wait for Google's phone approval so GBP and site agree.
 - **D2** State "Cash and UPI accepted"? A schema `paymentAccepted` value must match visible text. This needs one visible line, and the initial CSS has almost no headroom.
@@ -84,3 +84,19 @@ Owner inputs O1–O11, owner rate entry in the console, the Firestore setup in M
 ## 8. Evidence
 
 On base 318122b plus this change: `tests/shop-discovery.test.ts` passes (4). The Chromium spec `local-discovery.spec.ts` passes (3), including the visible address and the JSON-LD address. The full suite runs in CI on the exact head. GBP content and its review status come from the owner, not from the repository. Nothing in GBP was read or changed.
+
+## 9. Owner answers received 9 December 2026 and what was done
+
+| Item | Owner answer | Action |
+|---|---|---|
+| O1 Desi chicken | Removed. Not sold. | Closed. The repository already agrees: 18 products. The photograph is no longer outstanding. |
+| O2 Kaleji set | The whole set (kaleji, dil, phepse, tilli), sold per set at any weight. | `liver-set` already sells per set. It now shows its contents "kaleji, dil, phepse, tilli". The name "Liver set" and the search alias "kaleji set" are unchanged. The owner listed liver and heart twice in English and local names, so confirm the contents wording. |
+| O3 Chicken units | Per kg. Half a kg is deduced. Rates change every day. Ask for rate, or a rate source, is acceptable. | Unit decision recorded: skinless and boneless chicken are sold by weight (500 g steps), so half a kg is half the kg rate. The site **keeps "Ask for rate"**. A numeric rate that the owner forgets to change overnight would show customers a stale price. No web rate API is used. A market "paper rate" is not the shop's price, and a third-party feed adds a dependency and a failure mode. Proposed next step, not built: the owner enters the day's rate in the console, and the site reverts to "Ask for rate" after 24 hours. **Open: is live chicken ordered by weight or by number of birds?** It is a piece today. |
+| O4 Delivery | Free in general inside the 4–5 km area, which GBP already lists. Far addresses are negotiated. Large orders may be free, or by Rapido. | Site wording updated (promise line and the delivery question) to say that delivery beyond the area is agreed with the shop, free or by Rapido. No fixed promise of free delivery beyond 4–5 km. |
+| O6 Photographs | Waiting for the owner. | Unchanged. Illustrations stay labelled. |
+| O7 WhatsApp | +91 8143730054 | Confirmed. This is the number in the `wa.me` link. |
+| D1 Secondary number | Show it for calls and contact. | Visible call button for +91 93470 55856. JSON-LD `telephone` now lists both numbers. |
+| D2 Payments | Cash and UPI. | Visible line "Cash and UPI accepted." and JSON-LD `paymentAccepted: "Cash, UPI"`. |
+| D3 Google links | Add the review link and the Google-related links. | Visible "Review us on Google" link (the verified review URL). The verified map shortlink is in `hasMap` and `sameAs`. No review or rating markup. |
+
+Google links not added, with the reason: the Google Maps `cid` URL returned HTTP 200 without redirecting, which proves nothing about the place, so it is not used. Links that appear on the GBP itself (website, social, messaging) are set in the GBP dashboard by the owner. This repository cannot read or change them.

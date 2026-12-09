@@ -17,7 +17,8 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://moinmuttonmart.in/images/logo.png');
     const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()??'');
     const store=graph['@graph'].find((n:Record<string,unknown>)=>n['@type']==='Store');
-    expect(store.telephone).toBe('+918143730054');
+    expect(store.telephone).toEqual(['+918143730054','+919347055856']);
+    expect(store.paymentAccepted).toBe('Cash, UPI');
     await expect(page).toHaveTitle(/Halal Mutton & Chicken in Mallepally/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',store.description);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',store.description);
@@ -107,7 +108,9 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await page.goto('/');
       const visit=page.getByRole('region',{name:'Visit the shop'});
       const links=visit.getByRole('link');
-      await expect(links).toHaveCount(4);
+      await expect(links).toHaveCount(6);
+      await expect(visit.getByRole('link',{name:'+91 93470 55856'})).toHaveAttribute('href','tel:+919347055856');
+      await expect(visit.getByRole('link',{name:'Review us on Google'})).toHaveAttribute('href','https://g.page/r/CWqhACwWfIT_ECE/review');
       await expect(links.first()).toHaveAccessibleName('Message the shop on WhatsApp');
       await expect(links.first()).toHaveAttribute('href',/^https:\/\/wa\.me\/918143730054/);
       await expect(visit.getByRole('link',{name:'Find us on Google Maps'})).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');

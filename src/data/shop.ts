@@ -4,7 +4,7 @@ import type {HoursSchedule,HoursWindow} from '../lib/shop/hours';
 
 interface ShopFacts {
   name:string;origin:string;neighbourhood:string;city:string;region:string;country:string;
-  phone:string;phoneDisplay:string;instagram:string;
+  phone:string;phoneDisplay:string;secondaryPhone:string;secondaryPhoneDisplay:string;instagram:string;
   streetAddress:string|null;postalCode:string|null;mapPin:string|null;hours:HoursSchedule|null;
 }
 /** Public-safe facts already supplied in docs/ARCHITECTURE.md.
@@ -13,6 +13,8 @@ export const shop:Readonly<ShopFacts>=Object.freeze({
   name:'Moin Mutton Mart',origin:'https://moinmuttonmart.in',
   neighbourhood:'Mallepally',city:'Hyderabad',region:'Telangana',country:'IN',
   phone:'+'+SHOP_WHATSAPP,phoneDisplay:'+91 81437 30054',
+  // Owner-confirmed 9 December 2026 for calls and contact.
+  secondaryPhone:'+919347055856',secondaryPhoneDisplay:'+91 93470 55856',
   instagram:'https://www.instagram.com/moin_mutton_mart/',
   streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001',mapPin:'https://maps.app.goo.gl/pPSioxT4mY2cRuAN9',hours:{weekly:{mon:[{start:540,end:1260}],tue:[{start:540,end:1260}],wed:[{start:540,end:1260}],thu:[{start:540,end:1260}],fri:[{start:540,end:1260}],sat:[{start:540,end:1260}],sun:[{start:540,end:1260}]},exceptions:{}},
 });
@@ -26,6 +28,9 @@ export const homeTitle='Halal Mutton & Chicken in Mallepally | '+shop.name;
 export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyderabad. Fresh cuts, hygienic handling, bulk orders, daily 9 AM–9 PM opening hours and free delivery within approximately 4–5 km. Ask on WhatsApp about farther delivery.';
 export const openingHoursNote='Opening hours: 9 AM – 9 PM daily.';
 export const deliveryNote='Free home delivery within approx. 4–5 km. Farther away? Ask about Rapido.';
+export const googleReviewUrl='https://g.page/r/CWqhACwWfIT_ECE/review';
+export const secondaryCallUrl='tel:'+shop.secondaryPhone;
+export const paymentNote='Cash and UPI accepted.';
 export const canonicalUrl=(path:'/'|'/privacy/')=>shop.origin+path;
 export const socialLogo=shop.origin+'/images/logo.png';
 type GraphNode=Record<string,unknown>&{address?:Record<string,string>};
@@ -48,13 +53,13 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   const home=canonicalUrl('/');
   const business=home+'#shop',site=home+'#website',page=home+'#webpage';
   return {'@context':'https://schema.org','@graph':[
-    {'@type':'Store','@id':business,name:shop.name,url:home,telephone:shop.phone,
+    {'@type':'Store','@id':business,name:shop.name,url:home,telephone:[shop.phone,shop.secondaryPhone],paymentAccepted:'Cash, UPI',
       description:homeDescription,logo:socialLogo,
       address:{'@type':'PostalAddress',addressLocality:shop.city,addressRegion:shop.region,addressCountry:shop.country,
         ...(shop.streetAddress?{streetAddress:shop.streetAddress}:{}),...(shop.postalCode?{postalCode:shop.postalCode}:{})},
       ...(shop.mapPin?{hasMap:shop.mapPin}:{}),
       ...(shop.hours?{openingHoursSpecification:hoursSpec(shop.hours)}:{}),
-      sameAs:[shop.instagram]},
+      sameAs:[shop.instagram,...(shop.mapPin?[shop.mapPin]:[])]},
     {'@type':'WebSite','@id':site,name:shop.name,url:home,publisher:{'@id':business},inLanguage:'en-IN'},
     {'@type':'WebPage','@id':page,name:homeTitle,url:home,description:homeDescription,isPartOf:{'@id':site},about:{'@id':business},inLanguage:'en-IN'},
   ]};
@@ -65,6 +70,6 @@ export const questions=[
   {question:'Can I order meat in bulk for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken orders for weddings, functions and other events. Confirm the quantity, rate and timing directly.'},
   {question:'How do I know today’s rate?',answer:'The counter shows a rate when current information and the charging unit are confirmed. Otherwise, ask the shop for today’s rate. The final price and weight are confirmed by the shop.'},
   {question:'How do I request my preferred cut?',answer:'Choose an item and quantity, review your request, then write your preparation preference next to the item. The shop confirms whether that cut is available.'},
-  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available within approximately 4–5 km of the shop. For farther addresses, ask the shop to arrange Rapido and confirm any charges and timing before ordering.'},
+  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available around Mallepally, within approximately 4–5 km. For farther addresses or large orders, ask the shop. Delivery is agreed with you, free or by Rapido, with charges and timing confirmed before you order.'},
   {question:'Is my order confirmed when I open WhatsApp?',answer:'No. You review and send the message yourself. The shop confirms availability, final weight, price and timing. There is no payment on this website.'},
 ] as const;

@@ -13,13 +13,15 @@ describe('truthful shop facts and discovery',()=>{
     expect(shop.mapPin).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     const graph=shopGraph();
     const store=graph['@graph'].find(n=>n['@type']==='Store');
-    expect(store).toMatchObject({name:shop.name,telephone:shop.phone,address:{addressLocality:'Hyderabad',addressRegion:'Telangana',addressCountry:'IN'}});
+    expect(store).toMatchObject({name:shop.name,telephone:[shop.phone,shop.secondaryPhone],paymentAccepted:'Cash, UPI',address:{addressLocality:'Hyderabad',addressRegion:'Telangana',addressCountry:'IN'}});
     expect(store?.openingHoursSpecification).toEqual([{ '@type':'OpeningHoursSpecification', dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens:'09:00', closes:'21:00' }]);
     expect(store).not.toHaveProperty('geo');
     expect(store).not.toHaveProperty('aggregateRating');
     expect(store).not.toHaveProperty('priceRange');
     expect(store).toHaveProperty('hasMap','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
-    expect(store?.sameAs).toEqual(['https://www.instagram.com/moin_mutton_mart/']);
+    expect(shop.secondaryPhone).toBe('+919347055856');
+    expect(store?.sameAs).toEqual(['https://www.instagram.com/moin_mutton_mart/','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9']);
+    expect(store).not.toHaveProperty('review');
     expect(store?.address).toMatchObject({streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001'});
     expect(canonicalUrl('/')).toBe('https://moinmuttonmart.in/');
     expect(canonicalUrl('/privacy/')).toBe('https://moinmuttonmart.in/privacy/');

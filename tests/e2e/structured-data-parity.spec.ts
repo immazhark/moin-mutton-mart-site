@@ -11,7 +11,9 @@ test('JSON-LD phone and address match visible page content',async({page})=>{
   const body=await text();
   const digits=(s:string)=>s.replace(/\D/g,'');
   const tels=await page.locator('a[href^="tel:"]').evaluateAll(a=>a.map(x=>x.getAttribute('href')!));
-  expect(tels.map(digits)).toContain(digits(store.telephone));
+  for(const tel of store.telephone)expect(tels.map(digits)).toContain(digits(tel));
+  await expect(page.locator('a[href="https://g.page/r/CWqhACwWfIT_ECE/review"]')).toBeVisible();
+  expect(body).toContain('Cash and UPI accepted.');
   expect(body).toContain('Mallepally');
   expect(body).toContain(store.address.postalCode);
   expect(graph.some(n=>n['@type']==='FAQPage')).toBe(false); // add a visible-text check here if FAQ markup is ever added
