@@ -53,7 +53,7 @@ Procedure (one actor each; stop on any mismatch):
 | showPrices | boolean | false |
 | offers.<id> for every product ID | map | `enabled` false, `pricePaise` null, `priceVisibility` "ask", `availability` "ask", `stockQuantity` null, `priceUpdatedAt` = same timestamp as `updatedAt`, `availabilityUpdatedAt` = same timestamp |
 
-   The unit test builds this exact shape from the live product list and runs it through `parseCatalogue`. It also asserts that `publicationProblems` still reports the document as not publishable.
+   The unit test builds this exact shape from the live product list and runs it through `parseCatalogue`. It also asserts that the seed accepts no requests and keeps every product disabled and unpriced.
 4. Repeat the anonymous GET. Expected: HTTP 200 with the same fields. The storefront shows the closed, unpriced state.
 5. Do not create `audit/*`. The first owner save creates `audit/<operationId>` in the same atomic commit.
 
