@@ -5,7 +5,7 @@ import Counter from '../components/Counter.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import '../styles/global.css';
-import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote} from '../data/shop';
+import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleReviewUrl,paymentNote} from '../data/shop';
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---
 <!doctype html>
@@ -65,12 +65,15 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
           {shop.streetAddress&&<span>{shop.city}, {shop.region} {shop.postalCode}, India</span>}
           <span>{openingHoursNote}</span>
           <span>Call to confirm collection time.</span>
+          <span>{paymentNote}</span>
         </address>
         <div class="visit-actions">
           <a class="btn-primary visit-message" href={whatsappUrl} rel="noreferrer"><CounterGlyph name="message" size={18}/> Message the shop on WhatsApp</a>
           <a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={18}/> {shop.phoneDisplay}</a>
+          <a class="btn-secondary" href={secondaryCallUrl}><CounterGlyph name="phone" size={18}/> {shop.secondaryPhoneDisplay}</a>
           <a class="btn-secondary" href={localityMapUrl} rel="noreferrer"><CounterGlyph name="pin" size={18}/> {shop.mapPin?'Find us on Google Maps':'Search Mallepally on Maps'}</a>
           <a class="btn-secondary" href={shop.instagram} rel="noreferrer"><CounterGlyph name="insta" size={18}/> Instagram</a>
+          <a class="btn-secondary" href={googleReviewUrl} rel="noreferrer">Review us on Google</a>
         </div>
       </section>
       <section class="visit order-guide" aria-labelledby="guide-title">

@@ -17,7 +17,8 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://moinmuttonmart.in/images/logo.png');
     const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()??'');
     const store=graph['@graph'].find((n:Record<string,unknown>)=>n['@type']==='Store');
-    expect(store.telephone).toBe('+918143730054');
+    expect(store.telephone).toEqual(['+918143730054','+919347055856']);
+    expect(store.paymentAccepted).toBe('Cash, UPI');
     await expect(page).toHaveTitle(/Halal Mutton & Chicken in Mallepally/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',store.description);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',store.description);
@@ -54,12 +55,12 @@ test('local discovery is static and factual without making previews indexable',a
     await page.evaluate(()=>scrollTo(0,0));
     console.log('HALAL_HERO_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
     expect(store.openingHoursSpecification).toEqual([{ '@type':'OpeningHoursSpecification', dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens:'09:00', closes:'21:00' }]);
-    expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
+    expect(store.address).toMatchObject({streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001'});
     expect(store.hasMap).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     expect(store).not.toHaveProperty('geo');
     await expect(page.getByRole('heading',{name:'Visit the shop'})).toBeVisible();
     await expect(page.getByText('Opening hours: 9 AM – 9 PM daily.',{exact:true})).toBeVisible();
-    await expect(page.locator('.visit-address')).toContainText('X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally');
+    await expect(page.locator('.visit-address')).toContainText('Beside Al Ameen Hotel, Mallepally X Road');
     await expect(page.locator('.visit-address')).toContainText('500001');
     const maps=page.getByRole('link',{name:'Find us on Google Maps'});
     await expect(maps).toBeVisible();
@@ -107,7 +108,9 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await page.goto('/');
       const visit=page.getByRole('region',{name:'Visit the shop'});
       const links=visit.getByRole('link');
-      await expect(links).toHaveCount(4);
+      await expect(links).toHaveCount(6);
+      await expect(visit.getByRole('link',{name:'+91 93470 55856'})).toHaveAttribute('href','tel:+919347055856');
+      await expect(visit.getByRole('link',{name:'Review us on Google'})).toHaveAttribute('href','https://g.page/r/CWqhACwWfIT_ECE/review');
       await expect(links.first()).toHaveAccessibleName('Message the shop on WhatsApp');
       await expect(links.first()).toHaveAttribute('href',/^https:\/\/wa\.me\/918143730054/);
       await expect(visit.getByRole('link',{name:'Find us on Google Maps'})).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
