@@ -54,12 +54,12 @@ test('local discovery is static and factual without making previews indexable',a
     await page.evaluate(()=>scrollTo(0,0));
     console.log('HALAL_HERO_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
     expect(store.openingHoursSpecification).toEqual([{ '@type':'OpeningHoursSpecification', dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens:'09:00', closes:'21:00' }]);
-    expect(store.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
+    expect(store.address).toMatchObject({streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001'});
     expect(store.hasMap).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     expect(store).not.toHaveProperty('geo');
     await expect(page.getByRole('heading',{name:'Visit the shop'})).toBeVisible();
     await expect(page.getByText('Opening hours: 9 AM – 9 PM daily.',{exact:true})).toBeVisible();
-    await expect(page.locator('.visit-address')).toContainText('X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally');
+    await expect(page.locator('.visit-address')).toContainText('Beside Al Ameen Hotel, Mallepally X Road');
     await expect(page.locator('.visit-address')).toContainText('500001');
     const maps=page.getByRole('link',{name:'Find us on Google Maps'});
     await expect(maps).toBeVisible();

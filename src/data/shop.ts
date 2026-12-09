@@ -14,7 +14,7 @@ export const shop:Readonly<ShopFacts>=Object.freeze({
   neighbourhood:'Mallepally',city:'Hyderabad',region:'Telangana',country:'IN',
   phone:'+'+SHOP_WHATSAPP,phoneDisplay:'+91 81437 30054',
   instagram:'https://www.instagram.com/moin_mutton_mart/',
-  streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001',mapPin:'https://maps.app.goo.gl/pPSioxT4mY2cRuAN9',hours:{weekly:{mon:[{start:540,end:1260}],tue:[{start:540,end:1260}],wed:[{start:540,end:1260}],thu:[{start:540,end:1260}],fri:[{start:540,end:1260}],sat:[{start:540,end:1260}],sun:[{start:540,end:1260}]},exceptions:{}},
+  streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001',mapPin:'https://maps.app.goo.gl/pPSioxT4mY2cRuAN9',hours:{weekly:{mon:[{start:540,end:1260}],tue:[{start:540,end:1260}],wed:[{start:540,end:1260}],thu:[{start:540,end:1260}],fri:[{start:540,end:1260}],sat:[{start:540,end:1260}],sun:[{start:540,end:1260}]},exceptions:{}},
 });
 export const locality=shop.neighbourhood+', '+shop.city;
 export const callUrl='tel:'+shop.phone;

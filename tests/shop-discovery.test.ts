@@ -9,7 +9,7 @@ describe('truthful shop facts and discovery',()=>{
     expect(shop.hours?.weekly).toEqual(Object.fromEntries(['mon','tue','wed','thu','fri','sat','sun'].map(day=>[day,[{start:540,end:1260}]])));
     expect(openingStatus(shop.hours,new Date('2026-12-01T03:30:00Z'))).toBe('open');
     expect(openingStatus(shop.hours,new Date('2026-12-01T15:30:00Z'))).toBe('closed');
-    expect(shop.streetAddress).toBe('X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally');
+    expect(shop.streetAddress).toBe('Beside Al Ameen Hotel, Mallepally X Road');
     expect(shop.mapPin).toBe('https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     const graph=shopGraph();
     const store=graph['@graph'].find(n=>n['@type']==='Store');
@@ -19,7 +19,8 @@ describe('truthful shop facts and discovery',()=>{
     expect(store).not.toHaveProperty('aggregateRating');
     expect(store).not.toHaveProperty('priceRange');
     expect(store).toHaveProperty('hasMap','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
-    expect(store?.address).toMatchObject({streetAddress:'X Road, beside Al Ameen Hotel, Mozampura, Mallepally, New Mallepally',postalCode:'500001'});
+    expect(store?.sameAs).toEqual(['https://www.instagram.com/moin_mutton_mart/']);
+    expect(store?.address).toMatchObject({streetAddress:'Beside Al Ameen Hotel, Mallepally X Road',postalCode:'500001'});
     expect(canonicalUrl('/')).toBe('https://moinmuttonmart.in/');
     expect(canonicalUrl('/privacy/')).toBe('https://moinmuttonmart.in/privacy/');
   });
