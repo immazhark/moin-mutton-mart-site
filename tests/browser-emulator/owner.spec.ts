@@ -154,8 +154,8 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(chicken).toBeVisible();
   await chicken.locator('details.owner-edit > summary').click();
   await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).toBeVisible();
-  await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).toBeDisabled();
-  await expect(chicken.getByText('Daily rate · confirm with the shop', {exact:true})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).toBeEnabled();
+  await expect(chicken.getByText('Daily rate · confirm with the shop', {exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'All',exact:true}).click();
   const kidney=page.getByRole('group',{name:'Kidney',exact:true});
   await kidney.locator('details.owner-edit > summary').click();

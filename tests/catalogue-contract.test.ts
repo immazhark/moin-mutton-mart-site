@@ -70,13 +70,13 @@ describe('catalogue boundary', () => {
     expect(problems).toContain('kidney: charging basis unconfirmed');
     expect(problems).toEqual([
       'kidney: charging basis unconfirmed',
-      ...['kidney','live-chicken','skinless','boneless-chicken'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
+      'kidney: leave rate blank and explicitly select Ask for rate',
     ]);
   });
-  it('shipped products leave only the opted-in chicken ask-only; kidney and the mutton cuts have confirmed bases', () => {
+  it('shipped products are all publishable; chicken, kidney and the mutton cuts have confirmed bases', () => {
     const catalogue = parseCatalogue(fixture(), products);
-    expect(publicationProblems(catalogue, products)).toEqual(['live-chicken','skinless','boneless-chicken'].map(id=>id+': leave rate blank and explicitly select Ask for rate'));
-    expect(Object.fromEntries(products.filter((p) => ['kidney','shoulder','chops','neck','loin','mince'].includes(p.id)).map((p) => [p.id, p.pricingBasis]))).toEqual({ kidney: 'piece', shoulder: 'kg', chops: 'kg', neck: 'kg', loin: 'kg', mince: 'kg' });
+    expect(publicationProblems(catalogue, products)).toEqual([]);
+    expect(Object.fromEntries(products.filter((p) => ['kidney','shoulder','chops','neck','loin','mince','live-chicken','skinless','boneless-chicken'].includes(p.id)).map((p) => [p.id, p.pricingBasis]))).toEqual({ kidney: 'piece', shoulder: 'kg', chops: 'kg', neck: 'kg', loin: 'kg', mince: 'kg', 'live-chicken': 'kg', skinless: 'kg', 'boneless-chicken': 'kg' });
   });
   it('permits only explicit null ask rates for opted-in unresolved charging bases', () => {
     const id='live-chicken';
@@ -122,9 +122,9 @@ describe('catalogue boundary', () => {
   });
 });
 
-it('publishes daily chicken only as explicit unpriced enquiries under actual metadata',()=>{
+it('an opted-in unresolved product publishes only as an explicit unpriced enquiry',()=>{
   const ids=['live-chicken','skinless'];
-  const policy:Product[]=products.map(p=>ids.includes(p.id)?p:{...p,pricingBasis:p.unit==='g'?'kg':p.unit});
+  const policy:Product[]=products.map(p=>ids.includes(p.id)?{...p,pricingBasis:null,allowUnconfirmedAsk:true as const}:{...p,pricingBasis:p.unit==='g'?'kg':p.unit});
   const source=fixture();
   const raw={...source,offers:Object.fromEntries(Object.entries(source.offers).map(([id,o])=>[id,ids.includes(id)?{...o,pricePaise:null,priceVisibility:'ask'}:o]))};
   const catalogue=parseCatalogue(raw,policy);

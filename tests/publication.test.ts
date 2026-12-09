@@ -53,7 +53,7 @@ describe('publication decision', () => {
     expect(() => planPublication(c, request, actor, null, approved)).toThrow();
     request.draft.offers.paya.priceVisibility = 'ask';
     expect(planPublication(c, request, actor, null, approved).kind).toBe('write');
-    expect(() => planPublication(c, request, actor, null, products)).toThrow();
+    expect(planPublication(c, request, actor, null, products).kind).toBe('write');
   });
   it('plans a write with an opted-in ask-only product but rejects a hidden numeric rate', () => {
     const id='live-chicken';

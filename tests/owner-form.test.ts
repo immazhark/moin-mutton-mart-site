@@ -27,7 +27,7 @@ describe('owner form and backup',()=>{
     expect(buildDraft(form,products).offers.paya.pricePaise).toBeNull();
   });
   it('rejects priced ask-only drafts and imported backups, including hidden rates',()=>{
-    const policy=products.map(p=>p.id==='live-chicken'?{...p,allowUnconfirmedAsk:true as const}:p);
+    const policy=products.map(p=>p.id==='live-chicken'?{...p,pricingBasis:null,allowUnconfirmedAsk:true as const}:p);
     const form=formFromCatalogue(current());
     const id='live-chicken';
     form.offers[id].price='1000';

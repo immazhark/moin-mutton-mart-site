@@ -21,15 +21,15 @@ Rates are integer paise. Charging basis is what the rate is per.
 | brain | Brain (Bheja) | 130 | 13000 | piece | rate |
 | head | Head (Siri) | 220 | 22000 | piece | rate |
 | paya | Trotters (Paya) | 280 | 28000 | set | rate |
-| skinless | Skinless chicken | 210 (unit not stated) | leave blank | unconfirmed | Ask for rate |
-| live-chicken | Live chicken | 170 (unit not stated) | leave blank | unconfirmed | Ask for rate |
-| boneless-chicken | Boneless chicken | 420 (unit not stated) | leave blank | unconfirmed | Ask for rate |
+| skinless | Skinless chicken | 210 per kg, changes daily (owner, 9 December) | enter each day in the console | kg | rate or Ask for rate |
+| live-chicken | Live chicken | 170 per kg, changes daily (owner, 9 December) | enter each day in the console | kg, ordered by the bird | rate or Ask for rate |
+| boneless-chicken | Boneless chicken | 420 per kg, changes daily (owner, 9 December) | enter each day in the console | kg | rate or Ask for rate |
 
 Not sold or not confirmed: Desi chicken (removed), chicken liver, chicken gizzards, chicken leg pieces (no rate). Gizzards and leg pieces show only in the enquiry photo gallery.
 
 ## Open questions for the owner
 
-1. Are skinless (210), live (170) and boneless chicken (420) per kg or per bird? Until answered they stay "Ask for rate". Once answered, it is one line in `confirmedChargingBasis` in `src/data/products.ts` plus entering the rate.
+1. Chicken is per kg and the owner changes the rates daily in the console (answered 9 December). Live chicken is ordered by the bird. The rate stays visible until the owner changes it or selects "Ask for rate".
 2. Rates for chicken liver, gizzards and leg pieces.
 3. Kidney: confirm the pair price (70) is simply two pieces at 35.
 
