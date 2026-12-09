@@ -21,7 +21,7 @@ for(const {width,height,scale} of [{width:390,height:844,scale:100},{width:320,h
     await expect(add).toBeEnabled();
     if(scale===200)await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
     await clearFocus(page.getByRole('link',{name:'Message the shop on WhatsApp',exact:true}));
-    await clearFocus(page.locator('.visit-actions a[href^="tel:"]'));
+    await clearFocus(page.locator('.visit-actions a[href="tel:+918143730054"]'));
     await clearFocus(page.locator('.visit-actions a').last());
     const question=page.locator('.order-guide summary').last();
     await clearFocus(question);

@@ -35,7 +35,7 @@ export const products: Product[] = [
   row('loin', 'Mutton loin', 'Mutton', 'g', 500, 10000, undefined, 'Puth'),
   row('mince', 'Mutton mince', 'Mutton', 'g', 500, 10000, undefined, 'Keema'),
   row('liver', 'Liver only', 'Speciality cuts', 'g', 250, 2000, undefined, 'Kaleji'),
-  row('liver-set', 'Liver set', 'Speciality cuts', 'set', 1, 10, 'kaleji, dil, phepse, tilli'),
+  row('liver-set', 'Liver set', 'Speciality cuts', 'set', 1, 10),
   // Any higher whole-number quantity may be requested, subject to availability.
   // One billion is a numeric safety cap, not a commercial or stock maximum.
   {...row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 1_000_000_000), minimum: 2},
