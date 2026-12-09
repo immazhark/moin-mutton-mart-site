@@ -15,7 +15,7 @@ export const productPhotos:readonly ProductPhoto[]=[
     "name": "Mutton Loin",
     "localName": "Puth",
     "category": "Mutton",
-    "productId": null
+    "productId": "loin"
   },
   {
     "slug": "chicken-leg-pieces",
@@ -36,21 +36,21 @@ export const productPhotos:readonly ProductPhoto[]=[
     "name": "Mutton Neck",
     "localName": "Garden",
     "category": "Mutton",
-    "productId": null
+    "productId": "neck"
   },
   {
     "slug": "mutton-mince",
     "name": "Mutton Mince",
     "localName": "Keema",
     "category": "Mutton",
-    "productId": null
+    "productId": "mince"
   },
   {
     "slug": "mutton-chops",
     "name": "Mutton Chops",
     "localName": "Chanp",
     "category": "Mutton",
-    "productId": null
+    "productId": "chops"
   },
   {
     "slug": "mutton-leg",
@@ -71,7 +71,7 @@ export const productPhotos:readonly ProductPhoto[]=[
     "name": "Mutton Shoulder",
     "localName": "Dasti",
     "category": "Mutton",
-    "productId": null
+    "productId": "shoulder"
   },
   {
     "slug": "mutton-head",

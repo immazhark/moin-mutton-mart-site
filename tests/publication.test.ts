@@ -65,7 +65,8 @@ describe('publication decision', () => {
     const result=planPublication(c,request,actor,null,policy);
     expect(result.kind).toBe('write');
     if(result.kind==='write')expect(result.draft.offers[id]).toMatchObject({pricePaise:null,priceVisibility:'ask'});
-    expect(()=>planPublication(c,request,actor,null,products)).toThrow(/charging basis unconfirmed/);
+    const locked=products.map(p=>p.id==='kidney'?{...p,pricingBasis:null}:p);
+    expect(()=>planPublication(c,request,actor,null,locked)).toThrow(/charging basis unconfirmed/);
   });
   it('returns an isolated draft snapshot, not a mutable alias', () => {
     const c = current(); const request = intent(c); request.draft.showPrices = false;

@@ -12,17 +12,17 @@ describe('offline owner rate-board review',()=>{
   it('contains every existing product exactly once and matches current request and charging units',()=>{
     const raw=read();
     expect(raw.status).toBe('review-only-not-authorized-for-upload');
-    expect(raw.rateBoardDate).toBe('2026-11-30');
+    expect(raw.rateBoardDate).toBe('2026-12-08');
     expect(raw.requestUnits).toEqual(Object.fromEntries(products.map(p=>[p.id,p.unit])));
     expect(raw.chargingBases).toEqual(Object.fromEntries(products.map(p=>[p.id,p.pricingBasis])));
     expect(parseCatalogue(raw.catalogue,products)).toEqual(raw.catalogue);
   });
-  it('uses only confirmed dated board rates in integer paise and never derives a kidney rate',()=>{
+  it('uses only confirmed dated board rates in integer paise and never derives a rate',()=>{
     const c=parseCatalogue(read().catalogue,products);
     expect(Object.fromEntries(Object.entries(c.offers).map(([id,o])=>[id,o.pricePaise]))).toEqual({
       'mutton-bone':100000,boneless:120000,leg:110000,liver:62000,'liver-set':22000,
-      kidney:null,boti:22000,brain:13000,head:22000,paya:28000,
-      'live-chicken':null,skinless:null
+      kidney:3500,shoulder:110000,chops:100000,neck:100000,loin:100000,mince:120000,boti:22000,brain:13000,head:22000,paya:28000,
+      'live-chicken':null,skinless:null,'boneless-chicken':null
     });
   });
   it('keeps the snapshot closed, unverified, unpriced to customers and without inferred stock',()=>{
@@ -43,10 +43,10 @@ describe('offline owner rate-board review',()=>{
       expect(assessQuantity(c,p,minimumQuantity(p))).toEqual({kind:'blocked',reason:'closed'});
     }
   });
-  it('retains the unresolved kidney publication lock and does not block daily ask-only chicken',()=>{
+  it('has no publication blockers: kidney is per piece and the daily chicken stays ask-only',()=>{
     const c=parseCatalogue(read().catalogue,products);
-    expect(publicationProblems(c,products)).toEqual(['kidney: charging basis unconfirmed']);
-    expect(()=>planPublication(c,{expectedRevision:1,operationId:'review-attempt',draft:{...editableDraft(c),acceptingRequests:true}},'offline-test-actor',null,products)).toThrow('kidney: charging basis unconfirmed');
+    expect(publicationProblems(c,products)).toEqual([]);
+    expect(planPublication(c,{expectedRevision:1,operationId:'review-attempt',draft:{...editableDraft(c),acceptingRequests:true}},'offline-test-actor',null,products).kind).toBe('write');
   });
 });
 

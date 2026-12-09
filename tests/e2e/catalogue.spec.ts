@@ -190,7 +190,7 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
 test('product artwork buttons include their visible labels in accessible names', async ({page}) => {
   await page.goto('/');
   const buttons = page.locator('.product-card [data-action="detail"]');
-  await expect(buttons).toHaveCount(12);
+  await expect(buttons).toHaveCount(18);
   for (const control of await buttons.all()) {
     const label = (await control.locator('.cut-visual-label').innerText()).trim();
     const product = (await control.locator('..').getByRole('heading').innerText()).trim();

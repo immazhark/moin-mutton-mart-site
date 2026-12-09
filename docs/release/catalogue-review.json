@@ -1,10 +1,15 @@
 {
   "status": "review-only-not-authorized-for-upload",
-  "rateBoardDate": "2026-11-30",
+  "rateBoardDate": "2026-12-08",
   "requestUnits": {
     "mutton-bone": "g",
     "boneless": "g",
     "leg": "g",
+    "shoulder": "g",
+    "chops": "g",
+    "neck": "g",
+    "loin": "g",
+    "mince": "g",
     "liver": "g",
     "liver-set": "set",
     "kidney": "piece",
@@ -13,21 +18,28 @@
     "head": "piece",
     "paya": "set",
     "live-chicken": "piece",
-    "skinless": "g"
+    "skinless": "g",
+    "boneless-chicken": "g"
   },
   "chargingBases": {
     "mutton-bone": "kg",
     "boneless": "kg",
     "leg": "kg",
+    "shoulder": "kg",
+    "chops": "kg",
+    "neck": "kg",
+    "loin": "kg",
+    "mince": "kg",
     "liver": "kg",
     "liver-set": "set",
-    "kidney": null,
+    "kidney": "piece",
     "boti": "set",
     "brain": "piece",
     "head": "piece",
     "paya": "set",
     "live-chicken": null,
-    "skinless": null
+    "skinless": null,
+    "boneless-chicken": null
   },
   "catalogue": {
     "schemaVersion": 1,
@@ -64,6 +76,51 @@
         "priceUpdatedAt": 0,
         "availabilityUpdatedAt": 0
       },
+      "shoulder": {
+        "enabled": false,
+        "pricePaise": 110000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "chops": {
+        "enabled": false,
+        "pricePaise": 100000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "neck": {
+        "enabled": false,
+        "pricePaise": 100000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "loin": {
+        "enabled": false,
+        "pricePaise": 100000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "mince": {
+        "enabled": false,
+        "pricePaise": 120000,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
       "liver": {
         "enabled": false,
         "pricePaise": 62000,
@@ -84,7 +141,7 @@
       },
       "kidney": {
         "enabled": false,
-        "pricePaise": null,
+        "pricePaise": 3500,
         "priceVisibility": "ask",
         "availability": "ask",
         "stockQuantity": null,
@@ -137,6 +194,15 @@
         "availabilityUpdatedAt": 0
       },
       "skinless": {
+        "enabled": false,
+        "pricePaise": null,
+        "priceVisibility": "ask",
+        "availability": "ask",
+        "stockQuantity": null,
+        "priceUpdatedAt": 0,
+        "availabilityUpdatedAt": 0
+      },
+      "boneless-chicken": {
         "enabled": false,
         "pricePaise": null,
         "priceVisibility": "ask",

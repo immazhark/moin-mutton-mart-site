@@ -52,12 +52,12 @@ test('wide counter keeps the full first merchandise row and primary action clear
   await page.setViewportSize({width:1280,height:844});
   await page.goto('/');
   const cards=page.locator('.counter-group[data-group="Mutton"] .product-card');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(8);
   await expect(cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
   await expect(page.locator('.market-hero-photo figcaption')).toHaveText('Cooking inspiration');
   await expect.poll(()=>page.evaluate(()=>{
     const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
-    const cards=[...document.querySelectorAll('.counter-group[data-group="Mutton"] .product-card')];
+    const cards=[...document.querySelectorAll('.counter-group[data-group="Mutton"] .product-card')].slice(0,3);
     return cards.every(card=>{
       const bounds=card.getBoundingClientRect();
       const name=card.querySelector('.product-heading')!.getBoundingClientRect();

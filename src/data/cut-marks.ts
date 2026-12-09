@@ -11,6 +11,7 @@ const shapes:Readonly<Record<string,readonly string[]>>={
  'paya':['M13 8L19 8L24 26L30 35L27 41L15 41L12 33L17 24Z','M38 8L44 8L49 26L55 35L52 41L40 41L37 33L42 24Z','M17 34H27M42 34H52'],
  'live-chicken':['M11 26C14 16 27 14 36 19L43 9L51 10L53 16L59 19L52 22L49 32C39 42 20 38 11 26Z','M11 26L4 16L16 18M31 37L29 44M40 37L42 44'],
  'skinless':['M9 23C9 9 26 5 32 17C39 5 55 9 55 23C55 31 46 39 32 41C18 39 9 31 9 23Z','M32 17V39M14 26L6 33M50 26L58 33'],
+ 'boneless-chicken':['M12 14L30 8L44 16L50 30L36 42L16 38L8 26Z','M20 20L32 16L40 24M24 31L35 29'],
 };
 
 /** Shared decorative cut illustrations; never product photography or inventory evidence. */

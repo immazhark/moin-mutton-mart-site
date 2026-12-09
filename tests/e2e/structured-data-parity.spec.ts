@@ -4,7 +4,11 @@ test('JSON-LD phone and address match visible page content',async({page})=>{
   await page.goto('/');
   const graph:Record<string,any>[]=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()??'')['@graph'];
   const store=graph.find(n=>n['@type']==='Store')!;
-  const body=(await page.locator('body').innerText()).replace(/\s+/g,' ');
+  // The visit section is content-visibility:auto, so its text exists for visitors only once scrolled near.
+  await page.locator('.visit-address').scrollIntoViewIfNeeded();
+  const text=()=>page.locator('body').innerText().then(t=>t.replace(/\s+/g,' '));
+  await expect.poll(async()=>(await text()).includes(store.address.postalCode)).toBe(true);
+  const body=await text();
   const digits=(s:string)=>s.replace(/\D/g,'');
   const tels=await page.locator('a[href^="tel:"]').evaluateAll(a=>a.map(x=>x.getAttribute('href')!));
   expect(tels.map(digits)).toContain(digits(store.telephone));
