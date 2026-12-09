@@ -48,7 +48,7 @@ The checkpoint counts 19 master products. The repository has 18 after #106, beca
 | Kaleji set | Unclear. See O2. | `liver`: kg, 250 g steps. `liver-set`: set. | `liver`: yes. `liver-set`: **none**. |
 | Boti set | `boti` | set, 1 to 10 | **None** |
 | Bheja | `brain` | piece, 1 to 10 | **None** |
-| Boneless chicken | `boneless-chicken` | unit unconfirmed, ask only | **None** |
+| Boneless chicken | `boneless-chicken` | per kg (owner, 9 December); rate set daily by the owner | **None** |
 | Desi chicken | Retired, not in the product list | n/a | n/a |
 
 The five missing photographs equal the outstanding list, minus Desi chicken. The duplicate bone-in photograph exists only in GBP. The site has no bone-in photograph. Do not add a placeholder photograph to close any of these gaps.
@@ -61,7 +61,7 @@ Rates (8 December sheet, integer paise, entered by the owner in the console): bo
 |---|---|---|
 | O1 (closed) | Is Desi chicken retired (repository, owner note of 8 December) or still sold (this checkpoint lists its photo as outstanding)? If still sold, it needs a product, a photograph and a Rules change. The Rules still allow it only as an unpriced "ask". | Owner |
 | O2 (closed) | Which product is the GBP "Kaleji set": the per-kg liver (`liver`) or the Liver set (`liver-set`)? | Owner |
-| O3 (answered; live chicken still open) | Chicken charging unit for skinless, live and boneless: per kg or per bird. | Owner |
+| O3 (closed) | Chicken charging unit for skinless, live and boneless: per kg or per bird. | Owner |
 | O4 (answered) | GBP says "Free Home Delivery" with no radius. The site says free within about 4–5 km. Add the radius to the GBP description so the two agree. | Owner, GBP |
 | O5 | Explicit acceptance of the custom cutting and bulk order services. The site says bulk orders are possible and that the shop confirms a preferred cut. It does not promise custom cutting. | Owner |
 | O6 | Five missing original photographs (section 4). | Owner |
@@ -90,8 +90,8 @@ On base 318122b plus this change: `tests/shop-discovery.test.ts` passes (4). The
 | Item | Owner answer | Action |
 |---|---|---|
 | O1 Desi chicken | Removed. Not sold. | Closed. The repository already agrees: 18 products. The photograph is no longer outstanding. |
-| O2 Kaleji set | The whole set (kaleji, dil, phepse, tilli), sold per set, any weight. | `liver-set` already sells per set. The FAQ that explains the terms now says a kaleji set is the whole set (kaleji, dil, phepse, tilli), sold per set at any weight. The contents are not on the product card: as a card hint they overflowed at 320 px with 200% text and failed the accessibility test. The name "Liver set" and the search alias "kaleji set" are unchanged. The owner listed liver and heart twice in English and local names, so confirm the contents wording. |
-| O3 Chicken units | Per kg. Half a kg is deduced. Rates change every day. Ask for rate, or a rate source, is acceptable. | Unit decision recorded: skinless and boneless chicken are sold by weight (500 g steps), so half a kg is half the kg rate. The site **keeps "Ask for rate"**. A numeric rate that the owner forgets to change overnight would show customers a stale price. No web rate API is used. A market "paper rate" is not the shop's price, and a third-party feed adds a dependency and a failure mode. Proposed next step, not built: the owner enters the day's rate in the console, and the site reverts to "Ask for rate" after 24 hours. **Open: is live chicken ordered by weight or by number of birds?** It is a piece today. |
+| O2 Kaleji set | Mutton Liver Set (Kaleji, Dil & Phephda): liver, heart, lungs and spleen, sold per set at any weight (owner, 9 December). | Closed. `liver-set` sells per set. The FAQ term explainer carries the contents, and the search aliases "kaleji set", "dil" and "phephda" find it. The contents are not on the product card: as a card hint they overflowed at 320 px with 200% text and failed the accessibility test. |
+| O3 Chicken units | Per kg for all three. Live chicken is ordered by the bird but priced per kg. The owner updates the daily rate in the admin console (owner, 9 December). | Closed. `live-chicken`, `skinless` and `boneless-chicken` now have charging basis kg. Skinless and boneless chicken sell in 500 g steps, so half a kg is half the kg rate. Live chicken sells by the bird: the card says "Per bird, rate per kg", and the estimate stays "confirmation required" because the shop confirms the weight. The Rules already accept chicken rates, so no Rules change is needed. **Owner task:** before opening requests, enter a rate for each chicken product or select "Ask for rate". Publication now blocks a chicken product with no rate. A saved rate stays on the site until the owner changes it. There is no automatic expiry and no web rate API, so a rate left from yesterday shows today. |
 | O4 Delivery | Free in general inside the 4–5 km area, which GBP already lists. Far addresses are negotiated. Large orders may be free, or by Rapido. | Site wording updated (promise line and the delivery question) to say that delivery beyond the area is agreed with the shop, free or by Rapido. No fixed promise of free delivery beyond 4–5 km. |
 | O6 Photographs | Waiting for the owner. | Unchanged. Illustrations stay labelled. |
 | O7 WhatsApp | +91 8143730054 | Confirmed. This is the number in the `wa.me` link. |

@@ -37,9 +37,9 @@
     "brain": "piece",
     "head": "piece",
     "paya": "set",
-    "live-chicken": null,
-    "skinless": null,
-    "boneless-chicken": null
+    "live-chicken": "kg",
+    "skinless": "kg",
+    "boneless-chicken": "kg"
   },
   "catalogue": {
     "schemaVersion": 1,

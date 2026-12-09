@@ -33,7 +33,7 @@ function unitHint(p:Product){
   if(p.minimum!==undefined)return 'From '+formatQuantity(p,minimumQuantity(p));
   if(p.unit==='g')return 'From';
   if(p.unit==='set')return p.setContents?'Per set ·':'Per set';
-  return 'Per piece';
+  return p.pricingBasis==='kg'?'Per bird, rate per kg':'Per piece';
 }
 ---
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
