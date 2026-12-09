@@ -16,8 +16,9 @@ describe('pricing vectors',()=>{
   it('rejects unsafe integer quantities',()=>{
     expect(()=>validateSelection(products,sel('brain',Number.MAX_SAFE_INTEGER+1))).toThrow();
   });
-  it('never turns an unknown rate or the kidney lock into a partial or zero total',()=>{
-    expect(total([sel('brain',2),sel('kidney',2)],{brain:13000,kidney:35000})).toEqual({kind:'confirmation_required'});
+  it('prices kidney per piece, and never turns an unknown rate into a partial or zero total',()=>{
+    expect(total([sel('brain',2),sel('kidney',2)],{brain:13000,kidney:3500})).toEqual({kind:'complete',totalPaise:33000});
+    expect(total([sel('brain',2),sel('kidney',2)],{brain:13000})).toEqual({kind:'confirmation_required'});
     expect(total([sel('brain',2)],{})).toEqual({kind:'confirmation_required'});
     expect(total([sel('brain',2)],{brain:null})).toEqual({kind:'confirmation_required'});
   });

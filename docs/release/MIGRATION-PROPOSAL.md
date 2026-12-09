@@ -33,3 +33,6 @@ Triggers: auth failure, permission regression, inconsistent revision or audit, i
 ## Update 8 December 2026: retiring desi
 
 Publish the Rules from #97 before promoting the app from #99. The new app ignores an older `desi` offer on read and never writes it. After the owner's next save the document holds 12 offers. Rules still allow `desi` as an unpriced ask, so a rollback to the older app also works.
+
+## Addendum, 8 December 2026: six more products
+Publish the Rules from #105 before the app: a save that contains shoulder, chops, neck, loin, mince or boneless-chicken is refused without them, and the app writes an `auditExtra/{operationId}` document that the old Rules do not allow. Then deploy the app, then enter the rates from `OWNER-PRICE-SHEET.md` in the owner console. Kidney is per piece. Chicken stays ask-only until its unit is confirmed.

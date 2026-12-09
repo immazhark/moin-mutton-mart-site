@@ -1,7 +1,7 @@
 import {readFileSync,readdirSync} from 'node:fs';
 import {describe,it,expect} from 'vitest';
 import {products} from '../src/data/products';
-import {parseCatalogue,publicationProblems} from '../src/lib/catalogue/contract';
+import {parseCatalogue} from '../src/lib/catalogue/contract';
 import {validatePublicConfig} from '../src/lib/catalogue/public-config';
 
 // Pins the facts that docs/release/MANUAL-OPS-CHECKPOINT-002.md relies on.
@@ -12,14 +12,16 @@ const files=(dir:string):string[]=>readdirSync(new URL('../'+dir,import.meta.url
   .flatMap(e=>e.isDirectory()?files(dir+'/'+e.name):[dir+'/'+e.name]);
 
 describe('initial database setup contract',()=>{
-  it('the documented closed seed document parses and is not publishable',()=>{
+  it('the documented closed seed document parses and keeps every product off sale',()=>{
     const t=1_000_000;
     const offer={enabled:false,pricePaise:null,priceVisibility:'ask',availability:'ask',stockQuantity:null,priceUpdatedAt:t,availabilityUpdatedAt:t};
     const seed={schemaVersion:1,revision:1,updatedAt:t,operationId:'bootstrap-2026-12-09',acceptingRequests:false,showPrices:false,
       offers:Object.fromEntries(products.map(p=>[p.id,{...offer}]))};
     const catalogue=parseCatalogue(seed,products);
     expect(catalogue.revision).toBe(1);
-    expect(publicationProblems(catalogue,products).length).toBeGreaterThan(0);
+    // Closed state: no request can be accepted and no offer is on sale until the owner saves.
+    expect(catalogue.acceptingRequests).toBe(false);
+    expect(Object.values(catalogue.offers).every(o=>!o.enabled&&o.pricePaise===null)).toBe(true);
   });
   it('Rules cannot create the catalogue or a membership; both come from the trusted console',()=>{
     const block=(name:string)=>rules.slice(rules.indexOf('match '+name+' {'),rules.indexOf('match ',rules.indexOf('match '+name+' {')+10));

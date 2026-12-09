@@ -11,6 +11,8 @@ if(!['chromium','firefox','webkit'].includes(browserName))throw Error('Unsupport
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // CI logs drop the failure summary; the github reporter also writes failures as annotations.
+  reporter: process.env.GITHUB_ACTIONS ? [['dot'], ['github']] : 'list',
   use: { baseURL, browserName, ...(browserName==='chromium'?{launchOptions:{args:['--no-sandbox']}}:{}) },
   webServer: {
     command: `npm run build && python3 tests/support/serve-preview.py ${port} dist`,

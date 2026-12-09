@@ -9,11 +9,11 @@ const offer = () => ({ enabled: true, pricePaise: 100_000, priceVisibility: 'inh
 const fixture = () => ({ schemaVersion: 1, revision: 1, updatedAt: 100, operationId: 'test-operation-001', acceptingRequests: true, showPrices: true, offers: Object.fromEntries(products.map((p) => [p.id, offer()])) });
 
 describe('catalogue boundary', () => {
-  it('accepts all 12 offers and allows explicit unknown stock', () => {
+  it('accepts all 18 offers and allows explicit unknown stock', () => {
     const input = fixture();
     input.offers['mutton-bone'].stockQuantity = null;
     const catalogue = parseCatalogue(input, approved);
-    expect(Object.keys(catalogue.offers).length).toBe(12);
+    expect(Object.keys(catalogue.offers).length).toBe(18);
     expect(catalogue.offers['mutton-bone'].stockQuantity).toBe(null);
   });
   it('ignores the retired desi offer in older documents but still rejects any other extra offer', () => {
@@ -21,6 +21,19 @@ describe('catalogue boundary', () => {
     old.offers.desi = offer();
     expect(Object.keys(parseCatalogue(old, approved).offers)).not.toContain('desi');
     old.offers.other = offer();
+    expect(() => parseCatalogue(old, approved)).toThrow();
+  });
+  it('reads a document saved before the newer products as disabled, ask-only offers, and still rejects missing older ones', () => {
+    const added = ['shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken'];
+    const old = fixture();
+    for (const id of added) delete (old.offers as Record<string, unknown>)[id];
+    const parsed = parseCatalogue(old, approved);
+    expect(Object.keys(parsed.offers)).toHaveLength(18);
+    for (const id of added) {
+      expect(parsed.offers[id]).toEqual({ enabled: false, pricePaise: null, priceVisibility: 'ask', availability: 'ask', stockQuantity: null, priceUpdatedAt: 0, availabilityUpdatedAt: 0 });
+      expect(assessQuantity(parsed, approved.find((p) => p.id === id)!, 500)).toEqual({ kind: 'blocked', reason: 'disabled' });
+    }
+    delete (old.offers as Record<string, unknown>)['mutton-bone'];
     expect(() => parseCatalogue(old, approved)).toThrow();
   });
   it('rejects missing, extra and malformed fields, invalid product IDs and actor identity', () => {
@@ -51,13 +64,19 @@ describe('catalogue boundary', () => {
     expect(publicationProblems(explicit, approved)).toEqual([]);
   });
   it('blocks publication with unconfirmed charging units even if prices are present', () => {
-    const catalogue = parseCatalogue(fixture(), products);
-    const problems=publicationProblems(catalogue,products);
+    const locked = products.map((p) => p.id === 'kidney' ? { ...p, pricingBasis: null } : p);
+    const catalogue = parseCatalogue(fixture(), locked);
+    const problems=publicationProblems(catalogue,locked);
     expect(problems).toContain('kidney: charging basis unconfirmed');
     expect(problems).toEqual([
       'kidney: charging basis unconfirmed',
-      ...['kidney','live-chicken','skinless'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
+      ...['kidney','live-chicken','skinless','boneless-chicken'].map(id=>id+': leave rate blank and explicitly select Ask for rate'),
     ]);
+  });
+  it('shipped products leave only the opted-in chicken ask-only; kidney and the mutton cuts have confirmed bases', () => {
+    const catalogue = parseCatalogue(fixture(), products);
+    expect(publicationProblems(catalogue, products)).toEqual(['live-chicken','skinless','boneless-chicken'].map(id=>id+': leave rate blank and explicitly select Ask for rate'));
+    expect(Object.fromEntries(products.filter((p) => ['kidney','shoulder','chops','neck','loin','mince'].includes(p.id)).map((p) => [p.id, p.pricingBasis]))).toEqual({ kidney: 'piece', shoulder: 'kg', chops: 'kg', neck: 'kg', loin: 'kg', mince: 'kg' });
   });
   it('permits only explicit null ask rates for opted-in unresolved charging bases', () => {
     const id='live-chicken';

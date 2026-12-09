@@ -34,7 +34,7 @@ Input: owner checkpoint of 9 December 2026 (M01, M04, M05, M08). Base: `origin/f
 Facts that shape the procedure:
 - `public/catalogue` has no `create` rule. The first document must come from the trusted console (project Owner), which bypasses Rules.
 - Update rules need `revision == previous + 1` and `revision > 1`. The seed therefore has `revision: 1`.
-- The client parser requires an `offers` key for every product ID in `src/data/products.ts` of the promoted SHA, and no other key (retired `desi` is ignored). The seed must match that SHA. Today that is 12 IDs. If #106 merges first, it is 18. A seed with the wrong key set makes the storefront fall back to static and the owner console refuse to load.
+- The client parser requires an `offers` key for every product ID in `src/data/products.ts` of the promoted SHA, and no other key (retired `desi` is ignored). The seed must match that SHA. After #106 this is 18 IDs: the original 12 plus shoulder, chops, neck, loin, mince and boneless-chicken. A seed with the wrong key set makes the storefront fall back to static and the owner console refuse to load.
 - `public/campaigns` may be absent. The Rules allow the first owner save to create it, and the app treats absence as "no specials".
 
 Procedure (one actor each; stop on any mismatch):
@@ -53,7 +53,7 @@ Procedure (one actor each; stop on any mismatch):
 | showPrices | boolean | false |
 | offers.<id> for every product ID | map | `enabled` false, `pricePaise` null, `priceVisibility` "ask", `availability` "ask", `stockQuantity` null, `priceUpdatedAt` = same timestamp as `updatedAt`, `availabilityUpdatedAt` = same timestamp |
 
-   The unit test builds this exact shape from the live product list and runs it through `parseCatalogue`. It also asserts that `publicationProblems` still reports the document as not publishable.
+   The unit test builds this exact shape from the live product list and runs it through `parseCatalogue`. It also asserts that the seed accepts no requests and keeps every product disabled and unpriced.
 4. Repeat the anonymous GET. Expected: HTTP 200 with the same fields. The storefront shows the closed, unpriced state.
 5. Do not create `audit/*`. The first owner save creates `audit/<operationId>` in the same atomic commit.
 

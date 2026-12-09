@@ -74,17 +74,26 @@ it('rejects stock quantities from a backup whose request units changed',()=>{
   expect(decodeBackup(JSON.stringify({format:'moin-catalogue-backup',version:1,draft}),weighted).offers.leg.stockQuantity).toBeNull();
 });
 
-it('rejects unconfirmed kidney draft and backup prices without enabling publication',()=>{
+it('accepts the owner-confirmed per-piece kidney rate in a draft and its backup',()=>{
+  const form=formFromCatalogue(current());
+  form.offers.kidney.price='35';form.offers.kidney.priceVisibility='inherit';
+  const draft=buildDraft(form,products);
+  expect(draft.offers.kidney).toMatchObject({pricePaise:3500,priceVisibility:'inherit'});
+  expect(decodeBackup(encodeBackup(draft,products),products).offers.kidney.pricePaise).toBe(3500);
+});
+
+it('rejects a product whose charging basis is unconfirmed, in a draft and its backup, without enabling publication',()=>{
+  const locked=products.map(p=>p.id==='kidney'?{...p,pricingBasis:null}:p);
   const form=formFromCatalogue(current());
   const kidney=form.offers.kidney;
   for(const visibility of ['ask','show','inherit'] as const){
     kidney.price='350';kidney.priceVisibility=visibility;form.showPrices=false;
-    expect(()=>buildDraft(form,products)).toThrow(/kidney: leave rate blank/);
+    expect(()=>buildDraft(form,locked)).toThrow(/kidney: leave rate blank/);
   }
   kidney.price='';kidney.priceVisibility='ask';
-  const draft=buildDraft(form,products);
+  const draft=buildDraft(form,locked);
   expect(draft.offers.kidney).toMatchObject({pricePaise:null,priceVisibility:'ask'});
-  const envelope=JSON.parse(encodeBackup(draft,products));
+  const envelope=JSON.parse(encodeBackup(draft,locked));
   envelope.draft.offers.kidney.pricePaise=35000;
-  expect(()=>decodeBackup(JSON.stringify(envelope),products)).toThrow(/kidney: leave rate blank/);
+  expect(()=>decodeBackup(JSON.stringify(envelope),locked)).toThrow(/kidney: leave rate blank/);
 });
