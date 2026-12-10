@@ -104,5 +104,5 @@ Screenshots kept in `docs/qa/evidence/sweep/` for 430, 1024 and 1920 px.
 
 Open observations, not fixed in this pass:
 - The bottom dock still shows on desktop as a centred 650 px bar. It also carries the basket, so removing it needs a header basket control and a rewrite of the dock-measuring tests.
-- At 1920 px the hero copy and the atlas sit at opposite ends of the container with empty space between them.
+- At 1920 px the hero copy and the atlas sat far apart. Fixed: from 1600 px the headline scales to 6.25 rem and the atlas column widens to 24 rem (see the updated 1920 screenshot).
 - Not yet run: Lighthouse, real devices, screen readers, Safari and Firefox.
