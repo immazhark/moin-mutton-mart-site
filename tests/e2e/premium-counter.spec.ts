@@ -31,8 +31,8 @@ for(const width of [360,390,768,1280,1920,3840]){
       expect(bounds!.width).toBeGreaterThanOrEqual(44);
       expect(bounds!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(chicken).toHaveCSS('border-radius','13px');
-    await expect(chicken).toHaveCSS('background-color','rgb(251, 239, 215)');
+    await expect(chicken).toHaveCSS('border-radius','0px');
+    await expect(chicken).toHaveCSS('background-color','rgb(251, 248, 240)');
     await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
     await expect(page.locator('.categories')).toBeInViewport();
     // The approved hero is the only hero variant. Keep the actual winning styles
@@ -47,8 +47,8 @@ for(const width of [360,390,768,1280,1920,3840]){
     // Guard the final search and chapter cascade while removing superseded rules.
     const search=page.locator('.app-search .search');
     await expect(search).toHaveCSS('min-height','44px');
-    await expect(search).toHaveCSS('background-color','rgb(255, 247, 232)');
-    await expect(search).toHaveCSS('border-radius','999px');
+    await expect(search).toHaveCSS('background-color','rgb(251, 248, 240)');
+    await expect(search).toHaveCSS('border-radius','0px');
     const shopHead=page.locator('.shop-head');
     await expect(shopHead).toHaveCSS('flex-direction','column');
     await expect(shopHead).toHaveCSS('align-items','stretch');
@@ -86,8 +86,8 @@ for(const width of [360,390,768,1280,1920,3840]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.getByRole('button',{name:'Chicken',exact:true}).click();
     await expect(chicken).toHaveAttribute('aria-pressed','true');
-    await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
-    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(243, 210, 150)');
+    await expect(chicken).toHaveCSS('background-color','rgb(77, 21, 32)');
+    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(210, 182, 118)');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);

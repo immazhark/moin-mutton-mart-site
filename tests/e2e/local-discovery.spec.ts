@@ -105,7 +105,7 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await expect(links.first()).toHaveAccessibleName('Message the shop on WhatsApp');
       await expect(links.first()).toHaveAttribute('href',/^https:\/\/wa\.me\/918143730054/);
       await expect(visit.getByRole('link',{name:'Find us on Google Maps'})).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
-      await expect(visit).toHaveCSS('background-color','rgb(255, 247, 232)');
+      await expect(visit).toHaveCSS('background-color','rgb(251, 248, 240)');
       await expect(visit.locator('.visit-actions')).toHaveCSS('display','grid');
       const bounds=await Promise.all(await links.all().then(items=>items.map(item=>item.boundingBox())));
       expect(bounds.every(b=>b&&b.height>=44&&b.width>=44)).toBe(true);

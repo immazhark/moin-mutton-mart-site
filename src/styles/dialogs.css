@@ -15,7 +15,7 @@
 .storefront .stepper output{font-size:.875rem;overflow-wrap:normal;white-space:nowrap}
 @media(forced-colors:active){.storefront .product-card[data-selected='true']{border:2px solid Highlight}}
 @media(max-width:639px){@container (min-width:18rem){.storefront .product-body .stepper{grid-column:2;grid-row:1/span 4;align-self:center;margin:0;min-width:0}}}
-.storefront .product-card[data-selected='true']{border-color:#176343;background:#edf6ef}
+.storefront .product-card[data-selected='true']{border-color:#8d7747;background:#f6efdd}
 .storefront .stepper{border-radius:5px 13px 5px 5px}
 .storefront .product-body .stepper{min-height:46px}
 .storefront .product-body .stepper{border-radius:999px}
@@ -148,7 +148,7 @@
 
 .today-specials{margin:10px 0 4px;padding:10px 12px;border:1px solid #d8b578;border-radius:12px;background:#fff3d8}
 
-.today-specials h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.05rem;color:#6b1722}
+.today-specials h2{margin:0 0 4px;font-family:var(--display,Georgia,serif);font-size:1.05rem;color:#4d1520}
 
 .today-specials ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 
@@ -225,7 +225,7 @@ body.sheet-open { overflow: hidden; }
 .storefront .sheet-head .icon-btn{color:#f2ce88;background:transparent;border-color:#c49f64}
 .receipt-label{font-size:.69rem;letter-spacing:.11em;font-weight:650;color:#f1c777}
 .receipt-intro{display:flex;align-items:center;gap:10px;margin-block:12px 0;padding:12px 0;}
-.receipt-intro>span{border-radius:50%;display:grid;place-items:center;flex:0 0 31px;height:31px;font-family:Georgia,serif;font-size:.9rem;font-weight:700}
+.receipt-intro>span{border-radius:50%;display:grid;place-items:center;flex:0 0 31px;height:31px;font-family:var(--display,Georgia,serif);font-size:.9rem;font-weight:700}
 .receipt-intro strong{display:block;font-size:.9rem;color:#35261e}
 .receipt-intro small{display:block;color:#62594c;font-size:.75rem}
 .receipt-next{margin-top:12px}
@@ -242,9 +242,9 @@ body.sheet-open { overflow: hidden; }
 .detail-art .cut-art{width:45%;max-width:150px}
 .detail-art .cut-visual-label{font-size:.7rem;bottom:9px;left:9px}
 .detail-content{padding-block:14px 16px}
-.detail-rate{font-family:Georgia,serif;font-weight:700;font-size:1.45rem;color:#761f2e;margin-bottom:5px}
+.detail-rate{font-family:var(--display,Georgia,serif);font-weight:700;font-size:1.45rem;color:#761f2e;margin-bottom:5px}
 .detail-availability,.detail-note,.detail-current{color:#62564b;font-size:.875rem}
-.detail-facts{display:flex;align-items:center;gap:12px;border-block:1px solid #d8c9af;padding:10px 0;margin:10px 0;color:#145038}
+.detail-facts{display:flex;align-items:center;gap:12px;border-block:1px solid #d8c9af;padding:10px 0;margin:10px 0;color:#4d1520}
 .detail-facts p{margin:3px 0 0;color:#47392f}
 .detail-content .btn-primary{width:100%;min-height:48px;border-radius:999px}
 
@@ -252,9 +252,9 @@ body.sheet-open { overflow: hidden; }
 .storefront .sheet .whatsapp{border-radius:999px}
 .storefront .line{padding-block:10px;border-color:#d3c3aa}
 .cut-detail .detail-current:empty{display:none}
-.storefront .sheet{background:#fff4e1;border-radius:18px 18px 0 0}
-.storefront .sheet-head{background:#6b1722;padding:10px 14px}
-.storefront .sheet-head h2{font-family:Georgia,serif;font-size:1.55rem}
+.storefront .sheet{background:#fff4e1;border-radius:0}
+.storefront .sheet-head{background:#141010;padding:10px 14px}
+.storefront .sheet-head h2{font-family:var(--display,Georgia,serif);font-size:1.55rem}
 .receipt-intro{border-bottom:1px solid #e0c9a6}
 .receipt-intro>span{background:#f3dfb9;border:0;color:#7a2130}
 .storefront .sheet .line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:2px;align-items:center}.storefront .line-top{display:contents}.storefront .line-product{grid-column:1;grid-row:1}.storefront .line .stepper{grid-column:2;grid-row:1}.storefront .line .link-btn{grid-column:2;grid-row:2;justify-self:end}.storefront .line [data-role=cut-field]{grid-column:1;grid-row:2;min-width:0}.storefront .line [data-role=cut-field] span{font-size:.78rem}.storefront .line .unit-hint,.storefront .line [role=alert],.storefront .line .chips{grid-column:1/-1}
@@ -267,18 +267,18 @@ body.sheet-open { overflow: hidden; }
 .storefront .fulfil .segmented button{border-radius:10px}
 .storefront .review-stage{background:#efe3c8}
 .cut-detail .detail-art{height:clamp(170px,31dvh,270px);margin:0;border-radius:0}
-.cut-detail .detail-content{background:#fff4e1;border-radius:18px 18px 0 0;padding-block:15px}
+.cut-detail .detail-content{background:#fff4e1;border-radius:0;padding-block:15px}
 .detail-note{background:#f4e5c9;padding:12px;border-radius:10px;margin-block:9px;color:#523c2e}
 .detail-note p{margin:4px 0 0}
 .storefront .sheet .btn-primary{background:#164e30}.storefront .sheet .review-content>.btn-primary{width:100%;box-sizing:border-box;margin-inline:0;justify-content:center}
-@media(min-width:640px){.storefront .sheet{border-radius:18px}}
+@media(min-width:640px){.storefront .sheet{border-radius:0}}
 
-.detail-qty{margin:10px 0}.detail-qty strong{display:block;margin-bottom:6px;font-family:Georgia,serif;color:#5a2a2d}
+.detail-qty{margin:10px 0}.detail-qty strong{display:block;margin-bottom:6px;font-family:var(--display,Georgia,serif);color:#5a2a2d}
 .storefront .fulfil .fulfil-cards{grid-template-columns:1fr;gap:8px}
 .storefront .fulfil-cards button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;text-align:left;border-radius:12px;background:#fffaf0}
 .fulfil-text{display:grid;min-width:0}.fulfil-text strong{font-size:1rem}.fulfil-text small{font-size:.78rem;font-weight:500;opacity:.85;overflow-wrap:anywhere}
-.storefront .fulfil-cards button[aria-pressed=true]{background:#e6f1e6;border:2px solid #145038;color:#123d2a}
-.storefront .fulfil-cards button[aria-pressed=true] svg{color:#145038}
+.storefront .fulfil-cards button[aria-pressed=true]{background:#f6efdd;border:2px solid #4d1520;color:#4d1520}
+.storefront .fulfil-cards button[aria-pressed=true] svg{color:#4d1520}
 .detail-constraint{font-size:.875rem;line-height:1.5;color:#523c2e;border:1px solid #c9a56f;padding:8px 12px;margin:10px 0;background:#f4e5c9;border-radius:6px}
 @media(forced-colors:active){.detail-constraint{color:CanvasText;border-color:CanvasText}}
 /* An attempted chat handoff is informational, not an order confirmation. */
