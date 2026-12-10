@@ -10,6 +10,7 @@ type OfferTimestamps = { price: Timestamp; availability: Timestamp };
 export interface DecodedCatalogue {
   catalogue: Catalogue;
   updatedAt: Timestamp;
+  /** Only offers actually stored in the document; an absent newer product has no stamps yet. */
   timestamps: Record<string, OfferTimestamps>;
 }
 function record(value: unknown, field: string): Record<string, unknown> {
@@ -65,12 +66,14 @@ export function encodePublication(current: DecodedCatalogue, decision: WriteDeci
   const availabilityChanged = new Set(decision.availabilityChangedIds);
   const now = serverTimestamp();
   const offers: Record<string, EncodedOffer> = Object.fromEntries(Object.entries(decision.draft.offers).map(([id, offer]) => [
-    id, { ...offer, priceUpdatedAt: priceChanged.has(id) ? now : current.timestamps[id].price,
-      availabilityUpdatedAt: availabilityChanged.has(id) ? now : current.timestamps[id].availability },
+    // An offer the stored document lacks is written for the first time, which Rules require to carry request-time stamps.
+    id, { ...offer, priceUpdatedAt: priceChanged.has(id) || !current.timestamps[id] ? now : current.timestamps[id].price,
+      availabilityUpdatedAt: availabilityChanged.has(id) || !current.timestamps[id] ? now : current.timestamps[id].availability },
   ]));
   const catalogue = { schemaVersion: 1, revision: decision.revision, updatedAt: now, operationId: decision.operationId,
     acceptingRequests: decision.draft.acceptingRequests, showPrices: decision.draft.showPrices, offers };
-  return { catalogue, audit: { actorUid, previousRevision: current.catalogue.revision, createdAt: now, snapshot: catalogue } };
+  // The newer products are validated by Rules in a third evaluation: this small document, created in the same batch.
+  return { catalogue, audit: { actorUid, previousRevision: current.catalogue.revision, createdAt: now, snapshot: catalogue }, extra: { actorUid, createdAt: now } };
 }
 function checkUid(uid: string): void {
   if (typeof uid !== 'string' || !uid || uid.length > 128 || uid.includes('/')) throw Error('Invalid administrator identity');
@@ -106,6 +109,7 @@ export async function saveCatalogue(db: Firestore, uid: string, intent: SaveInte
   const memberRef = doc(db, 'admins', uid);
   const catalogueRef = doc(db, 'public', 'catalogue');
   const auditRef = doc(db, 'audit', request.operationId);
+  const extraRef = doc(db, 'auditExtra', request.operationId);
   return runTransaction(db, async (transaction): Promise<SaveResult> => {
     const member = await transaction.get(memberRef);
     if (!member.exists() || !active(member.data())) throw Error('Administrator access required');
@@ -116,14 +120,15 @@ export async function saveCatalogue(db: Firestore, uid: string, intent: SaveInte
     const previous = operation.exists() ? decodeAudit(operation.data(), products) : null;
     if (previous && previous.snapshot.catalogue.revision === decoded.catalogue.revision) {
       if (!previous.snapshot.updatedAt.isEqual(decoded.updatedAt) || products.some(({ id }) =>
-        !previous.snapshot.timestamps[id].price.isEqual(decoded.timestamps[id].price) ||
-        !previous.snapshot.timestamps[id].availability.isEqual(decoded.timestamps[id].availability))) throw Error('Inconsistent audit timestamps');
+        !previous.snapshot.timestamps[id]?.price.isEqual(decoded.timestamps[id]?.price) ||
+        !previous.snapshot.timestamps[id]?.availability.isEqual(decoded.timestamps[id]?.availability))) throw Error('Inconsistent audit timestamps');
     }
     const decision = planPublication(decoded.catalogue, request, uid, previous?.audit ?? null, products);
     if (decision.kind !== 'write') return decision;
     const encoded = encodePublication(decoded, decision, uid);
     transaction.set(catalogueRef, encoded.catalogue);
     transaction.set(auditRef, encoded.audit);
+    transaction.set(extraRef, encoded.extra);
     return { kind: 'saved', revision: decision.revision };
   }, { maxAttempts: 3 });
 }

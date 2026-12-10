@@ -37,10 +37,7 @@ test('utility and owner routes omit storefront CSS and keep local external style
 test('cold storefront prioritizes the hero over secondary photography',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  const hero=page.locator('.market-hero img');
-  await expect(hero).toHaveAttribute('fetchpriority','high');
-  await expect(hero).toHaveAttribute('loading','eager');
-  await expect(hero).toHaveAttribute('decoding','sync');
+  await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href','/fonts/fraunces.woff2');
   const logo=page.locator('.brand img');
   await expect(logo).toHaveAttribute('fetchpriority','low');
   for(const photo of await page.locator('.cut-visual img, .market-banner img').all()){
@@ -53,15 +50,14 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
 });
 
 // HTTP delivery should discover the same approved hero as the HTML, not fetch it twice.
-test('root response preloads the approved hero without duplicate image requests',async({page,request})=>{
+test('root response preloads the display font without duplicate requests',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});
-  const imagePath='/art/approved-hero.webp';
+  const fontPath='/fonts/fraunces.woff2';
   const requests:string[]=[];
-  page.on('request',req=>{if(new URL(req.url()).pathname===imagePath)requests.push(req.url());});
+  page.on('request',req=>{if(new URL(req.url()).pathname===fontPath)requests.push(req.url());});
   const response=await page.goto('/');
-  expect(response?.headers()['link']).toContain('<'+imagePath+'>; rel=preload; as=image');
-  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href',imagePath);
-  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  expect(response?.headers()['link']).toContain('<'+fontPath+'>; rel=preload; as=font');
+  await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href',fontPath);
   await page.waitForLoadState('networkidle');
   expect(requests).toHaveLength(1);
   for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
@@ -212,7 +208,7 @@ test('unselected products share inert quantity markup and retain selected contro
   const html=await response!.text();
   expect(await page.evaluate(markup=>new DOMParser().parseFromString(markup,'text/html').querySelectorAll('.product-card .stepper').length,html)).toBe(0);
   expect(await page.locator('.product-card .stepper').count()).toBe(0);
-  expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(58000);
+  expect(new TextEncoder().encode(html).byteLength).toBeLessThanOrEqual(63000);
   const card=page.locator('.product-card[data-product="mutton-bone"]');
   const add=card.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeEnabled();
@@ -236,7 +232,7 @@ test('unselected products share inert quantity markup and retain selected contro
 test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
   const response=await page.goto('/');
   const html=await response!.text();
-  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(57000);
+  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62500);
   const names=['message','phone','pin','truck','scale','basket','store','arrow'];
   const inspect=async(p:typeof page)=>{
     for(const name of names){
@@ -286,12 +282,9 @@ test('static storefront keeps responsive geometry and contact paths with one ini
         const asset=await request.get(links[0].href);
         expect(asset.ok()).toBe(true);
         expect((await asset.body()).byteLength).toBeLessThanOrEqual(31000);
-        const hero=page.locator('.approved-hero');
-        await expect(hero).toBeVisible();
-        await expect(hero.locator('.market-hero-photo img')).toHaveCSS('object-fit',width>=640?'contain':'cover');
-        if(width>=640)await expect(hero).toHaveCSS('min-height','220px');
+        await expect(page.locator('.hero')).toBeVisible();
         await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-        await expect(page.locator('.product-card')).toHaveCount(13);
+        await expect(page.locator('.product-card')).toHaveCount(18);
         const direct=page.getByRole('link',{name:'Ask on WhatsApp',exact:true});
         await expect(direct).toBeVisible();
         expect(new URL((await direct.getAttribute('href'))!).pathname).toBe('/918143730054');
@@ -333,7 +326,7 @@ for(const missing of ['search','rate'] as const){
   await expect(fallback).toBeVisible();
   await expect(fallback).toHaveAttribute('href',/wa\.me\/918143730054$/);
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
-  await expect(page.locator('.product-card')).toHaveCount(13);
+  await expect(page.locator('.product-card')).toHaveCount(18);
   await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
   expect(errors).toEqual([]);
   });
@@ -358,19 +351,19 @@ test('static card state is not rewritten on startup or unchanged catalogue rende
   const writes=()=>page.evaluate(()=> (window as typeof window&{__moinCardWrites:Record<string,number>}).__moinCardWrites);
   const initial=await writes();
   expect(initial['data-kind']??0).toBe(0);
-  expect(initial['data-selected']).toBe(13);
-  expect(initial['data-restricted']).toBe(13);
+  expect(initial['data-selected']).toBe(18);
+  expect(initial['data-restricted']).toBe(18);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   const card=page.locator('.product-card[data-product="mutton-bone"]');
   await expect(card).toHaveAttribute('data-selected','true');
   await expect(card.getByRole('button',{name:'Reduce Mutton with bone',exact:true})).toBeVisible();
   const selected=await writes();
-  expect(selected['data-selected']).toBe(14);
+  expect(selected['data-selected']).toBe(19);
   expect(selected['data-kind']??0).toBe(0);
-  expect(selected['data-restricted']).toBe(13);
+  expect(selected['data-restricted']).toBe(18);
   await card.getByRole('button',{name:'Reduce Mutton with bone',exact:true}).click();
   await expect(card).toHaveAttribute('data-selected','false');
   await expect(card.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-  expect((await writes())['data-selected']).toBe(15);
+  expect((await writes())['data-selected']).toBe(20);
   console.log('MOIN_STARTUP_CARD_WRITES '+JSON.stringify({initial,selected,final:await writes()}));
 });

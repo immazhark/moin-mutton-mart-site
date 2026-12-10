@@ -15,7 +15,7 @@
 .storefront .stepper output{font-size:.875rem;overflow-wrap:normal;white-space:nowrap}
 @media(forced-colors:active){.storefront .product-card[data-selected='true']{border:2px solid Highlight}}
 @media(max-width:639px){@container (min-width:18rem){.storefront .product-body .stepper{grid-column:2;grid-row:1/span 4;align-self:center;margin:0;min-width:0}}}
-.storefront .product-card[data-selected='true']{border-color:#176343;background:#edf6ef}
+.storefront .product-card[data-selected='true']{border-color:#8d7747;background:#f6efdd}
 .storefront .stepper{border-radius:5px 13px 5px 5px}
 .storefront .product-body .stepper{min-height:46px}
 .storefront .product-body .stepper{border-radius:999px}
@@ -148,7 +148,7 @@
 
 .today-specials{margin:10px 0 4px;padding:10px 12px;border:1px solid #d8b578;border-radius:12px;background:#fff3d8}
 
-.today-specials h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.05rem;color:#6b1722}
+.today-specials h2{margin:0 0 4px;font-family:var(--display,Georgia,serif);font-size:1.05rem;color:#4d1520}
 
 .today-specials ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 
@@ -225,7 +225,7 @@ body.sheet-open { overflow: hidden; }
 .storefront .sheet-head .icon-btn{color:#f2ce88;background:transparent;border-color:#c49f64}
 .receipt-label{font-size:.69rem;letter-spacing:.11em;font-weight:650;color:#f1c777}
 .receipt-intro{display:flex;align-items:center;gap:10px;margin-block:12px 0;padding:12px 0;}
-.receipt-intro>span{border-radius:50%;display:grid;place-items:center;flex:0 0 31px;height:31px;font-family:Georgia,serif;font-size:.9rem;font-weight:700}
+.receipt-intro>span{border-radius:50%;display:grid;place-items:center;flex:0 0 31px;height:31px;font-family:var(--display,Georgia,serif);font-size:.9rem;font-weight:700}
 .receipt-intro strong{display:block;font-size:.9rem;color:#35261e}
 .receipt-intro small{display:block;color:#62594c;font-size:.75rem}
 .receipt-next{margin-top:12px}
@@ -242,9 +242,9 @@ body.sheet-open { overflow: hidden; }
 .detail-art .cut-art{width:45%;max-width:150px}
 .detail-art .cut-visual-label{font-size:.7rem;bottom:9px;left:9px}
 .detail-content{padding-block:14px 16px}
-.detail-rate{font-family:Georgia,serif;font-weight:700;font-size:1.45rem;color:#761f2e;margin-bottom:5px}
+.detail-rate{font-family:var(--display,Georgia,serif);font-weight:700;font-size:1.45rem;color:#761f2e;margin-bottom:5px}
 .detail-availability,.detail-note,.detail-current{color:#62564b;font-size:.875rem}
-.detail-facts{display:flex;align-items:center;gap:12px;border-block:1px solid #d8c9af;padding:10px 0;margin:10px 0;color:#145038}
+.detail-facts{display:flex;align-items:center;gap:12px;border-block:1px solid #d8c9af;padding:10px 0;margin:10px 0;color:#4d1520}
 .detail-facts p{margin:3px 0 0;color:#47392f}
 .detail-content .btn-primary{width:100%;min-height:48px;border-radius:999px}
 
@@ -252,9 +252,9 @@ body.sheet-open { overflow: hidden; }
 .storefront .sheet .whatsapp{border-radius:999px}
 .storefront .line{padding-block:10px;border-color:#d3c3aa}
 .cut-detail .detail-current:empty{display:none}
-.storefront .sheet{background:#fff4e1;border-radius:18px 18px 0 0}
-.storefront .sheet-head{background:#6b1722;padding:10px 14px}
-.storefront .sheet-head h2{font-family:Georgia,serif;font-size:1.55rem}
+.storefront .sheet{background:#fff4e1;border-radius:0}
+.storefront .sheet-head{background:#141010;padding:10px 14px}
+.storefront .sheet-head h2{font-family:var(--display,Georgia,serif);font-size:1.55rem}
 .receipt-intro{border-bottom:1px solid #e0c9a6}
 .receipt-intro>span{background:#f3dfb9;border:0;color:#7a2130}
 .storefront .sheet .line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:2px;align-items:center}.storefront .line-top{display:contents}.storefront .line-product{grid-column:1;grid-row:1}.storefront .line .stepper{grid-column:2;grid-row:1}.storefront .line .link-btn{grid-column:2;grid-row:2;justify-self:end}.storefront .line [data-role=cut-field]{grid-column:1;grid-row:2;min-width:0}.storefront .line [data-role=cut-field] span{font-size:.78rem}.storefront .line .unit-hint,.storefront .line [role=alert],.storefront .line .chips{grid-column:1/-1}
@@ -267,19 +267,19 @@ body.sheet-open { overflow: hidden; }
 .storefront .fulfil .segmented button{border-radius:10px}
 .storefront .review-stage{background:#efe3c8}
 .cut-detail .detail-art{height:clamp(170px,31dvh,270px);margin:0;border-radius:0}
-.cut-detail .detail-content{background:#fff4e1;border-radius:18px 18px 0 0;padding-block:15px}
+.cut-detail .detail-content{background:#fff4e1;border-radius:0;padding-block:15px}
 .detail-note{background:#f4e5c9;padding:12px;border-radius:10px;margin-block:9px;color:#523c2e}
 .detail-note p{margin:4px 0 0}
 .storefront .sheet .btn-primary{background:#164e30}.storefront .sheet .review-content>.btn-primary{width:100%;box-sizing:border-box;margin-inline:0;justify-content:center}
-@media(min-width:640px){.storefront .sheet{border-radius:18px}}
+@media(min-width:640px){.storefront .sheet{border-radius:0}}
 
-.detail-qty{margin:10px 0}.detail-qty strong{display:block;margin-bottom:6px;font-family:Georgia,serif;color:#5a2a2d}
+.detail-qty{margin:10px 0}.detail-qty strong{display:block;margin-bottom:6px;font-family:var(--display,Georgia,serif);color:#5a2a2d}
 .storefront .fulfil .fulfil-cards{grid-template-columns:1fr;gap:8px}
 .storefront .fulfil-cards button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;text-align:left;border-radius:12px;background:#fffaf0}
 .fulfil-text{display:grid;min-width:0}.fulfil-text strong{font-size:1rem}.fulfil-text small{font-size:.78rem;font-weight:500;opacity:.85;overflow-wrap:anywhere}
-.storefront .fulfil-cards button[aria-pressed=true]{background:#e6f1e6;border:2px solid #145038;color:#123d2a}
-.storefront .fulfil-cards button[aria-pressed=true] svg{color:#145038}
-.detail-constraint{font-size:.875rem;line-height:1.5;color:#523c2e;border-inline-start:3px solid #9a6940;padding:8px 12px;margin:10px 0;background:#f4e5c9;border-radius:0 6px 6px 0}
+.storefront .fulfil-cards button[aria-pressed=true]{background:#f6efdd;border:2px solid #4d1520;color:#4d1520}
+.storefront .fulfil-cards button[aria-pressed=true] svg{color:#4d1520}
+.detail-constraint{font-size:.875rem;line-height:1.5;color:#523c2e;border:1px solid #c9a56f;padding:8px 12px;margin:10px 0;background:#f4e5c9;border-radius:6px}
 @media(forced-colors:active){.detail-constraint{color:CanvasText;border-color:CanvasText}}
 /* An attempted chat handoff is informational, not an order confirmation. */
 .storefront .review-stage[data-stage=handoff]{background:#efe3c8;color:#493620}
@@ -295,3 +295,66 @@ body.sheet-open { overflow: hidden; }
 
 /* Dock labels never wrap: a wider fallback font must not grow the fixed dock over the first cut. */
 .app-dock a>span,.app-dock button>span{white-space:nowrap}
+
+/* Mallepally Counter: obsidian dock with gold accents (green stays on the WhatsApp action only). */
+@font-face{font-family:"Noto Nastaliq Urdu";src:url(/fonts/nastaliq.woff2) format("woff2");font-display:swap}
+.catalogue[data-mounted=true] .app-bottom .app-dock{background:#141010;border:0;border-top:1px solid #8d7747;border-radius:0;box-shadow:0 -10px 30px #14101099}
+.app-dock a,.app-dock button{color:#cdbf9f}
+.app-dock a:hover,.app-dock button:hover:not(:disabled){background:#251b1a;border-radius:0}
+.app-dock button:disabled{color:#8d7747}
+.app-dock a[data-dock=home]{color:#ecd9a3}
+.app-dock a[data-dock=quick] svg{background:#d2b676;color:#141010}
+.app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#ecd9a3}
+.dock-count{background:#d2b676;color:#141010;border-color:#141010}
+.storefront .app-bottom .basket-bar{background:#38101a;border:1px solid #8d7747;border-radius:0;color:#f6f0e3}
+
+/* Cut atlas (lazy section): obsidian plate, gold hatch, oxblood selection. */
+.atlas{margin:18px 0;padding:16px;background:var(--obs,#141010);color:var(--paper,#f6f0e3);border-top:1px solid var(--gold3,#8d7747);border-bottom:1px solid var(--gold3,#8d7747)}
+.atlas[hidden]{display:none}
+.atlas h2{margin:0;font-family:var(--display,Georgia,serif);font-size:1.5rem;color:var(--gold2,#ecd9a3)}
+.atlas>p{margin:2px 0 10px;font-size:.875rem;opacity:.85}
+.atlas-stage svg{display:block;width:100%;height:auto;max-width:640px;margin-inline:auto}
+.atlas .zone{cursor:pointer;outline:none}
+.atlas .zone path{fill:url(#hatch) #1d1515;stroke:#d2b676;stroke-opacity:.7;stroke-width:1.2;transition:fill .15s}
+.atlas .zone .eye{fill:#d2b676;stroke:none}
+.atlas .zone:hover path{fill:#38101a}
+.atlas .zone[aria-pressed=true] path{fill:#4d1520;stroke-opacity:1}
+.atlas .zone:focus-visible path{stroke:#fff;stroke-width:2.4}
+.atlas .coins{pointer-events:none}
+.atlas .coins circle{fill:#d2b676}.atlas .coins text{fill:#141010}
+.atlas-pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--gold3,#8d7747);background:#1d1515}
+.atlas-pick div{display:grid;gap:2px;min-width:0}
+.atlas-pick strong{font-family:var(--display,Georgia,serif);font-size:1.15rem;color:var(--gold2,#ecd9a3)}
+.atlas-pick span{font-size:.8125rem}
+.atlas-pick .btn-secondary{background:transparent;color:var(--gold2,#ecd9a3);border-color:var(--gold3,#8d7747);min-height:44px}
+@media(max-width:420px){.atlas-pick{grid-template-columns:1fr 1fr}.atlas-pick div{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.atlas .zone path{transition:none}}
+@media(forced-colors:active){.atlas .zone path{stroke:CanvasText}.atlas .zone[aria-pressed=true] path{fill:Highlight}}
+@media(max-width:640px){.atlas .coins circle{r:15px}.atlas .coins text{font-size:17px;transform:translateY(2px)}}
+
+/* Below-the-fold enquiry range (moved out of the initial CSS budget). */
+.photo-range{margin-block:18px;padding:12px;border:1px solid var(--line);border-radius:0;background:var(--surface)}
+.photo-range h2{margin:0 0 5px;font-size:1.1rem}.photo-range>p{margin:0 0 12px;font-size:.85rem;color:#685143}
+.photo-range ul{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
+.photo-range li{min-width:0}.photo-range li a{display:block;text-decoration:none;color:var(--ink);border:1px solid #e1cdb0;border-radius:9px;overflow:hidden;background:#fffdf7;padding:5px}
+.photo-range img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;object-fit:cover}
+.photo-range strong,.photo-range li span{display:block;padding-inline:3px;overflow-wrap:anywhere}.photo-range strong{margin-top:5px;font-size:.85rem}.photo-range li span{color:#685143;font-size:.75rem;margin-bottom:4px}
+@media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
+.photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
+@media(forced-colors:active){.photo-range>summary{color:CanvasText}}
+/* Desktop: the phone-style five-tab dock becomes a compact order tray at the lower right. Navigation lives in the header. */
+@media(min-width:1024px){
+.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:0;transform:none;width:340px;max-width:340px}
+.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8d7747;box-shadow:0 14px 36px #14101099}
+.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}
+.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}
+}
+/* Selected card and quantity stepper follow the oxblood and gold palette. */
+.storefront .product-card[data-selected=true]{background:#f6efdd;border-color:#8d7747;box-shadow:inset 3px 0 0 #4d1520}
+.storefront .stepper{border:1px solid #4d1520;border-radius:0;background:#fbf8f0;color:#4d1520}
+.storefront .stepper button:not(:disabled):active{background:#ecd9a3}
+.storefront .product-body .stepper,.storefront .line .stepper{border-radius:0}
+.storefront .app-bottom .basket-bar button{border-radius:0;background:#d2b676;color:#141010}
+/* Square controls throughout the request sheet and page links; circles stay for icon buttons and badges. */
+.storefront .sheet :is(input,textarea,select,button:not(.icon-btn),.review-stage,.line-art){border-radius:0}
+.storefront :is(.btn-primary,.btn-secondary){border-radius:0}

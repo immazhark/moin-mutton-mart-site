@@ -3,19 +3,28 @@ import {Image,getImage} from 'astro:assets';
 import bonelessThumb from '../assets/product-thumbnails/boneless-mutton-320.webp';
 import legThumb from '../assets/product-thumbnails/mutton-leg-320.webp';
 import liverThumb from '../assets/product-thumbnails/mutton-liver-320.webp';
+import shoulderThumb from '../assets/product-thumbnails/mutton-shoulder-320.webp';
+import chopsThumb from '../assets/product-thumbnails/mutton-chops-320.webp';
+import neckThumb from '../assets/product-thumbnails/mutton-neck-320.webp';
+import loinThumb from '../assets/product-thumbnails/mutton-loin-320.webp';
+import minceThumb from '../assets/product-thumbnails/mutton-mince-320.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
-import chickenPhoto from '../assets/chicken-reference.jpg';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
-import {shop,callUrl,whatsappUrl,deliveryNote} from '../data/shop';
+import {shop,callUrl,whatsappUrl,deliveryNote,localityMapUrl,openingHoursNote} from '../data/shop';
+const weekly=shop.hours?.weekly;
+const uniform=weekly&&Object.values(weekly).every(w=>JSON.stringify(w)===JSON.stringify(weekly.mon));
+const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).length;
+const hoursData=one?weekly.mon[0].start+'-'+weekly.mon[0].end:JSON.stringify(shop.hours);
+const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
 import {MAX_LINE_NOTE,MAX_ORDER_NOTE,minimumQuantity,formatQuantity,type Product} from '../lib/order/order';
-// These three source blobs are exact copies of the approved public thumbnails.
+// These source blobs are exact copies of the approved public thumbnails.
 // Generate smaller static derivatives only; the original 320/800 paths remain
 // the high-density fallback and full-size detail source.
-const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb};
+const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb,shoulder:shoulderThumb,chops:chopsThumb,neck:neckThumb,loin:loinThumb,mince:minceThumb};
 const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(async([id,src])=>
   [id,(await getImage({src,width:192,format:'webp',quality:80})).src] as const
 )));
@@ -23,13 +32,13 @@ const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
   'Speciality cuts':{key:'speciality',chapter:'02 / THE SPECIALITY COUNTER',subtitle:'Paya, boti and traditional cuts',mark:'paya'},
-  Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and desi chicken',mark:'live-chicken'}
+  Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and boneless chicken',mark:'live-chicken'}
 };
 function unitHint(p:Product){
   if(p.minimum!==undefined)return 'From '+formatQuantity(p,minimumQuantity(p));
   if(p.unit==='g')return 'From';
   if(p.unit==='set')return p.setContents?'Per set ·':'Per set';
-  return 'Per piece';
+  return p.pricingBasis==='kg'?'Per bird, rate per kg':'Per piece';
 }
 ---
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
@@ -57,18 +66,21 @@ function unitHint(p:Product){
       <symbol id="moin-g-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".14" stroke="none" d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/><path d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/></symbol>
       </defs>
   </svg>
-  <section class="market-hero approved-hero" aria-label="Welcome to Moin Mutton Mart">
+  <section class="market-hero hero" aria-label="Welcome">
+    <div class="hero-art"><svg class="hero-star" viewBox="-100 -100 200 200" fill="none" stroke="#d2b676" stroke-width=".7" aria-hidden="true"><g id="hs"><rect x="-58" y="-58" width="116" height="116"/><rect x="-58" y="-58" width="116" height="116" transform="rotate(45)"/></g><use href="#hs" transform="scale(.6)"/><circle r="72"/><circle r="92" stroke-dasharray="1 5"/></svg></div>
     <div class="market-hero-copy">
-      <p class="market-kicker"><span class="hero-rule" aria-hidden="true"></span> THE MALLEPALLY COUNTER</p>
-      <p class="market-headline"><em>From our <br/>counter to<br/>your kitchen.</em></p>
-      <p class="market-intro">Fresh halal mutton, chicken &amp; speciality cuts.</p>
-      <a class="market-cta" href="#cut-range">Explore cuts <CounterGlyph name="arrow" size={17}/></a>
+      <p class="hero-eyebrow">The Mallepally Counter</p>
+      <h2 class="hero-title">Name the <em>cut.</em></h2>
+      <p class="hero-urdu" lang="ur" dir="rtl">بکرے کا گوشت · مرغ</p>
+      <div class="hero-side">
+        <p class="hero-lede">Fresh halal mutton and chicken, cut as you ask.</p>
+        <div class="hero-actions">
+          <a class="hero-cta" href="#cut-range">Start your order <CounterGlyph name="arrow" size={18}/></a>
+          <a class="hero-ghost" href={localityMapUrl}>Get directions</a>
+          <p class="status-pill" data-hours={hoursData}><span>{hoursLabel}</span></p>
+        </div>
+      </div>
     </div>
-    <figure class="market-hero-photo">
-      <img src="/art/approved-hero.webp" width="105" height="144" alt="Illustrative meat chops with herbs from the approved concept" loading="eager" fetchpriority="high" decoding="sync"/>
-      <figcaption>Cooking inspiration</figcaption>
-    </figure>
-    <svg class="hero-seal" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="44" fill="#e9bd6e"/><circle cx="46" cy="46" r="38" fill="none" stroke="#542c28" stroke-width="1" stroke-dasharray="2 3"/><path d="M25 26H67M25 65H67" stroke="#542c28"/><text x="46" y="21" text-anchor="middle" font-size="12" font-weight="700" fill="#542c28">HALAL</text><text x="46" y="55" text-anchor="middle" lang="ar" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#542c28">حلال</text><text x="46" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#542c28">MOIN</text></svg>
   </section>
   <div class="shop-promises" role="group" aria-label="Shop highlights"><p><strong>Halal · Farm fresh daily · Hygienic</strong><span>Fresh cuts</span></p><p class="delivery-promise"><CounterGlyph name="truck" size={22}/><span>{deliveryNote}</span></p></div>
   <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" placeholder="Search the range"/></label></div></div>
@@ -99,10 +111,10 @@ function unitHint(p:Product){
     {group.products.map(p=>{
       const photo=cataloguePhoto(p.id);
       const smallThumb=smallThumbs.get(p.id);
-      const visualLabel=photo?'Product photo':p.id==='mutton-bone'?'Concept illustration':p.id==='skinless'?'Category photo':'Cut illustration';
+      const visualLabel=photo?'Product photo':p.id==='mutton-bone'?'Concept illustration':'Cut illustration';
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo src={photoPath(photo,320)} srcset={smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined} sizes={smallThumb?'auto, 104px':undefined} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='skinless'?<Image src={chickenPhoto} width={160} format="webp" quality={75} alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo src={photoPath(photo,320)} srcset={smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined} sizes={smallThumb?'auto, 104px':undefined} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class="cut-visual-label" aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
@@ -120,6 +132,16 @@ function unitHint(p:Product){
   </div>
   <p class="sr-only" role="status" data-role="filter-status"></p>
   <p class="no-results" data-role="no-results" hidden></p>
+  <section id="atlas" class="atlas" aria-labelledby="atlas-title" hidden>
+    <h2 id="atlas-title">Browse by cut</h2>
+    <p>Tap a part of the goat to see the cut.</p>
+    <div class="atlas-stage" data-role="atlas-stage"></div>
+    <div class="atlas-pick" data-role="atlas-pick" role="status" hidden>
+      <div><strong data-role="pick-name"></strong><span data-role="pick-local"></span><span data-role="pick-rate"></span></div>
+      <button type="button" class="add" data-atlas-action="add"><CounterGlyph name="plus"/> Add</button>
+      <button type="button" class="btn-secondary" data-atlas-action="detail">Details</button>
+    </div>
+  </section>
   <details class="photo-range" data-role="photo-range">
     <summary><h2>More cuts to enquire about</h2></summary>
     <p>Ask the shop to confirm availability, quantity and today’s rate. Full photos open in a new tab.</p>
@@ -204,6 +226,8 @@ function unitHint(p:Product){
   </template>
 </section>
 <script>
+  import '../scripts/hours-pill';
+  import '../scripts/atlas';
   import dialogStyles from '../styles/dialogs.css?url';
   const counter=document.querySelector<HTMLElement>('#catalogue');
   if(counter){

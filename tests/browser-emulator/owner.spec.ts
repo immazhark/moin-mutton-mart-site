@@ -116,7 +116,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await expect(ownerSearch).toBeFocused();
   await expect(ownerSearch).toHaveValue('');
-  await expect(page.locator('.owner-product:visible')).toHaveCount(13);
+  await expect(page.locator('.owner-product:visible')).toHaveCount(18);
   await expect(rate).toHaveValue('1100');
   // Simulate the existing test-only membership-read failure while inventory
   // has an unsaved edit. Recovery must not discard or publish the draft.
@@ -150,19 +150,19 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.screenshot({path:testInfo.outputPath('qa-owner-edit.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(rate).not.toBeVisible();
-  const chicken=page.getByRole('group',{name:'Desi chicken',exact:true});
+  const chicken=page.getByRole('group',{name:'Skinless chicken',exact:true});
   await expect(chicken).toBeVisible();
   await chicken.locator('details.owner-edit > summary').click();
-  await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeVisible();
-  await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).toBeDisabled();
-  await expect(chicken.getByText('Daily rate · confirm with the shop', {exact:true})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).toBeEnabled();
+  await expect(chicken.getByText('Daily rate · confirm with the shop', {exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'All',exact:true}).click();
   const kidney=page.getByRole('group',{name:'Kidney',exact:true});
   await kidney.locator('details.owner-edit > summary').click();
-  await expect(kidney.getByRole('textbox',{name:'Kidney rate in rupees'})).toBeDisabled();
-  await expect(kidney.getByText('Charging unit unconfirmed · no numeric rate',{exact:true})).toBeVisible();
+  await expect(kidney.getByRole('textbox',{name:'Kidney rate in rupees'})).toBeEnabled();
+  await expect(kidney.getByText('Charging unit unconfirmed · no numeric rate',{exact:true})).toHaveCount(0);
   await kidney.getByText('Rate visibility',{exact:true}).click();
-  await expect(kidney.getByRole('combobox',{name:'Kidney rate display'})).toBeDisabled();
+  await expect(kidney.getByRole('combobox',{name:'Kidney rate display'})).toBeEnabled();
   await rate.fill('1200');
   await muttonEdit.click();
   await expect(rate).toBeHidden();
@@ -170,12 +170,12 @@ test('owner membership gates editing, session is separate from public, audited s
   await muttonEdit.click();
   await expect(rate).toHaveValue('1200');
   await page.getByRole('checkbox',{name:'Changed only'}).check();
-  await expect(page.getByRole('textbox',{name:'Desi chicken rate in rupees'})).not.toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Skinless chicken rate in rupees'})).not.toBeVisible();
   await expect(rate).toBeVisible();
   await rate.fill('1000.00');
   await expect(mutton).toBeHidden();
   await expect(ownerSearch).toBeFocused();
-  await expect(page.getByText('0 of 13 shown. Your draft is preserved.')).toBeVisible();
+  await expect(page.getByText('0 of 18 shown. Your draft is preserved.')).toBeVisible();
   await expect(page.getByRole('button',{name:'Save changes'})).toBeDisabled();
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await expect(ownerSearch).toBeFocused();

@@ -28,6 +28,10 @@ type Grant={snapshot:CatalogueSnapshot;message:string;at:number};
 export function mountCounter(root:HTMLElement){
   if(root.dataset.mounted)return;
   root.dataset.mounted='true';
+  // Added after load so the manifest fetch never competes with the hero image for LCP (mobile budget).
+  const attachManifest=()=>{const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.append(l);};
+  // The controller can start after load fired; a load-only listener would then never run.
+  if(document.readyState==='complete')attachManifest();else addEventListener('load',attachManifest,{once:true});
   const session=new CatalogueSession(()=>loadPublicCatalogue(products));
   const copy=new CopySession();
   const indexed=new Map(products.map(p=>[p.id,p]));

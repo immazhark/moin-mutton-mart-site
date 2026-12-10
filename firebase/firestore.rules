@@ -11,10 +11,11 @@ service cloud.firestore {
       return request.auth != null
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
+    // Cost matters: one rule evaluation may run at most 1000 expressions. Timestamp checks compare fields directly and only
+    // when the stamp is not already request.time, so an offer that was just written costs far less than a diff would.
     function validOffer(o, old) {
       let price = o.pricePaise;
       let stock = o.stockQuantity;
-      let delta = o.diff(old).affectedKeys();
       return o.keys().hasOnly(['enabled', 'pricePaise', 'priceVisibility', 'availability', 'stockQuantity', 'priceUpdatedAt', 'availabilityUpdatedAt'])
         && o.enabled is bool
         && o.priceVisibility in ['inherit', 'show', 'ask']
@@ -22,34 +23,74 @@ service cloud.firestore {
         && o.availability in ['available', 'sold_out', 'ask']
         && (stock == null || (stock is int && stock >= 0 && stock <= 1000000000))
         && (o.priceUpdatedAt == request.time
-            || !delta.hasAny(['pricePaise', 'priceVisibility', 'priceUpdatedAt']))
+            || (o.priceUpdatedAt == old.priceUpdatedAt && o.pricePaise == old.pricePaise && o.priceVisibility == old.priceVisibility))
         && (o.availabilityUpdatedAt == request.time
-            || !delta.hasAny(['enabled', 'availability', 'stockQuantity', 'availabilityUpdatedAt']));
+            || (o.availabilityUpdatedAt == old.availabilityUpdatedAt && o.enabled == old.enabled && o.availability == old.availability && o.stockQuantity == old.stockQuantity));
+    }
+    // An offer identical to the stored one was fully validated when it was written, so it costs one comparison.
+    // Used only for the offers every save carries; changed offers still get the full check.
+    function validKept(o, old) {
+      return o == old || validOffer(o, old);
     }
     // Both writes are mandatory in one atomic commit. Split the full schema
     // validation across the two independently evaluated write rules.
     function validOffersA(offers, old) {
       return offers is map
-        && offers.keys().hasOnly(['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi'])
-        && validOffer(offers['mutton-bone'], old['mutton-bone'])
-        && validOffer(offers['boneless'], old['boneless'])
-        && validOffer(offers['leg'], old['leg'])
-        && validOffer(offers['liver'], old['liver'])
-        && validOffer(offers['liver-set'], old['liver-set'])
-        && validExplicitAsk(offers['kidney'], old['kidney'])
-        && validOffer(offers['boti'], old['boti']);
+        && offers.keys().hasOnly(['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi', 'shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken'])
+        && validKept(offers['mutton-bone'], old['mutton-bone'])
+        && validKept(offers['boneless'], old['boneless'])
+        && validKept(offers['leg'], old['leg'])
+        && validKept(offers['liver'], old['liver'])
+        && validKept(offers['liver-set'], old['liver-set'])
+        && validKept(offers['kidney'], old['kidney']);
     }
-    // Owner policy: daily chicken and unconfirmed kidney rates remain explicitly unpriced, even when hidden.
+    // Products added after the first release may be absent from older documents and apps. A brand-new offer is
+    // compared with an empty map, so all of its fields, including both timestamps, must be written at request.time.
+    function validNew(offers, old, id) {
+      return !(id in offers) || validKept(offers[id], old.get(id, {}));
+    }
+    // One rule evaluation may run at most 1000 expressions and a full offer check costs well over 100, so the
+    // newer products are validated in a third evaluation: the extra audit document written in the same batch.
+    // It is required only when a save contains one of them, so an older app that never sends them still works.
+    function hasNewProducts(offers) {
+      return offers.keys().hasAny(['shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken']);
+    }
+    function validOffersC(offers, old) {
+      return validNew(offers, old, 'shoulder')
+        && validNew(offers, old, 'chops')
+        && validNew(offers, old, 'neck')
+        && validNew(offers, old, 'loin')
+        && validNew(offers, old, 'mince')
+        && validNew(offers, old, 'boneless-chicken');
+    }
+    function auditExtraPath(id) {
+      return /databases/$(database)/documents/auditExtra/$(id);
+    }
+    function isMatchingExtra(id, record) {
+      let old = get(cataloguePath()).data;
+      let next = getAfter(cataloguePath()).data;
+      return record.keys().hasOnly(['actorUid', 'createdAt'])
+        && record.actorUid == request.auth.uid
+        && record.createdAt == request.time
+        && next.operationId == id
+        && next.operationId != old.operationId
+        && next.revision == old.revision + 1
+        && next.updatedAt == request.time
+        && validOffersC(next.offers, old.offers);
+    }
+    // desi is retired and may only ever be an explicit ask. The app enforces ask-only for any product whose charging basis is unconfirmed.
     function validExplicitAsk(o, old) {
       return o.pricePaise == null && o.priceVisibility == 'ask' && validOffer(o, old);
     }
     function validOffersB(offers, old) {
-      return validOffer(offers['brain'], old['brain'])
-        && validOffer(offers['head'], old['head'])
-        && validOffer(offers['paya'], old['paya'])
-        && validExplicitAsk(offers['live-chicken'], old['live-chicken'])
-        && validExplicitAsk(offers['skinless'], old['skinless'])
-        && validExplicitAsk(offers['desi'], old['desi']);
+      return validKept(offers['brain'], old['brain'])
+        && validKept(offers['head'], old['head'])
+        && validKept(offers['paya'], old['paya'])
+        && validKept(offers['live-chicken'], old['live-chicken'])
+        && validKept(offers['skinless'], old['skinless'])
+        && validKept(offers['boti'], old['boti'])
+        // desi is retired from the storefront; stay compatible with documents and apps that still send it.
+        && (!('desi' in offers) || validExplicitAsk(offers['desi'], old['desi']));
     }
     function validCatalogue(next, old) {
       return next.keys().hasOnly(['schemaVersion', 'revision', 'updatedAt', 'operationId', 'acceptingRequests', 'showPrices', 'offers'])
@@ -72,7 +113,9 @@ service cloud.firestore {
     function hasNewMatchingAudit(next) {
       // The new audit must be created in this very batch. Its create rule enforces
       // the actor, revision, exact snapshot and remaining offer validation.
-      return !exists(auditPath(next.operationId)) && existsAfter(auditPath(next.operationId));
+      return !exists(auditPath(next.operationId)) && existsAfter(auditPath(next.operationId))
+        && (!hasNewProducts(next.offers)
+            || (!exists(auditExtraPath(next.operationId)) && existsAfter(auditExtraPath(next.operationId))));
     }
     function isMatchingPublication(id, record) {
       let old = get(cataloguePath()).data;
@@ -94,7 +137,7 @@ service cloud.firestore {
     function validSpecial(s) {
       return s is map
         && s.keys().hasOnly(['productId', 'headline', 'enabled'])
-        && s.productId in ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi']
+        && s.productId in ['mutton-bone', 'boneless', 'leg', 'liver', 'liver-set', 'kidney', 'boti', 'brain', 'head', 'paya', 'live-chicken', 'skinless', 'desi', 'shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken']
         && s.headline is string && s.headline.size() >= 1 && s.headline.size() <= 60
         && !s.headline.matches('(?s).*[\\x00-\\x1f\\x7f%₹].*')
         && s.headline.matches('.*[^\\s\\p{Z}\\x{FEFF}].*')
@@ -153,6 +196,10 @@ service cloud.firestore {
     match /audit/{id} {
       allow get: if isActiveAdmin();
       allow create: if isActiveAdmin() && isMatchingPublication(id, request.resource.data);
+    }
+    match /auditExtra/{id} {
+      allow get: if isActiveAdmin();
+      allow create: if isActiveAdmin() && isMatchingExtra(id, request.resource.data);
     }
     match /{document=**} {
       allow read, write: if false;

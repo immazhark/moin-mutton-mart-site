@@ -56,3 +56,68 @@ A1 comparison: signature serif hero, maroon header/search, gold CTA, engraved th
 ## 2 December — Impeccable + Taste refinement (candidate, not yet accepted)
 
 User explicitly requested both installed design skills for polishing, not replacement. Design read: a fast neighbourhood meat counter with the approved B+C Hyderabadi heritage visual world; practical Operate/Persuade storefront. Impeccable context launcher unavailable (local Git DNS failure and no installed launcher in the runtime); read existing approved design direction and directives directly. PRODUCT.md/DESIGN.md absent, use project conventions rather than invent a competing system. Inspected both original approved boards and actual #57 390/1280, detail/review screenshots; #59 subsequent CSS is dialog-only, #64 transport, #68 headers. Current wide hero had a narrow floating artwork separated by empty dark space; desktop 4-column speciality override and cramped side-by-side label/action reduce scanability; card/category border+shadow duplication adds visual noise. Decision: preserve approved cream/maroon/gold/green, original logo, authentic photos, illustration labels, mobile first-cut geometry and all 13 IDs. Wide-only two-line hero, integrated 240px concept artwork with restrained edge blend, fuller text column before Add action on tablet/desktop, remove redundant card/category shadow, align 12px category/card corners, slightly relax hero tracking and line-height. No new dependencies, images, font assets, claims, JS or motion. No simulated prices or business semantics changes. Use existing exact performance/a11y/functional tests and new desktop first-row geometry regression; inspect actual fresh mobile/desktop artifacts, at most one batched correction then confirm. Do not claim polish verified until exact-head CI and actual visual review. Local Git DNS failed; authenticated API exact base used. Impeccable CLI detector/independent sub-agents unavailable, manual artifact/source critique only. All production and external acceptance gates remain unchanged.
+
+
+## 10 December 2026 — new visual source of truth
+
+Owner approved `DESIGN-BRIEF.md` (The Mallepally Counter) on 10 Dec 2026. It replaces the B+C boards as the visual source of truth for phases that restyle the storefront (hero, header, dock, rate board, dialogs, visit, footer). Phase 1: tokens, fonts, hero, header, dock. Rendered-comparison evidence to be added per phase; no fidelity claim until then.
+
+### Phases 1-4 result (10 December 2026, branch feat/mallepally-counter-p1)
+
+| Area | State | Evidence / discrepancy |
+| --- | --- | --- |
+| Tokens, fonts (Fraunces, Hanken, Nastaliq), metric fallbacks | Done | Initial CSS under the 31 KB gate; Fraunces preloaded; Nastaliq lazy |
+| Hero (obsidian, lattice, star, tumbling-block rule, status pill) | Done | Headline text is the LCP element; pill uses Asia/Kolkata, unit-tested |
+| Rate board retheme (ivory, oxblood, gold, square) | Done | Green kept only for WhatsApp actions |
+| Cut atlas (seven zones, keyboard operable, pick card with Add and Details) | Done | `tests/e2e/atlas.spec.ts`; SVG lazy-loaded, rates and availability read from the live cards |
+| Desktop header navigation | Done | Visible from 900 px |
+| Desktop dock | Open | The floating dock still shows on desktop; hiding it needs a separate review of dock tests |
+| Atlas inside the hero (desktop, 1024 px and up) | Done, simplified | Atlas moves into the hero beside the headline; no arch frame, no Raan pick card in the hero, no large price. Kept compact so the first cut stays above the dock at 1280x844 (repo rule). Phones keep it below the rate board |
+| Reviews section | Open, owner-dependent | No real reviews or Google review count supplied; none invented |
+| Urdu cut names | Open, owner-dependent | Only the hero line is Urdu; spellings need owner confirmation |
+| Prototype photo set | Not imported | Repo's approved photos remain in use |
+| Real-device and screen-reader checks | Open | Not run in this environment |
+
+### Reference versus implementation (10 December 2026)
+
+Screenshots at identical viewports: `docs/qa/evidence/reference-390.png`, `implementation-390.png`, `reference-1440.png`, `implementation-1440.png`.
+
+Recorded discrepancies:
+- Reference mobile first screen is hero plus atlas; ours is hero plus rate board (owner-approved: mobile first screen keeps the catalogue).
+- Reference desktop hero is about 800 px tall with a large arch, a display-size headline and a Raan pick card with a price. Ours is a compact band, to keep the first cut above the dock. This is the largest visual gap. Closing it needs an owner waiver of the catalogue-in-first-view rule on desktop.
+- Reference header has a nav with How it works and Reviews, a status pill and a "Your order" button. Ours has Rate board, Cut atlas, How it works (the existing "Before you order" section) and Find us, plus Call. Reviews waits for real review data from the owner.
+- Reference shows the logo seal on the arch; ours does not.
+- Reference hero shows an address line (Beside Al Ameen Hotel). Not used: the repo's confirmed locality text is used instead.
+
+## Responsive and accessibility sweep (10 Dec 2026)
+
+Build of commit 39af4b6, served locally. Method: Playwright, one page per width, then axe-core 4 with the wcag2a, wcag2aa, wcag21aa, wcag22aa and best-practice rule sets (injected with CSP bypass, outside the repo; no dependency added).
+
+| Check | Result |
+| --- | --- |
+| Horizontal overflow at 320, 360, 390, 430, 768, 1024, 1440 and 1920 px | None at any width |
+| Exactly one h1, no image without an alt attribute | Pass at all widths |
+| axe-core violations at 390 px and 1440 px | 0 and 0 |
+| Targets under 44 px | Atlas zones (SVG shapes, also reachable by keyboard and by the pick card) and the 40 px brand link. All pass the WCAG 2.2 minimum of 24 px. |
+
+Screenshots kept in `docs/qa/evidence/sweep/` for 430, 1024 and 1920 px.
+
+Open observations, not fixed in this pass:
+- Desktop dock: fixed. From 1024 px the five-tab dock becomes a compact two-action order tray (Quick order, Basket) at the lower right, flush with the bottom edge; the basket bar stays above it. Navigation lives in the header.
+- At 1920 px the hero copy and the atlas sat far apart. Fixed: from 1600 px the headline scales to 6.25 rem and the atlas column widens to 24 rem (see the updated 1920 screenshot).
+- Not yet run: Lighthouse, real devices, screen readers, Safari and Firefox.
+
+## Cross-browser and shape pass (10 Dec 2026)
+
+Firefox and WebKit (Playwright builds, the closest stand-in for Safari available here) load the page with no page errors and no horizontal overflow at 390 and 1440 px. The atlas loads with all 7 zones, the hero font stack and open-hours pill render, and adding a cut updates the basket. WebKit logs one informational notice about a report-only policy header; it is not a page failure. Chromium and WebKit report identical computed styles for the checked controls. Screenshots: `docs/qa/evidence/sweep/firefox-*.png`, `webkit-*.png`, `sheet-390.png`. Real Safari on iOS and real Android devices are not covered.
+
+Shape: the card stepper, basket line stepper, "Review request" button, request-sheet inputs, option cards and primary and secondary buttons are now square. Circles stay on icon buttons and badges.
+
+## CI laboratory findings (10 Dec 2026)
+
+PR #110 mobile laboratory failed the home page: LCP 2406 ms (limit 1800) and CLS 0.154 (limit 0.02). Two causes, both fixed:
+
+- **CLS.** The hours script rewrote the status pill to a longer text, the pill wrapped under the CTA, and the page moved 41 px. `.hero-actions` is now a fixed grid on phones. Local CLS: 0.154 to about 0.005.
+- **LCP.** Chrome counted the hero star (a CSS background image) as the largest paint. The star is now an inline SVG, so the headline is the only LCP element (404 ms locally).
+
+Not caused by this work: `verify` fails on `npm audit` (css-what, css-select, svgo, astro chain). The offered fix downgrades astro. Owner decision needed.

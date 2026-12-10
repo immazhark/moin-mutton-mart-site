@@ -19,9 +19,16 @@ describe('public REST catalogue boundary',()=>{
     const result=decodePublicDocument(fixture(),project,products);
     expect(result.revision).toBe(2);
     expect(result.updatedAt).toBe(Date.parse(time));
-    expect(Object.keys(result.offers)).toHaveLength(13);
+    expect(Object.keys(result.offers)).toHaveLength(18);
     expect(result.offers['mutton-bone'].stockQuantity).toBeNull();
     expect(result.offers['mutton-bone'].pricePaise).toBe(100000);
+  });
+  it('reads an older public document without the newer products as disabled ask-only offers',()=>{
+    const f=fixture();
+    for(const id of ['shoulder','chops','neck','loin','mince','boneless-chicken'])delete f.fields.offers.mapValue.fields[id];
+    const result=decodePublicDocument(f,project,products);
+    expect(Object.keys(result.offers)).toHaveLength(18);
+    expect(result.offers.mince).toMatchObject({enabled:false,pricePaise:null,priceVisibility:'ask'});
   });
   it('rejects wrong document, extra fields, unsafe integers and wrong wire types',()=>{
     expect(()=>decodePublicDocument({...fixture(),name:name+'/private'},project,products)).toThrow();

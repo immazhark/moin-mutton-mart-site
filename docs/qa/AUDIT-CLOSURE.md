@@ -135,3 +135,6 @@ No production DNS, indexing, live Firebase data/Rules, real notifications or pai
 
 Actual modeled HEAD captures on home, privacy, admin, sitemap, robots and missing route confirm noindex, nosniff, frame denial and privacy controls, admin no-store and custom 404 status. These are HTTP responses from the modeled test server, not TLS/HSTS, securityheaders/Observatory grade, provider authentication or actual edge acceptance. Loopback DNS hostname warning occurred in Java startup under network none; scanner completed. Diagnostic #66 closed without integrating its workflow; retain findings and artifacts. Do not mark audit finding 5 closed.
 
+### Upstream recheck — 7 December 2026
+firebase-tools 15.38.1 (pinned 15.37.0) tested in an isolated install: root audit 0; firebase/ still 13 moderate, 0 high/critical, identical to 15.37.0. No benefit, so the pin was not changed and nothing was merged. Finding 17 hold stands: recheck when a release lifts the glob/minimatch, OpenTelemetry core or uuid ranges. No force downgrade, no suppressions.
+PR #79 (installable manifest and iOS standalone meta, squash a9a3566) also covers the optional manifest named in finding 20; device install acceptance remains gated.

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-12-10T11:18:57.652Z",
+        "reason": "DESIGN-BRIEF.md section 2 specifies Fraunces as the display face; the user approved the brief and its typography in session on 10 Dec 2026 and the later fidelity directive says to preserve the typography exactly"
+      }
+    ]
+  }
+}

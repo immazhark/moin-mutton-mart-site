@@ -17,7 +17,7 @@ test('enhancement gives the static hero a rendering opportunity before requestin
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('.market-hero img')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
   expect(requests).toEqual([]);
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeDisabled();
@@ -30,12 +30,12 @@ test('enhancement gives the static hero a rendering opportunity before requestin
   await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
 });
 
-test('a stalled hero cannot hold up the counter beyond the short enhancement deadline',async({page})=>{
+test('a stalled display font cannot hold up the counter beyond the short enhancement deadline',async({page})=>{
   await freeze(page);
   let held=false;
   let release:()=>void=()=>{};
   const gate=new Promise<void>(resolve=>{release=resolve;});
-  await page.route('**/art/approved-hero.webp',async route=>{
+  await page.route('**/fonts/fraunces.woff2',async route=>{
     held=true;
     await gate;
     await route.continue();
@@ -71,7 +71,7 @@ test('frames alone cannot bypass an available but not yet delivered paint signal
   await freeze(page);
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
   const css=page.locator('head link[rel="stylesheet"][href*="dialogs."]');
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await page.clock.runFor(64);

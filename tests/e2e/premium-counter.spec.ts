@@ -5,12 +5,11 @@ for(const width of [360,390,768,1280,1920,3840]){
     await page.setViewportSize({width,height:width===3840?2160:844});
     await page.goto('/');
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
-    await expect(page.locator('.product-card')).toHaveCount(13);
+    await expect(page.locator('.product-card')).toHaveCount(18);
     const hero=page.locator('.market-hero');
     await expect(hero).toBeInViewport();
-    await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
-    await expect(hero.locator('img')).toBeVisible();
-    expect(await hero.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    await expect(hero.getByRole('link',{name:'Start your order'})).toBeInViewport();
+    await expect(hero.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
     const marks=page.locator('.approved-categories .approved-category-mark');
     await expect(marks).toHaveCount(3);
     for(const mark of await marks.all()){
@@ -32,18 +31,14 @@ for(const width of [360,390,768,1280,1920,3840]){
       expect(bounds!.width).toBeGreaterThanOrEqual(44);
       expect(bounds!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(chicken).toHaveCSS('border-radius','13px');
-    await expect(chicken).toHaveCSS('background-color','rgb(251, 239, 215)');
+    await expect(chicken).toHaveCSS('border-radius','0px');
+    await expect(chicken).toHaveCSS('background-color','rgb(251, 248, 240)');
     await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
     await expect(page.locator('.categories')).toBeInViewport();
-    await expect(hero.getByText('Cooking inspiration')).toBeVisible();
     // The approved hero is the only hero variant. Keep the actual winning styles
     // and both photo treatments when pruning superseded legacy declarations.
-    await expect(hero).toHaveCSS('background-color','rgb(35, 27, 15)');
-    await expect(hero.locator('img')).toHaveCSS('object-fit',width<640?'cover':'contain');
-    await expect(hero.locator('.market-cta')).toHaveCSS('background-color','rgb(237, 203, 143)');
-    await expect(hero.locator('.hero-seal')).toHaveCSS('width',width<640?'64px':'84px');
-    await expect(hero.locator('.hero-seal')).toHaveCSS('transform','none');
+    await expect(hero).toHaveCSS('background-color','rgb(20, 16, 16)');
+    await expect(hero.locator('.hero-cta')).toHaveCSS('background-color','rgb(210, 182, 118)');
     if(width===390||width===1280){
       const screenshot=await page.screenshot({type:'jpeg',quality:55,animations:'disabled'});
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
@@ -52,11 +47,12 @@ for(const width of [360,390,768,1280,1920,3840]){
     // Guard the final search and chapter cascade while removing superseded rules.
     const search=page.locator('.app-search .search');
     await expect(search).toHaveCSS('min-height','44px');
-    await expect(search).toHaveCSS('background-color','rgb(255, 247, 232)');
-    await expect(search).toHaveCSS('border-radius','999px');
+    await expect(search).toHaveCSS('background-color','rgb(251, 248, 240)');
+    await expect(search).toHaveCSS('border-radius','0px');
     const shopHead=page.locator('.shop-head');
-    await expect(shopHead).toHaveCSS('flex-direction','column');
-    await expect(shopHead).toHaveCSS('align-items','stretch');
+    const wide=page.viewportSize()!.width>=1024;
+    await expect(shopHead).toHaveCSS('flex-direction',wide?'row':'column');
+    await expect(shopHead).toHaveCSS('align-items',wide?'center':'stretch');
     await expect(shopHead).toHaveCSS('gap','2px');
     await expect(shopHead.locator('.status')).toHaveCSS('text-align','left');
     for(const chapter of await page.locator('.counter-chapter').all()){
@@ -91,14 +87,14 @@ for(const width of [360,390,768,1280,1920,3840]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.getByRole('button',{name:'Chicken',exact:true}).click();
     await expect(chicken).toHaveAttribute('aria-pressed','true');
-    await expect(chicken).toHaveCSS('background-color','rgb(118, 29, 41)');
-    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(243, 210, 150)');
+    await expect(chicken).toHaveCSS('background-color','rgb(77, 21, 32)');
+    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(210, 182, 118)');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
     await page.getByRole('button',{name:'All',exact:true}).click();
-    await expect(page.locator('.product-card:visible')).toHaveCount(13);
+    await expect(page.locator('.product-card:visible')).toHaveCount(18);
     await expect(page.locator('.counter-group:visible')).toHaveCount(3);
   });
 }
@@ -167,14 +163,13 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
     };
   });
   await page.goto('/');
-  await expect(page.locator('.hero-seal')).toBeVisible();
-  // The primary hero artwork must paint at its final geometry, independent of motion preferences.
-  await expect(page.locator('.approved-hero img')).toHaveCSS('animation-name','none');
-  await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
+  // The hero headline is static text; only the decorative lattice star moves.
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toHaveCSS('animation-name','none');
+  await expect(page.locator('.hero-star')).toHaveCSS('animation-name','spin');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
-  await expect(page.locator('.product-card .cut-visual')).toHaveCount(13);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(8);
-  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(5);
+  await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(14);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
@@ -223,11 +218,7 @@ test('approved app shell: browse, open cut details, add and review through the d
 test('approved dock and basket never overlap at enlarged text',async({page})=>{
   await page.setViewportSize({width:320,height:700});
   await page.goto('/');
-  const original=await page.request.get('/art/approved-hero.webp');
-  expect(original.ok()).toBe(true);
-  const originalBytes=await original.body();
-  expect(originalBytes.byteLength).toBeLessThanOrEqual(4096);
-  await expect(page.locator('.market-hero img')).toHaveAttribute('src','/art/approved-hero.webp');
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
   const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
   await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
   await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
@@ -258,7 +249,7 @@ test('cut detail: direct quantity pills add the chosen amount, keep focus and re
   await expect(page.getByRole('dialog',{name:'Your request'}).getByText('1.5 kg',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Close',exact:true}).click();
   // Head has a maximum of 5 pieces: only four options fit at first, and none once the cap is reached.
-  await page.getByRole('button',{name:'View Head — Cut illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Head — Product photo',exact:true}).click();
   const head=page.getByRole('dialog',{name:'Head'});
   await expect(head.getByRole('group',{name:'Choose quantity'}).getByRole('button')).toHaveCount(4);
 });
@@ -296,8 +287,6 @@ test('restored browser history retains dock measurements and requires a fresh ch
 test('secondary meal artwork remains readable and bounded without competing with the hero',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  const hero=page.locator('.market-hero img');
-  await expect(hero).toHaveAttribute('fetchpriority','high');
   const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
   await expect(meal).toHaveAttribute('loading','lazy');
   await expect(meal).toHaveAttribute('fetchpriority','low');
@@ -352,23 +341,24 @@ test('local cut vocabulary finds the existing catalogue without changing product
     ['kaleji set',['liver-set']],
     ['gurda',['kidney']],
     ['bheja',['brain']],
+    ['maghaz',['brain']],
     ['trotters',['paya']],
-    ['desi murgi',['desi']],
+    
     ['bone-in mutton',['mutton-bone']],
-    ['boneless',['boneless']],
+    ['boneless',['boneless','boneless-chicken']],
     ['fish',[]]
   ] as const){
     await search.fill(query);
     await expect.poll(()=>page.locator('.product-card:visible').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-product')))).toEqual([...ids]);
   }
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(13);
+  await expect(page.locator('.product-card:visible')).toHaveCount(18);
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await search.fill('kaleji');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
-  await search.fill('desi murgi');
+  await search.fill('skinless');
   await expect(page.locator('.product-card:visible')).toHaveCount(1);
-  await expect(page.getByRole('heading',{name:'Desi chicken',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Skinless chicken',exact:true})).toBeVisible();
 });
 
 test('search and category filters announce result counts and actionable empty states',async({page})=>{
@@ -376,20 +366,20 @@ test('search and category filters announce result counts and actionable empty st
   const search=page.getByRole('searchbox',{name:'Search the range'});
   const status=page.locator('[data-role="filter-status"]');
   await expect(status).toHaveAttribute('role','status');
-  await expect(status).toHaveText('13 cuts in All categories.');
+  await expect(status).toHaveText('18 cuts in All categories.');
   await search.fill('kaleji');
   await expect(status).toHaveText('2 cuts in All categories.');
   await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(status).toHaveText('0 cuts in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toContainText('clear your search or choose All');
-  await search.fill('desi murgi');
+  await search.fill('skinless');
   await expect(status).toHaveText('1 cut in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await expect(search).toHaveAttribute('maxlength','80');
   await page.getByRole('link',{name:'Quick order',exact:true}).click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('');
-  await expect(status).toHaveText('13 cuts in All categories.');
+  await expect(status).toHaveText('18 cuts in All categories.');
 });
 
 test('desktop secondary meal artwork reduces delivered bytes while retaining responsive bitmap geometry',async({page})=>{
@@ -435,7 +425,7 @@ test('desktop secondary meal artwork reduces delivered bytes while retaining res
 test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
   const details:string[]=[];
   const extraRequests:string[]=[];
-  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());if(/\/(chicken-gizzards|mutton-loin|chicken-leg-pieces|mutton-neck|mutton-chops|mutton-shoulder)-320\.webp$/.test(request.url()))extraRequests.push(request.url());});
+  page.on('request',request=>{if(request.url().endsWith('-800.webp'))details.push(request.url());if(/\/(chicken-gizzards|chicken-leg-pieces)-320\.webp$/.test(request.url()))extraRequests.push(request.url());});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
@@ -465,17 +455,20 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await search.fill('Baghair Haddi');
   await expect(page.locator('.product-card:visible')).toHaveCount(1);
   await search.fill('Dasti');
+  await expect(page.locator('.product-card:visible')).toHaveCount(1);
+  await expect(page.locator('.product-card:visible')).toHaveAttribute('data-product','shoulder');
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(0);
+  await search.fill('Gizzard');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
   await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(1);
-  await expect(page.locator('[data-role="photo-range"] li:visible')).toContainText('Mutton Shoulder');
   await expect(gallery).toHaveAttribute('open','');
-  const shoulder=gallery.getByRole('link',{name:/Mutton Shoulder\s*Dasti/});
-  await expect(shoulder).toHaveAttribute('href','/art/products/batch-01/mutton-shoulder-800.webp');
-  await expect.poll(()=>shoulder.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
+  const gizzards=gallery.getByRole('link',{name:/Chicken Gizzards/});
+  await expect(gizzards).toHaveAttribute('href','/art/products/batch-01/chicken-gizzards-800.webp');
+  await expect.poll(()=>gizzards.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');
-  await expect(page.locator('.product-card:visible')).toHaveCount(13);
-  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(6);
+  await expect(page.locator('.product-card:visible')).toHaveCount(18);
+  await expect(page.locator('[data-role="photo-range"] li:visible')).toHaveCount(2);
   await expect(page.locator('[data-role="photo-range"] button')).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Ask about additional cuts',exact:true})).toBeVisible();
   for(const width of [320,390,1280]){
@@ -498,7 +491,7 @@ test('additional photo range remains keyboard accessible with JavaScript disable
     const gallery=page.locator('details[data-role="photo-range"]');
     const summary=gallery.locator('summary');await summary.focus();await page.keyboard.press('Enter');
     await expect(gallery).toHaveAttribute('open','');
-    const links=gallery.locator('li a');await expect(links).toHaveCount(6);
+    const links=gallery.locator('li a');await expect(links).toHaveCount(2);
     for(const link of await links.all()){
       await expect(link).toBeVisible();
       const path=await link.getAttribute('href');expect(path).toMatch(/^\/art\/products\/batch-01\/[a-z-]+-800\.webp$/);

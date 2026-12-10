@@ -10,11 +10,13 @@ import { getCampaignsFromServer, saveCampaigns } from '../../src/lib/catalogue/c
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') throw Error('Refusing non-local Firestore');
 // The disposable integration model exercises all other authorized writes while
 // the real customer/owner metadata retains its unresolved kidney publication lock.
-const approved = products.map(p => p.id === 'kidney' ? {...p,allowUnconfirmedAsk:true} : p);
+const approved = products;
+// The stored document predates the six newer products, so the first save exercises the upgrade path.
+const newer = new Set(['shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken']);
 const stamp = new Timestamp(1, 123456000);
 const fixture = () => ({
   schemaVersion: 1, revision: 1, updatedAt: stamp, operationId: 'bootstrap', acceptingRequests: true, showPrices: true,
-  offers: Object.fromEntries(approved.map(p => [p.id, { enabled: true, pricePaise: p.allowUnconfirmedAsk ? null : 100000, priceVisibility: p.allowUnconfirmedAsk ? 'ask' : 'inherit', availability: 'available', stockQuantity: null, priceUpdatedAt: stamp, availabilityUpdatedAt: stamp }])),
+  offers: Object.fromEntries(approved.filter(p => !newer.has(p.id)).map(p => [p.id, { enabled: true, pricePaise: p.allowUnconfirmedAsk || p.id === 'kidney' ? null : 100000, priceVisibility: p.allowUnconfirmedAsk || p.id === 'kidney' ? 'ask' : 'inherit', availability: 'available', stockQuantity: null, priceUpdatedAt: stamp, availabilityUpdatedAt: stamp }])),
 });
 let env;
 const owner = () => env.authenticatedContext('owner').firestore();
@@ -49,18 +51,19 @@ describe('real Firestore Web SDK transaction', () => {
     expect(await getActiveMembership(other, 'other')).toBe(false);
     await expect(getActiveMembership(other, 'owner')).rejects.toThrow();
   });
-  it('atomically saves all 13 offers with a matching audit and genuine server timestamps', async () => {
+  it('atomically saves all 18 offers with a matching audit and extra audit document and genuine server timestamps', async () => {
     const db = owner();
     const change = await intent(db, 'all-13');
     for (const offer of Object.values(change.draft.offers)) { if (offer.pricePaise !== null) offer.pricePaise += 1000; offer.stockQuantity = 100; }
     expect(await saveCatalogue(db, 'owner', change, approved)).toEqual({ kind: 'saved', revision: 2 });
     const raw = (await getDocFromServer(currentRef(db))).data();
     const audit = (await getDocFromServer(auditRef(db, 'all-13'))).data();
-    expect(Object.keys(raw.offers)).toHaveLength(13);
+    expect(Object.keys(raw.offers)).toHaveLength(18);
     expect(audit.snapshot).toEqual(raw);
+    expect((await getDocFromServer(doc(db, 'auditExtra', 'all-13'))).exists()).toBe(true);
     expect(audit.createdAt.isEqual(raw.updatedAt)).toBe(true);
-    for (const offer of Object.values(raw.offers)) {
-      expect(offer.priceUpdatedAt.isEqual(offer.pricePaise === null ? stamp : raw.updatedAt)).toBe(true);
+    for (const [id, offer] of Object.entries(raw.offers)) {
+      expect(offer.priceUpdatedAt.isEqual(offer.pricePaise === null && !newer.has(id) ? stamp : raw.updatedAt)).toBe(true);
       expect(offer.availabilityUpdatedAt.isEqual(raw.updatedAt)).toBe(true);
     }
   });
@@ -112,7 +115,8 @@ describe('real Firestore Web SDK transaction', () => {
     const db = owner(); const request = await intent(db, 'noop');
     expect(await saveCatalogue(db, 'owner', request, approved)).toEqual({ kind: 'unchanged', revision: 1 });
     request.draft.showPrices = false;
-    await expect(saveCatalogue(db, 'owner', request, products)).rejects.toThrow('Catalogue not ready');
+    const locked = products.map(p => p.id === 'kidney' ? { ...p, pricingBasis: null } : p);
+    await expect(saveCatalogue(db, 'owner', request, locked)).rejects.toThrow('Catalogue not ready');
     expect((await getCatalogueFromServer(db, approved)).revision).toBe(1);
   });
 });

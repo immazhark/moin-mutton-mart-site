@@ -26,6 +26,25 @@ export interface Catalogue {
   offers: Record<string, Offer>;
 }
 
+// Storefront ids retired by the owner. Older live documents may still carry them; ignore on read, never write.
+const RETIRED_OFFER_IDS: readonly string[] = ['desi'];
+function withoutRetired(offers: unknown): unknown {
+  if (typeof offers !== 'object' || offers === null || Array.isArray(offers)) return offers;
+  const proto: unknown = Object.getPrototypeOf(offers);
+  if (proto !== Object.prototype && proto !== null) return offers;
+  return Object.fromEntries(Object.entries(offers).filter(([id]) => !RETIRED_OFFER_IDS.includes(id)));
+}
+// Products added after the first release. A document saved before then lacks them; read each as a disabled,
+// ask-only offer so the storefront keeps working until the owner's next save writes them for real.
+export const ADDED_OFFER_IDS: readonly string[] = ['shoulder', 'chops', 'neck', 'loin', 'mince', 'boneless-chicken'];
+const absentOffer = { enabled: false, pricePaise: null, priceVisibility: 'ask', availability: 'ask', stockQuantity: null, priceUpdatedAt: 0, availabilityUpdatedAt: 0 };
+function withAddedDefaults(offers: unknown, keys: readonly string[]): unknown {
+  if (typeof offers !== 'object' || offers === null || Array.isArray(offers)) return offers;
+  const proto: unknown = Object.getPrototypeOf(offers);
+  if (proto !== Object.prototype && proto !== null) return offers;
+  const missing = ADDED_OFFER_IDS.filter((id) => keys.includes(id) && !Object.hasOwn(offers, id));
+  return missing.length ? { ...offers, ...Object.fromEntries(missing.map((id) => [id, { ...absentOffer }])) } : offers;
+}
 function invalid(field: string): never { throw new Error(`Invalid catalogue: ${field}`); }
 function exactRecord(value: unknown, keys: readonly string[], field: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return invalid(field);
@@ -64,7 +83,7 @@ export function parseCatalogue(value: unknown, products: readonly Product[]): Ca
   const revision = integer(raw.revision, 1, Number.MAX_SAFE_INTEGER, 'revision');
   const updatedAt = integer(raw.updatedAt, 0, 8_640_000_000_000_000, 'updatedAt');
   if (typeof raw.operationId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(raw.operationId)) return invalid('operationId');
-  const offersRaw = exactRecord(raw.offers, keys, 'offers');
+  const offersRaw = exactRecord(withAddedDefaults(withoutRetired(raw.offers), keys), keys, 'offers');
   const offers = Object.fromEntries(keys.map((id): [string, Offer] => {
     const offer = exactRecord(offersRaw[id], ['enabled', 'pricePaise', 'priceVisibility', 'availability', 'stockQuantity', 'priceUpdatedAt', 'availabilityUpdatedAt'], `offer ${id}`);
     return [id, {
