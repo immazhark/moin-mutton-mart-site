@@ -88,3 +88,21 @@ Recorded discrepancies:
 - Reference header has a nav with How it works and Reviews, a status pill and a "Your order" button. Ours has Rate board, Cut atlas and Find us plus Call. How it works and Reviews wait for content and owner data.
 - Reference shows the logo seal on the arch; ours does not.
 - Reference hero shows an address line (Beside Al Ameen Hotel). Not used: the repo's confirmed locality text is used instead.
+
+## Responsive and accessibility sweep (10 Dec 2026)
+
+Build of commit 39af4b6, served locally. Method: Playwright, one page per width, then axe-core 4 with the wcag2a, wcag2aa, wcag21aa, wcag22aa and best-practice rule sets (injected with CSP bypass, outside the repo; no dependency added).
+
+| Check | Result |
+| --- | --- |
+| Horizontal overflow at 320, 360, 390, 430, 768, 1024, 1440 and 1920 px | None at any width |
+| Exactly one h1, no image without an alt attribute | Pass at all widths |
+| axe-core violations at 390 px and 1440 px | 0 and 0 |
+| Targets under 44 px | Atlas zones (SVG shapes, also reachable by keyboard and by the pick card) and the 40 px brand link. All pass the WCAG 2.2 minimum of 24 px. |
+
+Screenshots kept in `docs/qa/evidence/sweep/` for 430, 1024 and 1920 px.
+
+Open observations, not fixed in this pass:
+- The bottom dock still shows on desktop as a centred 650 px bar. It also carries the basket, so removing it needs a header basket control and a rewrite of the dock-measuring tests.
+- At 1920 px the hero copy and the atlas sit at opposite ends of the container with empty space between them.
+- Not yet run: Lighthouse, real devices, screen readers, Safari and Firefox.
