@@ -759,3 +759,9 @@ The owner explicitly approved (10 Dec 2026, in session) replacing the approved B
 ## 10 December 2026 - Mallepally Counter phases 1 to 4
 
 Branch `feat/mallepally-counter-p1`. Phases 1 and 2 are pushed. Phase 3 (atlas) and the Phase 4 header navigation are in the next commit. Browser suite and unit suite are green at each commit. See the new section in `docs/qa/FIDELITY-MATRIX.md` for open items. Owner decisions still needed: Urdu cut names, second phone number, five extra mutton cuts, chicken rates, FSSAI number, real reviews, Facebook and YouTube links. No production, DNS, billing or indexing change was made.
+
+## 10 December 2026 - Mallepally Counter polish, accessibility and performance pass
+
+Same branch, PR #110. Added since phases 1 to 4: hero headline and atlas scale from 1600 px; desktop order tray (from 1024 px the dock becomes Quick order plus Basket at the lower right); "How it works" header link; selected card and quantity stepper recoloured to oxblood and gold; static lattice (the mask moved off the animated parent) to cut hero repaint cost.
+
+Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 and 1440 px. No horizontal overflow at 320, 360, 390, 430, 768, 1024, 1440 and 1920 px. Lighthouse (local, headless, throttled): accessibility 100, best practices 100 on mobile and desktop; desktop performance 98; mobile performance 65 before and 81 after the static-lattice change (LCP 1.4 s, CLS 0, total blocking time 5.4 s down to 0.75 s). SEO 69 is expected: the site sends noindex on purpose until the owner opens the indexing gate. Real-device timing is still needed. No production, DNS, billing or indexing change was made.
