@@ -349,3 +349,7 @@ body.sheet-open { overflow: hidden; }
 .app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}
 .app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}
 }
+/* Selected card and quantity stepper follow the oxblood and gold palette. */
+.storefront .product-card[data-selected=true]{background:#f6efdd;border-color:#8d7747;box-shadow:inset 3px 0 0 #4d1520}
+.storefront .stepper{border:1px solid #4d1520;border-radius:0;background:#fbf8f0;color:#4d1520}
+.storefront .stepper button:not(:disabled):active{background:#ecd9a3}
