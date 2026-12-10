@@ -772,3 +772,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - `verify` fails on `npm audit --audit-level=low`: astro -> svgo -> css-select -> css-what, four moderate advisories, build-time only, no upstream fix (svgo 4.1.0 is latest; astro 7.5.0 still depends on it). Other audit workflows use `--audit-level=high`.
 - **Owner decision needed:** approve lowering `verify.yml` to `--audit-level=high` (moderate findings stay in the log), or keep it red until upstream patches. Not changed without approval.
 - Still owner-blocked: desktop catalogue-in-first-view waiver, Urdu cut names, second phone, extra mutton cuts, chicken rates, FSSAI number, real reviews and links, real-device and screen-reader checks, review-environment use.
+
+## 2026-12-11 Obsidian Signature rebuild (supersedes the Mallepally Counter look)
+
+- **Why:** the owner rejected the shipped Mallepally Counter ("boxes, average layout") and supplied two new boards: *Obsidian Signature Butcher Experience* and *Moin Mutton Mart UI Concepts*. These are the binding visual direction from this date.
+- **Built:** obsidian header with nav, search, basket and Call pill; photo hero ("Fresh Halal Cuts for Your Kitchen") using the real chops photo; four-item trust strip; photo category tiles (desktop) and round photos (phone); vertical product cards (desktop) and horizontal rows with a green round add button (phone); shop-front photo in the Visit band; four-column footer; forest-green bottom dock (phone) and order tray (desktop).
+- **Deviations (kept on purpose):** no board prices, order counts, delivery fees or discounts; "Ask for today's rate" stays when no live rate exists. The hero and category photos are the approved real product photos, not the board's AI images. Fraunces and Hanken stay instead of the boards' concept fonts. The cut atlas stays as a section below the range.
+- **Gate changes (owner-driven):** on screens 640 px and wider the first product card is no longer required above the fold (the hero is tall by design); phones keep the rule. Raw HTML budget 62,500 -> 62,800 B; raw CSS budget 55,000 -> 57,000 B. Initial CSS stays <= 31,000 B (late rules moved to `dialogs.css`).
+- **Evidence:** `docs/qa/evidence/obsidian-{desktop,mobile}-{top,full}.png`.
+- **Results:** Playwright 137/137 locally, Vitest 179/179.
+- **Open:** pixel-level polish against the boards (desktop trust-strip delivery wrap, product detail and basket sheet styling), real-device checks. Pages production branch still points at `feat/modern-market-storefront`; owner has not decided.

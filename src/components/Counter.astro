@@ -10,7 +10,6 @@ import loinThumb from '../assets/product-thumbnails/mutton-loin-320.webp';
 import minceThumb from '../assets/product-thumbnails/mutton-mince-320.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
-import ApprovedCategoryMark from './ApprovedCategoryMark.astro';
 import meal from '../assets/meal-inspiration.jpg';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
@@ -28,6 +27,9 @@ const thumbSources={boneless:bonelessThumb,leg:legThumb,liver:liverThumb,shoulde
 const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(async([id,src])=>
   [id,(await getImage({src,width:192,format:'webp',quality:80})).src] as const
 )));
+const photoOf=(n:string)=>['/art/products/batch-01/'+n+'-320.webp','/art/products/batch-01/'+n+'-800.webp'];
+const catPhoto:Record<string,string[]>={Mutton:photoOf('boneless-mutton'),Chicken:photoOf('skinless-chicken'),'Speciality cuts':photoOf('mutton-kidney')};
+const catSub:Record<string,string>={Mutton:'Bone-in, boneless & leg cuts',Chicken:'Live, skinless & boneless','Speciality cuts':'Kaleji, gurda, bheja, paya & more'};
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
@@ -64,41 +66,41 @@ function unitHint(p:Product){
       <symbol id="moin-g-cleaver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-40 12 12)"><rect fill="currentColor" fill-opacity=".14" stroke="none" x="8" y="7.5" width="13" height="9.5" rx="1.8"/><rect x="8" y="7.5" width="13" height="9.5" rx="1.8"/><circle cx="17.6" cy="10.6" r=".9"/><path d="M8 12.2H3.2"/></g></symbol>
       <symbol id="moin-g-insta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect fill="currentColor" fill-opacity=".14" stroke="none" x="3.5" y="3.5" width="17" height="17" rx="5"/><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r=".6"/></symbol>
       <symbol id="moin-g-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".14" stroke="none" d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/><path d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/></symbol>
+      <symbol id="moin-g-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 15-14 0 9-4 14-12 14"/><path d="M5 19c3-5 6-8 10-10"/></symbol>
+      <symbol id="moin-g-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 7.6 7 9.5 4.1-1.9 7-5.1 7-9.5V6l-7-3Z"/><path d="m8.8 12 2.4 2.4 4-4.4"/></symbol>
       </defs>
   </svg>
   <section class="market-hero hero" aria-label="Welcome">
-    <div class="hero-art"><svg class="hero-star" viewBox="-100 -100 200 200" fill="none" stroke="#d2b676" stroke-width=".7" aria-hidden="true"><g id="hs"><rect x="-58" y="-58" width="116" height="116"/><rect x="-58" y="-58" width="116" height="116" transform="rotate(45)"/></g><use href="#hs" transform="scale(.6)"/><circle r="72"/><circle r="92" stroke-dasharray="1 5"/></svg></div>
+    <img class="hero-photo" src="/art/hero-chops.webp" width="720" height="720" alt="" fetchpriority="high" decoding="async"/>
     <div class="market-hero-copy">
       <p class="hero-eyebrow">The Mallepally Counter</p>
-      <h2 class="hero-title">Name the <em>cut.</em></h2>
-      <p class="hero-urdu" lang="ur" dir="rtl">بکرے کا گوشت · مرغ</p>
-      <div class="hero-side">
-        <p class="hero-lede">Fresh halal mutton and chicken, cut as you ask.</p>
-        <div class="hero-actions">
-          <a class="hero-cta" href="#cut-range">Start your order <CounterGlyph name="arrow" size={18}/></a>
-          <a class="hero-ghost" href={localityMapUrl}>Get directions</a>
-          <p class="status-pill" data-hours={hoursData}><span>{hoursLabel}</span></p>
-        </div>
+      <h2 class="hero-title">Fresh Halal Cuts <span>for Your Kitchen</span></h2>
+      <p class="hero-lede">Fresh halal mutton, chicken and speciality cuts, carefully cut and ready for your meals.</p>
+      <div class="hero-actions">
+        <a class="hero-cta" href="#cut-range">Explore Our Cuts <CounterGlyph name="arrow" size={16}/></a>
+        <p class="status-pill" data-hours={hoursData}><span>{hoursLabel}</span></p>
       </div>
     </div>
   </section>
-  <div class="shop-promises" role="group" aria-label="Shop highlights"><p><strong>Halal · Farm fresh daily · Hygienic</strong><span>Fresh cuts</span></p><p class="delivery-promise"><CounterGlyph name="truck" size={22}/><span>{deliveryNote}</span></p></div>
-  <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" placeholder="Search the range"/></label></div></div>
-  <div class="categories approved-categories" role="group" aria-label="Categories">
-    {categories.filter(category=>category!=='All').map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-label={category} aria-pressed="false">
-      <span class="category-visual"><ApprovedCategoryMark category={category}/></span>
-      <span class="category-label">{category}</span>
-    </button>)}
-  </div>
-  <section class="today-specials" data-role="specials" aria-labelledby="specials-title" hidden><h2 id="specials-title">Today’s special</h2><ul data-role="specials-list"></ul></section>
+  <div class="shop-promises" role="group" aria-label="Shop highlights"><p><CounterGlyph name="cleaver" size={26}/><strong>Halal cuts</strong><span>Fresh cuts</span></p><p><CounterGlyph name="leaf" size={26}/><strong>Farm fresh daily</strong></p><p><CounterGlyph name="shield" size={26}/><strong>Hygienic handling</strong></p><p class="delivery-promise"><CounterGlyph name="truck" size={26}/><strong>Free home delivery</strong><span>{deliveryNote.replace(/^Free home delivery /,'')}</span></p></div>
   <div class="shop-head">
     <div class="counter-intro">
+      <p class="shop-eyebrow">Shop by category</p>
       <div class="app-range-heading"><h1 id="shop-title">Choose your cuts</h1><button disabled data-style-gated type="button" class="all-filter" data-category-filter="All" aria-pressed="true">All</button></div>
       <p class="counter-instruction">Add cuts. Review, then send on WhatsApp.</p>
     </div>
     <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
     <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} rel="noreferrer" hidden><CounterGlyph name="message" size={18}/> Ask on WhatsApp</a>
   </div>
+  <div class="categories approved-categories" role="group" aria-label="Categories">
+    {categories.filter(category=>category!=='All').map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-label={category} aria-pressed="false">
+      <img class="cat-photo" src={catPhoto[category]?.[0]} srcset={catPhoto[category]?.[0]+' 320w, '+catPhoto[category]?.[1]+' 800w'} sizes="(min-width:900px) 380px, 72px" width="320" height="320" alt="" loading="lazy" decoding="async"/>
+      <span class="category-label">{category}</span><span class="category-sub">{catSub[category]}</span>
+      <span class="category-visual" aria-hidden="true"><CounterGlyph name="arrow" size={18}/></span>
+    </button>)}
+  </div>
+  <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" placeholder="Search the range"/></label></div></div>
+  <section class="today-specials" data-role="specials" aria-labelledby="specials-title" hidden><h2 id="specials-title">Today’s special</h2><ul data-role="specials-list"></ul></section>
   
 
   <div class="counter-groups" data-role="grid">
@@ -115,7 +117,7 @@ function unitHint(p:Product){
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
           {photo?<img data-product-photo src={photoPath(photo,320)} srcset={smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined} sizes={smallThumb?'auto, 104px':undefined} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
-          <span class="cut-visual-label" aria-hidden="true">{visualLabel}</span>
+          <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
         <div class="product-body">
@@ -149,7 +151,7 @@ function unitHint(p:Product){
     <a class="btn-secondary" href={whatsappUrl} rel="noreferrer"><CounterGlyph name="message" size={18}/> Ask about additional cuts</a>
   </details>
   <section class="market-banner" data-motion-reveal aria-label="Meal planning">
-    <figure><Image src={meal} width={480} widths={[240,360,480,720]} sizes="(max-width: 639px) 50vw, (max-width: 1120px) 46vw, 510px" format="webp" quality={50} alt="Illustrative bowl of biryani" loading="lazy" fetchpriority="low" decoding="async"/><figcaption>Cooking inspiration</figcaption></figure>
+    <figure><Image src={meal} width={480} widths={[240,480]} sizes="(max-width: 639px) 50vw, (max-width: 1120px) 46vw, 510px" format="webp" quality={50} alt="Illustrative bowl of biryani" loading="lazy" fetchpriority="low" decoding="async"/><figcaption>Cooking inspiration</figcaption></figure>
     <div><h2>From the counter to your kitchen.</h2><p>Choose your quantities and tell us your preparation preference in your request.</p><a href="#cut-range">Browse the range <CounterGlyph name="arrow" size={16}/></a></div>
   </section>
   <details class="quantity-guide">
@@ -228,6 +230,7 @@ function unitHint(p:Product){
 <script>
   import '../scripts/hours-pill';
   import '../scripts/atlas';
+  import '../scripts/header-order';
   import dialogStyles from '../styles/dialogs.css?url';
   const counter=document.querySelector<HTMLElement>('#catalogue');
   if(counter){

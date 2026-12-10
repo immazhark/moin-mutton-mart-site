@@ -82,7 +82,7 @@ test('hero and disconnected owner gradient text remain readable on actual render
     await page.goto('/');
     await page.evaluate(()=>document.fonts.ready);
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-    for(const selector of ['.hero-eyebrow','.hero-title em','.hero-urdu','.hero-cta','.status-pill']){
+    for(const selector of width>=640?['.hero-eyebrow','.hero-title','.hero-lede','.hero-cta','.status-pill']:['.hero-eyebrow','.hero-title','.hero-cta']){
       await measureBackdrop(page,page.locator(selector));
     }
     // Seal is decorative (aria-hidden); the text still deserves visual review.

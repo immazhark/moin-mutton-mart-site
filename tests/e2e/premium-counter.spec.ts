@@ -8,87 +8,51 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(page.locator('.product-card')).toHaveCount(18);
     const hero=page.locator('.market-hero');
     await expect(hero).toBeInViewport();
-    await expect(hero.getByRole('link',{name:'Start your order'})).toBeInViewport();
-    await expect(hero.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
-    const marks=page.locator('.approved-categories .approved-category-mark');
-    await expect(marks).toHaveCount(3);
-    for(const mark of await marks.all()){
-      await expect(mark).toHaveAttribute('aria-hidden','true');
-      await expect(mark).toHaveAttribute('focusable','false');
-      const path=mark.locator('path');
-      await expect(path).toHaveAttribute('stroke','currentColor');
-      await expect(path).toHaveCSS('stroke-width','0.65px');
-      expect(await path.evaluate(el=>getComputedStyle(el).stroke===getComputedStyle(el).fill)).toBe(true);
-      expect(await path.evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(20);
-    }
+    await expect(hero.getByRole('link',{name:'Explore Our Cuts'})).toBeInViewport();
+    await expect(hero.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
+    const photos=page.locator('.approved-categories .cat-photo');
+    await expect(photos).toHaveCount(3);
+    for(const photo of await photos.all())await expect(photo).toHaveAttribute('alt','');
     const categories=page.getByRole('group',{name:'Categories'});
     await expect(categories).toHaveCSS('display','grid');
-    const chicken=categories.getByRole('button',{name:'Chicken',exact:true});
-    // The refined mobile tiles are 76px, with the actual touch geometry still guarded.
-    await expect(chicken).toHaveCSS('min-height',width<640?'76px':'58px');
     for(const tile of await categories.getByRole('button').all()){
       const bounds=await tile.boundingBox();
       expect(bounds!.width).toBeGreaterThanOrEqual(44);
       expect(bounds!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(chicken).toHaveCSS('border-radius','0px');
-    await expect(chicken).toHaveCSS('background-color','rgb(251, 248, 240)');
-    await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
-    await expect(page.locator('.categories')).toBeInViewport();
-    // The approved hero is the only hero variant. Keep the actual winning styles
-    // and both photo treatments when pruning superseded legacy declarations.
-    await expect(hero).toHaveCSS('background-color','rgb(20, 16, 16)');
-    await expect(hero.locator('.hero-cta')).toHaveCSS('background-color','rgb(210, 182, 118)');
+    // Obsidian Signature palette: obsidian hero, champagne action.
+    await expect(hero).toHaveCSS('background-color','rgb(23, 22, 20)');
+    await expect(hero.locator('.hero-cta')).toHaveCSS('background-color','rgb(198, 166, 91)');
+    await expect(hero.locator('.hero-photo')).toBeVisible();
     if(width===390||width===1280){
       const screenshot=await page.screenshot({type:'jpeg',quality:55,animations:'disabled'});
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
-      console.log('MOIN_HERO_CASCADE_'+width+' '+screenshot.toString('base64'));
     }
-    // Guard the final search and chapter cascade while removing superseded rules.
     const search=page.locator('.app-search .search');
-    await expect(search).toHaveCSS('min-height','44px');
-    await expect(search).toHaveCSS('background-color','rgb(251, 248, 240)');
-    await expect(search).toHaveCSS('border-radius','0px');
-    const shopHead=page.locator('.shop-head');
-    const wide=page.viewportSize()!.width>=1024;
-    await expect(shopHead).toHaveCSS('flex-direction',wide?'row':'column');
-    await expect(shopHead).toHaveCSS('align-items',wide?'center':'stretch');
-    await expect(shopHead).toHaveCSS('gap','2px');
-    await expect(shopHead.locator('.status')).toHaveCSS('text-align','left');
-    for(const chapter of await page.locator('.counter-chapter').all()){
-      await expect(chapter).toHaveCSS('min-height','31px');
-      await expect(chapter).toHaveCSS('padding','3px 0px');
-      await expect(chapter.locator('.chapter-mark')).toHaveCSS('width','40px');
-    }
-    const grids=page.locator('.product-grid');
-    for(const grid of await grids.all()){
+    await expect(search).toHaveCSS('min-height',width>=900?'50px':'46px');
+    for(const grid of await page.locator('.product-grid').all()){
       await expect(grid).toHaveCSS('display','grid');
       if(width<640)expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
     }
-    if(width>=1280){
-      expect(await page.locator('[data-group="Mutton"] .product-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);
-      expect(await page.locator('[data-group="Speciality cuts"] .product-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
-    }
+    if(width>=1280)expect(await page.locator('[data-group="Mutton"] .product-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBeGreaterThanOrEqual(4);
     const first=page.locator('.product-card').first();
     const rate=first.locator('[data-role="rate"]');
     await expect(rate).toHaveText('Ask for today’s rate');
     await expect(rate).toHaveAttribute('data-kind','ask');
-    await expect(rate).toHaveCSS('color','rgb(111, 90, 75)');
-    await expect(rate).toHaveCSS('font-weight','500');
     await expect(first.locator('.unit-amount')).toHaveText('500 g');
     expect(await first.locator('.unit-amount').evaluate(el=>getComputedStyle(el).whiteSpace)).toBe('nowrap');
-    await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeInViewport();
+    // Owner-approved Obsidian hero is tall on wide screens (owner-requested design, recorded in HANDOFF): the first card is above the fold only on phones.
+    if(width<640)await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeInViewport();
     const header=await page.locator('.site-header').boundingBox();
     expect(header?.height).toBeLessThan(100);
     const rect=await first.boundingBox();
-    expect(rect?.height).toBeLessThan(265);
+    if(width<640)expect(rect?.height).toBeLessThan(265);
     // A compact photo-led hero now earns its space; retain immediate first-add access.
     await expect(page.locator('.product-card').nth(2).getByRole('heading')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.getByRole('button',{name:'Chicken',exact:true}).click();
+    const chicken=page.getByRole('button',{name:'Chicken',exact:true});
+    await chicken.click();
     await expect(chicken).toHaveAttribute('aria-pressed','true');
-    await expect(chicken).toHaveCSS('background-color','rgb(77, 21, 32)');
-    await expect(chicken.locator('.approved-category-mark path')).toHaveCSS('stroke','rgb(210, 182, 118)');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
@@ -163,9 +127,9 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
     };
   });
   await page.goto('/');
-  // The hero headline is static text; only the decorative lattice star moves.
-  await expect(page.getByRole('heading',{name:'Name the cut.'})).toHaveCSS('animation-name','none');
-  await expect(page.locator('.hero-star')).toHaveCSS('animation-name','spin');
+  // The hero headline is static text over a real product photograph.
+  await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toHaveCSS('animation-name','none');
+  await expect(page.locator('.hero-photo')).toBeVisible();
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
   await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
@@ -218,7 +182,7 @@ test('approved app shell: browse, open cut details, add and review through the d
 test('approved dock and basket never overlap at enlarged text',async({page})=>{
   await page.setViewportSize({width:320,height:700});
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
   const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
   await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
   await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);

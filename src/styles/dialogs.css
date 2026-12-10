@@ -296,17 +296,13 @@ body.sheet-open { overflow: hidden; }
 /* Dock labels never wrap: a wider fallback font must not grow the fixed dock over the first cut. */
 .app-dock a>span,.app-dock button>span{white-space:nowrap}
 
-/* Mallepally Counter: obsidian dock with gold accents (green stays on the WhatsApp action only). */
 @font-face{font-family:"Noto Nastaliq Urdu";src:url(/fonts/nastaliq.woff2) format("woff2");font-display:swap}
-.catalogue[data-mounted=true] .app-bottom .app-dock{background:#141010;border:0;border-top:1px solid #8d7747;border-radius:0;box-shadow:0 -10px 30px #14101099}
 .app-dock a,.app-dock button{color:#cdbf9f}
-.app-dock a:hover,.app-dock button:hover:not(:disabled){background:#251b1a;border-radius:0}
 .app-dock button:disabled{color:#8d7747}
 .app-dock a[data-dock=home]{color:#ecd9a3}
 .app-dock a[data-dock=quick] svg{background:#d2b676;color:#141010}
 .app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#ecd9a3}
 .dock-count{background:#d2b676;color:#141010;border-color:#141010}
-.storefront .app-bottom .basket-bar{background:#38101a;border:1px solid #8d7747;border-radius:0;color:#f6f0e3}
 
 /* Cut atlas (lazy section): obsidian plate, gold hatch, oxblood selection. */
 .atlas{margin:18px 0;padding:16px;background:var(--obs,#141010);color:var(--paper,#f6f0e3);border-top:1px solid var(--gold3,#8d7747);border-bottom:1px solid var(--gold3,#8d7747)}
@@ -342,19 +338,46 @@ body.sheet-open { overflow: hidden; }
 @media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
 .photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
 @media(forced-colors:active){.photo-range>summary{color:CanvasText}}
-/* Desktop: the phone-style five-tab dock becomes a compact order tray at the lower right. Navigation lives in the header. */
-@media(min-width:1024px){
-.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:0;transform:none;width:340px;max-width:340px}
-.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8d7747;box-shadow:0 14px 36px #14101099}
-.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}
-.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}
-}
-/* Selected card and quantity stepper follow the oxblood and gold palette. */
-.storefront .product-card[data-selected=true]{background:#f6efdd;border-color:#8d7747;box-shadow:inset 3px 0 0 #4d1520}
-.storefront .stepper{border:1px solid #4d1520;border-radius:0;background:#fbf8f0;color:#4d1520}
-.storefront .stepper button:not(:disabled):active{background:#ecd9a3}
-.storefront .product-body .stepper,.storefront .line .stepper{border-radius:0}
-.storefront .app-bottom .basket-bar button{border-radius:0;background:#d2b676;color:#141010}
-/* Square controls throughout the request sheet and page links; circles stay for icon buttons and badges. */
-.storefront .sheet :is(input,textarea,select,button:not(.icon-btn),.review-stage,.line-art){border-radius:0}
-.storefront :is(.btn-primary,.btn-secondary){border-radius:0}
+/* Desktop: navigation lives in the header; only the request bar shows, lower right. */
+@media(min-width:1024px){.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:24px;transform:none;width:340px;max-width:340px}.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:1px solid #c6a65b55}.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}}
+.storefront .product-card[data-selected=true]{border-color:var(--fo);box-shadow:0 0 0 2px var(--fo)}
+.storefront .stepper{border:1px solid var(--fo);border-radius:10px;background:var(--surface);color:var(--fo)}
+.storefront .stepper button:not(:disabled):active{background:#dfeadf}
+.storefront .sheet :is(input,textarea,select,.review-stage){border-radius:10px}
+.storefront :is(.btn-primary,.btn-secondary){border-radius:999px}
+
+/* Obsidian Signature: below-the-fold sections load late; nothing here is visible in the first screen. */
+.cut-visual-label.is-photo{display:none}
+.storefront .visit-band{display:grid;gap:16px;margin:8px 0 28px;padding:22px;background:#f1ebde;border:1px solid var(--line);border-radius:14px}
+.visit-band h2{margin:0;font:italic 600 1.9rem var(--display);color:var(--ink)}
+.visit-photo{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.visit-photo img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
+.visit-band .visit-address{font-style:normal;display:grid;gap:4px;color:#3d2a1e}
+.visit-band .visit-actions{display:flex;flex-wrap:wrap;gap:10px}
+.visit-band .btn-primary{background:var(--fo);border-color:var(--fo);color:#fff;border-radius:999px}.visit-band .btn-secondary{border-radius:999px;border-color:var(--gold3);background:transparent}
+@media(min-width:900px){.storefront .visit-band{grid-template-columns:1.1fr .9fr 1.1fr;align-items:center;gap:28px;margin-inline:calc(50% - 50vw);padding:36px max(40px,calc(50vw - 544px));border-radius:0;border-width:1px 0}.visit-band .visit-actions{grid-column:1/-1}}
+.storefront .site-footer{display:block;background:var(--obs);color:#cdbf9f;padding:48px max(20px,calc(50vw - 544px)) 28px;border-top:1px solid #c6a65b55;margin:0}
+.foot-grid{display:grid;gap:28px}.site-footer h2{margin:0 0 12px;font:700 .6875rem Hanken,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.site-footer p{margin:0 0 6px;font-size:.9375rem}.site-footer a{color:var(--gold2)}
+.foot-mark{display:flex;align-items:center;gap:12px;text-decoration:none}.foot-mark .brand-text strong{font-size:1.25rem}.foot-mark .brand-text small{text-transform:uppercase;letter-spacing:.16em;font-size:.6875rem;color:var(--gold)}
+.foot-tag{margin:18px 0 0!important;max-width:16rem;font:italic 500 1.25rem/1.3 var(--display)!important;color:#fbf3e0}
+.foot-social{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--gold3);border-radius:50%}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:32px;padding-top:18px;border-top:1px solid #c6a65b33}.foot-base p{margin:0;font-size:.8125rem}
+.site-footer .photo-credit,.site-footer>p{margin-top:12px;font-size:.75rem;color:#9a8f80}
+@media(min-width:900px){.foot-grid{grid-template-columns:1.5fr 1fr 1fr .5fr;gap:40px}}
+@media(min-width:900px){.visit-band h2{grid-area:1/1;align-self:end}.visit-band .visit-intro{grid-area:2/1;align-self:start;margin:0}.visit-band .visit-photo{grid-area:1/2/3/3}.visit-band .visit-address{grid-area:1/3/3/4}.visit-band .visit-actions{grid-area:3/1/4/4}}
+.catalogue[data-mounted=true] .app-bottom .app-dock{background:#193d30;border:1px solid #c6a65b55;border-bottom:0;border-radius:18px 18px 0 0}
+.catalogue[data-mounted=true] .app-bottom .basket-bar{background:#193d30;border:1px solid #c6a65b55}
+.storefront .app-bottom .basket-bar button{background:var(--gold);color:var(--obs);border-radius:999px}
+.storefront .counter-chapter{border-bottom:1px solid var(--line);padding:4px 0 10px;margin-bottom:14px}
+.storefront .counter-chapter .group-title{font:italic 600 1.7rem/1.1 var(--display);color:var(--ink);letter-spacing:-.01em}
+.storefront .counter-chapter .chapter-subtitle{font-size:.8125rem;color:#6b5a48}
+.storefront .counter-group{margin-bottom:30px}
+@media(min-width:900px){.storefront .counter-chapter .group-title{font-size:2.1rem}}
+.storefront .product-body h3{font-family:var(--display);font-weight:600;font-size:1rem;color:var(--ink)}
+.storefront .product-body .rate{font-family:var(--display);font-weight:700;color:var(--ox)}
+.storefront .product-body .rate[data-kind=ask]{font-family:Hanken,system-ui,sans-serif;font-weight:500;color:#6b5a48}
+.hdr-order b{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--gold);color:var(--obs);font-size:.6875rem;line-height:18px;text-align:center}
+.hero-cta:active{background:var(--gold2)}
+.hero :focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.storefront .approved-categories button[aria-pressed=true] .cat-photo{border-color:var(--ox);box-shadow:0 0 0 2px var(--ox)}
+.chapter-copy p{margin:0;font-size:.6875rem;letter-spacing:.2em;font-weight:700;color:var(--gold3)}

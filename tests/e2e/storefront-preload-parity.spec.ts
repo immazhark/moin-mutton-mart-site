@@ -23,15 +23,11 @@ test('both storefront entry URLs receive identical bounded early resource hints'
   expect((await request.get('/admin/')).headers()['link']).toBeUndefined();
 });
 
-test('hero keeps its decorative motion and primary action visible',async({page})=>{
+test('hero keeps its photograph and primary action visible',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
-  expect(await page.locator('.hero-star').evaluate(el=>getComputedStyle(el).animationName)).toBe('spin');
-  await expect(page.locator('.hero-star')).toHaveAttribute('class','hero-star');
-  await expect(page.getByRole('link',{name:'Start your order'})).toBeVisible();
-  await page.emulateMedia({reducedMotion:'reduce'});
-  expect(await page.locator('.hero-star').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  await expect(page.locator('.hero-photo')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Explore Our Cuts'})).toBeVisible();
 });
 
 

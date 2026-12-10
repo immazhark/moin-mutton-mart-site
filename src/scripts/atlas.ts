@@ -41,18 +41,8 @@ if(root&&stage&&pick){
     if(!c||!action)return;
     c.querySelector<HTMLElement>(action==='add'?'.add':'[data-action=detail]')?.click();
   });
-  // Wide screens show the atlas inside the hero; phones keep it below the rate board.
-  const home=root.parentElement!,marker=document.createComment('atlas'),hero=document.querySelector<HTMLElement>('.hero .market-hero-copy');
-  home.insertBefore(marker,root);
   let started=false;
   const start=()=>{if(!started){started=true;void load();}};
   const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'400px'});
-  io.observe(home);
-  const wide=matchMedia('(min-width:1024px)');
-  const place=()=>{
-    if(wide.matches&&hero){hero.append(root);start();}
-    else marker.after(root);
-  };
-  wide.addEventListener('change',place);
-  place();
+  io.observe(root.parentElement!);
 }

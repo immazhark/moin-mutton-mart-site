@@ -47,7 +47,7 @@ test('local discovery is static and factual without making previews indexable',a
     const bodyBounds=await firstCard.locator('.product-body').boundingBox();
     expect(bodyBounds!.width).toBeGreaterThanOrEqual(cardBounds!.width-20);
     await expect(firstCard.getByRole('heading')).toBeVisible();
-    await page.getByRole('link',{name:'Start your order',exact:true}).click();
+    await page.getByRole('link',{name:'Explore Our Cuts',exact:true}).click();
     await expect(page).toHaveURL(/#cut-range$/);
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeInViewport();
     await page.evaluate(()=>scrollTo(0,0));
@@ -84,7 +84,7 @@ test('hero states halal and stays inside the viewport at every width',async({pag
     await page.setViewportSize({width,height:844});
     await page.goto('/');
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-    await expect(page.locator('.market-hero').getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+    await expect(page.locator('.market-hero').getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
     if(width>=640)await expect(page.locator('.hero-lede')).toContainText('halal');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
@@ -105,7 +105,7 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await expect(links.first()).toHaveAccessibleName('Message the shop on WhatsApp');
       await expect(links.first()).toHaveAttribute('href',/^https:\/\/wa\.me\/918143730054/);
       await expect(visit.getByRole('link',{name:'Find us on Google Maps'})).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
-      await expect(visit).toHaveCSS('background-color','rgb(251, 248, 240)');
+      await expect(visit).toHaveCSS('background-color','rgb(255, 253, 249)');
       await expect(visit.locator('.visit-actions')).toHaveCSS('display','grid');
       const bounds=await Promise.all(await links.all().then(items=>items.map(item=>item.boundingBox())));
       expect(bounds.every(b=>b&&b.height>=44&&b.width>=44)).toBe(true);
