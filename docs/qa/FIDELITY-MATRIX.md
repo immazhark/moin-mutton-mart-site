@@ -112,3 +112,12 @@ Open observations, not fixed in this pass:
 Firefox and WebKit (Playwright builds, the closest stand-in for Safari available here) load the page with no page errors and no horizontal overflow at 390 and 1440 px. The atlas loads with all 7 zones, the hero font stack and open-hours pill render, and adding a cut updates the basket. WebKit logs one informational notice about a report-only policy header; it is not a page failure. Chromium and WebKit report identical computed styles for the checked controls. Screenshots: `docs/qa/evidence/sweep/firefox-*.png`, `webkit-*.png`, `sheet-390.png`. Real Safari on iOS and real Android devices are not covered.
 
 Shape: the card stepper, basket line stepper, "Review request" button, request-sheet inputs, option cards and primary and secondary buttons are now square. Circles stay on icon buttons and badges.
+
+## CI laboratory findings (10 Dec 2026)
+
+PR #110 mobile laboratory failed the home page: LCP 2406 ms (limit 1800) and CLS 0.154 (limit 0.02). Two causes, both fixed:
+
+- **CLS.** The hours script rewrote the status pill to a longer text, the pill wrapped under the CTA, and the page moved 41 px. `.hero-actions` is now a fixed grid on phones. Local CLS: 0.154 to about 0.005.
+- **LCP.** Chrome counted the hero star (a CSS background image) as the largest paint. The star is now an inline SVG, so the headline is the only LCP element (404 ms locally).
+
+Not caused by this work: `verify` fails on `npm audit` (css-what, css-select, svgo, astro chain). The offered fix downgrades astro. Owner decision needed.
