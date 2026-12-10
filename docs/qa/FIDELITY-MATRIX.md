@@ -72,8 +72,19 @@ Owner approved `DESIGN-BRIEF.md` (The Mallepally Counter) on 10 Dec 2026. It rep
 | Cut atlas (seven zones, keyboard operable, pick card with Add and Details) | Done | `tests/e2e/atlas.spec.ts`; SVG lazy-loaded, rates and availability read from the live cards |
 | Desktop header navigation | Done | Visible from 900 px |
 | Desktop dock | Open | The floating dock still shows on desktop; hiding it needs a separate review of dock tests |
-| Atlas inside the hero arch (desktop) | Open | Atlas is a "Browse by cut" section below the board |
+| Atlas inside the hero (desktop, 1024 px and up) | Done, simplified | Atlas moves into the hero beside the headline; no arch frame, no Raan pick card in the hero, no large price. Kept compact so the first cut stays above the dock at 1280x844 (repo rule). Phones keep it below the rate board |
 | Reviews section | Open, owner-dependent | No real reviews or Google review count supplied; none invented |
 | Urdu cut names | Open, owner-dependent | Only the hero line is Urdu; spellings need owner confirmation |
 | Prototype photo set | Not imported | Repo's approved photos remain in use |
 | Real-device and screen-reader checks | Open | Not run in this environment |
+
+### Reference versus implementation (10 December 2026)
+
+Screenshots at identical viewports: `docs/qa/evidence/reference-390.png`, `implementation-390.png`, `reference-1440.png`, `implementation-1440.png`.
+
+Recorded discrepancies:
+- Reference mobile first screen is hero plus atlas; ours is hero plus rate board (owner-approved: mobile first screen keeps the catalogue).
+- Reference desktop hero is about 800 px tall with a large arch, a display-size headline and a Raan pick card with a price. Ours is a compact band, to keep the first cut above the dock. This is the largest visual gap. Closing it needs an owner waiver of the catalogue-in-first-view rule on desktop.
+- Reference header has a nav with How it works and Reviews, a status pill and a "Your order" button. Ours has Rate board, Cut atlas and Find us plus Call. How it works and Reviews wait for content and owner data.
+- Reference shows the logo seal on the arch; ours does not.
+- Reference hero shows an address line (Beside Al Ameen Hotel). Not used: the repo's confirmed locality text is used instead.

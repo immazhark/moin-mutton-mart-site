@@ -50,8 +50,9 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(search).toHaveCSS('background-color','rgb(251, 248, 240)');
     await expect(search).toHaveCSS('border-radius','0px');
     const shopHead=page.locator('.shop-head');
-    await expect(shopHead).toHaveCSS('flex-direction','column');
-    await expect(shopHead).toHaveCSS('align-items','stretch');
+    const wide=page.viewportSize()!.width>=1024;
+    await expect(shopHead).toHaveCSS('flex-direction',wide?'row':'column');
+    await expect(shopHead).toHaveCSS('align-items',wide?'center':'stretch');
     await expect(shopHead).toHaveCSS('gap','2px');
     await expect(shopHead.locator('.status')).toHaveCSS('text-align','left');
     for(const chapter of await page.locator('.counter-chapter').all()){

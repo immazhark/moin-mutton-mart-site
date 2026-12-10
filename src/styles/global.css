@@ -453,3 +453,4 @@ body.storefront{overflow-x:clip}
 .order-guide summary::after,.photo-range>summary::after{content:"";width:8px;height:8px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px}
 .order-guide details[open]>summary::after,.photo-range[open]>summary::after{transform:rotate(225deg)}
 .quantity-guide summary::-webkit-details-marker,.order-guide summary::-webkit-details-marker,.photo-range>summary::-webkit-details-marker{display:none}
+@media(min-width:1024px){.market-hero-copy{grid-template-areas:"e a" "t a" "u a" "s a";grid-template-columns:minmax(0,1fr) 18rem}.hero{padding-block:16px 26px}.storefront .shop-head{flex-direction:row;align-items:center;justify-content:space-between}.hero-side{margin-top:12px}.hero-lede{display:none}.hero #atlas{grid-area:a;margin:0;padding:0;background:none;border:0}.hero #atlas>p,.hero #atlas h2{display:none}.hero .atlas-pick{margin-top:6px;padding:8px}}
