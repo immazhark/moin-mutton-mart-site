@@ -37,10 +37,7 @@ test('utility and owner routes omit storefront CSS and keep local external style
 test('cold storefront prioritizes the hero over secondary photography',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  const hero=page.locator('.market-hero img');
-  await expect(hero).toHaveAttribute('fetchpriority','high');
-  await expect(hero).toHaveAttribute('loading','eager');
-  await expect(hero).toHaveAttribute('decoding','sync');
+  await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href','/fonts/fraunces.woff2');
   const logo=page.locator('.brand img');
   await expect(logo).toHaveAttribute('fetchpriority','low');
   for(const photo of await page.locator('.cut-visual img, .market-banner img').all()){
@@ -53,15 +50,14 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
 });
 
 // HTTP delivery should discover the same approved hero as the HTML, not fetch it twice.
-test('root response preloads the approved hero without duplicate image requests',async({page,request})=>{
+test('root response preloads the display font without duplicate requests',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});
-  const imagePath='/art/approved-hero.webp';
+  const fontPath='/fonts/fraunces.woff2';
   const requests:string[]=[];
-  page.on('request',req=>{if(new URL(req.url()).pathname===imagePath)requests.push(req.url());});
+  page.on('request',req=>{if(new URL(req.url()).pathname===fontPath)requests.push(req.url());});
   const response=await page.goto('/');
-  expect(response?.headers()['link']).toContain('<'+imagePath+'>; rel=preload; as=image');
-  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveAttribute('href',imagePath);
-  await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  expect(response?.headers()['link']).toContain('<'+fontPath+'>; rel=preload; as=font');
+  await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href',fontPath);
   await page.waitForLoadState('networkidle');
   expect(requests).toHaveLength(1);
   for(const path of ['/privacy/','/admin/','/404.html'])expect((await request.get(path)).headers()['link']).toBeUndefined();
@@ -286,10 +282,7 @@ test('static storefront keeps responsive geometry and contact paths with one ini
         const asset=await request.get(links[0].href);
         expect(asset.ok()).toBe(true);
         expect((await asset.body()).byteLength).toBeLessThanOrEqual(31000);
-        const hero=page.locator('.approved-hero');
-        await expect(hero).toBeVisible();
-        await expect(hero.locator('.market-hero-photo img')).toHaveCSS('object-fit',width>=640?'contain':'cover');
-        if(width>=640)await expect(hero).toHaveCSS('min-height','220px');
+        await expect(page.locator('.hero')).toBeVisible();
         await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeVisible();
         await expect(page.locator('.product-card')).toHaveCount(18);
         const direct=page.getByRole('link',{name:'Ask on WhatsApp',exact:true});

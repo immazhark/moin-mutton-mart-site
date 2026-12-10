@@ -6,7 +6,7 @@ test('both storefront entry URLs receive identical bounded early resource hints'
   expect(home.ok()).toBe(true);
   expect(alias.ok()).toBe(true);
   const hints=home.headers()['link'];
-  expect(hints).toContain('</art/approved-hero.webp>; rel=preload; as=image');
+  expect(hints).toContain('</fonts/fraunces.woff2>; rel=preload; as=font');
   expect(hints).toMatch(/<\/_astro\/[^>]+\.css>; rel=preload; as=style/);
   expect(alias.headers()['link']).toBe(hints);
   await page.goto('/index.html');
@@ -23,16 +23,15 @@ test('both storefront entry URLs receive identical bounded early resource hints'
   expect((await request.get('/admin/')).headers()['link']).toBeUndefined();
 });
 
-test('trust emblem retains approved subtle motion and visible hero artwork',async({page})=>{
+test('hero keeps its decorative motion and primary action visible',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
-  const seal=page.locator('.approved-hero .hero-seal');
-  await expect(seal).toBeVisible();
-  expect(await seal.evaluate(el=>getComputedStyle(el).animationName)).toBe('seal-arrive');
-  expect((await seal.boundingBox())?.width??0).toBeGreaterThanOrEqual(60);
-  await expect(page.locator('.market-hero-photo img')).toBeVisible();
-  await expect(page.getByRole('link',{name:'Explore cuts'})).toBeVisible();
+  expect(await page.locator('.hero-star').evaluate(el=>getComputedStyle(el).animationName)).toBe('spin');
+  await expect(page.locator('.hero-star')).toHaveAttribute('class','hero-star');
+  await expect(page.getByRole('link',{name:'Start your order'})).toBeVisible();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await page.locator('.hero-star').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
 
 
@@ -77,7 +76,7 @@ test('storefront preserves the hero hint and native controller scheduling and or
       const requests:string[]=[];
       page.on('request',req=>{if(new URL(req.url()).pathname===controllers[0].src)requests.push(req.url());});
       await page.goto(response.url());
-      await expect(page.locator('.market-hero img')).toHaveAttribute('fetchpriority','high');
+      await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href','/fonts/fraunces.woff2');
       const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
       await expect(add).toBeEnabled();
       await add.click();

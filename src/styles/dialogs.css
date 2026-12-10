@@ -295,3 +295,15 @@ body.sheet-open { overflow: hidden; }
 
 /* Dock labels never wrap: a wider fallback font must not grow the fixed dock over the first cut. */
 .app-dock a>span,.app-dock button>span{white-space:nowrap}
+
+/* Mallepally Counter: obsidian dock with gold accents (green stays on the WhatsApp action only). */
+@font-face{font-family:"Noto Nastaliq Urdu";src:url(/fonts/nastaliq.woff2) format("woff2");font-display:swap}
+.catalogue[data-mounted=true] .app-bottom .app-dock{background:#141010;border:0;border-top:1px solid #8d7747;border-radius:0;box-shadow:0 -10px 30px #14101099}
+.app-dock a,.app-dock button{color:#cdbf9f}
+.app-dock a:hover,.app-dock button:hover:not(:disabled){background:#251b1a;border-radius:0}
+.app-dock button:disabled{color:#8d7747}
+.app-dock a[data-dock=home]{color:#ecd9a3}
+.app-dock a[data-dock=quick] svg{background:#d2b676;color:#141010}
+.app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#ecd9a3}
+.dock-count{background:#d2b676;color:#141010;border-color:#141010}
+.storefront .app-bottom .basket-bar{background:#38101a;border:1px solid #8d7747;border-radius:0;color:#f6f0e3}

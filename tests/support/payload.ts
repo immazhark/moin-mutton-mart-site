@@ -8,7 +8,7 @@ export async function measureCounter(page:Page){
     urls:[...new Set(performance.getEntriesByType('resource').map(e=>e.name))],
     inlineJS:[...document.querySelectorAll('script:not([src])')].map(e=>e.textContent??''),
     inlineCSS:[...document.querySelectorAll('style')].map(e=>e.textContent??''),
-    hero:(document.querySelector('.market-hero img') as HTMLImageElement|null)?.currentSrc??'',
+    hero:'',
     logo:(document.querySelector('.brand img') as HTMLImageElement|null)?.currentSrc??'',
   }));
   const origin=new URL(page.url()).origin;
@@ -46,8 +46,6 @@ export async function measureCounter(page:Page){
   console.log('COUNTER_PAYLOAD '+JSON.stringify(result));
   // Raw initial HTML size guard for the repeated-icon optimization.
   expect(htmlBytes).toBeLessThanOrEqual(64000);
-  expect(heroBytes).toBeGreaterThan(0);
-  expect(heroBytes).toBeLessThanOrEqual(90000);
   expect(logoBytes).toBeGreaterThan(0);
   expect(logoBytes).toBeLessThanOrEqual(90000);
   expect(inlineCssBytes).toBeLessThanOrEqual(14000);

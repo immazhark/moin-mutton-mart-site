@@ -41,3 +41,14 @@ export function openingStatus(schedule:HoursSchedule|null,at:Date):OpeningStatus
   const windows=Object.hasOwn(schedule.exceptions,date)?schedule.exceptions[date]:schedule.weekly[day];
   return windows.some(({start,end})=>minute>=start&&minute<end)?'open':'closed';
 }
+
+/** Minutes until the current window closes, or null when not inside one. Same validation and Asia/Kolkata clock as openingStatus. */
+export function minutesToClose(schedule:HoursSchedule|null,at:Date):number|null{
+  if(openingStatus(schedule,at)!=='open')return null;
+  const parts=Object.fromEntries(localFormat.formatToParts(at).map(({type,value})=>[type,value]));
+  const date=parts.year+'-'+parts.month+'-'+parts.day;
+  const minute=Number(parts.hour)*60+Number(parts.minute);
+  const windows=Object.hasOwn(schedule!.exceptions,date)?schedule!.exceptions[date]:schedule!.weekly[parts.weekday.toLowerCase() as Day];
+  const w=windows.find(({start,end})=>minute>=start&&minute<end);
+  return w?w.end-minute:null;
+}

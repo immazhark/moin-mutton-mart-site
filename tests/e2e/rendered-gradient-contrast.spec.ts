@@ -80,10 +80,9 @@ test('hero and disconnected owner gradient text remain readable on actual render
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
     await page.goto('/');
-    await page.locator('.market-hero-photo img').evaluate((img:HTMLImageElement)=>img.decode());
     await page.evaluate(()=>document.fonts.ready);
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-    for(const selector of ['.market-hero-copy > .market-kicker','.market-headline em','.market-intro','.market-cta','.market-hero-photo figcaption']){
+    for(const selector of ['.hero-eyebrow','.hero-title em','.hero-urdu','.hero-cta','.status-pill']){
       await measureBackdrop(page,page.locator(selector));
     }
     // Seal is decorative (aria-hidden); the text still deserves visual review.

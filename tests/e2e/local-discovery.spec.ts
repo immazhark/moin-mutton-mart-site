@@ -31,7 +31,6 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(highlights).toContainText('Free home delivery');
     await expect(highlights).toContainText('4–5 km');
     await expect(highlights).toContainText('Rapido');
-    await expect(page.locator('.hero-seal')).toContainText('حلال');
     expect(store).not.toHaveProperty('hasCertification');
     expect(store).not.toHaveProperty('shippingDetails');
     await expect(page.getByText('Is the meat halal?',{exact:true})).toBeVisible();
@@ -42,14 +41,13 @@ test('local discovery is static and factual without making previews indexable',a
     }
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>scrollTo(0,0));
-    await expect.poll(()=>page.locator('.market-hero img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator('.app-search')).toBeHidden();
     const firstCard=page.locator('.product-card').first();
     const cardBounds=await firstCard.boundingBox();
     const bodyBounds=await firstCard.locator('.product-body').boundingBox();
     expect(bodyBounds!.width).toBeGreaterThanOrEqual(cardBounds!.width-20);
     await expect(firstCard.getByRole('heading')).toBeVisible();
-    await page.getByRole('link',{name:'Explore cuts',exact:true}).click();
+    await page.getByRole('link',{name:'Start your order',exact:true}).click();
     await expect(page).toHaveURL(/#cut-range$/);
     await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeInViewport();
     await page.evaluate(()=>scrollTo(0,0));
@@ -81,21 +79,14 @@ test('local discovery is static and factual without making previews indexable',a
   }finally{await context.close();}
 });
 
-test('halal wordmark is legible in the interactive mobile hero',async({page})=>{
+test('hero states halal and stays inside the viewport at every width',async({page})=>{
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:844});
     await page.goto('/');
     await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-    const seal=page.locator('.hero-seal');
-    await expect(seal).toBeVisible();
-    const box=await seal.boundingBox();
-    const hero=await page.locator('.market-hero').boundingBox();
-    expect(box!.width).toBeGreaterThanOrEqual(width<640?60:80);
-    expect(box!.x).toBeGreaterThanOrEqual(hero!.x);
-    expect(box!.x+box!.width).toBeLessThanOrEqual(hero!.x+hero!.width+1);
-    expect(box!.y+box!.height).toBeLessThanOrEqual(hero!.y+hero!.height);
+    await expect(page.locator('.market-hero').getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+    if(width>=640)await expect(page.locator('.hero-lede')).toContainText('halal');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    if(width===390)console.log('HALAL_INTERACTIVE_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:75,animations:'disabled'})).toString('base64'));
   }
 });
 

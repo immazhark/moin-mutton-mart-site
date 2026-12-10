@@ -8,7 +8,6 @@ test('the first complete cut and its truthful rate remain above the fixed dock o
   await expect(add).toBeEnabled();
   await expect(first.locator('[data-role="rate"]')).toHaveText('Ask for today’s rate');
   await expect(page.locator('.shop-promises')).toContainText('Free home delivery');
-  await expect(page.locator('.market-hero-photo figcaption')).toHaveText('Cooking inspiration');
   await expect.poll(()=>page.evaluate(()=>{
     const card=document.querySelector('.product-card[data-product="mutton-bone"]')!;
     const dock=document.querySelector('.app-bottom')!;
@@ -32,7 +31,6 @@ test('the first cut is fully discoverable above the dock at a narrow 320px viewp
   await expect(add).toBeEnabled();
   await expect(first.locator('[data-role="rate"]')).toHaveText('Ask for today’s rate');
   await expect(page.locator('.shop-promises')).toContainText('Free home delivery');
-  await expect(page.locator('.market-hero-photo figcaption')).toHaveText('Cooking inspiration');
   await expect.poll(()=>page.evaluate(()=>{
     const card=document.querySelector('.product-card[data-product="mutton-bone"]')!;
     const dock=document.querySelector('.app-bottom')!;
@@ -54,7 +52,6 @@ test('wide counter keeps the full first merchandise row and primary action clear
   const cards=page.locator('.counter-group[data-group="Mutton"] .product-card');
   await expect(cards).toHaveCount(8);
   await expect(cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
-  await expect(page.locator('.market-hero-photo figcaption')).toHaveText('Cooking inspiration');
   await expect.poll(()=>page.evaluate(()=>{
     const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
     const cards=[...document.querySelectorAll('.counter-group[data-group="Mutton"] .product-card')].slice(0,3);
@@ -79,7 +76,7 @@ test('the first cut clears the dock at 360px and footer links meet the 44px targ
   await expect.poll(()=>page.evaluate(()=>{
     const card=document.querySelector('.product-card[data-product="mutton-bone"]')!.getBoundingClientRect();
     const bar=document.querySelector('.app-bottom')!.getBoundingClientRect();
-    const head=document.querySelector('.market-headline')!.getBoundingClientRect();
+    const head=document.querySelector('.hero-title')!.getBoundingClientRect();
     return scrollY!==0||card.top<0?-9999:Math.round(bar.top-4-card.bottom)+' headlineH='+Math.round(head.height)+' cardBottom='+Math.round(card.bottom)+' dockTop='+Math.round(bar.top);
   }),{message:'A 360px phone should show the whole first cut above the dock (value is spare px, then measurements)'}).toMatch(/^\d/);
   for(const link of await page.locator('.site-footer a').all()){

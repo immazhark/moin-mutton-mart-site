@@ -8,9 +8,8 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(page.locator('.product-card')).toHaveCount(18);
     const hero=page.locator('.market-hero');
     await expect(hero).toBeInViewport();
-    await expect(hero.getByRole('link',{name:'Explore cuts'})).toBeInViewport();
-    await expect(hero.locator('img')).toBeVisible();
-    expect(await hero.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    await expect(hero.getByRole('link',{name:'Start your order'})).toBeInViewport();
+    await expect(hero.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
     const marks=page.locator('.approved-categories .approved-category-mark');
     await expect(marks).toHaveCount(3);
     for(const mark of await marks.all()){
@@ -36,14 +35,10 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(chicken).toHaveCSS('background-color','rgb(251, 239, 215)');
     await expect(chicken.locator('.category-visual')).toHaveCSS('width',width<640?'52px':'45px');
     await expect(page.locator('.categories')).toBeInViewport();
-    await expect(hero.getByText('Cooking inspiration')).toBeVisible();
     // The approved hero is the only hero variant. Keep the actual winning styles
     // and both photo treatments when pruning superseded legacy declarations.
-    await expect(hero).toHaveCSS('background-color','rgb(35, 27, 15)');
-    await expect(hero.locator('img')).toHaveCSS('object-fit',width<640?'cover':'contain');
-    await expect(hero.locator('.market-cta')).toHaveCSS('background-color','rgb(237, 203, 143)');
-    await expect(hero.locator('.hero-seal')).toHaveCSS('width',width<640?'64px':'84px');
-    await expect(hero.locator('.hero-seal')).toHaveCSS('transform','none');
+    await expect(hero).toHaveCSS('background-color','rgb(20, 16, 16)');
+    await expect(hero.locator('.hero-cta')).toHaveCSS('background-color','rgb(210, 182, 118)');
     if(width===390||width===1280){
       const screenshot=await page.screenshot({type:'jpeg',quality:55,animations:'disabled'});
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
@@ -167,10 +162,9 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
     };
   });
   await page.goto('/');
-  await expect(page.locator('.hero-seal')).toBeVisible();
-  // The primary hero artwork must paint at its final geometry, independent of motion preferences.
-  await expect(page.locator('.approved-hero img')).toHaveCSS('animation-name','none');
-  await expect(page.locator('.hero-seal')).toHaveCSS('animation-name','seal-arrive');
+  // The hero headline is static text; only the decorative lattice star moves.
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toHaveCSS('animation-name','none');
+  await expect(page.locator('.hero-star')).toHaveCSS('animation-name','spin');
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
   await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
@@ -223,11 +217,7 @@ test('approved app shell: browse, open cut details, add and review through the d
 test('approved dock and basket never overlap at enlarged text',async({page})=>{
   await page.setViewportSize({width:320,height:700});
   await page.goto('/');
-  const original=await page.request.get('/art/approved-hero.webp');
-  expect(original.ok()).toBe(true);
-  const originalBytes=await original.body();
-  expect(originalBytes.byteLength).toBeLessThanOrEqual(4096);
-  await expect(page.locator('.market-hero img')).toHaveAttribute('src','/art/approved-hero.webp');
+  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
   const originalFont=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
   await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
   await expect.poll(()=>page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThanOrEqual(originalFont*2);
@@ -296,8 +286,6 @@ test('restored browser history retains dock measurements and requires a fresh ch
 test('secondary meal artwork remains readable and bounded without competing with the hero',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  const hero=page.locator('.market-hero img');
-  await expect(hero).toHaveAttribute('fetchpriority','high');
   const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
   await expect(meal).toHaveAttribute('loading','lazy');
   await expect(meal).toHaveAttribute('fetchpriority','low');
