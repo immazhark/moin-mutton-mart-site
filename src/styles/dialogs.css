@@ -307,3 +307,38 @@ body.sheet-open { overflow: hidden; }
 .app-dock a:focus-visible,.app-dock button:focus-visible{outline-color:#ecd9a3}
 .dock-count{background:#d2b676;color:#141010;border-color:#141010}
 .storefront .app-bottom .basket-bar{background:#38101a;border:1px solid #8d7747;border-radius:0;color:#f6f0e3}
+
+/* Cut atlas (lazy section): obsidian plate, gold hatch, oxblood selection. */
+.atlas{margin:18px 0;padding:16px;background:var(--obs,#141010);color:var(--paper,#f6f0e3);border-top:1px solid var(--gold3,#8d7747);border-bottom:1px solid var(--gold3,#8d7747)}
+.atlas[hidden]{display:none}
+.atlas h2{margin:0;font-family:var(--display,Georgia,serif);font-size:1.5rem;color:var(--gold2,#ecd9a3)}
+.atlas>p{margin:2px 0 10px;font-size:.875rem;opacity:.85}
+.atlas-stage svg{display:block;width:100%;height:auto;max-width:640px;margin-inline:auto}
+.atlas .zone{cursor:pointer;outline:none}
+.atlas .zone path{fill:url(#hatch) #1d1515;stroke:#d2b676;stroke-opacity:.7;stroke-width:1.2;transition:fill .15s}
+.atlas .zone .eye{fill:#d2b676;stroke:none}
+.atlas .zone:hover path{fill:#38101a}
+.atlas .zone[aria-pressed=true] path{fill:#4d1520;stroke-opacity:1}
+.atlas .zone:focus-visible path{stroke:#fff;stroke-width:2.4}
+.atlas .coins{pointer-events:none}
+.atlas .coins circle{fill:#d2b676}.atlas .coins text{fill:#141010}
+.atlas-pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--gold3,#8d7747);background:#1d1515}
+.atlas-pick div{display:grid;gap:2px;min-width:0}
+.atlas-pick strong{font-family:var(--display,Georgia,serif);font-size:1.15rem;color:var(--gold2,#ecd9a3)}
+.atlas-pick span{font-size:.8125rem}
+.atlas-pick .btn-secondary{background:transparent;color:var(--gold2,#ecd9a3);border-color:var(--gold3,#8d7747);min-height:44px}
+@media(max-width:420px){.atlas-pick{grid-template-columns:1fr 1fr}.atlas-pick div{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.atlas .zone path{transition:none}}
+@media(forced-colors:active){.atlas .zone path{stroke:CanvasText}.atlas .zone[aria-pressed=true] path{fill:Highlight}}
+@media(max-width:640px){.atlas .coins circle{r:15px}.atlas .coins text{font-size:17px;transform:translateY(2px)}}
+
+/* Below-the-fold enquiry range (moved out of the initial CSS budget). */
+.photo-range{margin-block:18px;padding:12px;border:1px solid var(--line);border-radius:0;background:var(--surface)}
+.photo-range h2{margin:0 0 5px;font-size:1.1rem}.photo-range>p{margin:0 0 12px;font-size:.85rem;color:#685143}
+.photo-range ul{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
+.photo-range li{min-width:0}.photo-range li a{display:block;text-decoration:none;color:var(--ink);border:1px solid #e1cdb0;border-radius:9px;overflow:hidden;background:#fffdf7;padding:5px}
+.photo-range img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;object-fit:cover}
+.photo-range strong,.photo-range li span{display:block;padding-inline:3px;overflow-wrap:anywhere}.photo-range strong{margin-top:5px;font-size:.85rem}.photo-range li span{color:#685143;font-size:.75rem;margin-bottom:4px}
+@media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
+.photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
+@media(forced-colors:active){.photo-range>summary{color:CanvasText}}

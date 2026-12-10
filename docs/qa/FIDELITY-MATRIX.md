@@ -61,3 +61,19 @@ User explicitly requested both installed design skills for polishing, not replac
 ## 10 December 2026 — new visual source of truth
 
 Owner approved `DESIGN-BRIEF.md` (The Mallepally Counter) on 10 Dec 2026. It replaces the B+C boards as the visual source of truth for phases that restyle the storefront (hero, header, dock, rate board, dialogs, visit, footer). Phase 1: tokens, fonts, hero, header, dock. Rendered-comparison evidence to be added per phase; no fidelity claim until then.
+
+### Phases 1-4 result (10 December 2026, branch feat/mallepally-counter-p1)
+
+| Area | State | Evidence / discrepancy |
+| --- | --- | --- |
+| Tokens, fonts (Fraunces, Hanken, Nastaliq), metric fallbacks | Done | Initial CSS under the 31 KB gate; Fraunces preloaded; Nastaliq lazy |
+| Hero (obsidian, lattice, star, tumbling-block rule, status pill) | Done | Headline text is the LCP element; pill uses Asia/Kolkata, unit-tested |
+| Rate board retheme (ivory, oxblood, gold, square) | Done | Green kept only for WhatsApp actions |
+| Cut atlas (seven zones, keyboard operable, pick card with Add and Details) | Done | `tests/e2e/atlas.spec.ts`; SVG lazy-loaded, rates and availability read from the live cards |
+| Desktop header navigation | Done | Visible from 900 px |
+| Desktop dock | Open | The floating dock still shows on desktop; hiding it needs a separate review of dock tests |
+| Atlas inside the hero arch (desktop) | Open | Atlas is a "Browse by cut" section below the board |
+| Reviews section | Open, owner-dependent | No real reviews or Google review count supplied; none invented |
+| Urdu cut names | Open, owner-dependent | Only the hero line is Urdu; spellings need owner confirmation |
+| Prototype photo set | Not imported | Repo's approved photos remain in use |
+| Real-device and screen-reader checks | Open | Not run in this environment |

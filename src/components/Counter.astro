@@ -132,6 +132,16 @@ function unitHint(p:Product){
   </div>
   <p class="sr-only" role="status" data-role="filter-status"></p>
   <p class="no-results" data-role="no-results" hidden></p>
+  <section id="atlas" class="atlas" aria-labelledby="atlas-title" hidden>
+    <h2 id="atlas-title">Browse by cut</h2>
+    <p>Tap a part of the goat to see the cut.</p>
+    <div class="atlas-stage" data-role="atlas-stage"></div>
+    <div class="atlas-pick" data-role="atlas-pick" role="status" hidden>
+      <div><strong data-role="pick-name"></strong><span data-role="pick-local"></span><span data-role="pick-rate"></span></div>
+      <button type="button" class="add" data-atlas-action="add"><CounterGlyph name="plus"/> Add</button>
+      <button type="button" class="btn-secondary" data-atlas-action="detail">Details</button>
+    </div>
+  </section>
   <details class="photo-range" data-role="photo-range">
     <summary><h2>More cuts to enquire about</h2></summary>
     <p>Ask the shop to confirm availability, quantity and today’s rate. Full photos open in a new tab.</p>
@@ -217,6 +227,7 @@ function unitHint(p:Product){
 </section>
 <script>
   import '../scripts/hours-pill';
+  import '../scripts/atlas';
   import dialogStyles from '../styles/dialogs.css?url';
   const counter=document.querySelector<HTMLElement>('#catalogue');
   if(counter){

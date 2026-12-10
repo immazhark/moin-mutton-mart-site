@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" role="group" aria-label="Butcher's atlas of a goat: choose a cut">
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V7" stroke="#d2b676" stroke-opacity=".13" stroke-width=".8"/></pattern>
+</defs>
+<g class="deco" fill="#0f0b0b" stroke="#d2b676" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round">
+ <path d="M262 296 L290 296 L288 394 L280 404 L268 404 L264 394 Z"/>
+ <path d="M412 296 L442 296 L440 394 L432 404 L420 404 L416 394 Z"/>
+ <path d="M488 136 L522 116 L530 130 L502 152 Z"/>
+</g>
+<g class="zones" stroke-linejoin="round">
+ <g class="zone" id="z-siri" data-cut="head" tabindex="0" role="button" aria-label="Siri, the head">
+  <path d="M38 128 L58 98 L86 80 L112 66 L134 70 L138 108 L132 148 L104 164 L76 162 L52 150 Z"/>
+  <path class="ear" d="M124 92 L164 112 L134 126 Z"/>
+  <path class="ear" d="M80 162 L90 188 L102 164 Z"/>
+  <circle class="eye" cx="90" cy="110" r="2.6"/>
+ </g>
+ <g class="zone" id="z-gardan" data-cut="neck" tabindex="0" role="button" aria-label="Gardan, the neck">
+  <path d="M134 70 L228 114 L222 222 L132 148 L138 108 Z"/>
+ </g>
+ <g class="zone" id="z-dasti" data-cut="shoulder" tabindex="0" role="button" aria-label="Dasti, the shoulder">
+  <path d="M228 114 L298 122 L290 236 L272 264 L266 300 L238 300 L220 262 L222 222 Z"/>
+ </g>
+ <g class="zone" id="z-chanp" data-cut="chops" tabindex="0" role="button" aria-label="Chanp, the chops">
+  <path d="M298 122 L396 126 L396 274 L312 278 L290 236 Z"/>
+ </g>
+ <g class="zone" id="z-puth" data-cut="loin" tabindex="0" role="button" aria-label="Puth, the loin">
+  <path d="M396 126 L444 128 L442 268 L396 274 Z"/>
+ </g>
+ <g class="zone" id="z-raan" data-cut="leg" tabindex="0" role="button" aria-label="Raan, the leg">
+  <path d="M444 128 L488 132 C506 150 512 198 502 246 L488 300 L456 300 L442 268 Z"/>
+ </g>
+ <g class="zone" id="z-paya" data-cut="paya" tabindex="0" role="button" aria-label="Paya, the trotters">
+  <path d="M238 300 L266 300 L262 396 L254 406 L242 406 L238 396 Z"/>
+  <path d="M456 300 L488 300 L484 396 L476 406 L464 406 L460 396 Z"/>
+ </g>
+</g>
+<g class="horn" fill="none" stroke="#d2b676" stroke-width="1.4" stroke-linecap="round">
+ <path d="M104 74 C108 36 152 14 202 34"/><path d="M120 72 C126 46 160 30 198 48"/>
+</g>
+<g class="coins" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="12" text-anchor="middle">
+ <g data-for="z-siri"><circle cx="84" cy="134" r="11"/><text x="84" y="138.2">1</text></g>
+ <g data-for="z-gardan"><circle cx="180" cy="138" r="11"/><text x="180" y="142.2">2</text></g>
+ <g data-for="z-dasti"><circle cx="256" cy="196" r="11"/><text x="256" y="200.2">3</text></g>
+ <g data-for="z-chanp"><circle cx="350" cy="204" r="11"/><text x="350" y="208.2">4</text></g>
+ <g data-for="z-puth"><circle cx="420" cy="206" r="11"/><text x="420" y="210.2">5</text></g>
+ <g data-for="z-raan"><circle cx="476" cy="196" r="11"/><text x="476" y="200.2">6</text></g>
+ <g data-for="z-paya"><circle cx="252" cy="352" r="11"/><text x="252" y="356.2">7</text><circle cx="472" cy="352" r="11"/><text x="472" y="356.2">7</text></g>
+</g>
+<path d="M30 416 H610" stroke="#d2b676" stroke-opacity=".35" stroke-width="1"/>
+<path d="M30 416 H610" stroke="#d2b676" stroke-opacity=".35" stroke-width="1" stroke-dasharray="1 9" transform="translate(0 6)"/>
+</svg>

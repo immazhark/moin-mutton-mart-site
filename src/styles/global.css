@@ -77,8 +77,6 @@
 @media(min-width:640px){.visit-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .order-guide details { border-top: 1px solid var(--line); }
 .order-guide summary { display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;padding-block:var(--s3);cursor:pointer;font-weight:600;list-style:none }
-.order-guide summary::after,.photo-range>summary::after{content:"";width:8px;height:8px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px}
-.order-guide details[open]>summary::after,.photo-range[open]>summary::after{transform:rotate(225deg)}
 .order-guide details p { padding: 0 0 var(--s3); margin: 0; line-height: 1.6; }
 
 
@@ -101,7 +99,6 @@
 
 .quantity-guide{margin-block:var(--s5) 0;border-block:1px solid var(--line)}
 .quantity-guide summary{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:var(--s2) 0;cursor:pointer;color:var(--ink);font-weight:650;list-style:none}
-.quantity-guide summary::-webkit-details-marker,.order-guide summary::-webkit-details-marker,.photo-range>summary::-webkit-details-marker{display:none}
 .quantity-guide summary span{flex:1;min-width:0}
 .guide-chevron{transition:transform 150ms ease-out}
 .quantity-guide[open] .guide-chevron{transform:rotate(90deg)}
@@ -382,16 +379,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 /* Confirmed, enhanced product photography; preserve distinct orderable and enquiry-only ranges. */
 .storefront .product-heading:has(.local-cut-name){display:block}
 .local-cut-name{display:block;color:#685143;font-size:.76rem;font-weight:550;line-height:1.25;margin-bottom:3px}
-.photo-range{margin-block:18px;padding:12px;border:1px solid var(--line);border-radius:0;background:var(--surface)}
-.photo-range h2{margin:0 0 5px;font-size:1.1rem}.photo-range>p{margin:0 0 12px;font-size:.85rem;color:#685143}
-.photo-range ul{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
-.photo-range li{min-width:0}.photo-range li a{display:block;text-decoration:none;color:var(--ink);border:1px solid #e1cdb0;border-radius:9px;overflow:hidden;background:#fffdf7;padding:5px}
-.photo-range img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;object-fit:cover}
-.photo-range strong,.photo-range li span{display:block;padding-inline:3px;overflow-wrap:anywhere}.photo-range strong{margin-top:5px;font-size:.85rem}.photo-range li span{color:#685143;font-size:.75rem;margin-bottom:4px}
-@media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
 
-.photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
-@media(forced-colors:active){.photo-range>summary{color:CanvasText}}
 
 /* Approved mobile home: blend the existing illustrative hero into its paper-
    counter composition and return the first complete cut to the first view.
@@ -459,3 +447,9 @@ body.storefront{overflow-x:clip}
 @media(max-width:360px){.hero{padding:10px 16px 24px}.hero-eyebrow{margin-bottom:4px}.hero-urdu{line-height:1.4}.hero-actions{margin-top:8px}.hero-cta{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.hero-art::before,.hero-star,.hero::after,.status-pill::before{animation:none!important}.hero::after{display:none}}
 @media(forced-colors:active){.hero{border:1px solid CanvasText}.hero-cta,.hero-ghost{border-color:ButtonText}}
+
+@media(min-width:900px){.site-nav{display:flex;gap:28px;margin-left:auto;margin-right:28px}.site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold2);text-decoration:none;font-weight:600;font-size:.9375rem}.site-nav a:hover{text-decoration:underline}}
+@media(max-width:899px){.site-nav{display:none}}
+.order-guide summary::after,.photo-range>summary::after{content:"";width:8px;height:8px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-end:4px}
+.order-guide details[open]>summary::after,.photo-range[open]>summary::after{transform:rotate(225deg)}
+.quantity-guide summary::-webkit-details-marker,.order-guide summary::-webkit-details-marker,.photo-range>summary::-webkit-details-marker{display:none}

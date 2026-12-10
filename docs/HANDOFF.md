@@ -755,3 +755,7 @@ Mobile LCP (9 December 2026): LCP element is the hero headline; it waits on the 
 ## 10 December 2026 — owner approval: "The Mallepally Counter" direction
 
 The owner explicitly approved (10 Dec 2026, in session) replacing the approved B+C visual direction with `DESIGN-BRIEF.md` ("The Mallepally Counter": obsidian ground, gold khatam lattice, oxblood, ivory rate board, Fraunces + Hanken Grotesk + Noto Nastaliq Urdu, atlas hero). Owner priorities: mobile-first with a native-app feel (catalogue stays in the first mobile viewport, brief section 9 fallback, so no first-viewport waiver is used); desktop gets its own desktop layout; premium, innovative hero background; "WOW level". Unchanged: AGENTS.md hard rules, free tiers, no invented facts, truthful request states, 60 KB gzip customer JS, 500 KB first view, 31 KB initial CSS gate, production gates. Draft Urdu names, the second phone number, extra mutton cuts and chicken rates stay unpublished until the owner confirms. Phase branch: feat/mallepally-counter-p1.
+
+## 10 December 2026 - Mallepally Counter phases 1 to 4
+
+Branch `feat/mallepally-counter-p1`. Phases 1 and 2 are pushed. Phase 3 (atlas) and the Phase 4 header navigation are in the next commit. Browser suite and unit suite are green at each commit. See the new section in `docs/qa/FIDELITY-MATRIX.md` for open items. Owner decisions still needed: Urdu cut names, second phone number, five extra mutton cuts, chicken rates, FSSAI number, real reviews, Facebook and YouTube links. No production, DNS, billing or indexing change was made.
