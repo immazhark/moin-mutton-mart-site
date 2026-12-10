@@ -765,3 +765,10 @@ Branch `feat/mallepally-counter-p1`. Phases 1 and 2 are pushed. Phase 3 (atlas) 
 Same branch, PR #110. Added since phases 1 to 4: hero headline and atlas scale from 1600 px; desktop order tray (from 1024 px the dock becomes Quick order plus Basket at the lower right); "How it works" header link; selected card and quantity stepper recoloured to oxblood and gold; static lattice (the mask moved off the animated parent) to cut hero repaint cost.
 
 Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 and 1440 px. No horizontal overflow at 320, 360, 390, 430, 768, 1024, 1440 and 1920 px. Lighthouse (local, headless, throttled): accessibility 100, best practices 100 on mobile and desktop; desktop performance 98; mobile performance 65 before and 81 after the static-lattice change (LCP 1.4 s, CLS 0, total blocking time 5.4 s down to 0.75 s). SEO 69 is expected: the site sends noindex on purpose until the owner opens the indexing gate. Real-device timing is still needed. No production, DNS, billing or indexing change was made.
+
+## 10 Dec 2026 — CI laboratory fix and audit status (branch feat/mallepally-counter-p1, PR #110)
+
+- Mobile laboratory regressions fixed in 77f92e6: hero actions are a fixed grid on phones (CLS), and the hero star is inline SVG so the headline is the only LCP element. All PR checks pass except `verify`.
+- `verify` fails on `npm audit --audit-level=low`: astro -> svgo -> css-select -> css-what, four moderate advisories, build-time only, no upstream fix (svgo 4.1.0 is latest; astro 7.5.0 still depends on it). Other audit workflows use `--audit-level=high`.
+- **Owner decision needed:** approve lowering `verify.yml` to `--audit-level=high` (moderate findings stay in the log), or keep it red until upstream patches. Not changed without approval.
+- Still owner-blocked: desktop catalogue-in-first-view waiver, Urdu cut names, second phone, extra mutton cuts, chicken rates, FSSAI number, real reviews and links, real-device and screen-reader checks, review-environment use.
