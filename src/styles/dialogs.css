@@ -342,3 +342,10 @@ body.sheet-open { overflow: hidden; }
 @media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
 .photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
 @media(forced-colors:active){.photo-range>summary{color:CanvasText}}
+/* Desktop: the phone-style five-tab dock becomes a compact order tray at the lower right. Navigation lives in the header. */
+@media(min-width:1024px){
+.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:0;transform:none;width:340px;max-width:340px}
+.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8d7747;box-shadow:0 14px 36px #14101099}
+.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}
+.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}
+}

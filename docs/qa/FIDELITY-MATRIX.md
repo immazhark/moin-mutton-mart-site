@@ -85,7 +85,7 @@ Screenshots at identical viewports: `docs/qa/evidence/reference-390.png`, `imple
 Recorded discrepancies:
 - Reference mobile first screen is hero plus atlas; ours is hero plus rate board (owner-approved: mobile first screen keeps the catalogue).
 - Reference desktop hero is about 800 px tall with a large arch, a display-size headline and a Raan pick card with a price. Ours is a compact band, to keep the first cut above the dock. This is the largest visual gap. Closing it needs an owner waiver of the catalogue-in-first-view rule on desktop.
-- Reference header has a nav with How it works and Reviews, a status pill and a "Your order" button. Ours has Rate board, Cut atlas and Find us plus Call. How it works and Reviews wait for content and owner data.
+- Reference header has a nav with How it works and Reviews, a status pill and a "Your order" button. Ours has Rate board, Cut atlas, How it works (the existing "Before you order" section) and Find us, plus Call. Reviews waits for real review data from the owner.
 - Reference shows the logo seal on the arch; ours does not.
 - Reference hero shows an address line (Beside Al Ameen Hotel). Not used: the repo's confirmed locality text is used instead.
 
@@ -103,6 +103,6 @@ Build of commit 39af4b6, served locally. Method: Playwright, one page per width,
 Screenshots kept in `docs/qa/evidence/sweep/` for 430, 1024 and 1920 px.
 
 Open observations, not fixed in this pass:
-- The bottom dock still shows on desktop as a centred 650 px bar. It also carries the basket, so removing it needs a header basket control and a rewrite of the dock-measuring tests.
+- Desktop dock: fixed. From 1024 px the five-tab dock becomes a compact two-action order tray (Quick order, Basket) at the lower right, flush with the bottom edge; the basket bar stays above it. Navigation lives in the header.
 - At 1920 px the hero copy and the atlas sat far apart. Fixed: from 1600 px the headline scales to 6.25 rem and the atlas column widens to 24 rem (see the updated 1920 screenshot).
 - Not yet run: Lighthouse, real devices, screen readers, Safari and Firefox.
