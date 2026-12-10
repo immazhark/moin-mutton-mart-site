@@ -353,3 +353,8 @@ body.sheet-open { overflow: hidden; }
 .storefront .product-card[data-selected=true]{background:#f6efdd;border-color:#8d7747;box-shadow:inset 3px 0 0 #4d1520}
 .storefront .stepper{border:1px solid #4d1520;border-radius:0;background:#fbf8f0;color:#4d1520}
 .storefront .stepper button:not(:disabled):active{background:#ecd9a3}
+.storefront .product-body .stepper,.storefront .line .stepper{border-radius:0}
+.storefront .app-bottom .basket-bar button{border-radius:0;background:#d2b676;color:#141010}
+/* Square controls throughout the request sheet and page links; circles stay for icon buttons and badges. */
+.storefront .sheet :is(input,textarea,select,button:not(.icon-btn),.review-stage,.line-art){border-radius:0}
+.storefront :is(.btn-primary,.btn-secondary){border-radius:0}

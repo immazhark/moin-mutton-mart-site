@@ -106,3 +106,9 @@ Open observations, not fixed in this pass:
 - Desktop dock: fixed. From 1024 px the five-tab dock becomes a compact two-action order tray (Quick order, Basket) at the lower right, flush with the bottom edge; the basket bar stays above it. Navigation lives in the header.
 - At 1920 px the hero copy and the atlas sat far apart. Fixed: from 1600 px the headline scales to 6.25 rem and the atlas column widens to 24 rem (see the updated 1920 screenshot).
 - Not yet run: Lighthouse, real devices, screen readers, Safari and Firefox.
+
+## Cross-browser and shape pass (10 Dec 2026)
+
+Firefox and WebKit (Playwright builds, the closest stand-in for Safari available here) load the page with no page errors and no horizontal overflow at 390 and 1440 px. The atlas loads with all 7 zones, the hero font stack and open-hours pill render, and adding a cut updates the basket. WebKit logs one informational notice about a report-only policy header; it is not a page failure. Chromium and WebKit report identical computed styles for the checked controls. Screenshots: `docs/qa/evidence/sweep/firefox-*.png`, `webkit-*.png`, `sheet-390.png`. Real Safari on iOS and real Android devices are not covered.
+
+Shape: the card stepper, basket line stepper, "Review request" button, request-sheet inputs, option cards and primary and secondary buttons are now square. Circles stay on icon buttons and badges.
