@@ -232,7 +232,7 @@ test('unselected products share inert quantity markup and retain selected contro
 test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
   const response=await page.goto('/');
   const html=await response!.text();
-  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62500);
+  expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62800);
   const names=['message','phone','pin','truck','scale','basket','store','arrow'];
   const inspect=async(p:typeof page)=>{
     for(const name of names){

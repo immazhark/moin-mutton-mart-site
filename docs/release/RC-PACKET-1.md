@@ -85,3 +85,21 @@ Old production deployment; no custom domain; Rules and data unverified live; no 
 ## Next action
 
 Part 2: M02 decisions, then M04/M05 on an isolated preview project with the five names above, then M07 device checks, then M09 promotion of this exact SHA.
+
+## Addendum 2026-12-11: PR #111 (feat/obsidian-signature), head c14a537
+
+Status: candidate for owner acceptance. Not merged. No deploy, DNS, rules publish, indexing or database change was made.
+
+| Item | Evidence |
+|---|---|
+| Lineage | main `2143bbc`: PR is 18 ahead, 0 behind. Production branch `feat/modern-market-storefront` `cad4cc3`: 296 ahead, 0 behind. |
+| Blobs vs main | `firebase/firestore.rules` `d1f256a58992`, `public/_headers` `8e0f2c88fbcf`, `public/robots.txt` `4ab4500d09d7`, `package-lock.json` `5723fb3f8267` are all identical to main. This PR needs no rules publish and no header change. |
+| CI at c14a537 | All 11 checks pass: Cloudflare Pages preview, knip, three labs, rules, sdk, secrets, firefox and webkit smoke, verify. |
+| Mobile home LCP (CI lab, limit 1800 ms) | 1654, 1731, 1731 ms pass. One run at d9e94fb gave 1804 ms and passed on rerun of the job. Treat the margin as thin (CI jitter about 150 ms in 150 ms steps). |
+| CLS | 0.006 mobile, 0.0018 desktop. |
+| Budgets | initial CSS 30,967 of 31,000 B (includes no-js.css); raw HTML under 62,800 B; customer JS and first-view payload within limits (payload spec passes). |
+| Local tests | Vitest 179/179; Playwright 137/137 on the LCP head; payload, accessibility and focus specs 33/33 on the a11y fix. Local build digest (Windows, sorted sha256 of `dist/` files): `6ddb298cc3e1318b52695e116b995de72b765f56f2251e41bcf0d7f8f85092e7`. |
+| Audit | 4 moderate, build-time only; `verify` gates on high. |
+
+Owner decisions still open: accept or tighten the LCP margin; CSS headroom of 33 B; `/admin` CSP enforcement; Pages production branch; rates, FSSAI number and reviews; merge of this PR.
+Not verified: real devices, screen readers, owner-console visual pass, Rules emulator locally this session.

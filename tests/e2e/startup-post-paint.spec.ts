@@ -17,7 +17,7 @@ test('enhancement gives the static hero a rendering opportunity before requestin
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
   expect(requests).toEqual([]);
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await expect(add).toBeDisabled();
@@ -71,7 +71,7 @@ test('frames alone cannot bypass an available but not yet delivered paint signal
   await freeze(page);
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
   const css=page.locator('head link[rel="stylesheet"][href*="dialogs."]');
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
   await page.clock.runFor(64);

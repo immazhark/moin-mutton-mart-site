@@ -166,7 +166,7 @@ test('storefront resource policy blocks third-party fetch and image requests wit
   expect(result.violations).toEqual(expect.arrayContaining(['connect-src','img-src']));
   expect(result.local).toBe(true);
   expect(requests).toEqual([]);
-  await expect(page.getByRole('heading',{name:'Name the cut.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toBeVisible();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();

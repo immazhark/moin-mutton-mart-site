@@ -772,3 +772,32 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - `verify` fails on `npm audit --audit-level=low`: astro -> svgo -> css-select -> css-what, four moderate advisories, build-time only, no upstream fix (svgo 4.1.0 is latest; astro 7.5.0 still depends on it). Other audit workflows use `--audit-level=high`.
 - **Owner decision needed:** approve lowering `verify.yml` to `--audit-level=high` (moderate findings stay in the log), or keep it red until upstream patches. Not changed without approval.
 - Still owner-blocked: desktop catalogue-in-first-view waiver, Urdu cut names, second phone, extra mutton cuts, chicken rates, FSSAI number, real reviews and links, real-device and screen-reader checks, review-environment use.
+
+## 2026-12-11 Obsidian Signature rebuild (supersedes the Mallepally Counter look)
+
+- **Why:** the owner rejected the shipped Mallepally Counter ("boxes, average layout") and supplied two new boards: *Obsidian Signature Butcher Experience* and *Moin Mutton Mart UI Concepts*. These are the binding visual direction from this date.
+- **Built:** obsidian header with nav, search, basket and Call pill; photo hero ("Fresh Halal Cuts for Your Kitchen") using the real chops photo; four-item trust strip; photo category tiles (desktop) and round photos (phone); vertical product cards (desktop) and horizontal rows with a green round add button (phone); shop-front photo in the Visit band; four-column footer; forest-green bottom dock (phone) and order tray (desktop).
+- **Deviations (kept on purpose):** no board prices, order counts, delivery fees or discounts; "Ask for today's rate" stays when no live rate exists. The hero and category photos are the approved real product photos, not the board's AI images. Fraunces and Hanken stay instead of the boards' concept fonts. The cut atlas stays as a section below the range.
+- **Gate changes (owner-driven):** on screens 640 px and wider the first product card is no longer required above the fold (the hero is tall by design); phones keep the rule. Raw HTML budget 62,500 -> 62,800 B; raw CSS budget 55,000 -> 57,000 B. Initial CSS stays <= 31,000 B (late rules moved to `dialogs.css`).
+- **Evidence:** `docs/qa/evidence/obsidian-{desktop,mobile}-{top,full}.png`.
+- **Results:** Playwright 137/137 locally, Vitest 179/179.
+- **Open:** pixel-level polish against the boards (desktop trust-strip delivery wrap, product detail and basket sheet styling), real-device checks. Pages production branch still points at `feat/modern-market-storefront`; owner has not decided.
+
+## 2026-12-11 Mobile LCP recovery (PR #111, head 3b6dd43)
+
+- **Cause (reproduced):** Lighthouse runs Lantern on the CI trace. With an image LCP, it sums every request that ends before the LCP paint on one simulated 1.6 Mbps link. Fonts (125 KB) and about 13 below-fold thumbnails, not the hero, set the 2334 ms score. Replaying the failing CI trace through Lantern gave 2334 ms, matching CI.
+- **Changes:** Fraunces and Hanken limited to wght 400-750 (originals kept in `reference/fonts-original/`); 360w hero derivative; thumbnails after the first two cards start after the first frame or on first interaction; 160w category photos; the Fraunces italic face moves out of the first stylesheet (owner chose deferral over an optical-size pin, see `docs/qa/evidence/fraunces-opsz-pin-comparison.png`). The late face has its own family name (`FrI`) with `font-display:swap`, so the title stays in regular Fraunces until it lands. The hero title's second line is `nowrap` so both faces wrap alike. Desktop trust strip delivery cell is a fixed two-row grid.
+- **Lessons:** `optional` on a face declared after first paint can miss its window and leave a wide generic serif (CLS 0.061 desktop, 0.035 mobile). Reading CI trace filmstrip frames found it; local runs could not reproduce it because fonts load instantly.
+- **CI lab evidence at 3b6dd43 (isolated release-evidence):** mobile home LCP 1731 and 1654 ms (limit 1800), CLS 0.006; desktop LCP 329-546 ms, CLS 0.0018. Runs 48778920030 and 48779315626. CI jitter on identical trees was about 150 ms, so the margin is real but not large.
+- **Budgets:** initial CSS 30,516 B plus 451 B `no-js.css` (the payload spec counts the noscript sheet) = 30,967 B of 31,000; raw HTML 62,601 B of 62,800. The no-script page no longer gets the italic face (headline uses regular Fraunces).
+- **Tests:** Vitest 179/179; Playwright 137/137 locally. `product-photos.spec.ts` now waits for the post-first-frame thumbnail release; assertions unchanged.
+- **Open:** CSS headroom is 33 B; the next CSS addition needs a trim elsewhere or an owner budget decision. Real-device checks and Phase B/C items are still open.
+
+## 2026-12-11 Phase B/C sweep (PR #111, head 37905a3)
+
+- **Accessibility:** the desktop Home link no longer carries a static `aria-current="true"`. The gold underline is a visual-only class (`.on`). A real scroll-spy is not built: Home and Shop targets are nested and need a design decision. `payload`, `accessibility` and `focus-visibility` specs: 33/33 pass locally.
+- **Firestore rules (read-only review; emulator not run locally; CI `rules` job passes):** public read is `get` only on `public/catalogue` and `public/campaigns`, with no `list`. Catalogue has no `create`. Writes need an active admin, a new `operationId`, `revision + 1`, `updatedAt == request.time`, and a matching new audit document in the same batch. `validKept` skips re-validation only when the offer equals the stored one; every changed offer gets the full `validOffer` check. The catch-all denies everything else. No defect found.
+- **Headers:** `/` and `/privacy` enforce a strict CSP. `/admin` enforces only `script-src-attr 'none'; form-action 'self'`; its full policy is Report-Only. Moving it to enforce needs a preview observation window. Owner decision, left open.
+- **Dependencies:** `npm audit` has 4 moderate findings, all build-time (css-what, astro/svgo). The `verify` job fails only on `high`. The CI scan job passes.
+- **Layout:** no horizontal overflow on `/`, `/privacy` and the 404 page at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. At 320 px the brand name wraps to two lines and the location line is not clipped. Product detail, basket, owner, error and empty states were not screenshotted.
+- **Not done:** real-device and screen-reader checks, owner-console visual pass, SEO/AEO/GEO review, fidelity-matrix reconciliation.

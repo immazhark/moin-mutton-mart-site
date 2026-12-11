@@ -1,8 +1,8 @@
 import {DAYS,openingStatus,minutesToClose} from '../lib/shop/hours';
 // Live open/closed pill. Static hours text stays if anything here fails.
-const pill=document.querySelector<HTMLElement>('.status-pill');
-const text=pill?.querySelector<HTMLElement>('span');
-if(pill&&text){
+for(const pill of document.querySelectorAll<HTMLElement>('.status-pill')){
+  const text=pill.querySelector<HTMLElement>('span');
+  if(!text)continue;
   try{
     const data=pill.dataset.hours??'';
     // Compact form "start-end": the same single window every weekday, no exceptions.
