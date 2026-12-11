@@ -5,7 +5,11 @@ Not a Cloudflare emulator or a production server. Reject unexpected syntax.
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
+import gzip
+import io
 import sys
+
+TEXT_TYPES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".xml", ".txt", ".webmanifest"}
 
 if len(sys.argv) != 3:
     raise SystemExit("usage: serve-preview.py PORT DIST")
@@ -48,6 +52,24 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str((dist / "404.html").stat().st_size))
             self.end_headers()
             return body
+        # Pages compresses text responses; serving them raw made the lab model
+        # transfer ~4x the bytes production sends. gzip is stdlib and weaker than
+        # Pages' brotli, so the lab stays conservative. Binary assets stay raw.
+        if target.is_dir():
+            target = target / "index.html"
+        if (
+            target.is_file()
+            and target.suffix in TEXT_TYPES
+            and "gzip" in self.headers.get("Accept-Encoding", "")
+        ):
+            body = gzip.compress(target.read_bytes(), 6, mtime=0)
+            self.send_response(200)
+            self.send_header("Content-Type", self.guess_type(str(target)))
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
         return super().send_head()
 
     def end_headers(self):
