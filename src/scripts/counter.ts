@@ -32,6 +32,19 @@ export function mountCounter(root:HTMLElement){
   const attachManifest=()=>{const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.append(l);};
   // The controller can start after load fired; a load-only listener would then never run.
   if(document.readyState==='complete')attachManifest();else addEventListener('load',attachManifest,{once:true});
+  // Below-first-view thumbnails start after the first frame or on the first interaction, so they never
+  // compete with the hero and fonts. Native lazy loading still applies once the source is set.
+  const releasePhotos=()=>{
+    for(const img of root.querySelectorAll<HTMLImageElement>('img[data-src]')){
+      const {src,srcset}=img.dataset;
+      if(srcset){img.sizes='auto, 104px';img.srcset=srcset;} // thumbnail slot is 104 CSS px wide
+      if(src)img.src=src;
+      for(const k of ['src','srcset'])img.removeAttribute('data-'+k);
+    }
+  };
+  for(const type of ['scroll','pointerdown','keydown'])addEventListener(type,releasePhotos,{once:true,passive:true});
+  const afterLoad=()=>setTimeout(releasePhotos,300);
+  if(document.readyState==='complete')afterLoad();else addEventListener('load',afterLoad,{once:true});
   const session=new CatalogueSession(()=>loadPublicCatalogue(products));
   const copy=new CopySession();
   const indexed=new Map(products.map(p=>[p.id,p]));
@@ -288,6 +301,7 @@ export function mountCounter(root:HTMLElement){
   }
   function openDetail(id:string,trigger:HTMLElement){
     if(dialog.open||detail.open||!indexed.has(id))return;
+    releasePhotos(); // the detail sheet reads the thumbnail source
     detailId=id;detailTrigger=trigger;detailSteps=1;
     const visual=node(getCard(id),'.cut-visual');
     const art=role(detail,'detail-art');

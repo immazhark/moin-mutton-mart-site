@@ -31,6 +31,8 @@ const photoOf=(n:string)=>['/art/products/batch-01/'+n+'-320.webp','/art/product
 const catPhoto:Record<string,string[]>={Mutton:photoOf('boneless-mutton'),Chicken:photoOf('skinless-chicken'),'Speciality cuts':photoOf('mutton-kidney')};
 const catSub:Record<string,string>={Mutton:'Bone-in, boneless & leg cuts',Chicken:'Live, skinless & boneless','Speciality cuts':'Kaleji, gurda, bheja, paya & more'};
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
+// Only the first two cards can be in the first phone view; later thumbnails start after the first frame (see counter.ts).
+const firstViewCards=new Set(groups.flatMap(g=>g.products).slice(0,2).map(p=>p.id));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
   'Speciality cuts':{key:'speciality',chapter:'02 / THE SPECIALITY COUNTER',subtitle:'Paya, boti and traditional cuts',mark:'paya'},
@@ -71,7 +73,7 @@ function unitHint(p:Product){
       </defs>
   </svg>
   <section class="market-hero hero" aria-label="Welcome">
-    <img class="hero-photo" src="/art/hero-chops.webp" width="480" height="480" alt="" fetchpriority="high" decoding="async"/>
+    <img class="hero-photo" src="/art/hero-chops.webp" srcset="/art/hero-chops-360.webp 360w, /art/hero-chops.webp 480w" sizes="(min-width:640px) 56vw, 52vw" width="480" height="480" alt="" fetchpriority="high" decoding="async"/>
     <div class="market-hero-copy">
       <p class="hero-eyebrow">The Mallepally Counter</p>
       <h2 class="hero-title">Fresh Halal Cuts <span>for Your Kitchen</span></h2>
@@ -116,7 +118,7 @@ function unitHint(p:Product){
       const visualLabel=photo?'Product photo':p.id==='mutton-bone'?'Concept illustration':'Cut illustration';
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo src={photoPath(photo,320)} srcset={smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined} sizes={smallThumb?'auto, 104px':undefined} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
