@@ -782,3 +782,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Evidence:** `docs/qa/evidence/obsidian-{desktop,mobile}-{top,full}.png`.
 - **Results:** Playwright 137/137 locally, Vitest 179/179.
 - **Open:** pixel-level polish against the boards (desktop trust-strip delivery wrap, product detail and basket sheet styling), real-device checks. Pages production branch still points at `feat/modern-market-storefront`; owner has not decided.
+
+## 2026-12-11 Mobile LCP recovery (PR #111, head 3b6dd43)
+
+- **Cause (reproduced):** Lighthouse runs Lantern on the CI trace. With an image LCP, it sums every request that ends before the LCP paint on one simulated 1.6 Mbps link. Fonts (125 KB) and about 13 below-fold thumbnails, not the hero, set the 2334 ms score. Replaying the failing CI trace through Lantern gave 2334 ms, matching CI.
+- **Changes:** Fraunces and Hanken limited to wght 400-750 (originals kept in `reference/fonts-original/`); 360w hero derivative; thumbnails after the first two cards start after the first frame or on first interaction; 160w category photos; the Fraunces italic face moves out of the first stylesheet (owner chose deferral over an optical-size pin, see `docs/qa/evidence/fraunces-opsz-pin-comparison.png`). The late face has its own family name (`FrI`) with `font-display:swap`, so the title stays in regular Fraunces until it lands. The hero title's second line is `nowrap` so both faces wrap alike. Desktop trust strip delivery cell is a fixed two-row grid.
+- **Lessons:** `optional` on a face declared after first paint can miss its window and leave a wide generic serif (CLS 0.061 desktop, 0.035 mobile). Reading CI trace filmstrip frames found it; local runs could not reproduce it because fonts load instantly.
+- **CI lab evidence at 3b6dd43 (isolated release-evidence):** mobile home LCP 1731 and 1654 ms (limit 1800), CLS 0.006; desktop LCP 329-546 ms, CLS 0.0018. Runs 48778920030 and 48779315626. CI jitter on identical trees was about 150 ms, so the margin is real but not large.
+- **Budgets:** initial CSS 30,516 B plus 451 B `no-js.css` (the payload spec counts the noscript sheet) = 30,967 B of 31,000; raw HTML 62,601 B of 62,800. The no-script page no longer gets the italic face (headline uses regular Fraunces).
+- **Tests:** Vitest 179/179; Playwright 137/137 locally. `product-photos.spec.ts` now waits for the post-first-frame thumbnail release; assertions unchanged.
+- **Open:** CSS headroom is 33 B; the next CSS addition needs a trim elsewhere or an owner budget decision. Real-device checks and Phase B/C items are still open.
