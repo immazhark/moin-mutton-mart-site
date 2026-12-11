@@ -792,3 +792,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Budgets:** initial CSS 30,516 B plus 451 B `no-js.css` (the payload spec counts the noscript sheet) = 30,967 B of 31,000; raw HTML 62,601 B of 62,800. The no-script page no longer gets the italic face (headline uses regular Fraunces).
 - **Tests:** Vitest 179/179; Playwright 137/137 locally. `product-photos.spec.ts` now waits for the post-first-frame thumbnail release; assertions unchanged.
 - **Open:** CSS headroom is 33 B; the next CSS addition needs a trim elsewhere or an owner budget decision. Real-device checks and Phase B/C items are still open.
+
+## 2026-12-11 Phase B/C sweep (PR #111, head 37905a3)
+
+- **Accessibility:** the desktop Home link no longer carries a static `aria-current="true"`. The gold underline is a visual-only class (`.on`). A real scroll-spy is not built: Home and Shop targets are nested and need a design decision. `payload`, `accessibility` and `focus-visibility` specs: 33/33 pass locally.
+- **Firestore rules (read-only review; emulator not run locally; CI `rules` job passes):** public read is `get` only on `public/catalogue` and `public/campaigns`, with no `list`. Catalogue has no `create`. Writes need an active admin, a new `operationId`, `revision + 1`, `updatedAt == request.time`, and a matching new audit document in the same batch. `validKept` skips re-validation only when the offer equals the stored one; every changed offer gets the full `validOffer` check. The catch-all denies everything else. No defect found.
+- **Headers:** `/` and `/privacy` enforce a strict CSP. `/admin` enforces only `script-src-attr 'none'; form-action 'self'`; its full policy is Report-Only. Moving it to enforce needs a preview observation window. Owner decision, left open.
+- **Dependencies:** `npm audit` has 4 moderate findings, all build-time (css-what, astro/svgo). The `verify` job fails only on `high`. The CI scan job passes.
+- **Layout:** no horizontal overflow on `/`, `/privacy` and the 404 page at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. At 320 px the brand name wraps to two lines and the location line is not clipped. Product detail, basket, owner, error and empty states were not screenshotted.
+- **Not done:** real-device and screen-reader checks, owner-console visual pass, SEO/AEO/GEO review, fidelity-matrix reconciliation.
