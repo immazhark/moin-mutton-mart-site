@@ -1,7 +1,6 @@
 .catalogue .search,.catalogue .categories,.catalogue .add,.catalogue .stepper,.catalogue .status { display:none; }
 .catalogue .app-dock,.catalogue .cut-visual { display:none!important; }
 .catalogue .all-filter { display:none!important; }
-/* Static browsing keeps the full text column. */
 .storefront .catalogue .app-search{display:none}
 .storefront .catalogue .product-card{grid-template-columns:minmax(0,1fr)}
 .storefront .catalogue .product-body{grid-template-columns:minmax(0,1fr);padding:4px 8px}
