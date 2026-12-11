@@ -7,10 +7,6 @@ import logo from '../assets/logo.png';
 import shopfront from '../assets/shopfront.webp';
 import '../styles/global.css';
 import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleReviewUrl,paymentNote} from '../data/shop';
-const weekly=shop.hours?.weekly;
-const uniform=weekly&&Object.values(weekly).every(w=>JSON.stringify(w)===JSON.stringify(weekly.mon));
-const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).length;
-const hoursData=one?weekly.mon[0].start+'-'+weekly.mon[0].end:JSON.stringify(shop.hours);
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---

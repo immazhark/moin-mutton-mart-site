@@ -13,7 +13,7 @@ import CounterGlyph from './CounterGlyph.astro';
 import meal from '../assets/meal-inspiration.jpg';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
-import {shop,callUrl,whatsappUrl,deliveryNote,localityMapUrl,openingHoursNote} from '../data/shop';
+import {shop,callUrl,whatsappUrl,deliveryNote,openingHoursNote} from '../data/shop';
 const weekly=shop.hours?.weekly;
 const uniform=weekly&&Object.values(weekly).every(w=>JSON.stringify(w)===JSON.stringify(weekly.mon));
 const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).length;
@@ -71,7 +71,7 @@ function unitHint(p:Product){
       </defs>
   </svg>
   <section class="market-hero hero" aria-label="Welcome">
-    <img class="hero-photo" src="/art/hero-chops.webp" width="720" height="720" alt="" fetchpriority="high" decoding="async"/>
+    <img class="hero-photo" src="/art/hero-chops.webp" width="480" height="480" alt="" fetchpriority="high" decoding="async"/>
     <div class="market-hero-copy">
       <p class="hero-eyebrow">The Mallepally Counter</p>
       <h2 class="hero-title">Fresh Halal Cuts <span>for Your Kitchen</span></h2>

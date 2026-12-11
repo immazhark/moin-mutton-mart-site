@@ -374,7 +374,7 @@ body.sheet-open { overflow: hidden; }
 .storefront .counter-group{margin-bottom:30px}
 @media(min-width:900px){.storefront .counter-chapter .group-title{font-size:2.1rem}}
 .storefront .product-body h3{font-family:var(--display);font-weight:600;font-size:1rem;color:var(--ink)}
-.storefront .product-body .rate{font-family:var(--display);font-weight:700;color:var(--ox)}
+.storefront .product-body .rate{font-family:var(--display);font-weight:750;color:var(--ox)}
 .storefront .product-body .rate[data-kind=ask]{font-family:Hanken,system-ui,sans-serif;font-weight:500;color:#6b5a48}
 .hdr-order b{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--gold);color:var(--obs);font-size:.6875rem;line-height:18px;text-align:center}
 .hero-cta:active{background:var(--gold2)}
