@@ -801,3 +801,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Dependencies:** `npm audit` has 4 moderate findings, all build-time (css-what, astro/svgo). The `verify` job fails only on `high`. The CI scan job passes.
 - **Layout:** no horizontal overflow on `/`, `/privacy` and the 404 page at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. At 320 px the brand name wraps to two lines and the location line is not clipped. Product detail, basket, owner, error and empty states were not screenshotted.
 - **Not done:** real-device and screen-reader checks, owner-console visual pass, SEO/AEO/GEO review, fidelity-matrix reconciliation.
+
+## 2026-12-11 PR #111 merged
+
+- PR #111 was squash-merged into `main` as `3f2f9ec`, pinned to head `4ac2ca2`. All 11 PR checks had passed at that head. The four workflows that run on `main` (development verification, Firestore emulator verification, repository security scan, unused code audit) passed at `3f2f9ec`.
+- The production branch `feat/modern-market-storefront` was not touched. No deploy, DNS, Cloudflare, Firebase rules or indexing change was made. Rules, `_headers`, `robots.txt` and the lockfile were identical to `main` before the merge, so nothing needs publishing.
+- Product detail sheet at 320, 390 and 1440 px (build at `4ac2ca2`): no horizontal overflow and no console errors. It shows the photo, the "Ask for today's rate" state, the preparation note and the quantity pills. Basket, owner, error and empty states were not screenshotted.
+- Still open for the owner: real-device and screen-reader checks; accept or tighten the thin mobile LCP margin (CI saw 1654 to 1804 ms against the 1800 ms limit); 33 B of initial CSS headroom; `/admin` CSP enforcement; Pages production branch; rates, FSSAI number and reviews.
