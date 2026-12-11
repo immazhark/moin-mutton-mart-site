@@ -408,7 +408,7 @@ body.storefront{overflow-x:clip}
 .hero-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:.6875rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
 .hero-eyebrow::before{content:"";width:22px;height:1px;background:var(--gold)}
 .hero-title{margin:0;max-width:11ch;font-family:FrI,var(--display);font-style:italic;font-weight:500;font-size:clamp(2.1rem,9.4vw,3.2rem);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
-.hero-title span{display:block}
+.hero-title span{display:block;white-space:nowrap}
 .hero-lede{display:none;max-width:27rem;margin:14px 0 0;font-family:FrI,var(--display);font-style:italic;font-size:1.0625rem;line-height:1.5;color:#e9dfc9}
 .hero-actions{display:grid;justify-items:start;gap:8px;margin-top:14px}
 .hero-cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--obs);font-weight:700;font-size:.875rem;text-decoration:none}
