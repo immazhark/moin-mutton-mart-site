@@ -132,3 +132,12 @@ Evidence: Chromium screenshots of the build at `4ac2ca2` at 320, 390 and 1440 px
 - **Navigation:** the Home link no longer claims `aria-current`; the gold underline is visual only.
 
 Next task for this matrix: compare 390x844 @2x screenshots with the board crops row by row, then update the Status column.
+
+## UX-01 pass on main 2d79182 (12 Dec 2026)
+
+Evidence: Chromium renders of the build at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Screenshots are not committed (repo bloat); regenerate from the build. Horizontal overflow: 0 px at all nine widths (VERIFIED by `scrollWidth - clientWidth`).
+
+Viewed by eye: home at 320, 390 and 1440 px, and the UX concept board. That board is the mobile app-flow concept (basket, order confirmed, owner views), not a storefront layout. Not yet reviewed by eye: 360, 430, 768, 1024, 1280, 1920, the app concept board, product detail, basket, request sheet, empty and error states, owner console. No pixel-fidelity claim.
+
+- **Defect fixed:** on phones the search pill overlapped the header location line ("Mallepally, Hyderabad"): location text bottom 49 px against search input top 48 px at 360-430 px, 65 against 61 at 320 px. Cause: `#cut-range{margin:-16px -16px 0}` from #111. Now `-10px`; gap is 5 px (360-430) and 2 px (320). Earlier handoff claim "location line not clipped at 320" was wrong.
+- **Observed, not changed:** at 1440x900 the fixed "Quick order / Basket" tray covers the third category tile label ("Speciality cuts") in the first view. The trust strip first cell reads "Halal cuts" beside a faded "Fresh cuts". Both need an owner or design decision.
