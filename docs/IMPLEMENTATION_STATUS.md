@@ -2,6 +2,8 @@
 
 Current state only. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md).
 
+**Release candidate packet:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md). Launch order: [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md). Owner decisions: [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md). Delta audit evidence: [qa/DELTA-AUDIT-RESPONSE.md](qa/DELTA-AUDIT-RESPONSE.md).
+
 **Release candidate:** `main` at `50869f6` (squash-merged #110 to #117 on top of #111). All required checks passed on each merged head. Production promotion is closed.
 
 **Branches:** `main`, and `feat/modern-market-storefront` (Cloudflare Pages production branch; owner decision pending, do not delete). Earlier integration branches were deleted on 12 December 2026 after their content was confirmed in `main`.

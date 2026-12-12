@@ -835,3 +835,11 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Caveats closed:** Vitest 179/179 and `astro check` 0/0/0 on a clean worktree of main 008f93a; payload spec 16/16; exact budgets 30,956 B CSS (44 B headroom) and 62,592 B HTML (208 B headroom). Any CSS or HTML growth now needs a trim elsewhere or an owner budget decision.
 - **CONV-01 (source read, not owner-confirmed):** `src/data/products.ts` has 18 IDs identical to OWNER-PRICE-SHEET; charging bases match (kg, set, piece); kidney is per piece with minimum 2; live chicken unit is piece (ordered by the bird) priced per kg; Desi is absent and listed in `RETIRED_OFFER_IDS`; gizzards and leg pieces are not products. Names differ slightly from the sheet ("Liver only" vs "Mutton liver"); decide whether to align. Request steps other than leg 500 g and kidney minimum remain provisional per the source comment.
 - **UX-01 widths:** also viewed 768 and 1920 px by eye. The header search overlap (fixed in #115) also affected 600-768 px; re-measured on the current build: 5 px gap at 600-768 px, desktop layout from 900 px. At 1920 px the fixed tray sits at the far right of the viewport, away from the content column (observation, for the tray design decision). Still not reviewed by eye: 360, 430, 1024, 1280.
+
+## 2026-12-12 Delta audit response (Master Directive v2)
+
+- **Scope:** REL-01/02, GIT-01/02, DOC-01/02, A11Y-01, UX-01/03, PERF-01/02, SUP-01, CONV-01/02, SEC-01, deleted-branch review. Evidence: [qa/DELTA-AUDIT-RESPONSE.md](qa/DELTA-AUDIT-RESPONSE.md). New: [release/RC-PACKET-2.md](release/RC-PACKET-2.md), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md).
+- **Correction:** the earlier line "no FAQ" is wrong. A seven-question FAQ renders from `src/data/shop.ts`; reviews do not exist.
+- **Code and test changes:** focus sweep proves completeness and has an obstruction negative control (the enquiry gallery inside a closed details element was never swept before); search finds "Siri", "phepse" and "tilli"; a test fails on a broken Markdown link. No Rules, headers, lockfile or budget change.
+- **Not done, owner or design approval needed:** tray layout (UX-03 options), price-age display (CONV-02 options), LCP levers, repository-wide LF line endings.
+- **Gates:** unchanged and closed.

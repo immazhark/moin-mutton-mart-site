@@ -458,3 +458,7 @@ User explicitly requested both installed design skills for polishing, not replac
 ## 11 December - PR #111 mobile LCP recovery and a11y fix (candidate, not accepted)
 
 Head d9e94fb: all 11 PR checks pass after one rerun of the mobile lab job. Mobile home LCP in CI: 1731, 1654 and 1731 ms pass; one run gave 1804 ms (limit 1800), so the margin is thin (CI jitter about 150 ms in 150 ms steps). Lantern replay of the CI trace shows the score moves in 150 ms (RTT) steps with bytes finishing before the observed LCP. A further step needs about 20% fewer Fraunces bytes; only the optical-size pin would do that, and the owner declined it. Budgets: initial CSS 30,967 of 31,000 B (incl. no-js.css), raw HTML under 62,800 B. Desktop trust-strip wrapping fixed; static `aria-current` removed from Home. Detail: docs/HANDOFF.md. Not accepted: real-device, screen-reader and owner-console checks remain open.
+
+## 12 December - delta audit response
+
+Evidence in [DELTA-AUDIT-RESPONSE.md](DELTA-AUDIT-RESPONSE.md). Accessibility: focus sweep now proves completeness and detects an obstruction (7/7). UX-01: viewed 360, 1024, 1280, 1440 px; six discrepancies listed with measurements, none changed. UX-03: four tray options, none implemented. Budgets unchanged: CSS 30,956 of 31,000 B, HTML 62,592 of 62,800 B.
