@@ -1,24 +1,7 @@
 name: Firebase SDK transaction verification
 on:
+  # No path filter: `sdk` is a required status check and must report on every PR.
   pull_request:
-    paths:
-      - 'firebase/**'
-      - 'src/lib/catalogue/**'
-      - 'src/lib/order/**'
-      - 'src/components/**'
-      - 'src/scripts/**'
-      - 'src/assets/**'
-      - 'src/styles/**'
-      - 'tests/support/**'
-      - 'public/_headers'
-      - 'astro.config.mjs'
-      - 'src/pages/**'
-      - 'src/data/**'
-      - 'tests/browser-emulator/**'
-      - 'tests/emulator/**'
-      - 'package*.json'
-      - 'vitest.emulator.config.mjs'
-      - '.github/workflows/sdk-emulator.yml'
 permissions:
   contents: read
 concurrency:

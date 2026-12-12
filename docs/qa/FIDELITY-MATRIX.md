@@ -121,3 +121,14 @@ PR #110 mobile laboratory failed the home page: LCP 2406 ms (limit 1800) and CLS
 - **LCP.** Chrome counted the hero star (a CSS background image) as the largest paint. The star is now an inline SVG, so the headline is the only LCP element (404 ms locally).
 
 Not caused by this work: `verify` fails on `npm audit` (css-what, css-select, svgo, astro chain). The offered fix downgrades astro. Owner decision needed.
+
+## Reconciliation after PR #111 (11 Dec 2026)
+
+Evidence: Chromium screenshots of the build at `4ac2ca2` at 320, 390 and 1440 px (home and product detail). I did not redo the side-by-side comparison with the approved boards, and I make no pixel-equality claim. The status labels in the table above are therefore unchanged. These rows describe a state that has moved on and need a fresh board comparison:
+
+- **A1 Home:** the hero is now a full-bleed dark section with the photo bleeding to the right edge and square corners. The header shows search, basket and call controls. The "split copy/photo", "header lacks icons" and "low-res hero crop" notes are out of date. Still absent: a "Featured Cuts" block.
+- **A3 Product detail:** the sheet now shows a full-width photo with a "Concept illustration" label, a rate or "Ask for today's rate" state, a preparation note, quantity pills and a full-width add button. It has no carousel and no preparation chips.
+- **Trust strip (desktop):** the delivery text no longer wraps badly. The icon sits beside a two-line label.
+- **Navigation:** the Home link no longer claims `aria-current`; the gold underline is visual only.
+
+Next task for this matrix: compare 390x844 @2x screenshots with the board crops row by row, then update the Status column.
