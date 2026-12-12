@@ -7,7 +7,7 @@ Supersedes [RC-PACKET-1.md](RC-PACKET-1.md), which describes a branch that no lo
 | Item | Value |
 |---|---|
 | Baseline | `main` at `c818f2f893b9fc97f001f240644a3e3c73f3f048` (#119). Tree `41ba62837438714dde9a6bfdedc66e123566ef84`. All four `main` workflows passed on it. |
-| Candidate | The squash-merge of the delta-audit response PR onto that baseline. It changes `src/data/products.ts` (three search aliases), tests and documents only. |
+| Candidate | `18cb99d` (#120, squash-merged onto the baseline). Its tree contains the runtime subtrees below. It changes `src/data/products.ts` (three search aliases), tests and documents only. All four `main` workflows passed on it (development verification, Firestore emulator, security scan, unused-code audit), and all 13 PR checks passed at the PR head. |
 | Runtime identity | Compare **subtree hashes**, not the commit SHA, because a squash merge gives a new SHA. On the candidate, `git rev-parse <sha>:src` must equal `533a5f6a776d87903a1d85d63b56ab010ae804c2`; `:public` must equal `c45be72a365a463802abc037aa1036372910ae66`; `:firebase` must equal `0e3d5ca04c55a7cb0893f39120bb3101a13c8004`. |
 | Blobs (unchanged from baseline) | `firebase/firestore.rules` `d1f256a58992`, `public/_headers` `8e0f2c88fbcf`, `public/robots.txt` `4ab4500d09d7`, `package-lock.json` `cc6e6a7dc4ff`, `firebase/package-lock.json` `430f8569728f`. |
 | Lineage | Linear. Production branch `feat/modern-market-storefront` is `cad4cc3`, an ancestor. Promotion is a fast-forward in content terms; the owner decides which branch Pages deploys. |
@@ -44,7 +44,7 @@ If any subtree hash differs, stop and re-reconcile. A documents-only follow-up c
 | CI | Rules 28/28, SDK 12/12, browser-emulator 8/8 on baseline-descended heads. CI is the evidence; the emulator was not run locally (no Java). |
 | Mobile LCP (CI lab, limit 1800 ms) | 1654 to 1804 ms on identical code. Thin margin; unchanged by this candidate. |
 
-Exact CI results for the candidate head are recorded in [HANDOFF.md](../HANDOFF.md) after merge.
+The subtree hashes were re-read on `18cb99d` after the merge and match. Documents-only commits after it do not change them; re-check with `git rev-parse <sha>:src` before any deployment.
 
 ## Acceptance criteria
 

@@ -843,3 +843,5 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Code and test changes:** focus sweep proves completeness and has an obstruction negative control (the enquiry gallery inside a closed details element was never swept before); search finds "Siri", "phepse" and "tilli"; a test fails on a broken Markdown link. No Rules, headers, lockfile or budget change.
 - **Not done, owner or design approval needed:** tray layout (UX-03 options), price-age display (CONV-02 options), LCP levers, repository-wide LF line endings.
 - **Gates:** unchanged and closed.
+- **Merged:** #120 as `18cb99d`. Runtime subtrees (`src`, `public`, `firebase`) re-read on `main` and equal to RC-PACKET-2. `main` workflows green.
+- **Continuation point:** no authorized, unblocked engineering work remains. Next steps are owner decisions (OWNER-DECISIONS part B) or, with approval, tray option 3, price-age option C, repository-wide LF line endings. Environment: the main checkout `node_modules` is still locked by another process; verification used the scratch worktree `../moin-scratch`.
