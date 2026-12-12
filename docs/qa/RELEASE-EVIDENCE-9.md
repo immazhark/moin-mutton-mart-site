@@ -15,7 +15,7 @@
 | Physical devices and 4G | UNVERIFIED. Need low-end Android, actual iPhone Safari, tablet and 4K desktop. |
 | No-JS, reduced motion, forced colors | Existing browser checks passed; new lab attempts screenshot artifacts. |
 | Knip / bundle | Knip clean exact head. Static browser-observed asset inventory and isolated lab gzip inventory; bundle-analysis visual not yet accepted. |
-| Wow-pass B3 and Master §15 | Provisional visual B3 7.5/10, NOT met, fix list in VISUAL-REVIEW-8.md. No full 95/100 score. |
+| Wow-pass B3 and Master §15 | Provisional visual B3 7.5/10, NOT met, fix list in [VISUAL-REVIEW-8.md (deleted in #113, pinned)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/qa/VISUAL-REVIEW-8.md). No full 95/100 score. |
 | Open issues | See below. |
 
 ## Evidence runner
@@ -37,7 +37,7 @@ The new GitHub workflow uses Node 24, existing lockfile, isolated runner temp to
 4. Separate launch authorization after all Part E and B3 gates. Record prior known-good deployment SHA/URL, current Pages production branch, domain/DNS/Rules/auth/data backup state and exact rollback operator. Stage canonical/noindex configuration, verify preview stays noindex; then only approved promotion. If bad deploy, revert to prior verified Pages deployment via authorized dashboard/API, restore prior launch metadata and verify actual headers/health. Code rollback alone does not undo Firestore data; preserve audit and recover with reviewed transaction. Never blindly restore a backup or change DNS/Rules/data without approval.
 5. After approved launch verify actual public 200/404, TLS, redirects, response security/cache headers, real canonical/robots/sitemap, actual social preview and Search Console/Bing; no rank guarantee. Monitor issues using approved tools only.
 
-No production-ready declaration. Review exact CI logs and artifact summaries, update this document and living matrix with observed findings, then fix unblocked issues under authorized branch. Do not relax targets or suppress valid findings. See QUALITY-RUNBOOK.md, VISUAL-REVIEW-8.md, LOCAL-DISCOVERY.md, PRIVACY-DATA-MAP.md and OWNER_CONSOLE.md.
+No production-ready declaration. Review exact CI logs and artifact summaries, update this document and living matrix with observed findings, then fix unblocked issues under authorized branch. Do not relax targets or suppress valid findings. See QUALITY-RUNBOOK.md, [VISUAL-REVIEW-8.md (deleted in #113, pinned)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/qa/VISUAL-REVIEW-8.md), LOCAL-DISCOVERY.md, PRIVACY-DATA-MAP.md and OWNER_CONSOLE.md.
 
 ## First measured accessibility findings and remediation
 

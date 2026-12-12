@@ -1,0 +1,56 @@
+# Owner decisions (consolidated, 12 December 2026)
+
+One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Rates are never stored in the repository.
+
+## A. Resolved decisions
+
+| Topic | Decision | Date | Where it shows |
+|---|---|---|---|
+| Desi chicken | Removed. Not sold. | 8 and 9 Dec | 18 products; `desi` in `RETIRED_OFFER_IDS`; Rules keep it only as an unpriced "ask" |
+| Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec | `liver-set` per set; contents in the FAQ; search aliases for each part name |
+| Liver only | Per kg, 250 g steps. | 8 Dec | `liver` |
+| Kidney | Per piece. Minimum 2. Any higher whole number, subject to availability. 35 rupees a piece, 70 a pair. | 1 and 8 Dec | `kidney` piece, minimum 2; numeric cap is a safety cap, not stock |
+| Chicken units | All three products are priced **per kg**. Live chicken is **ordered by the bird** but priced per kg; the shop confirms the weight. Skinless and boneless chicken sell in 500 g steps. | 9 Dec | `live-chicken` piece, basis kg; others g, basis kg |
+| Chicken rates | Change daily. The owner enters them in the admin console. No web rate API. A saved rate stays on the site until the owner changes it or selects "Ask for rate". Publication blocks a chicken product that has neither. | 9 Dec | Owner console; no automatic expiry |
+| Payment | Cash and UPI accepted. No payment on the website. | 9 Dec | Visible line and `paymentAccepted: "Cash, UPI"` |
+| Delivery | Free in general within about 4 to 5 km (already on the Google profile). Farther addresses, and large orders, are agreed with the shop: free, or by Rapido, with charges and timing confirmed first. No fixed promise of free delivery beyond 4 to 5 km. | 1 and 9 Dec | Promise line and the delivery FAQ |
+| Leg | Requested in 500 g steps. | 1 Dec | `leg` |
+| Head | 220 rupees per whole head. | 1 Dec | `head` piece, basis piece |
+| Brain, boti, paya | Brain 130 per piece, boti 220 per set, paya 280 per set. | 1 and 8 Dec | `brain`, `boti`, `paya` |
+| Mince | Priced the same as boneless mutton (owner instruction). | 8 Dec | OWNER-PRICE-SHEET |
+| Hours | 9 AM to 9 PM, all seven days. No holiday exceptions supplied. | 1 Dec | Typed hours, visit panel, structured data |
+| Address | "Beside Al Ameen Hotel, Mallepally X Road" (Google profile form). | 9 Dec | Visible address and structured data |
+| Phones | Primary +91 81437 30054 (WhatsApp). Secondary +91 93470 55856 shown for calls and contact. | 9 Dec | Call buttons; both in structured data |
+| Google links | Review link and map link added. No rating or review markup. | 9 Dec | Visible link; `hasMap`, `sameAs` |
+| Photographs | Five approved photos (head, paya, kidney, skinless, live chicken) added 8 Dec. Illustrations stay labelled where no photograph exists. | 8 Dec | Product photo map |
+| Brand | New logo. | 8 Dec | Header and social card |
+| Mobile LCP at #106 | Owner accepted merging with the mobile LCP gate at 1802.8, 1805.9 and 1804.0 ms against the 1800 ms limit in three of four CI runs. No budget was changed. | 9 Dec | Limit stays 1800 ms |
+| Header and hero shape | No rounded large panels; backgrounds run edge to edge. | recorded in project memory | Hero and banners |
+| Hero fonts | Fraunces italic is deferred rather than pinned to one optical size. | 11 Dec | `docs/qa/evidence/fraunces-opsz-pin-comparison.png` |
+| First product on wide screens | On screens 640 px and wider the first product card need not be above the fold. Phones keep the rule. | 11 Dec | Budgets and tests |
+
+### Conflict found and resolved while consolidating
+
+HANDOFF's "Checkpoint 003 owner answers" line says "live chicken is still a piece (weight or birds is open)" and "the site keeps Ask for rate". Checkpoint 003 section 9, which is later and more specific, closes both: live chicken is ordered by the bird and priced per kg, and a saved rate stays visible. This document follows checkpoint 003 section 9. The HANDOFF line records an interim state.
+
+## B. Outstanding owner decisions only
+
+Engineering cannot decide these. None blocks unblocked engineering work.
+
+| # | Decision | Needed for |
+|---|---|---|
+| 1 | Pages production branch (`feat/modern-market-storefront` today). | Promotion |
+| 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
+| 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
+| 4 | Real photo for "Mutton with bone" and photos for liver set, boti, brain and boneless chicken. | Replace illustrations |
+| 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
+| 6 | Kidney: confirm the pair price (70) is simply two pieces at 35. | Rate entry |
+| 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
+| 8 | Custom cutting and bulk services: explicit acceptance of the wording. | Claims (O5) |
+| 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
+| 10 | `/admin` CSP enforcement window; isolated Firebase test project for owner-console checks. | Security |
+| 11 | Real-device and screen-reader checks. | Acceptance |
+| 12 | Desktop tray layout (see UX-03 in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md)); price-age presentation (CONV-02). | Design approval |
+| 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |
+| 14 | Accept or tighten the thin mobile LCP margin and the 44 B CSS headroom; hero re-encode and font trimming as LCP levers. | Performance |
+| 15 | The uncommitted thumbnail work in worktree `../moin-rc` on `feat/sell-all-photographed-products`: commit or discard. | Housekeeping |

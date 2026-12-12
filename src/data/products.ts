@@ -51,7 +51,8 @@ export const products: Product[] = [
 const aliases:Readonly<Record<string,readonly string[]>>={
   'mutton-bone':['bone-in mutton','bone in mutton'],
   'liver':['kaleji'],
-  'liver-set':['kaleji set','dil','phephda'],
+  'liver-set':['kaleji set','dil','phephda','phepse','tilli'],
+  'head':['siri'],
   'kidney':['gurda'],
   'brain':['bheja','maghaz'],
   'paya':['trotters'],

@@ -24,7 +24,7 @@ Input: owner checkpoint of 9 December 2026 (M01, M04, M05, M08). Base: `origin/f
 - Code facts, pinned by `tests/firebase-setup-contract.test.ts`: the production project is refused on `localhost`, `127.0.0.1` and any `pages.dev` host. A build with no `PUBLIC_FIREBASE_*` values is disconnected.
 - Emulator tests use the demo project `demo-moin-security` on loopback. They never use the live key.
 - The `localhost` authorized domain therefore has no use. It lets any page served from `localhost:<any port>` on any machine start a Google sign-in against the production project. The Rules still stop a non-member from reading or writing. The risk is low, but the domain gives nothing back.
-- Recommendation (manual, needs approval): remove `localhost` and `moin-mutton-mart.web.app` from authorized domains after confirming no Hosting site serves from `web.app`. Keep `moin-mutton-mart.firebaseapp.com` (the auth handler) and `moinmuttonmart.in`.
+- Recommendation (manual, needs approval): `moin-mutton-mart.firebaseapp.com` is the authentication handler host (`authDomain`) and **must stay**; so must `moinmuttonmart.in`. `localhost` and `moin-mutton-mart.web.app` are optional removals, one at a time, each followed by a sign-in test (see [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md), authorized domains).
 - Confirm that `www.moinmuttonmart.in`, if it exists, only redirects to the apex. Sign-in is not possible there, and the app does not need it.
 - Before the first owner sign-in, check the Cloudflare Pages production and preview variable sets separately. Only production may hold the five names in section 7.
 - Developer work uses the emulator. If a developer needs a real sign-in, create a separate non-production project with its own key. Never add `localhost` to the production project.
@@ -129,6 +129,9 @@ Names, read from `src/lib/catalogue/public-config.ts` and checked against `.env.
 Rules enforced in code: all five must be set or the build is disconnected; `PUBLIC_FIREBASE_ALLOWED_HOST` must equal the page host; production project and production host go together or the config is rejected; the auth domain must be `<project>.firebaseapp.com` (the apex as auth domain is allowed only after its handler is verified). These are build-time values, so a change needs a new build. No other secret exists. No service account key is needed or allowed.
 
 ## 8. Deployment, Rules, data and recovery sequence (action 8)
+
+> **Order and authorized-domain advice superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence and keep this one for detail. Section 2 (authorized domains) is corrected there too: the `moin-mutton-mart.firebaseapp.com` authentication handler must stay.
+
 
 This extends MIGRATION-PROPOSAL.md and ACCEPTANCE-RUNBOOK.md. Each step needs its own approval and has one stop condition.
 

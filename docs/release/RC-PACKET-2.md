@@ -1,0 +1,62 @@
+# Release candidate packet 2 — 12 December 2026
+
+Supersedes [RC-PACKET-1.md](RC-PACKET-1.md), which describes a branch that no longer exists. Public-safe: no config values, UIDs or private data. Verdict: **NOT READY** (code-ready, not launch-ready). No production, DNS, Cloudflare, Firebase Rules or data, membership, billing, indexing or notification change was made.
+
+## Candidate
+
+| Item | Value |
+|---|---|
+| Baseline | `main` at `c818f2f893b9fc97f001f240644a3e3c73f3f048` (#119). Tree `41ba62837438714dde9a6bfdedc66e123566ef84`. All four `main` workflows passed on it. |
+| Candidate | The squash-merge of the delta-audit response PR onto that baseline. It changes `src/data/products.ts` (three search aliases), tests and documents only. |
+| Runtime identity | Compare **subtree hashes**, not the commit SHA, because a squash merge gives a new SHA. On the candidate, `git rev-parse <sha>:src` must equal `533a5f6a776d87903a1d85d63b56ab010ae804c2`; `:public` must equal `c45be72a365a463802abc037aa1036372910ae66`; `:firebase` must equal `0e3d5ca04c55a7cb0893f39120bb3101a13c8004`. |
+| Blobs (unchanged from baseline) | `firebase/firestore.rules` `d1f256a58992`, `public/_headers` `8e0f2c88fbcf`, `public/robots.txt` `4ab4500d09d7`, `package-lock.json` `cc6e6a7dc4ff`, `firebase/package-lock.json` `430f8569728f`. |
+| Lineage | Linear. Production branch `feat/modern-market-storefront` is `cad4cc3`, an ancestor. Promotion is a fast-forward in content terms; the owner decides which branch Pages deploys. |
+
+If any subtree hash differs, stop and re-reconcile. A documents-only follow-up changes none of the three runtime subtrees.
+
+## Compatibility requirements
+
+| Layer | Requirement |
+|---|---|
+| Rules | Publish `firebase/firestore.rules` from the candidate blob **before** the app. The Rules are identical to the baseline blob, so a project already on the baseline Rules needs no new publish. The app writes `auditExtra/{operationId}`; older Rules refuse it. |
+| Data | Catalogue document with 18 offer IDs, or an older document (12 or 13 IDs). The app defaults the six added IDs to disabled "ask" offers and ignores `desi`. Empty database: seed first, see [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) Path A. |
+| Environment | Five names: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_FIREBASE_ALLOWED_HOST`. Production: project `moin-mutton-mart`, host `moinmuttonmart.in`. Preview: unset, or an isolated non-production project. Values never enter git. |
+| Auth | Google sign-in only. The `moin-mutton-mart.firebaseapp.com` handler and `moinmuttonmart.in` stay authorized. |
+| Indexing | Stays `noindex`. |
+
+## Rollback pair
+
+| Item | Value |
+|---|---|
+| Verified compatible pair | **None.** Production deployment `cad4cc3` is a preview-era app; its compatibility with live Rules and data was never verified. |
+| Safe fallback | Previous Pages deployment plus deny-all Rules. A storefront that falls back to static works with deny-all, but the owner console does not. |
+| Rule | Roll back only to a pair verified in step 0 of LAUNCH-SEQUENCE. After any owner save, repair forward; never restore over a newer revision. |
+
+## Evidence on this tree (local clean worktree, 12 December 2026)
+
+| Check | Result |
+|---|---|
+| `npm ci --ignore-scripts`; root `npm audit` | 0 vulnerabilities |
+| `astro check` | 0 errors, 0 warnings, 0 hints |
+| Vitest | 182/182 (179 baseline, +2 document-link tests, +1 alias test) |
+| Playwright `payload` and `product-photos` | 17/17. Initial CSS 30,956 B of 31,000 (30,505 + 451 `no-js.css`). Raw HTML 62,592 B of 62,800. Gzip: HTML 10,962 B, main CSS 7,222 B. |
+| Playwright `focus-sweep` | 7/7: six sweeps (three widths, details closed and open) and one negative control |
+| CI | Rules 28/28, SDK 12/12, browser-emulator 8/8 on baseline-descended heads. CI is the evidence; the emulator was not run locally (no Java). |
+| Mobile LCP (CI lab, limit 1800 ms) | 1654 to 1804 ms on identical code. Thin margin; unchanged by this candidate. |
+
+Exact CI results for the candidate head are recorded in [HANDOFF.md](../HANDOFF.md) after merge.
+
+## Acceptance criteria
+
+1. Subtree hashes above match the deployed commit.
+2. Step 0 inventory completed; path chosen from the observed status, not assumed.
+3. Negative controls pass: unauthorized write denied; revoked member denied; anonymous write denied; wrong project rejected; offline save not queued.
+4. Read-only smoke on the real host: anonymous read, owner sign-in, sign-out.
+5. Owner rate entry saves advance revision and audit by exactly one each.
+6. Device checks from ACCEPTANCE-RUNBOOK section 3 recorded as pass, fail or unverified. Playwright alone does not pass a device row.
+7. Mobile LCP in the CI lab at or under 1800 ms on the deployed SHA.
+8. Only then the owner opens requests.
+
+## Remaining gates (all closed until the owner approves each)
+
+Production branch decision; Rules publish; seed or migration; app deployment; owner membership; rate entry; real-device and screen-reader checks; `/admin` CSP enforcement window; DNS and certificate; indexing; FSSAI number; reviews; real photos for mutton with bone, liver set, boti, brain and boneless chicken; holiday hours; accept or tighten the LCP margin and the 44 B CSS headroom.

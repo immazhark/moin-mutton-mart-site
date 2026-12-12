@@ -2,6 +2,8 @@
 
 Proposal for Part 2 (M04, M05, M09, M12). Nothing here is executed. No script is provided. Never use `catalogue-review.json` as a seed. Real values stay in the trusted consoles, not in git.
 
+> **Order superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence and keep this one for detail.
+
 ## Rules for every step
 
 - Read first. Write only after the owner approves the exact values.
