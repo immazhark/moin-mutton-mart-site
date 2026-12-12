@@ -141,3 +141,12 @@ Viewed by eye: home at 320, 390 and 1440 px, and the UX concept board. That boar
 
 - **Defect fixed:** on phones the search pill overlapped the header location line ("Mallepally, Hyderabad"): location text bottom 49 px against search input top 48 px at 360-430 px, 65 against 61 at 320 px. Cause: `#cut-range{margin:-16px -16px 0}` from #111. Now `-10px`; gap is 5 px (360-430) and 2 px (320). Earlier handoff claim "location line not clipped at 320" was wrong.
 - **Observed, not changed:** at 1440x900 the fixed "Quick order / Basket" tray covers the third category tile label ("Speciality cuts") in the first view. The trust strip first cell reads "Halal cuts" beside a faded "Fresh cuts". Both need an owner or design decision.
+
+### UX-01 states pass (12 Dec 2026, build of main 526ca0c)
+
+- **Product detail and request sheet** at 390 and 1440 px: no horizontal overflow, no console errors. The detail sheet shows photo with "Concept illustration" label, "Ask for today's rate", preparation note, quantity pills, full-width add. The request sheet shows selection, per-line cut input, pickup/delivery/not sure, note, and the "No payment here" statement. Viewed by eye; no defect found.
+- **Modal layering (desktop):** with the request dialog open, `elementFromPoint` at both fixed trays returns the dialog, so the trays are not reachable behind it (VERIFIED).
+- **Observed, not changed:** on desktop two fixed trays stack bottom-right ("1 item / Review request" above "Quick order / Basket"). Needs a design decision.
+- **/admin (disconnected), /privacy, 404** at 320, 390 and 1440 px: overflow 0, one h1, no console errors; the 404 page returns status 404 on the local preview server. Cloudflare production behaviour is UNVERIFIED.
+- **Not possible without owner:** configured owner-console states need a real Firebase project and owner sign-in. Blocker: owner supplies an isolated test project or runs the checks. Empty and error states of the catalogue were not captured.
+- **Regression run (local, build of main 526ca0c):** Playwright 137/137 pass (2.6 min). Vitest 179/179 was run on the css-what trial tree; not rerun on 526ca0c.
