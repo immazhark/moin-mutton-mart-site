@@ -150,3 +150,7 @@ Viewed by eye: home at 320, 390 and 1440 px, and the UX concept board. That boar
 - **/admin (disconnected), /privacy, 404** at 320, 390 and 1440 px: overflow 0, one h1, no console errors; the 404 page returns status 404 on the local preview server. Cloudflare production behaviour is UNVERIFIED.
 - **Not possible without owner:** configured owner-console states need a real Firebase project and owner sign-in. Blocker: owner supplies an isolated test project or runs the checks. Empty and error states of the catalogue were not captured.
 - **Regression run (local, build of main 526ca0c):** Playwright 137/137 pass (2.6 min). Vitest 179/179 was run on the css-what trial tree; not rerun on 526ca0c.
+
+## 13 December: control finish (#123)
+
+Buttons and icons now use layered depth and gold duotone fills in place of flat fills. This is a finish on the approved boards' controls, not a new design direction: positions, labels, the Quick-order medallion and the square shape rule for large controls are unchanged. Circles stay on the stepper buttons and icon buttons. Evidence: 390 px viewed by eye; computed-style spec in CI. Not viewed: real devices, forced-colours.

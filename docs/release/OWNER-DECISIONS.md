@@ -1,4 +1,4 @@
-# Owner decisions (consolidated, 12 December 2026)
+# Owner decisions (consolidated, updated 13 December 2026)
 
 One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Rates are never stored in the repository.
 
@@ -28,6 +28,8 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 | Header and hero shape | No rounded large panels; backgrounds run edge to edge. | recorded in project memory | Hero and banners |
 | Hero fonts | Fraunces italic is deferred rather than pinned to one optical size. | 11 Dec | `docs/qa/evidence/fraunces-opsz-pin-comparison.png` |
 | First product on wide screens | On screens 640 px and wider the first product card need not be above the fold. Phones keep the rule. | 11 Dec | Budgets and tests |
+| Button and icon finish | Owner found the icons not premium and the buttons ordinary; approved the static state sheet and told engineering to build it. Layered gradient depth, 2 px press sink, gold duotone icons. Shipped in #123. | 13 Dec | Primary, add, stepper, chip, secondary, header and gold-bar buttons; sprite icons |
+| Total CSS budget | Owner delegated the call ("whatever you deem appropriate"). Total raw CSS cap raised from 57,000 to 58,700 B (measured 58,646 B). The 31,000 B initial-CSS cap is unchanged. | 13 Dec | `tests/support/payload.ts`; reversible by trimming chip and secondary-button depth (about 600 B) |
 
 ### Conflict found and resolved while consolidating
 
@@ -49,8 +51,8 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 8 | Custom cutting and bulk services: explicit acceptance of the wording. | Claims (O5) |
 | 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
 | 10 | `/admin` CSP enforcement window; isolated Firebase test project for owner-console checks. | Security |
-| 11 | Real-device and screen-reader checks. | Acceptance |
+| 11 | Real-device and screen-reader checks, including the new button and icon finish on a phone and in forced-colours mode. | Acceptance |
 | 12 | Desktop tray layout (see UX-03 in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md)); price-age presentation (CONV-02). | Design approval |
 | 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |
-| 14 | Accept or tighten the thin mobile LCP margin and the 44 B CSS headroom; hero re-encode and font trimming as LCP levers. | Performance |
+| 14 | Accept or tighten the thin mobile LCP margin (1730 ms in CI against 1800 on #123; earlier runs up to 1804); CSS headroom is now 95 B initial and 54 B total, so the next CSS addition needs a trim or a cap decision; hero re-encode and font trimming as LCP levers. | Performance |
 | 15 | The uncommitted thumbnail work in worktree `../moin-rc` on `feat/sell-all-photographed-products`: commit or discard. | Housekeeping |
