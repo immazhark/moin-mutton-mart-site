@@ -90,7 +90,10 @@ export function mountCounter(root:HTMLElement){
   const count=role(root,'count');
   const dockCount=role(root,'dock-count');
   const appBottom=role(root,'app-bottom');
-  let overHero=false;const syncTray=()=>appBottom.toggleAttribute('data-hero',overHero&&basket.hidden);
+  // Desktop tray visibility: hidden while hero intersects viewport unless basket has items.
+  const hero=root.querySelector<HTMLElement>('.market-hero');
+  let overHero=hero?hero.getBoundingClientRect().bottom>0:false;
+  const syncTray=()=>appBottom.toggleAttribute('data-hero',overHero&&!!basket.hidden);
   const dockBasket=button(root,'basket-nav');
   const detail=node<HTMLDialogElement>(root,'.cut-detail');
   let detailId:string|undefined;
@@ -625,6 +628,7 @@ export function mountCounter(root:HTMLElement){
   });
   window.addEventListener('pageshow',event=>{
     if(!event.persisted)return;
+    if(hero)overHero=hero.getBoundingClientRect().bottom>0;syncTray();
     renderAction();resumeCounter();
   });
   // Expire the displayed information locally. No timed Firestore reads: a
@@ -649,7 +653,6 @@ export function mountCounter(root:HTMLElement){
   // rendering that same initial snapshot a second time before it is published.
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
-  const hero=document.querySelector('.market-hero');
-  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(([entry])=>{overHero=entry.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
+  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(([entry])=>{overHero=entry.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
 }
