@@ -822,3 +822,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **PERF-01:** CI mobile LCP on identical code 1654, 1655, 1731, 1804 ms (limit 1800); local Windows runs do not reproduce CI (about 2500 ms), so CI is the lab. About 100 KB ends before the LCP paint (HTML 12 KB, Fraunces 43 KB, CSS 8 KB, hero 22 KB, logo, first script). About 20 KB saved is worth about 100 ms. Options needing owner or design approval: re-encode the hero, trim font glyphs. Nothing applied.
 - **SEO/AEO/GEO:** JSON-LD matches visible content; sitemap is home only; noindex intact; no FAQ or reviews. Blocked on owner: genuine customer questions for answer-first content; AI crawler policy; llms.txt decision.
 - **REL-02/SUP-01:** see addendum in `docs/release/MIGRATION-PROPOSAL.md`.
+
+## 2026-12-12 Continuation point
+
+- **Merged this session:** #112 (sdk check on every PR), #113 cleanup, #114 css-what override, #115 phone header overlap fix, #116 UX-01/REL-02/SUP-01 evidence, #117 focus-sweep spec. `main` is at the latest of these; remote branches are `main` and `feat/modern-market-storefront` only.
+- **Unblocked work left:** none that is authorised and safe. Remaining items are owner-gated (IMPLEMENTATION_STATUS "Open, owner-gated"), or need design approval: LCP levers (re-encode hero, trim font glyphs), the stacked desktop trays, the trust-strip "Halal cuts / Fresh cuts" cell, the tray covering the third category tile at 1440x900.
+- **Owner action, by console:** GitHub: none. Cloudflare: decide the Pages production branch. Firebase: isolated test project for configured owner-console checks; `/admin` CSP enforcement window. Shop: real "Mutton with bone" photo, rates, FSSAI number, reviews, Urdu cut names, genuine customer questions, AI-crawler policy. Devices: real-device and screen-reader checks. Local: `../moin-rc` has uncommitted thumbnail work on `feat/sell-all-photographed-products`; commit or discard.
+- **Environment note:** the main checkout `node_modules` is locked by a process outside this session (EPERM on a native module); close the editor or language server, then `npm ci`. Verification this session used a scratch worktree.
