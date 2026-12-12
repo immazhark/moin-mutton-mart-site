@@ -60,3 +60,19 @@ The subtree hashes were re-read on `18cb99d` after the merge and match. Document
 ## Remaining gates (all closed until the owner approves each)
 
 Production branch decision; Rules publish; seed or migration; app deployment; owner membership; rate entry; real-device and screen-reader checks; `/admin` CSP enforcement window; DNS and certificate; indexing; FSSAI number; reviews; real photos for mutton with bone, liver set, boti, brain and boneless chicken; holiday hours; accept or tighten the LCP margin and the 44 B CSS headroom.
+
+## Update 13 December 2026: runtime changed by #123
+
+The release candidate for runtime content is now `main` at `c4643df212be5805a9b39953c6b843e755baeff0` (#123, layered button depth and duotone icons). The packet above describes `18cb99d`; use the values below for any deployment.
+
+| Item | Value |
+|---|---|
+| `src` subtree | `e4f4a23a8022af4217605d77668baef7f261d965` (changed) |
+| `public` subtree | `c45be72a365a463802abc037aa1036372910ae66` (unchanged) |
+| `firebase` subtree | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` (unchanged) |
+| Rules and headers blobs | unchanged: `firestore.rules` `d1f256a58992`, `_headers` `8e0f2c88fbcf` |
+| CSS budgets | initial CSS 30,905 of 31,000 B (95 B free); total raw CSS cap raised from 57,000 to 58,700 B (measured 58,646 B). The owner delegated this decision. |
+| CI on the PR head | all 13 checks passed, including Firefox and WebKit smoke, accessibility, desktop and mobile laboratory, Rules, SDK and security. Mobile home LCP 1730 ms (limit 1800), CLS 0.0058. |
+| Local | Vitest 182/182, `astro check` 0 errors, new `premium-controls` spec passing. |
+
+Gates are unchanged. A Rules publish is still not needed for this change. Real-device and forced-colours checks of the new button finish remain unverified.
