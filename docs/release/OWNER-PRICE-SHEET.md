@@ -35,6 +35,9 @@ Not sold or not confirmed: Desi chicken (removed), chicken liver, chicken gizzar
 
 ## Launch order (manual, owner-controlled)
 
+> **Order superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence The order below holds only when a catalogue document already exists (Path B there). An empty database needs the seed step first (Path A).
+
+
 1. Publish the updated Firestore Rules (adds the six new products, kidney and chicken rates, and the `auditExtra` document). The app must not go live before this, or saving would be refused.
 2. Deploy the app.
 3. In the owner console, open each product, enter the rate above, enable it, set availability, then save. The first save after this release writes the six new products and an `auditExtra` document in the same batch.

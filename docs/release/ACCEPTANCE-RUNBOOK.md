@@ -36,6 +36,9 @@ Record pass/fail/unverified per journey, reproduction steps, relevant screenshot
 
 ## 4. Authorized cutover sequence (not executed here)
 
+> **Order superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence and keep this one for detail.
+
+
 1. Freeze the approved candidate and capture previous app deployment, effective headers, deployed Rules source, verified private backup of catalogue/campaign state and revision/audit context. Confirm free-tier quota and rollback compatibility. A static deployment rollback alone cannot reverse Rules or data.
 2. Agree on exact migration plan with owner/admin. Inspect existing data before any write; if a live system is taking requests, arrange a separately approved maintenance/hold strategy rather than assuming it is safe to overwrite. Review legacy leg stock unit conversion or reset explicitly; never reinterpret old pieces as grams. Preserve existing document revisions, audit history and owner memberships. Offline catalogue-review.json is not an import or seed payload.
 3. Rehearse compatible Rules/data ordering on disposable demo/emulator with synthetic data: validate all 13 IDs, active membership, deny tests, transaction/audit, unknown-price and old-unit handling, failure/rollback. For an existing live catalogue, choose a reviewed migration with compatible intermediate states; do not replace it from a fixture. Bootstrap only if the verified document truly does not exist and explicit authorization covers it. Do not fabricate timestamps or operation IDs.
