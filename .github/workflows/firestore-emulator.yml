@@ -1,7 +1,7 @@
 name: Firestore emulator verification
 on:
   push:
-    branches: [feat/premium-counter-redesign, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
