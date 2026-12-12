@@ -815,3 +815,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Branches deleted (content confirmed in main; recovery SHAs):** `feat/premium-counter-redesign` 4ff26ef, `perf/lcp-recovery` 4ac2ca2, local `feat/obsidian-signature` 6722f0e, local `feat/mallepally-counter-p1` d91ef83. Kept: `main`, `feat/modern-market-storefront` (Pages production), `feat/sell-all-photographed-products` (worktree `../moin-rc` has uncommitted thumbnail work; owner review needed).
 - **Files removed:** EXECUTION_LEDGER, VISUAL-REVIEW-8, VISUAL-COMMERCE-RESET, COMPETITIVE-RESEARCH, MANUAL-OPS-CHECKPOINT-003, dead `sdk-audit.yml` (its base branches no longer exist; `verify` runs `npm audit`), unreferenced screenshots. `IMPLEMENTATION_STATUS.md` rewritten as current state. Binding directives, matrices and approved boards untouched.
 - **css-what advisories (SUP-01):** 4 moderate, build-time only (astro > svgo > css-select > css-what 7.0.0). Fixed in css-what 8.1.0; svgo 4.1.0 (latest) pins ^7. `npm audit fix` would downgrade astro to 5.15.9 (unsafe, rejected). Override trial running separately.
+
+## 2026-12-12 UX-01, perf, SEO, REL-02 pass
+
+- **Merged:** #113 cleanup (f32ac79), #114 css-what override (2d79182), #115 phone header search overlap fix (526ca0c). Local Playwright 137/137 on 526ca0c.
+- **PERF-01:** CI mobile LCP on identical code 1654, 1655, 1731, 1804 ms (limit 1800); local Windows runs do not reproduce CI (about 2500 ms), so CI is the lab. About 100 KB ends before the LCP paint (HTML 12 KB, Fraunces 43 KB, CSS 8 KB, hero 22 KB, logo, first script). About 20 KB saved is worth about 100 ms. Options needing owner or design approval: re-encode the hero, trim font glyphs. Nothing applied.
+- **SEO/AEO/GEO:** JSON-LD matches visible content; sitemap is home only; noindex intact; no FAQ or reviews. Blocked on owner: genuine customer questions for answer-first content; AI crawler policy; llms.txt decision.
+- **REL-02/SUP-01:** see addendum in `docs/release/MIGRATION-PROPOSAL.md`.
