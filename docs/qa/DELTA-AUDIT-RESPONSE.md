@@ -32,7 +32,7 @@ Finding: the old test never swept the "More cuts to enquire about" gallery (two 
 
 ## UX-01: screenshots and board comparison
 
-Viewed by eye this session on a build of this tree: 360, 1024, 1280 and 1440 px (top of page). Earlier sessions viewed 320, 390, 768 and 1920. **430 px was measured, not viewed**: no horizontal overflow and the dock sits flush (y 867 to 932). No horizontal overflow at 360, 430, 1024, 1280 or 1440 px. No console errors after adding an item at 390 and 1440 px. Interactive states checked: add to basket (quantity stepper, selected card, tray stack).
+Viewed by eye this session on a build of this tree: 360, 1024, 1280 and 1440 px (top of page). Earlier sessions viewed 320, 390, 768 and 1920. **430 px was measured, then viewed on 12 December (build of `722d546`)**: no horizontal overflow, the dock sits flush (y 867 to 932), the header and search do not overlap, the selected card, stepper and "1 item / Review request" bar render correctly after an add, and the 404 page renders (its one console entry is the browser's own 404 report). No console errors on the home page. Owner-console, basket-sheet and product-detail states at 430 px were not viewed. No horizontal overflow at 360, 430, 1024, 1280 or 1440 px. No console errors after adding an item at 390 and 1440 px. Interactive states checked: add to basket (quantity stepper, selected card, tray stack).
 
 Discrepancies, with evidence:
 
