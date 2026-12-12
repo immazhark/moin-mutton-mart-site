@@ -852,3 +852,7 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Budget decision (delegated by the owner, "what you deem appropriate"):** total raw CSS cap raised from 57,000 to 58,700 B (measured 58,646 B). The 31,000 B initial-CSS cap is unchanged and now has 95 B of headroom (was 44 B), because the `.guide-*` rules moved to the late file. The added bytes are in the late-loaded sheet. CI LCP on the branch is the check; the cap stood at 58,049 B before the 57,000 B consolidation.
 - **Mechanics:** `background:` shorthands on these controls became `background-color` so the gradient layers on top. Inline `<style>` was rejected: production CSP is `style-src 'self'`. The contrast check now measures every stop of a linear gradient.
 - **Tests:** new `tests/e2e/premium-controls.spec.ts`. Not verified by me: real devices, Firefox and WebKit, forced colours by eye.
+
+## 2026-12-13 State refresh for the next agent
+
+`docs/IMPLEMENTATION_STATUS.md` was rewritten as the single current-state page: verdict, what is merged (#111 to #124), what was verified and what was not, pending items with recommendations, closed gates, and environment notes (OneDrive and `npm ci`, the preview server, the non-UTF-8 byte in this file, the CSP). `docs/release/OWNER-DECISIONS.md` now records the 13 December button and icon decision and the delegated CSS cap decision. Nothing here changes a gate.
