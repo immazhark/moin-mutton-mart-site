@@ -1,7 +1,7 @@
 name: Unused code audit
 on:
   push:
-    branches: [feat/premium-counter-redesign, main]
+    branches: [main]
   pull_request:
 permissions:
   contents: read

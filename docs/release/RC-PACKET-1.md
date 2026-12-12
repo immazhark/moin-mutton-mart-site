@@ -47,7 +47,7 @@ Not run here: real-device, real Google sign-in, TalkBack/VoiceOver, field INP, l
 | E09 | Canonical-only fixture and test exist, inactive | No change. |
 | E14 | No keys, `.env` files or owner email in tree or history. Secondary shop phone `+91 93470 55856` is public in docs/ARCHITECTURE.md and reference/demo (not deployed). | Owner confirms it may stay public (M06). No history rewrite. |
 | E11 | New e2e test found two defects: the manifest link was never attached (the controller starts after `load`, so the load-only listener never ran), and the declared 192 and 512 icons were really 154x192 and 340x425, the touch icon 144x180. | Fixed in #93: attach when already loaded; real square icons. Real install on Android and iPhone still unverified (M07). |
-| E15 | Agent Reach and REA installed and checked in a sandbox; one competitor audited | See [COMPETITIVE-RESEARCH](../qa/COMPETITIVE-RESEARCH.md). |
+| E15 | Agent Reach and REA installed and checked in a sandbox; one competitor audited | Research note removed in cleanup; see git history. |
 | E15-fix | "Maghaz" had no search alias | Added (#90). |
 
 ## Environment contract (names only)

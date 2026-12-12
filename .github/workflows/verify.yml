@@ -2,7 +2,7 @@ name: Development verification
 
 on:
   push:
-    branches: [feat/premium-counter-redesign, main]
+    branches: [main]
   pull_request:
 
 permissions:
