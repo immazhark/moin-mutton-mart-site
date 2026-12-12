@@ -90,6 +90,7 @@ export function mountCounter(root:HTMLElement){
   const count=role(root,'count');
   const dockCount=role(root,'dock-count');
   const appBottom=role(root,'app-bottom');
+  let overHero=false;const syncTray=()=>appBottom.toggleAttribute('data-hero',overHero&&basket.hidden);
   const dockBasket=button(root,'basket-nav');
   const detail=node<HTMLDialogElement>(root,'.cut-detail');
   let detailId:string|undefined;
@@ -252,6 +253,7 @@ export function mountCounter(root:HTMLElement){
       }
     }
     show(basket,items.length>0);
+    syncTray();
     text(count,items.length+' '+(items.length===1?'item':'items'));
     text(dockCount,String(items.length));show(dockCount,items.length>0);dockBasket.disabled=!items.length;dockBasket.setAttribute('aria-label','Basket, '+items.length+' '+(items.length===1?'item':'items'));
     if(detail.open)renderDetail();
@@ -647,5 +649,7 @@ export function mountCounter(root:HTMLElement){
   // rendering that same initial snapshot a second time before it is published.
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
+  const hero=document.querySelector('.market-hero');
+  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(([entry])=>{overHero=entry.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
 }
