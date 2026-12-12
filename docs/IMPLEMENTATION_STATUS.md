@@ -2,12 +2,12 @@
 
 Current state only. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md).
 
-**Release candidate:** `main` (squash-merged PRs #110 Mallepally Counter, #111 Obsidian Signature, #112 handoff plus a required `sdk` check on every PR). The four `main` workflows passed at `690bebc`.
+**Release candidate:** `main` at `50869f6` (squash-merged #110 to #117 on top of #111). All required checks passed on each merged head. Production promotion is closed.
 
 **Branches:** `main`, and `feat/modern-market-storefront` (Cloudflare Pages production branch; owner decision pending, do not delete). Earlier integration branches were deleted on 12 December 2026 after their content was confirmed in `main`.
 
-**Verified (12 Dec 2026):** raw HTML 62,592 B of 62,800 B. Required checks: `verify`, `rules`, `sdk`, `secrets`, `knip`.
+**Verified (12 Dec 2026):** raw HTML 62,592 B of 62,800 B; root `npm audit` 0 vulnerabilities; local Playwright 137/137 on 526ca0c plus 3/3 `focus-sweep`; Rules 28/28, SDK 12/12, browser-emulator 8/8 in CI. Mobile LCP in CI varies 1654 to 1804 ms (limit 1800).
 
-**Open, owner-gated:** Pages production branch; `/admin` CSP enforcement window; real rates, FSSAI number, reviews and Urdu cut names; real-device and screen-reader checks.
+**Open, owner-gated:** Pages production branch; `/admin` CSP enforcement window; real rates, FSSAI number, reviews and Urdu cut names; real-device and screen-reader checks; a real photo for "Mutton with bone" (today a 160x71 concept illustration, soft in the detail sheet); customer questions, AI-crawler policy and `llms.txt` decision; isolated Firebase test project for owner-console checks.
 
 **Closed gates (unchanged):** no production promotion, DNS, live Rules or data change, indexing, customer notification or paid service.
