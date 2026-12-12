@@ -845,3 +845,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Gates:** unchanged and closed.
 - **Merged:** #120 as `18cb99d`. Runtime subtrees (`src`, `public`, `firebase`) re-read on `main` and equal to RC-PACKET-2. `main` workflows green.
 - **Continuation point:** no authorized, unblocked engineering work remains. Next steps are owner decisions (OWNER-DECISIONS part B) or, with approval, tray option 3, price-age option C, repository-wide LF line endings. Environment: the main checkout `node_modules` is still locked by another process; verification used the scratch worktree `../moin-scratch`.
+
+## 2026-12-13 Premium buttons and icons (PR #123)
+
+- **Why:** the owner found the icons not premium and the buttons ordinary. A static state sheet was approved, then built: layered gradient depth, hairline edges and a 2 px pressed sink on primary, add, gold-bar, stepper, chip, secondary and header buttons; gold duotone icons; the Quick-order medallion keeps its board position with the new finish. Reduced motion removes the transitions.
+- **Budget decision (delegated by the owner, "what you deem appropriate"):** total raw CSS cap raised from 57,000 to 58,700 B (measured 58,646 B). The 31,000 B initial-CSS cap is unchanged and now has 95 B of headroom (was 44 B), because the `.guide-*` rules moved to the late file. The added bytes are in the late-loaded sheet. CI LCP on the branch is the check; the cap stood at 58,049 B before the 57,000 B consolidation.
+- **Mechanics:** `background:` shorthands on these controls became `background-color` so the gradient layers on top. Inline `<style>` was rejected: production CSP is `style-src 'self'`. The contrast check now measures every stop of a linear gradient.
+- **Tests:** new `tests/e2e/premium-controls.spec.ts`. Not verified by me: real devices, Firefox and WebKit, forced colours by eye.

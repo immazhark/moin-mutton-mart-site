@@ -2,7 +2,7 @@ import {test,expect,type Locator} from '@playwright/test';
 
 // Axe marked these controls incomplete when sticky sheet chrome overlapped
 // offscreen elements. Scroll the actual controls clear, then verify their
-// normal-text contrast on the actual opaque, non-gradient surface.
+// normal-text contrast on the actual opaque surface, or on each stop of a linear gradient.
 async function verifyControl(control:Locator){
   await expect(control).toBeVisible();
   await control.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
@@ -20,7 +20,16 @@ async function verifyControl(control:Locator){
     if(foreground.alpha!==1)throw Error('Translucent foreground needs manual review');
     for(let node:Element|null=el;node;node=node.parentElement){
       const style=getComputedStyle(node);
-      if(style.opacity!=='1'||style.backgroundImage!=='none')throw Error('Non-opaque or image surface needs manual review');
+      if(style.opacity!=='1')throw Error('Non-opaque surface needs manual review');
+      if(style.backgroundImage!=='none'){
+        // A linear gradient is checked at every colour stop; the worst stop sets the ratio.
+        if(!/^linear-gradient\(/.test(style.backgroundImage))throw Error('Image surface needs manual review');
+        const stops=style.backgroundImage.match(/rgba?\([^)]*\)/g)?.map(rgb)??[];
+        if(stops.length<2||stops.some(stop=>stop.alpha!==1))throw Error('Gradient stops need to be opaque');
+        const a=luminance(foreground.channels);
+        const ratio=Math.min(...stops.map(stop=>{const b=luminance(stop.channels);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}));
+        return {clear,ratio,text:el.textContent?.trim(),foreground:getComputedStyle(el).color,background:style.backgroundImage};
+      }
       const bg=rgb(style.backgroundColor);
       if(bg.alpha===0)continue;
       if(bg.alpha!==1)throw Error('Translucent background needs manual review');

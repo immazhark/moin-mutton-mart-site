@@ -51,7 +51,8 @@ export async function measureCounter(page:Page){
   expect(inlineCssBytes).toBeLessThanOrEqual(14000);
   expect(css).toBeLessThanOrEqual(60000);
   // Baseline emitted 58,049 raw CSS bytes before conservative cascade consolidation.
-  expect(rawCssBytes).toBeLessThanOrEqual(57000);
+  // 13 Dec 2026: 57,000 -> 58,700 for the approved button and icon finish (measured 58,646). Initial CSS stays <= 31,000.
+  expect(rawCssBytes).toBeLessThanOrEqual(58700);
   expect(firstView).toBeLessThanOrEqual(500000);
   expect(js).toBeLessThanOrEqual(60000);
   return result;
