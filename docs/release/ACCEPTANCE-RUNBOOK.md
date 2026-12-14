@@ -36,7 +36,7 @@ Record pass/fail/unverified per journey, reproduction steps, relevant screenshot
 
 ## 4. Authorized cutover sequence (not executed here)
 
-> **Order superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence and keep this one for detail.
+> **Order superseded 12 December 2026.** The step order below conflicts with the canonical order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md). Use that document for sequence and keep this one for detail. In particular (15 December 2026): the custom domain and HTTPS in step 5 below come **before** the owner trial in step 4, because the production build connects only on `https://moinmuttonmart.in`. Noindex stays and requests stay closed until their own later steps.
 
 
 1. Freeze the approved candidate and capture previous app deployment, effective headers, deployed Rules source, verified private backup of catalogue/campaign state and revision/audit context. Confirm free-tier quota and rollback compatibility. A static deployment rollback alone cannot reverse Rules or data.

@@ -52,7 +52,8 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
 | 10 | `/admin` CSP enforcement window; isolated Firebase test project for owner-console checks. | Security |
 | 11 | Real-device and screen-reader checks, including the new button and icon finish on a phone and in forced-colours mode. | Acceptance |
-| 12 | Desktop tray layout (see UX-03 in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md)); price-age presentation (CONV-02). | Design approval |
+| 12 | Desktop tray layout (see UX-03 in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md)): option 3 is built in PR #126 and passes every check (15 December, mobile LCP 1654 ms); it waits only for this approval. Price-age presentation (CONV-02). | Design approval |
 | 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |
-| 14 | Accept or tighten the thin mobile LCP margin (1730 ms in CI against 1800 on #123; earlier runs up to 1804); CSS headroom is now 95 B initial and 54 B total, so the next CSS addition needs a trim or a cap decision; hero re-encode and font trimming as LCP levers. | Performance |
+| 14 | Mobile LCP margin: 1653 to 1654 ms in CI after #128 (was 1729 to 1805 ms); CSS headroom 115 B initial, 74 B total after #131. Hero re-encode and font trimming remain optional LCP levers that change files, so they need approval. | Performance (lower priority since 15 December) |
 | 15 | The uncommitted thumbnail work in worktree `../moin-rc` on `feat/sell-all-photographed-products`: commit or discard. | Housekeeping |
+| 16 | Approve attaching `moinmuttonmart.in` to Pages (a DNS change) after the candidate deploys and **before** the first owner sign-in. Requests stay closed and noindex stays. The production build connects only on that host. | Owner sign-in and rate entry (H10 before H06 and H07 in [PART-2-LEDGER.md](PART-2-LEDGER.md)) |

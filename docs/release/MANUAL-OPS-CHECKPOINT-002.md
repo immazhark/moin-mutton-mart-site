@@ -40,7 +40,7 @@ Facts that shape the procedure:
 Procedure (one actor each; stop on any mismatch):
 
 1. Prove absence, before any write. Actor: developer with Owner role. (a) Firestore Data view lists no collection. (b) Usage tab shows zero reads, writes and deletes. (c) Authentication Users shows zero users. Record the result privately. Stop if any is non-zero.
-2. After the Rules in section 4 are published (separate approval), run one anonymous GET of `public/catalogue` with the key. Expected: HTTP 404 `NOT_FOUND`. A 403 means the old deny-all Rules are still active. A 200 means a document exists: stop and use the migration path in MIGRATION-PROPOSAL.md, not this procedure. The same check on `public/campaigns` should give 404.
+2. After the Rules in section 4 are published (separate approval), run one anonymous GET of `public/catalogue` with the key. Expected: HTTP 404 `NOT_FOUND`. A 403 is consistent with the old deny-all Rules but does not prove them: an API-key restriction or another Rules text also returns 403. Read the Rules tab (corrected 15 December 2026; see the evidence rules in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md)). A 200 means a document exists: stop and use the migration path in MIGRATION-PROPOSAL.md, not this procedure. The same check on `public/campaigns` should give 404.
 3. Create `public/catalogue` in the console with exactly these fields. Every value below is a closed, no-claim state. The owner enters real rates and stock later through the audited console. Never use `catalogue-review.json` as a seed.
 
 | Field | Type | Value |
