@@ -30,7 +30,7 @@ Steps 1 to 5 never reorder. A path may add steps between them (below). It may no
 | Candidate | The SHA in [RC-PACKET-2.md](RC-PACKET-2.md) is frozen. Its subtree hashes match. | Any hash differs |
 | Rules in use | Record the deployed Rules text and revision privately. | Unknown or unreadable |
 | Project and host | Project `moin-mutton-mart`, host `moinmuttonmart.in`. | Any other project or host |
-| Document inventory | Anonymous GET of `public/catalogue` and `public/campaigns`. **404 means empty database. 200 means existing catalogue. 403 means the old deny-all Rules are still active (then also read the Firestore Data view).** | Any unexpected status |
+| Document inventory | Anonymous GET of `public/catalogue` and `public/campaigns`. **404 on these two paths does not prove the database is empty. It only means those two documents are absent: read the Firestore Data view for every other collection first. 200 means existing catalogue. 403 means the old deny-all Rules are still active (then also read the Firestore Data view).** | Any unexpected status |
 | Absence proof (empty path only) | Data view shows no collection; Usage shows zero reads, writes and deletes; Authentication shows zero users. | Any non-zero value |
 | Private backup (existing path only) | Export of the catalogue and campaign documents, with revision and audit context. | Backup missing |
 

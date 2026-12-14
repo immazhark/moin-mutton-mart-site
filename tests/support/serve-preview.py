@@ -93,4 +93,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header(name, value)
         super().end_headers()
 
-ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+class Server(ThreadingHTTPServer):
+    # Python's default listen backlog is 5. On Windows a full backlog refuses new
+    # connections (ECONNREFUSED) instead of letting the client retry, so a burst of
+    # browser connections on a busy machine failed a test. Linux CI was unaffected.
+    request_queue_size = 128
+
+Server(("127.0.0.1", port), Handler).serve_forever()
