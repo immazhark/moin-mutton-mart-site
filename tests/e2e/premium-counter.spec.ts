@@ -340,6 +340,8 @@ test('search and category filters announce result counts and actionable empty st
   await expect(status).toHaveText('1 cut in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await expect(search).toHaveAttribute('maxlength','80');
+  // The desktop tray appears only once the hero has scrolled away.
+  await page.evaluate(()=>window.scrollTo(0,document.querySelector('.market-hero')!.getBoundingClientRect().bottom+scrollY+40));
   await page.getByRole('link',{name:'Quick order',exact:true}).click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('');

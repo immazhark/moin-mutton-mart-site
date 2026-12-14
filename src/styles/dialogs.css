@@ -339,7 +339,7 @@ body.sheet-open { overflow: hidden; }
 .photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
 @media(forced-colors:active){.photo-range>summary{color:CanvasText}}
 /* Desktop: navigation lives in the header; only the request bar shows, lower right. */
-@media(min-width:1024px){.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:24px;transform:none;width:340px;max-width:340px}.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:1px solid #c6a65b55}.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}}
+@media(min-width:1024px){.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:24px;transform:none;width:340px;max-width:340px}.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}.catalogue[data-mounted=true] .app-bottom .app-dock{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:1px solid #c6a65b55}.app-dock a,.app-dock button{flex-direction:row;justify-content:center;gap:10px;min-height:52px}.app-bottom[data-hero]{visibility:hidden}}
 .storefront .product-card[data-selected=true]{border-color:var(--fo);box-shadow:0 0 0 2px var(--fo)}
 .storefront .stepper{border:1px solid var(--fo);border-radius:10px;background:var(--surface);color:var(--fo)}
 .storefront .stepper button:not(:disabled):active{background:#dfeadf}
