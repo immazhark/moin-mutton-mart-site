@@ -1,4 +1,4 @@
-// Cut atlas: loads its SVG when first near the viewport, then proxies to the catalogue cards,
+// Cut atlas: loads its SVG after the page load event, once near the viewport, then proxies to the catalogue cards,
 // so names, rates and availability always come from the same source as the rate board.
 const root=document.querySelector<HTMLElement>('#atlas');
 const stage=root?.querySelector<HTMLElement>('[data-role=atlas-stage]');
@@ -42,7 +42,8 @@ if(root&&stage&&pick){
     c.querySelector<HTMLElement>(action==='add'?'.add':'[data-action=detail]')?.click();
   });
   let started=false;
-  const start=()=>{if(!started){started=true;void load();}};
+  // The catalogue starts in the first view, so wait for the load event: the fetch must not compete with the hero and fonts.
+  const start=()=>{if(started)return;started=true;if(document.readyState==='complete')void load();else addEventListener('load',()=>void load(),{once:true});};
   const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'400px'});
   io.observe(root.parentElement!);
 }
