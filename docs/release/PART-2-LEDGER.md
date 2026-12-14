@@ -8,7 +8,7 @@ Status: review only. Date: 13 December 2026, corrected 15 December 2026. This le
 
 Any other H-numbering (for example in an external manual-operations prompt) is not canonical. Map it through the "Launch step" and "Older IDs" columns below before acting on it.
 
-Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records `a838869` (runtime `c4643df`). Merging the desktop tray change (PR 126) changes the `src` subtree hash, so refresh RC-PACKET-2 before step H05.
+Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records runtime `a80bcd1` (update of 15 December). Merging the desktop tray change (PR 126) changes the `src` subtree hash again, so refresh RC-PACKET-2 before step H05.
 
 | ID | Action | Actor | Needs first | Launch step | Older IDs | Evidence to record (no secrets, no UIDs) | Status |
 |---|---|---|---|---|---|---|---|

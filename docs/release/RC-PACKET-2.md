@@ -77,3 +77,20 @@ The release candidate for runtime content is now `main` at `c4643df212be5805a9b3
 | Local | Vitest 182/182, `astro check` 0 errors, new `premium-controls` spec passing. |
 
 Gates are unchanged. A Rules publish is still not needed for this change. Real-device and forced-colours checks of the new button finish remain unverified.
+
+## Update 15 December 2026: runtime changed by #128 and #131
+
+The release candidate for runtime content is now `main` at `a80bcd1dc4b47e854c970997ec7bfbef516530c3` (#131). Use the values below for any deployment; the 13 December values above are superseded.
+
+| Item | Value |
+|---|---|
+| `src` subtree | `9c3ad47322b8a52413063ef30bd1d047a948138b` (changed) |
+| `public` subtree | `c45be72a365a463802abc037aa1036372910ae66` (unchanged) |
+| `firebase` subtree | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` (unchanged) |
+| Rules and headers blobs | unchanged: `firestore.rules` `d1f256a58992`, `_headers` `8e0f2c88fbcf`. No new Rules publish is needed for these changes. |
+| What changed | #128: `fetchpriority="low"` on the three phone category photos (no pixel change). #131: one CSS selector simplified (computed style identical). #129 changed test tooling only. |
+| CSS budgets | initial CSS 30,885 of 31,000 B (115 B free); total raw CSS 58,626 of 58,700 B (74 B free). No cap changed. |
+| CI | #131 head: all 11 checks passed. Mobile home LCP 1653 ms (limit 1800), TBT 53 ms, CLS 0.0058. #128 head: LCP 1654 ms. |
+| Preview of `main` | see the 15 December entry in [../HANDOFF.md](../HANDOFF.md) |
+
+Acceptance criterion 7 (mobile LCP ≤ 1800 ms on the deployed SHA) still needs the deployed SHA, which does not exist yet. The desktop tray (PR #126) is not in this candidate.
