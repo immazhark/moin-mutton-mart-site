@@ -22,6 +22,7 @@ If any subtree hash differs, stop and re-reconcile. A documents-only follow-up c
 | Data | Catalogue document with 18 offer IDs, or an older document (12 or 13 IDs). The app defaults the six added IDs to disabled "ask" offers and ignores `desi`. Empty database: seed first, see [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) Path A. |
 | Environment | Five names: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_FIREBASE_ALLOWED_HOST`. Production: project `moin-mutton-mart`, host `moinmuttonmart.in`. Preview: unset, or an isolated non-production project. Values never enter git. |
 | Auth | Google sign-in only. The `moin-mutton-mart.firebaseapp.com` handler and `moinmuttonmart.in` stay authorized. |
+| Host (added 15 December 2026) | The production build connects only on `https://moinmuttonmart.in` (`validatePublicConfig`); on `*.pages.dev` it stays disconnected. Domain and TLS readiness (H10, LAUNCH-SEQUENCE A3a/B3a) comes before owner sign-in (H06) and rate entry (H07). Requests stay closed and noindex stays while it is done. |
 | Indexing | Stays `noindex`. |
 
 ## Rollback pair
@@ -76,3 +77,20 @@ The release candidate for runtime content is now `main` at `c4643df212be5805a9b3
 | Local | Vitest 182/182, `astro check` 0 errors, new `premium-controls` spec passing. |
 
 Gates are unchanged. A Rules publish is still not needed for this change. Real-device and forced-colours checks of the new button finish remain unverified.
+
+## Update 15 December 2026: runtime changed by #128 and #131
+
+The release candidate for runtime content is now `main` at `a80bcd1dc4b47e854c970997ec7bfbef516530c3` (#131). Use the values below for any deployment; the 13 December values above are superseded.
+
+| Item | Value |
+|---|---|
+| `src` subtree | `9c3ad47322b8a52413063ef30bd1d047a948138b` (changed) |
+| `public` subtree | `c45be72a365a463802abc037aa1036372910ae66` (unchanged) |
+| `firebase` subtree | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` (unchanged) |
+| Rules and headers blobs | unchanged: `firestore.rules` `d1f256a58992`, `_headers` `8e0f2c88fbcf`. No new Rules publish is needed for these changes. |
+| What changed | #128: `fetchpriority="low"` on the three phone category photos (no pixel change). #131: one CSS selector simplified (computed style identical). #129 changed test tooling only. |
+| CSS budgets | initial CSS 30,885 of 31,000 B (115 B free); total raw CSS 58,626 of 58,700 B (74 B free). No cap changed. |
+| CI | #131 head: all 11 checks passed. Mobile home LCP 1653 ms (limit 1800), TBT 53 ms, CLS 0.0058. #128 head: LCP 1654 ms. |
+| Preview of `main` | see the 15 December entry in [../HANDOFF.md](../HANDOFF.md) |
+
+Acceptance criterion 7 (mobile LCP ≤ 1800 ms on the deployed SHA) still needs the deployed SHA, which does not exist yet. The desktop tray (PR #126) is not in this candidate.

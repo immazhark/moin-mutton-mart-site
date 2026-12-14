@@ -856,3 +856,15 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 ## 2026-12-13 State refresh for the next agent
 
 `docs/IMPLEMENTATION_STATUS.md` was rewritten as the single current-state page: verdict, what is merged (#111 to #124), what was verified and what was not, pending items with recommendations, closed gates, and environment notes (OneDrive and `npm ci`, the preview server, the non-UTF-8 byte in this file, the CSP). `docs/release/OWNER-DECISIONS.md` now records the 13 December button and icon decision and the delegated CSS cap decision. Nothing here changes a gate.
+
+## 2026-12-15 Delta directive v2 (#128 to #131)
+
+- **Mobile LCP (PERF-NEW-01):** the 1805 ms failure on PR #126 came from Chrome boosting the three phone category thumbnails Low to High before LCP; Lighthouse then counted them in its optimistic estimate ahead of `fraunces.woff2`. Offline replay of the CI traces reproduced every CI value. #128 adds `fetchpriority="low"` to `.cat-photo`: CI LCP 1653 to 1654 ms (was median 1730). The tray change was not the cause.
+- **CSS headroom:** #131 removes a `:not(.market-kicker)` that never matched; 115 B initial and 74 B total free. No cap changed.
+- **Local test flake (TEST-NEW-01):** the preview server's listen backlog was 5; Windows refuses connections when it is full. #129 sets 128. The 13 December snapshot's "single-threaded" explanation was wrong. Hours edges 08:59/09:00/20:59/21:00 IST now have unit tests.
+- **Launch documents (REL-NEW-01/02, #130):** the production build connects only on `https://moinmuttonmart.in`, so domain and TLS (H10, A3a/B3a) now come before owner sign-in (H06). A 403 no longer counts as proof of the deployed Rules, and missing documents or zero usage no longer count as proof of an empty database.
+- **Dev tooling advisories (SUP-NEW-01):** 13 moderate in `firebase-tools` (emulator only). 15.39.0 does not clear them; no compatible fix. Recorded, not changed.
+- **PR #126 (UX-03 option 3):** main merged in; all 11 checks pass (LCP 1654 ms); behaviour verified and posted on the PR. **Not merged: needs design approval.**
+- **Integration:** `main` `a80bcd1`, runtime `a80bcd1`, `src` `9c3ad47`. Preview `https://4e50d48b.moin-mutton-mart-site.pages.dev` byte-identical to a local build. Nothing deployed to production.
+- **Evidence:** [qa/AUDIT-SNAPSHOT-2026-12-15.md](qa/AUDIT-SNAPSHOT-2026-12-15.md). Gates unchanged and closed.
+- **Continuation point:** no authorized, unblocked engineering work remains. Next: owner approval of UX-03 option 3 (then merge #126 and refresh RC-PACKET-2), owner approval of the domain attachment (OWNER-DECISIONS B16) and the launch steps, real-device and screen-reader checks.
