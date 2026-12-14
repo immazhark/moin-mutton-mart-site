@@ -56,3 +56,4 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |
 | 14 | Accept or tighten the thin mobile LCP margin (1730 ms in CI against 1800 on #123; earlier runs up to 1804); CSS headroom is now 95 B initial and 54 B total, so the next CSS addition needs a trim or a cap decision; hero re-encode and font trimming as LCP levers. | Performance |
 | 15 | The uncommitted thumbnail work in worktree `../moin-rc` on `feat/sell-all-photographed-products`: commit or discard. | Housekeeping |
+| 16 | Approve attaching `moinmuttonmart.in` to Pages (a DNS change) after the candidate deploys and **before** the first owner sign-in. Requests stay closed and noindex stays. The production build connects only on that host. | Owner sign-in and rate entry (H10 before H06 and H07 in [PART-2-LEDGER.md](PART-2-LEDGER.md)) |

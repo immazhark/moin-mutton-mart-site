@@ -22,6 +22,7 @@ If any subtree hash differs, stop and re-reconcile. A documents-only follow-up c
 | Data | Catalogue document with 18 offer IDs, or an older document (12 or 13 IDs). The app defaults the six added IDs to disabled "ask" offers and ignores `desi`. Empty database: seed first, see [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) Path A. |
 | Environment | Five names: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_FIREBASE_ALLOWED_HOST`. Production: project `moin-mutton-mart`, host `moinmuttonmart.in`. Preview: unset, or an isolated non-production project. Values never enter git. |
 | Auth | Google sign-in only. The `moin-mutton-mart.firebaseapp.com` handler and `moinmuttonmart.in` stay authorized. |
+| Host (added 15 December 2026) | The production build connects only on `https://moinmuttonmart.in` (`validatePublicConfig`); on `*.pages.dev` it stays disconnected. Domain and TLS readiness (H10, LAUNCH-SEQUENCE A3a/B3a) comes before owner sign-in (H06) and rate entry (H07). Requests stay closed and noindex stays while it is done. |
 | Indexing | Stays `noindex`. |
 
 ## Rollback pair
