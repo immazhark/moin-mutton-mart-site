@@ -96,7 +96,7 @@ function unitHint(p:Product){
   </div>
   <div class="categories approved-categories" role="group" aria-label="Categories">
     {categories.filter(category=>category!=='All').map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-label={category} aria-pressed="false">
-      <img class="cat-photo" src={catPhoto[category]?.[0]} srcset={catPhoto[category]?.[0].replace('-320','-160')+' 160w, '+catPhoto[category]?.[0]+' 320w, '+catPhoto[category]?.[1]+' 800w'} sizes="(min-width:900px) 380px, 72px" width="320" height="320" alt="" loading="lazy"/>
+      <img class="cat-photo" src={catPhoto[category]?.[0]} srcset={catPhoto[category]?.[0].replace('-320','-160')+' 160w, '+catPhoto[category]?.[0]+' 320w, '+catPhoto[category]?.[1]+' 800w'} sizes="(min-width:900px) 380px, 72px" width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>
       <span class="category-label">{category}</span><span class="category-sub">{catSub[category]}</span>
       <span class="category-visual" aria-hidden="true"><CounterGlyph name="arrow" size={18}/></span>
     </button>)}

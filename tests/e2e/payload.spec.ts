@@ -40,7 +40,7 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href','/fonts/fraunces.woff2');
   const logo=page.locator('.brand img');
   await expect(logo).toHaveAttribute('fetchpriority','low');
-  for(const photo of await page.locator('.cut-visual img, .market-banner img').all()){
+  for(const photo of await page.locator('.cut-visual img, .market-banner img, .cat-photo').all()){
     await expect(photo).toHaveAttribute('loading','lazy');
     await expect(photo).toHaveAttribute('fetchpriority','low');
   }
