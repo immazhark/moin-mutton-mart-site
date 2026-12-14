@@ -26,3 +26,14 @@ test('status pill inputs use Asia/Kolkata, never the visitor clock',()=>{
   expect(minutesToClose(h,new Date('2026-12-10T16:30:00Z'))).toBeNull();
   expect(minutesToClose(null,new Date())).toBeNull();
 });
+test('opening hours are 09:00 inclusive to 21:00 exclusive, IST',()=>{
+  const h=shop.hours!;
+  // IST is UTC+05:30, no daylight saving.
+  expect(openingStatus(h,new Date('2026-12-10T03:29:59Z'))).toBe('closed'); // 08:59:59
+  expect(openingStatus(h,new Date('2026-12-10T03:30:00Z'))).toBe('open');   // 09:00
+  expect(minutesToClose(h,new Date('2026-12-10T03:30:00Z'))).toBe(720);
+  expect(openingStatus(h,new Date('2026-12-10T15:29:00Z'))).toBe('open');   // 20:59
+  expect(minutesToClose(h,new Date('2026-12-10T15:29:59Z'))).toBe(1);       // 20:59:59
+  expect(openingStatus(h,new Date('2026-12-10T15:30:00Z'))).toBe('closed'); // 21:00
+  expect(minutesToClose(h,new Date('2026-12-10T15:30:00Z'))).toBeNull();
+});
