@@ -160,7 +160,7 @@
 .market-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);margin:24px 0 16px;overflow:hidden}
 .market-banner>div{padding:16px}
 .market-banner h2{font-size:clamp(1.3rem,3vw,2rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.035em}
-.market-banner p:not(.market-kicker){font-size:.8125rem;margin:0 0 4px}
+.market-banner p{font-size:.8125rem;margin:0 0 4px}
 .market-banner a{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-weight:700;font-size:.8125rem;text-decoration-thickness:1px;text-underline-offset:3px}
 @media(min-width:640px){.storefront .catalogue{padding-top:20px}.storefront .categories button{font-size:.875rem}.market-banner{max-width:760px}}
 @media(max-width:350px){.market-banner>div{padding:12px}}
