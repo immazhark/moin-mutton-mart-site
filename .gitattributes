@@ -1,2 +1,13 @@
+# Normalise text to LF in the repository and in every checkout.
+* text=auto eol=lf
 public/_headers text eol=lf
 public/robots.txt text eol=lf
+# Binary assets: never convert or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
