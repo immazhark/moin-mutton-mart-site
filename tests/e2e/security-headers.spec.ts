@@ -17,7 +17,8 @@ test('preview headers protect documents, preserve cache separation and enforce s
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");
     expect(h['content-security-policy-report-only']).not.toContain("'unsafe-inline'");
-    expect(h['cross-origin-opener-policy']).toBeUndefined();
+    // The owner shell keeps the default so the Google sign-in popup can report back to its opener.
+    expect(h['cross-origin-opener-policy']).toBe(path.startsWith('/admin')?undefined:'same-origin');
     if(path.startsWith('/admin'))expect(h['cache-control']).toBe('no-store');
   }
   const response=await page.goto('/');
