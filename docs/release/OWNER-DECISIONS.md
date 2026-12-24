@@ -1,4 +1,4 @@
-# Owner decisions (consolidated, updated 13 December 2026)
+# Owner decisions (consolidated, updated 24 December 2026)
 
 One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Rates are never stored in the repository.
 
@@ -30,6 +30,7 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 | First product on wide screens | On screens 640 px and wider the first product card need not be above the fold. Phones keep the rule. | 11 Dec | Budgets and tests |
 | Button and icon finish | Owner found the icons not premium and the buttons ordinary; approved the static state sheet and told engineering to build it. Layered gradient depth, 2 px press sink, gold duotone icons. Shipped in #123. | 13 Dec | Primary, add, stepper, chip, secondary, header and gold-bar buttons; sprite icons |
 | Total CSS budget | Owner delegated the call ("whatever you deem appropriate"). Total raw CSS cap raised from 57,000 to 58,700 B (measured 58,646 B). The 31,000 B initial-CSS cap is unchanged. | 13 Dec | `tests/support/payload.ts`; reversible by trimming chip and secondary-button depth (about 600 B) |
+| Desktop tray (UX-03) | Option 3: the desktop tray appears only after the visitor scrolls past the hero. PR #126 merged by the repository owner on 14 December 2026 (UTC). | 14 Dec | `.app-bottom[data-hero]`; `tests/e2e/desktop-tray.spec.ts` |
 
 ### Conflict found and resolved while consolidating
 
@@ -52,8 +53,8 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
 | 10 | `/admin` CSP enforcement window; isolated Firebase test project for owner-console checks. | Security |
 | 11 | Real-device and screen-reader checks, including the new button and icon finish on a phone and in forced-colours mode. | Acceptance |
-| 12 | Desktop tray layout (see UX-03 in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md)): option 3 is built in PR #126 and passes every check (15 December, mobile LCP 1654 ms); it waits only for this approval. Price-age presentation (CONV-02). | Design approval |
+| 12 | Price-age presentation (CONV-02): options A to D in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md), recommendation C (owner console only). The desktop tray part of this row was resolved on 14 December (part A). | Design approval |
 | 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |
-| 14 | Mobile LCP margin: 1653 to 1654 ms in CI after #128 (was 1729 to 1805 ms); CSS headroom 115 B initial, 74 B total after #131. Hero re-encode and font trimming remain optional LCP levers that change files, so they need approval. | Performance (lower priority since 15 December) |
-| 15 | The uncommitted thumbnail work in worktree `../moin-rc` on `feat/sell-all-photographed-products`: commit or discard. | Housekeeping |
+| 14 | Mobile LCP margin: 1653 to 1654 ms in CI after #128 (limit 1800 ms). CSS headroom after #135 (24 December): 380 B initial, 599 B total. Hero re-encode and font trimming remain optional LCP levers that change files, so they need approval. | Performance (lower priority) |
+| 15 | The 320 px thumbnail work, preserved on local branch `feat/sell-all-photographed-products` at `6bdadff` (24 December; the `../moin-rc` worktree was removed): commit or discard. The five WebP files are byte-identical to files already on `main` (`public/art/products/batch-01/`); the only unique work is a 9-line `Counter.astro` refactor (thumbnail sources by `import.meta.glob`). Backed up as a verified Git bundle (see [../qa/CLOSEOUT-2026-12-24.md](../qa/CLOSEOUT-2026-12-24.md), "Thumbnail backup"); not pushed, because the repository is public and every pushed branch gets a Cloudflare preview. Not in the release candidate. | Housekeeping |
 | 16 | Approve attaching `moinmuttonmart.in` to Pages (a DNS change) after the candidate deploys and **before** the first owner sign-in. Requests stay closed and noindex stays. The production build connects only on that host. | Owner sign-in and rate entry (H10 before H06 and H07 in [PART-2-LEDGER.md](PART-2-LEDGER.md)) |

@@ -50,7 +50,9 @@ for(const width of [360,390,768,1280,1920,3840]){
     // A compact photo-led hero now earns its space; retain immediate first-add access.
     await expect(page.locator('.product-card').nth(2).getByRole('heading')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    const chicken=page.getByRole('button',{name:'Chicken',exact:true});
+    const chicken=page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/});
+    // WCAG 2.5.3: the name is the visible text (the subtitle shows only on wide screens).
+    await expect(chicken).toHaveAccessibleName((await chicken.innerText()).replace(/\s+/g,' ').trim());
     await chicken.click();
     await expect(chicken).toHaveAttribute('aria-pressed','true');
     if(width===390||width===1280)console.log('MOIN_CATEGORY_SELECTED_'+width+' '+(await categories.screenshot({type:'jpeg',quality:85,animations:'disabled'})).toString('base64'));
@@ -134,7 +136,7 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
   await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
   await expect(page.locator('.product-card .cut-visual img')).toHaveCount(14);
-  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
@@ -317,7 +319,7 @@ test('local cut vocabulary finds the existing catalogue without changing product
   }
   await search.fill('');
   await expect(page.locator('.product-card:visible')).toHaveCount(18);
-  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
   await search.fill('kaleji');
   await expect(page.locator('.product-card:visible')).toHaveCount(0);
   await search.fill('skinless');
@@ -333,7 +335,7 @@ test('search and category filters announce result counts and actionable empty st
   await expect(status).toHaveText('18 cuts in All categories.');
   await search.fill('kaleji');
   await expect(status).toHaveText('2 cuts in All categories.');
-  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
   await expect(status).toHaveText('0 cuts in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toContainText('clear your search or choose All');
   await search.fill('skinless');

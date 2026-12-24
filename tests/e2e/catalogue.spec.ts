@@ -7,7 +7,7 @@ for (const width of [320, 360, 390, 430, 1280]) {
     await expect(page.getByRole('heading', { name: 'Choose your cuts' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    await page.getByRole('button', { name: 'Chicken', exact: true }).click();
+    await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
     await expect(page.getByRole('heading', { name: 'Mutton with bone', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'All', exact: true }).click();
     await page.getByLabel('Search the range').fill('paya');
