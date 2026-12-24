@@ -111,7 +111,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(liverGroup.locator('.owner-local-cut')).toHaveText('Kaleji');
   await expect(liverGroup.locator('img.owner-cut-photo')).toHaveAttribute('src','/art/products/batch-01/mutton-liver-320.webp');
   await expect(rate).not.toBeVisible();
-  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
+  await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(page.locator('.owner-product:visible')).toHaveCount(0);
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await expect(ownerSearch).toBeFocused();
@@ -148,7 +148,7 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.setViewportSize({width:390,height:844});
   await rate.scrollIntoViewIfNeeded();
   await page.screenshot({path:testInfo.outputPath('qa-owner-edit.png'),animations:'disabled'});
-  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
+  await page.getByRole('button',{name:'Chicken',exact:true}).click();
   await expect(rate).not.toBeVisible();
   const chicken=page.getByRole('group',{name:'Skinless chicken',exact:true});
   await expect(chicken).toBeVisible();
