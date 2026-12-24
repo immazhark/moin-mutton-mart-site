@@ -94,3 +94,19 @@ The release candidate for runtime content is now `main` at `a80bcd1dc4b47e854c97
 | Preview of `main` | see the 15 December entry in [../HANDOFF.md](../HANDOFF.md) |
 
 Acceptance criterion 7 (mobile LCP ≤ 1800 ms on the deployed SHA) still needs the deployed SHA, which does not exist yet. The desktop tray (PR #126) is not in this candidate.
+
+## Update 24 December 2026: runtime changed by #126, #132, #134 and #135
+
+The release candidate for runtime content is `main` after #135 (record the merge SHA in [../HANDOFF.md](../HANDOFF.md), 24 December entry). Squash merges change commit SHAs, so verify a deployment by the subtree hashes below; the 15 December values above are superseded.
+
+| Item | Value |
+|---|---|
+| `src` subtree | `75641a6caf460a71798edc1a843aa0cc78f2ed36` (changed: #126 tray, #132 atlas timing, #133 LF bytes, #135 accessible names and CSS) |
+| `public` subtree | `527a3bf347ec0d9cefbe59749d7049725c74d7ec` (changed: #133 LF bytes, #134 COOP in `_headers`) |
+| `firebase` subtree | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` (unchanged) |
+| Rules and headers blobs | `firestore.rules` `d1f256a58992` (unchanged; no Rules publish needed for these changes). `_headers` `9f8e1448e454` (adds COOP same-origin on `/`, `/index.html`, `/privacy`, `/privacy/*`). |
+| CSS budgets | initial CSS 30,620 of 31,000 B (380 B free); total raw CSS 58,101 of 58,700 B (599 B free). No cap changed. |
+| CI (#135 heads `2e0d351` and `71c5d5e`) | Lighthouse 13.6.0, home mobile: performance 100, accessibility 100, LCP 1656 ms on `2e0d351` and 1730 ms on `71c5d5e` (limit 1800; same runtime, run-to-run spread), CLS 0.0058. Home desktop: accessibility 100 (`label-content-name-mismatch` cleared), LCP 408 ms. axe: 0 violations on every route. SEO 58 to 69 is the intended `noindex`. |
+| Rollback | Production still serves `feat/modern-market-storefront` (`cad4cc3`). Keep that branch; rolling back is redeploying it in Cloudflare Pages (owner action). |
+
+Acceptance criterion 7 (mobile LCP ≤ 1800 ms on the deployed SHA) still needs the deployed SHA, which does not exist yet. This candidate includes the desktop tray (#126).
