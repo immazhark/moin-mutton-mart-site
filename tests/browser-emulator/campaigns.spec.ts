@@ -70,7 +70,7 @@ test('expiry of a focused special restores keyboard focus to its visible cut or 
   // Repeat with the underlying cut filtered out: a hidden control cannot own focus.
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   await expect(promotion).toBeVisible();
-  await page.getByRole('button',{name:'Chicken',exact:true}).click();
+  await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
   await expect(cut).toBeHidden();
   await promotion.focus();
   await expect(promotion).toBeFocused();
