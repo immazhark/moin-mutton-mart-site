@@ -101,7 +101,7 @@ function unitHint(p:Product){
       <span class="category-visual" aria-hidden="true"><CounterGlyph name="arrow" size={18}/></span>
     </button>)}
   </div>
-  <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" placeholder="Search the range"/></label></div></div>
+  <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" enterkeyhint="search" placeholder="Search cuts, e.g. Raan or Keema"/></label></div></div>
   <section class="today-specials" data-role="specials" aria-labelledby="specials-title" hidden><h2 id="specials-title">Today’s special</h2><ul data-role="specials-list"></ul></section>
   
 
@@ -118,7 +118,7 @@ function unitHint(p:Product){
       const visualLabel=photo?'Product photo':p.id==='mutton-bone'?'Concept illustration':'Cut illustration';
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="160" height="71" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:p.id==='mutton-bone'?<img src="/art/approved-cuts.webp" width="232" height="149" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
@@ -162,10 +162,10 @@ function unitHint(p:Product){
   </details>
   <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
-    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong><small>Selected cuts</small></span><button type="button" data-action="open">Review request <CounterGlyph name="chevron" size={16}/></button>
+    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong></span><button type="button" data-action="open">Review request <CounterGlyph name="chevron" size={16}/></button>
   </div>
   <nav class="app-dock" aria-label="Shop navigation">
-    <a href="#catalogue" data-dock="home"><CounterGlyph name="home" size={22}/><span>Home</span></a>
+    <a href="#catalogue" data-dock="home" aria-current="page"><CounterGlyph name="home" size={22}/><span>Home</span></a>
     <a href="#cut-range" data-dock="shop"><CounterGlyph name="cleaver" size={22}/><span>Shop</span></a>
     <a href="#cut-range" data-dock="quick" data-action="quick"><CounterGlyph name="bolt" size={22}/><span>Quick order</span></a>
     <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span class="dock-cart"><CounterGlyph name="basket" size={23}/><span data-role="dock-count" class="dock-count" hidden>0</span></span><span>Basket</span></button>
@@ -178,24 +178,23 @@ function unitHint(p:Product){
     <div class="review-content" data-role="review" hidden>
       <div class="receipt-intro"><span aria-hidden="true">01</span><div><strong>Your selection</strong><small>Check cuts and quantities before sending.</small></div></div>
       <ul class="lines" data-role="lines"></ul>
-      <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Make it yours</strong><small>Choose collection or delivery preference.</small></div></div>
-      <fieldset class="fulfil"><legend>Pickup or delivery</legend><div class="segmented fulfil-cards">
+      <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Pickup or delivery</strong><small>The shop confirms delivery and timing.</small></div></div>
+      <fieldset class="fulfil"><legend class="sr-only">Pickup or delivery</legend><div class="segmented fulfil-cards">
         <button type="button" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={22}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
         <button type="button" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="truck" size={22}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
         <button type="button" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="message" size={22}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
-      <p class="qualify">No payment here. Rates, availability and final weight are confirmed by the shop.</p>
       <p class="rate" data-role="estimate" hidden></p>
-      <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with Moin</strong><small>Check current rates before WhatsApp.</small></div></div>
+      <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with the shop</strong><small>The shop confirms rates, availability and final weight. No payment here.</small></div></div>
       <div class="review-stage" data-stage="review"><CounterGlyph name="check" size={18} class="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
       <p class="qualify" role="status" data-role="review-notice" hidden></p>
-      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message" size={20}/> <span data-role="handoff-label">Continue on WhatsApp</span></a>
+      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message" size={20}/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
       <p data-role="long-link" tabindex="-1" class="qualify" role="alert" hidden>This request is too long for a WhatsApp link. Copy the unpriced request or call the shop.</p>
-      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><CounterGlyph name="message" size={20}/> <span data-role="check-label">Check latest rates &amp; availability</span></button>
-      <p class="destination">Opens a chat with {shop.phoneDisplay}. You send the message yourself.</p>
+      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><CounterGlyph name="check" size={20}/> <span data-role="check-label">Check rates and availability</span></button>
+      <p class="destination">WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
       <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary"><CounterGlyph name="copy" size={18}/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={18}/> Call instead</a></div>
-      <p class="destination">Copy request always copies an unpriced enquiry, not an estimate.</p>
+      <p class="destination">A copied request never includes an estimate.</p>
       <p role="status" aria-label="Clipboard status" class="copy-status"></p>
       <textarea class="copy-fallback" dir="auto" aria-label="Request text" readonly hidden></textarea>
     </div>
@@ -225,7 +224,7 @@ function unitHint(p:Product){
       <div class="stepper"><button type="button" data-action="decrease"><CounterGlyph name="minus" size={18}/></button><output aria-live="polite"></output><button type="button" data-action="increase"><CounterGlyph name="plus" size={18}/></button></div>
       <p class="unit-hint" data-role="line-rate" hidden></p><p class="qualify" role="alert" data-role="line-restriction" hidden></p>
       <div class="chips" role="group" data-role="cuts" hidden></div>
-      <label class="field" data-role="cut-field"><span data-role="cut-label">Cut or preparation (optional)</span><input data-role="cut-input" dir="auto" maxlength={MAX_LINE_NOTE}/></label>
+      <details class="note cut-note" data-role="cut-field"><summary><span data-role="cut-summary"></span></summary><label class="field"><span data-role="cut-label">Cut or preparation (optional)</span><input data-role="cut-input" dir="auto" maxlength={MAX_LINE_NOTE}/></label></details>
     </li>
   </template>
 </section>

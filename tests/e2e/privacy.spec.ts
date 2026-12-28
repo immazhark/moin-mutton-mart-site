@@ -7,15 +7,15 @@ test('privacy control clears the saved basket and invalidates another open count
   await sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}).click();
   await sheet.getByText('Add a note (optional)',{exact:true}).click();
   await sheet.getByLabel('Order note').fill('Private example note');
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
   const privacy=await context.newPage();
   await privacy.goto('/privacy/');
   await privacy.getByRole('button',{name:'Clear saved basket',exact:true}).click();
   await expect(privacy.getByRole('status')).toContainText('Saved basket cleared');
   await expect.poll(()=>privacy.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBeNull();
   await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
   await sheet.getByRole('button',{name:'Back to the counter'}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
@@ -52,8 +52,8 @@ for(const newerDraft of [false,true]){
     await sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}).click();
     await sheet.getByText('Add a note (optional)',{exact:true}).click();
     await sheet.getByLabel('Order note').fill('Expired private note');
-    await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-    await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+    await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+    await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
     let fresh:string|null=null;
     if(newerDraft){
       const other=await context.newPage();
@@ -67,7 +67,7 @@ for(const newerDraft of [false,true]){
     // No navigation, visibility change or edit is needed for expiry.
     await page.clock.fastForward(31000);
     await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
-    await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
+    await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
     expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBe(fresh);
     await sheet.getByRole('button',{name:'Back to the counter'}).click();
     await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();

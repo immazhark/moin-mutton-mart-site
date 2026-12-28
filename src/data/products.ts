@@ -21,7 +21,7 @@ const row = (
   localName?: string,
 ): Product => ({ id, name, category, unit, step, max, pricingBasis: confirmedChargingBasis[id] ?? null, ...(setContents ? { setContents } : {}), ...(localName ? {localName}: {}) });
 
-export const categories = ['All', 'Mutton', 'Chicken', 'Speciality cuts'] as const;
+export const categories = ['All', 'Mutton', 'Speciality cuts', 'Chicken'] as const;
 
 export const products: Product[] = [
   row('mutton-bone', 'Mutton with bone', 'Mutton', 'g', 500, 10000),

@@ -1,4 +1,5 @@
 import {test,expect,type Locator} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 
 // Axe marked these controls incomplete when sticky sheet chrome overlapped
 // offscreen elements. Scroll the actual controls clear, then verify their
@@ -73,20 +74,21 @@ test('review text and stock-independent actions have readable contrast when scro
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
   await expect(sheet).toHaveCSS('opacity','1');
+  await cutNote(sheet);
   // Explicitly address the opaque receipt nodes in the saved incomplete axe
-  // reports; no assertion about gradients, photos or other screen-reader use.
+  // reports. The delivery title and the no-payment line are intro text (steps 02, 03).
+  // No assertion about gradients, photos or other screen-reader use.
   for(const selector of [
     '.receipt-intro > div > strong','.receipt-intro > div > small',
     '.receipt-intro > span','.line-product > h3','.line .link-btn',
-    '[data-role="cut-label"]','.fulfil legend','.note > summary',
-    '.review-content > .qualify:not([hidden])',
+    '[data-role="cut-label"]','.note > summary','.fulfil button strong',
   ]){
     const nodes=sheet.locator(selector);
     expect(await nodes.count(),selector).toBeGreaterThan(0);
     for(const node of await nodes.all())await verifyControl(node);
   }
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  const handoff=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  const handoff=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
   await verifyControl(handoff);
   await verifyControl(sheet.locator('[data-role="review-notice"]'));
   for(const node of await sheet.locator('.destination').all())await verifyControl(node);

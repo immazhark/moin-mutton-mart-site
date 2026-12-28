@@ -892,3 +892,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Documents:** stale 13-product, kidney-lock, branch and "no rates in the repository" statements corrected.
 - **Gates:** unchanged and closed. Nothing was deployed to production; no DNS, Rules, data, membership, indexing, notification or billing change.
 - **Next:** H01 and H02, by the owner or developer in the consoles. Then the order in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
+
+## 2026-12-29 Storefront refinement (preview proposal)
+
+- **Scope:** owner-directed register UI-01 to UI-34 on branch `feat/final-premium-storefront-refinement`, from `main` `1c4a988`. Results, measurements and test changes: [qa/STOREFRONT-REFINEMENT-2026-12-29.md](qa/STOREFRONT-REFINEMENT-2026-12-29.md).
+- **State:** open for the owner's visual review. **Do not merge without that approval.** The 28 December frozen baseline (`src` `75641a6`, `public` `527a3bf`, `firebase` `0e3d5ca`) stays the release candidate until then.
+- **Deployment check before the push (29 December, read-only):** Cloudflare lists `feat/modern-market-storefront` at `cad4cc3` as the only Production deployment; `main` and feature branches build as Preview.
+- **Unchanged:** `firebase/`, `public/_headers`, robots, packages, prices, product IDs, quantity rules, the WhatsApp message text, privacy rules and every budget.
+- **Gates:** closed. Nothing was deployed to production; no DNS, Rules, data, membership, indexing, notification or billing change.
+- **Next:** the owner reviews the preview on a real phone. Then either merge and refresh RC-PACKET-2, or record the requested changes.

@@ -154,3 +154,7 @@ Viewed by eye: home at 320, 390 and 1440 px, and the UX concept board. That boar
 ## 13 December: control finish (#123)
 
 Buttons and icons now use layered depth and gold duotone fills in place of flat fills. This is a finish on the approved boards' controls, not a new design direction: positions, labels, the Quick-order medallion and the square shape rule for large controls are unchanged. Circles stay on the stepper buttons and icon buttons. Evidence: 390 px viewed by eye; computed-style spec in CI. Not viewed: real devices, forced-colours.
+
+## 29 December: storefront refinement (preview proposal)
+
+Colours, type, logo, hero, category art, the five-item dock and the layered button finish stay as approved. Changed within the boards: selected cards keep a compact row with a square photo, the request strip and dock read as one region, basket notes are collapsed, the cut drawing has a named legend, and the footer is shorter. Large panels stay square and edge to edge. Evidence: [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md). Awaiting owner approval; not checked on real devices.
