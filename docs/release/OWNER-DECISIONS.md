@@ -1,6 +1,6 @@
-# Owner decisions (consolidated, updated 24 December 2026)
+# Owner decisions (consolidated, updated 28 December 2026)
 
-One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Rates are never stored in the repository.
+One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Live rates are never stored in the repository; the dated December figures in OWNER-PRICE-SHEET.md and `catalogue-review.json` are history and must not be used as current rates.
 
 ## A. Resolved decisions
 
@@ -42,12 +42,12 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 
 | # | Decision | Needed for |
 |---|---|---|
-| 1 | Pages production branch (`feat/modern-market-storefront` today). | Promotion |
+| 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Real photo for "Mutton with bone" and photos for liver set, boti, brain and boneless chicken. | Replace illustrations |
+| 4 | Real photo for "Mutton with bone" and photos for liver set, boti, brain and boneless chicken. See "New images" below. | Replace illustrations |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
-| 6 | Kidney: confirm the pair price (70) is simply two pieces at 35. | Rate entry |
+| 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
 | 8 | Custom cutting and bulk services: explicit acceptance of the wording. | Claims (O5) |
 | 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
@@ -58,3 +58,17 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 14 | Mobile LCP margin: 1653 to 1654 ms in CI after #128 (limit 1800 ms). CSS headroom after #135 (24 December): 380 B initial, 599 B total. Hero re-encode and font trimming remain optional LCP levers that change files, so they need approval. | Performance (lower priority) |
 | 15 | The 320 px thumbnail work, preserved on local branch `feat/sell-all-photographed-products` at `6bdadff` (24 December; the `../moin-rc` worktree was removed): commit or discard. The five WebP files are byte-identical to files already on `main` (`public/art/products/batch-01/`); the only unique work is a 9-line `Counter.astro` refactor (thumbnail sources by `import.meta.glob`). Backed up as a verified Git bundle (see [../qa/CLOSEOUT-2026-12-24.md](../qa/CLOSEOUT-2026-12-24.md), "Thumbnail backup"); not pushed, because the repository is public and every pushed branch gets a Cloudflare preview. Not in the release candidate. | Housekeeping |
 | 16 | Approve attaching `moinmuttonmart.in` to Pages (a DNS change) after the candidate deploys and **before** the first owner sign-in. Requests stay closed and noindex stays. The production build connects only on that host. | Owner sign-in and rate entry (H10 before H06 and H07 in [PART-2-LEDGER.md](PART-2-LEDGER.md)) |
+| 17 | Highlight strip claims, from the owner's flyer: "Farm fresh daily" and "Hygienic handling" (confirm both are true today), and "Free home delivery". On screens narrower than 1024 px (measured at 360, 390, 430 and 768 px) the strip hides the "within approx. 4–5 km" limit; the delivery FAQ states it. Keep, or show the limit on phones. Showing it changes the runtime and needs a new candidate. | Truthful claims before requests open (H08) |
+
+## New images reported on 28 December 2026
+
+Provenance is as stated in the owner's 28 December audit. No file was available to engineering, so none was inspected or added. The current labelled illustrations stay.
+
+| File | Provenance | Status |
+|---|---|---|
+| Fresh Mutton Bone Cuts on Ivory Background.png | AI-enhanced from three owner photographs | Needs the file, the three originals and owner approval that it shows the true cut, colour and texture. Then it can replace the `mutton-bone` illustration. |
+| Intricate Fresh Mutton Brain Close-Up.png | Fully generated | Not used. Generated meat is not shown as the shop's product. A real photograph is needed. |
+| Raw Intestines Coiled on Ivory.png | Fully generated | Not used. It does not show the contents of the boti set. |
+| Honeycomb Tripe Mound.png | Fully generated | Not used. Tripe is not intestines, and the shop has no confirmed tripe product. |
+
+Liver set and boneless chicken still have no photograph.

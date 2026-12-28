@@ -882,3 +882,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Favicon (15 December "needs rescan"):** closed. Every route declares `rel="icon"` `/_astro/logo.sqLeMANL_rwSby.png` (200, `image/png`); Lighthouse console errors are empty on every route. `/favicon.svg` and `/favicon.ico` are 404 but no page references them.
 - **Gates:** unchanged and closed. Nothing deployed to production; no DNS, Rules, data, membership, indexing, notification or billing change.
 - **Continuation point:** no authorized, unblocked engineering work remains. Next steps are the human checklist in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 → H02 → H03 → H04 → H05 → H10 → H06 → H07 → H08 → H09 → H11) and OWNER-DECISIONS part B. The candidate for H05 is `main` with the subtrees above; this record commit changes documentation only.
+
+## 2026-12-28 Release freeze
+
+- **Runtime:** no defect found and no product code changed. Candidate frozen; hashes and results in [release/RC-PACKET-2.md](release/RC-PACKET-2.md), update of 28 December.
+- **Rollback corrected:** Cloudflare keeps only current production, the 100 newest deployments and those under 30 days old. The 25 November `cad4cc3` deployment can be deleted once it is replaced, and previews cannot be rollback targets. See [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md), "Cloudflare facts" and "Rollback by layer".
+- **Apex:** still the registrar parking page over HTTP; HTTPS times out. H10 must replace those records.
+- **Images:** the four new files were not available to engineering. Three are fully generated and are not used. The bone-in image needs the file, its originals and owner approval (OWNER-DECISIONS, "New images").
+- **Documents:** stale 13-product, kidney-lock, branch and "no rates in the repository" statements corrected.
+- **Gates:** unchanged and closed. Nothing was deployed to production; no DNS, Rules, data, membership, indexing, notification or billing change.
+- **Next:** H01 and H02, by the owner or developer in the consoles. Then the order in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).

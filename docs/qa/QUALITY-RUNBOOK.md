@@ -1,6 +1,6 @@
 # Repeatable engineering quality gates
 
-Phase 7, 28 November 2026. The active development branch is feat/premium-counter-redesign. Do not publish production, seed live data, or change DNS/Rules/indexing/billing without separate approval.
+Phase 7, 28 November 2026. Work on a new branch from main (the original branch, feat/premium-counter-redesign, was deleted on 12 December 2026). Test counts below are from 28 November; current counts are in ../IMPLEMENTATION_STATUS.md. Do not publish production, seed live data, or change DNS/Rules/indexing/billing without separate approval.
 
 | Check | Command or workflow | Scope |
 |---|---|---|

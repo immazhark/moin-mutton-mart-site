@@ -3,6 +3,8 @@
 Status: review-only; no authority to upload, publish, open requests or promote.
 Source: dated rate board (30 November 2026) and subsequent owner clarifications in ../LOCAL-DISCOVERY.md. The companion JSON is a normalized **offline test/review representation**, not an import file or Firestore wire payload. Keep it outside src/ and public/. Do not expose it via a static route or bundle.
 
+> **Superseded in part, 28 December 2026.** The catalogue has 18 products, not 13. Kidney is confirmed at a per-piece basis, so there is no kidney lock, and `tests/offline-catalogue-review.test.ts` expects no publication blockers. The dated rates below remain history only.
+
 ## Data gate
 
 - Verify the exact final code SHA, metadata, rules and every rate against the owner record. The nine numeric rates are dated, not freshly verified. Kidney is null pending a valid charging basis; the board's ₹350/12 does not establish a pair or per-piece price. Three chicken products are intentionally null/ask, never numeric.

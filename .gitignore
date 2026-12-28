@@ -8,6 +8,6 @@ playwright-report/
 firestore-debug.log
 __pycache__/
 # Local tooling state, never shared.
-.claude/handoffs/
-.claude/handoff-nudge-state.json
+**/.claude/handoffs/
+**/.claude/handoff-nudge-state.json
 pw.local.config.mjs

@@ -1,8 +1,8 @@
 # Implementation status
 
-Current state only. Updated 24 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
+Current state only. Updated 28 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
 
-**Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (release candidate, 24 December update at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
+**Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, 28 December update at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
 
 ## Verdict
 
@@ -12,9 +12,9 @@ Current state only. Updated 24 December 2026. History is in [HANDOFF.md](HANDOFF
 
 | Item | Value |
 |---|---|
-| Release candidate | `main` after #135 (see RC-PACKET-2, update of 24 December). Compare **subtree hashes**, not commit SHAs. |
+| Release candidate | Frozen 28 December; runtime unchanged since #135 (see RC-PACKET-2, update of 28 December). Compare **subtree hashes**, not commit SHAs. |
 | Runtime changes since the 15 December candidate `a80bcd1` | #126 desktop tray after the hero (UX-03), #132 atlas fetched after the load event, #133 LF line endings (blob bytes only), #134 COOP on storefront and privacy, #135 category accessible names, `domutils` override, overridden-declaration CSS removal. |
-| Production branch | Cloudflare Pages deploys `feat/modern-market-storefront` (`cad4cc3`), an ancestor of `main`. Merges to `main` build previews only (checked 24 December: the production alias serves a different build). Do not delete that branch; it is the current rollback reference. The owner decides whether Pages should follow `main` (OWNER-DECISIONS B1). |
+| Production branch | Cloudflare Pages deploys `feat/modern-market-storefront` (`cad4cc3`), an ancestor of `main`. Merges to `main` build previews only (checked 24 December: the production alias serves a different build). Do not delete that branch. Its deployment is not a dependable rollback after cutover (LAUNCH-SEQUENCE, "Rollback by layer"). The owner decides whether Pages should follow `main` (OWNER-DECISIONS B1). |
 
 ## Completed (merged to `main`)
 
@@ -31,6 +31,10 @@ Current state only. Updated 24 December 2026. History is in [HANDOFF.md](HANDOFF
 | #133 | `* text=auto eol=lf`; HANDOFF.md is now valid UTF-8. |
 | #134 | `Cross-Origin-Opener-Policy: same-origin` on `/`, `/index.html`, `/privacy`, `/privacy/*`; `/admin` keeps the default for the Google sign-in popup. Tray tests at 1280 and 1920 px, hidden-tray focus, breakpoint resize, bfcache re-sync. |
 | #135 | Desktop Lighthouse `label-content-name-mismatch` fixed (category buttons named by their visible text); `domutils` 4.1.2 override for new high advisories (root audit 0; `main` verify was failing on them); 566 B of overridden CSS declarations removed (computed style identical). |
+
+## Verified (28 December 2026)
+
+Every gate was run again on the unchanged runtime and passed: Vitest 183/183, Chromium 160/160, Firefox and WebKit smoke 3/3 each, Rules 28/28, SDK 12/12, all `main` workflows, mobile lab LCP 1657 ms. A production-shaped build was also tested. Details: RC-PACKET-2, update of 28 December. The table below is the 24 December record.
 
 ## Verified (24 December 2026)
 
