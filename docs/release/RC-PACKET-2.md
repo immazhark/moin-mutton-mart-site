@@ -110,3 +110,32 @@ The release candidate for runtime content is `main` after #135 (record the merge
 | Rollback | Production still serves `feat/modern-market-storefront` (`cad4cc3`). Keep that branch; rolling back is redeploying it in Cloudflare Pages (owner action). |
 
 Acceptance criterion 7 (mobile LCP ≤ 1800 ms on the deployed SHA) still needs the deployed SHA, which does not exist yet. This candidate includes the desktop tray (#126).
+
+## Update 28 December 2026: candidate frozen, runtime unchanged
+
+The runtime is the same as on 24 December. Tested commit: `e5ef986c490510ee2d32bd5f53d633b8413242fd` (#136), tree `c23b230eabd1f5de52784344e3a5bb097900ab93`. A later documentation-only commit is the same candidate **only if** every hash below still matches (`git rev-parse <sha>:<path>`).
+
+| Path | Git object |
+|---|---|
+| `src` | `75641a6caf460a71798edc1a843aa0cc78f2ed36` |
+| `public` | `527a3bf347ec0d9cefbe59749d7049725c74d7ec` |
+| `firebase` | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` |
+| `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` |
+| `public/_headers` | `9f8e1448e4549ffe0f026a60bf3ec4c2cbae4f54` |
+| `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` |
+| `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` |
+| `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` |
+| `firebase/package-lock.json` | `430f8569728fd64e841e512a85066b61652a2ad5` |
+
+| Check | Result on 28 December |
+|---|---|
+| Preview | `https://9d16a78f.moin-mutton-mart-site.pages.dev/`, deployment `9d16a78f-dc2e-447a-b9ab-c18bc79dca9b`. All 90 served files are byte-identical to a clean local build. |
+| Clean install, `astro check`, Vitest | Exit 0; 0 errors, 0 warnings, 0 hints; 183/183 |
+| Chromium, Firefox smoke, WebKit smoke | 160/160, 3/3, 3/3 |
+| Firestore Rules, SDK transactions | 28/28, 12/12 |
+| `npm audit` | Root 0. `firebase/` emulator tooling 13 moderate and 1 low; not shipped, not forced. |
+| CI on `e5ef986`, second attempt | 51587826350, 51587826446, 51587826470, 51587826412: success |
+| Laboratory run 52325630366 | Mobile home LCP 1657 ms (limit 1800), CLS 0.0058, TBT 44 ms, transfer 363,728 B. Desktop LCP 407 ms. Lighthouse accessibility 100. axe: 0 violations. These are lab values, not field data. |
+| Production-shaped build (five variables set, dummy key and app ID) | 159 of 160 Chromium tests pass. The other one asserts the unconfigured admin page, so it does not apply. One photo test timed out under machine load and passed when run again. On a wrong host the build stayed disconnected and made no external request. No real key was used. |
+
+**Rollback pair (replaces "None" above).** `cad4cc3` makes no Firebase calls, so it cannot conflict with any Rules or data. It rebuilds from git; the HTML matches the live page except for one generated Astro island ID. It is not fit for customers, and its deployment may be deleted after H05. Use the app order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md), "Rollback by layer".

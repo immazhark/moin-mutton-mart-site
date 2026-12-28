@@ -1,6 +1,6 @@
 # Part 2 ledger: human-gated release prerequisites (H01 to H11)
 
-Status: review only. Date: 13 December 2026, corrected 15 December 2026. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
+Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
 
 **Canonical identifiers.** This ledger is the only definition of H01 to H11. The IDs are stable and are never renumbered, so older references stay valid. The execution order is not numeric:
 
@@ -8,7 +8,7 @@ Status: review only. Date: 13 December 2026, corrected 15 December 2026. This le
 
 Any other H-numbering (for example in an external manual-operations prompt) is not canonical. Map it through the "Launch step" and "Older IDs" columns below before acting on it.
 
-Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the candidate in its update of 24 December 2026 (`main` after #135, which includes the desktop tray #126, COOP #134 and the category accessible-name fix). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
+Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the frozen candidate in its update of 28 December 2026 (same runtime as `main` after #135). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
 
 | ID | Action | Actor | Needs first | Launch step | Older IDs | Evidence to record (no secrets, no UIDs) | Status |
 |---|---|---|---|---|---|---|---|
@@ -24,6 +24,15 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
 | H11 | Indexing and Google Business Profile approval, then remove noindex. Separate approval. | Owner | H09, H10 | Gates that stay closed | ACCEPTANCE-RUNBOOK §7 | Written approval | BLOCKED |
 
+## Public observations, 28 December 2026
+
+These support H01, H02 and H10. They close none of them: the console evidence is still required.
+
+- Anonymous GET of `public/catalogue` and `public/campaigns`: 403 on both. This fits deny-all Rules but does not prove them.
+- `https://moin-mutton-mart-site.pages.dev/` still serves the `cad4cc3` build.
+- The apex serves the registrar parking page over HTTP and times out over HTTPS. `www`, MX and TXT records: none found in public DNS.
+- Rollback: the `cad4cc3` deployment is not a dependable target after H05. See "Rollback by layer" in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
+
 ## Correction, 15 December 2026
 
 The 13 December version listed H10 (domain) after H09 and gave H06 no domain prerequisite. That order could not be executed: `validatePublicConfig` in `src/lib/catalogue/public-config.ts` accepts the production project only on host `moinmuttonmart.in` over HTTPS, and the owner signs in at `https://moinmuttonmart.in/admin/`. On `*.pages.dev` the production build stays disconnected. H10 now comes after H05 and before H06. Requests stay closed until H09 and noindex stays until H11. No ID was renumbered. The 13 December text is in git history at `a60d15c`.
@@ -34,5 +43,5 @@ The 13 December version listed H10 (domain) after H09 and gave H06 no domain pre
 |---|---|
 | Holiday hours | Hours are 09:00 to 21:00 daily; holiday exceptions are unconfirmed. |
 | Real photos for bone-in, liver set, boti, brain, boneless chicken | These show labeled illustrations. No generated meat substitution. |
-| Decision on the uncommitted thumbnail work in `moin-rc` | Left untouched until decided. |
+| Decision on the thumbnail work on local branch `feat/sell-all-photographed-products` (`6bdadff`) | Not in the candidate. Left untouched until decided. |
 | Rate age rule (CONV-02) | No automatic expiry is invented. |

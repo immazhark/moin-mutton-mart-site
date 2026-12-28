@@ -50,7 +50,7 @@ Choose the path from the inventory. Do not guess.
 |---|---|---|---|---|
 | A1 | Publish Rules from the candidate blob. | Developer | Rules tab shows the candidate text; publish time recorded privately. Anonymous GET of `public/catalogue` returns 404 (corroboration only). | Rules text differs, or GET returns anything other than 404 |
 | A2 | Seed `public/catalogue` in the console with the closed, no-claim fields in MANUAL-OPS-CHECKPOINT-002 section 3. Use `revision: 1`, `acceptingRequests: false`, `showPrices: false`, one offer per product ID (18), every offer disabled, unpriced, `ask`. Never use `catalogue-review.json`. | Developer (project Owner) | GET returns 200 with the seed | Parser or key-set mismatch |
-| A3 | Set the five production variables and deploy the candidate. Keep noindex. | Developer | On the `*.pages.dev` production alias the storefront stays disconnected (static, unpriced), because the code refuses the production project there. Headers and noindex as expected. | Wrong host or project, or the alias connects to production |
+| A3 | Set the five variables in the **Production** environment first (they are build-time values), then deploy the candidate from git. Keep noindex. Read "Cloudflare facts for A3 and A3a" below before starting. | Developer | On the `*.pages.dev` production alias the storefront stays disconnected (static, unpriced), because the code refuses the production project there. Headers and noindex as expected. | Wrong host or project, or the alias connects to production |
 | A3a | **Domain and TLS readiness.** Attach `moinmuttonmart.in` to the Pages project (DNS change, separate approval). Keep mail and every other DNS record. `www`, if present, redirects to the apex. Requests stay closed; noindex stays. | Owner (DNS), Developer | `https://moinmuttonmart.in` serves the candidate SHA with a valid certificate; storefront reads the closed, unpriced catalogue; `X-Robots-Tag: noindex` and the noindex meta tag are present | Certificate pending or invalid, wrong SHA, noindex missing, any unrelated DNS record changed |
 | A4 | First owner sign-in at `https://moinmuttonmart.in/admin/` (needs A3a; expect "access denied"), read the UID privately, create `admins/<uid>` with `active: true`, owner reloads. Run the negative controls. | Owner, Developer | Console loads. Second account and signed-out user are denied. | Any wrong access |
 | A5 | **Owner rate entry.** Owner enters each rate, availability and stock from the owner's own record, then saves. | Owner | Revision and audit advance by one per save | Conflict or uncertain save |
@@ -76,7 +76,7 @@ The document may hold 12 offers (before #105), 13 (with the retired `desi`), or 
 
 ## Owner rate entry rules (A5 and B5)
 
-- Rates come from the owner's own record. The repository holds no rates. `catalogue-review.json` is a review fixture, not a seed.
+- Rates come from the owner's own record, on the day. The repository holds no live rates; the dated December figures in OWNER-PRICE-SHEET.md and `catalogue-review.json` are history, not a source. `catalogue-review.json` is a review fixture, not a seed.
 - Every chicken product needs a rate or "Ask for rate" before requests open. Publication blocks a chicken product with no rate. A saved rate stays visible until the owner changes it. See [CONV-02 in DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md).
 - Kidney is per piece with a minimum of 2.
 
@@ -94,9 +94,21 @@ Firebase sign-in opens `https://<authDomain>/__/auth/handler`. The app sets `aut
 
 Procedure for any removal: change one entry, then test sign-in (popup, sign-out, sign-in again) on an isolated project first, then on production only with approval. Re-add the entry at once if sign-in fails. Production Firebase stays isolated from every preview: a preview may use only its own non-production project and exact preview host. Never add a preview host to the production project.
 
-## Rollback by layer (unchanged)
+## Cloudflare facts for A3 and A3a (checked 28 December 2026)
 
-- App: redeploy the previous Pages deployment. This does not undo Rules or data.
+Sources: Cloudflare Pages documentation for [rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/), [limits](https://developers.cloudflare.com/pages/platform/limits/), [branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) and [custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+
+- **A preview cannot be promoted by rollback.** Preview deployments are not valid rollback targets. A3 needs a new production build from git.
+- **The production build is not byte-identical to the preview.** The five variables change four JavaScript bundles and the HTML that names them. Verify A3 by commit SHA, subtree hashes, headers and behaviour, not by comparing hashes with the preview.
+- **If the production branch becomes `main`, every later merge to `main` goes live** while automatic production deployments are on. Turn them off for the launch window, or stop merging.
+- **The apex still shows the registrar parking page.** On 28 December `http://moinmuttonmart.in` returned "Parking Page" and HTTPS connected but timed out with no response. A3a must replace the parking records at the apex. Record their values privately first. Use **Custom domains > Set up a custom domain** in the dashboard; it creates the DNS record. The API does not, and a hand-made CNAME without the attachment gives error 522.
+
+## Rollback by layer (app layer corrected 28 December 2026)
+
+- App, first choice: the owner switches `acceptingRequests` off. No deployment is needed.
+- App, broken build: roll back to an earlier **production** deployment of the candidate. The first one exists only after A3 or B3.
+- App, `cad4cc3` (25 November): do not rely on its existing deployment. Cloudflare deletes deployments older than 30 days unless they are current production or among the 100 newest, so it can disappear as soon as A3 replaces it. It can be rebuilt from branch `feat/modern-market-storefront`; keep that branch. It makes no Firebase calls, so it cannot conflict with Rules or data, but it is labelled "Design preview" and has old quantity units. Do not show it to customers.
+- An app rollback does not undo Rules or data.
 - Rules: republish the Rules text recorded in step 0. Use only a verified compatible app and Rules pair. Deny-all is always compatible with a storefront that falls back to static, but it stops the owner console.
 - Data: on the empty path, before the first owner save, the seed may be deleted. After any owner save, repair forward only. Never restore over a newer revision. Never retry an uncertain save with a new operation ID.
 - Keys and domains: re-add anything removed.

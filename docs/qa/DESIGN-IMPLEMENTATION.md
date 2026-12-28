@@ -474,3 +474,7 @@ D12.03/D12.10: the mobile lab failure on PR #126 (LCP 1805 ms) came from Chrome 
 ## 24 December - engineering closeout (#134, #135)
 
 Security headers: `Cross-Origin-Opener-Policy: same-origin` on storefront and privacy (#134); `/admin` keeps the default so the Google sign-in popup reports back; verified on the live preview. Accessibility: desktop `label-content-name-mismatch` on the three category buttons fixed by naming them from their visible text (WCAG 2.5.3), pinned from 360 to 3840 px. Supply chain: `domutils` 4.1.2 override for new high advisories in the build-only svgo chain; `dist` byte-identical. CSS: 566 B of overridden declarations removed; computed style identical in every tested condition. No visual, design-direction, business-rule or budget change. Register and classifications: [CLOSEOUT-2026-12-24.md](CLOSEOUT-2026-12-24.md). Real devices, TalkBack, VoiceOver and forced colours by eye remain UNVERIFIED.
+
+## 28 December - release freeze
+
+No design or runtime change. All automated gates re-run and passed on the frozen candidate; evidence in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md), update of 28 December. Real devices, TalkBack, VoiceOver, field metrics and a real Google sign-in stay unverified, so no row is newly marked complete.
