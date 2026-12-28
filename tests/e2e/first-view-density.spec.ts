@@ -102,3 +102,15 @@ test('a first-row Add stays reachable above the dock on a very short laptop wind
     return box.bottom<=dock.top&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
   })).toBe(true);
 });
+
+test('the free delivery claim always shows its approximate distance limit',async({page})=>{
+  await page.goto('/');
+  const promise=page.locator('.delivery-promise');
+  for(const width of [320,360,390,430,768,899,900,1280]){
+    await page.setViewportSize({width,height:844});
+    await expect(promise.getByText('within approx. 4–5 km.'),`limit visible at ${width}px`).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    // Longer guidance needs the wide layout; the delivery FAQ states it on phones.
+    await expect(promise.getByText('Ask about Rapido.',{exact:false}).last()).toBeVisible({visible:width>=900});
+  }
+});

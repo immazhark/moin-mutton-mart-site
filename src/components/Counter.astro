@@ -13,7 +13,7 @@ import CounterGlyph from './CounterGlyph.astro';
 import meal from '../assets/meal-inspiration.jpg';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
-import {shop,callUrl,whatsappUrl,deliveryNote,openingHoursNote} from '../data/shop';
+import {shop,callUrl,whatsappUrl,deliveryLimit,deliveryFarther,openingHoursNote} from '../data/shop';
 const weekly=shop.hours?.weekly;
 const uniform=weekly&&Object.values(weekly).every(w=>JSON.stringify(w)===JSON.stringify(weekly.mon));
 const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).length;
@@ -84,7 +84,7 @@ function unitHint(p:Product){
       </div>
     </div>
   </section>
-  <div class="shop-promises" role="group" aria-label="Shop highlights"><p><CounterGlyph name="cleaver" size={26}/><strong>Halal cuts</strong><span>Fresh cuts</span></p><p><CounterGlyph name="leaf" size={26}/><strong>Farm fresh daily</strong></p><p><CounterGlyph name="shield" size={26}/><strong>Hygienic handling</strong></p><p class="delivery-promise"><CounterGlyph name="truck" size={26}/><strong>Free home delivery</strong><span>{deliveryNote.replace(/^Free home delivery /,'')}</span></p></div>
+  <div class="shop-promises" role="group" aria-label="Shop highlights"><p><CounterGlyph name="cleaver" size={26}/><strong>Halal cuts</strong><span>Fresh cuts</span></p><p><CounterGlyph name="leaf" size={26}/><strong>Farm fresh daily</strong></p><p><CounterGlyph name="shield" size={26}/><strong>Hygienic handling</strong></p><p class="delivery-promise"><CounterGlyph name="truck" size={26}/><strong>Free home delivery</strong><span>{deliveryLimit} <span>{deliveryFarther}</span></span></p></div>
   <div class="shop-head">
     <div class="counter-intro">
       <p class="shop-eyebrow">Shop by category</p>
