@@ -146,3 +146,16 @@ test('Enter in search closes the keyboard and brings the matches into view',asyn
   await expect(search).toHaveValue('raan');
   await expect(page.locator('[data-product=leg]')).toBeInViewport({ratio:1});
 });
+
+// A stale placeholder makes offscreen buttons overlap the next section and the page jump on scroll.
+for(const width of [390,412,768,1280])test(`the contact section reserves about its real height at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:823});await page.goto('/');
+  await expect(page.locator('.product-body .add').first()).toBeEnabled();
+  const band=page.locator('.visit-band');const height=()=>band.evaluate(e=>e.getBoundingClientRect().height);
+  const reserved=await height();
+  await band.evaluate(e=>e.scrollIntoView());
+  await expect(band.locator('img')).toBeInViewport();
+  const real=await height();
+  expect(Math.abs(real-reserved)).toBeLessThanOrEqual(real*.2);
+  expect(real).toBeLessThanOrEqual(width>=640?760:920);
+});

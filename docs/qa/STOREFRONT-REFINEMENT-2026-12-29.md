@@ -15,7 +15,22 @@ Owner-directed visual and usability refinement of the frozen 28 December candida
 | Basket line height, 390 / 320 px | 146 / 164 to 205 px | about 100 / 152 px |
 | Page height, 320 / 390 / 1280 px | 6373 / 6064 / 5410 px | 6130 / 5802 / 5177 px |
 
+| Contact section at 768 px | 757 px | 733 px |
+
 At 200% text the strip, the quantity controls and the step numbers used to break or overlap. They now wrap or scale.
+
+## Performance (Lighthouse 13.6.0)
+
+| Profile | Measure | Before | After |
+|---|---|---|---|
+| Mobile, this machine, median of 3 | LCP / CLS / TBT | 2517 ms / 0 / 663 ms | 2601 ms / 0 / 496 ms |
+| Mobile, this machine | Transfer | 355 KiB | 363 KiB |
+| Desktop, this machine, 1 run | LCP / CLS / TBT | 663 ms / 0 / 0 ms | 620 ms / 0 / 14 ms |
+| Mobile, CI laboratory, 1 run | LCP / CLS / TBT | about 1657 ms / 0.0058 / 44 ms | 1656 ms / 0.0055 / 67 ms |
+
+This machine is slower and noisier than the CI laboratory, so only the CI values are compared with the budgets (LCP 1800 ms, CLS 0.02, TBT 150 ms). The 8 KiB comes mostly from the sharper mutton-with-bone illustration. The "after" runs were made on `6405fac`; the later change is CSS only and the CI laboratory runs again on it.
+
+The first CI run also scored mobile accessibility 97, which no gate checks. Cause: the space reserved for the off-screen contact section was 16rem while the section is about 55rem, so its buttons overlapped the next section until it was scrolled into view. The mismatch already existed on `main`; the new layout exposed it. The reserved height now matches, and a test holds it.
 
 ## Register
 
@@ -45,7 +60,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-20 | Owner | Names unchanged. The shop list says "Garden"; the atlas drawing's own title says "Gardan". | Owner decides the spelling |
 | UI-21 | Fixed | Numbered, named buttons beside the drawing, linked both ways. | Legend test |
 | UI-22 | Owner | Region mapping unchanged and not certified. | Butcher to confirm |
-| UI-23 | Improved | Equal contact buttons in a grid. | `accessibility` targets |
+| UI-23 | Improved | Equal contact buttons in a grid: three per row from 640 px. | `accessibility` targets; contact section test |
 | UI-24 | Improved | The footer keeps only essentials. | Screenshots |
 | UI-25 | Improved | Two-sentence shop introduction. | `local-discovery` |
 | UI-26 | Improved | Plain FAQ wording; visible text and structured data share one source. | `local-discovery` |

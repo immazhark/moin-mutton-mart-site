@@ -282,9 +282,11 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 16rem){
   @media screen{
     .storefront .market-banner,.storefront .visit:not(.order-guide){content-visibility:auto;contain-intrinsic-block-size:auto 16rem}
+    .storefront .visit:not(.order-guide){contain-intrinsic-block-size:auto 52rem}
     .storefront .market-banner:focus-within,.storefront .visit:not(.order-guide):focus-within{content-visibility:visible}
   }
-  @media screen and (min-width:640px){.storefront .market-banner{contain-intrinsic-block-size:auto 11rem}}
+  @media screen and (min-width:640px){.storefront .market-banner{contain-intrinsic-block-size:auto 11rem}.storefront .visit:not(.order-guide){contain-intrinsic-block-size:auto 40rem}}
+  @media screen and (min-width:900px){.storefront .visit:not(.order-guide){contain-intrinsic-block-size:auto 23rem}}
 }
 
 /* Confirmed, enhanced product photography; preserve distinct orderable and enquiry-only ranges. */
