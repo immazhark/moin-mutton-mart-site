@@ -59,7 +59,12 @@ Reference: [W3C technique G201](https://www.w3.org/WAI/WCAG22/Techniques/general
 | Forced colours, reduced motion | Controls keep their borders; transitions are 0 s |
 | Home HTML | 62,437 of 64,000 B (before 62,452) |
 | Home CSS with the guide | 58,620 of 58,700 B (before 57,468) |
-| Initial CSS | 27,644 of 31,000 B (before 30,725 in source) |
+| Initial CSS, with the no-script file | 28,782 of 31,000 B (before 30,313) |
+| Mobile lab, home, five attempts on `8c96894` | LCP 1654 to 1732 of 1800 ms, CLS 0.0052 of 0.02, TBT 0 to 98 of 150 ms. Before, one run: 1655 ms, 0.0055, 46 ms |
+| Mobile lab job | 3 attempts passed. Attempts 3 and 4 failed on a Lighthouse trace error (`NO_NAVSTART`) on `/privacy/`, which did not change; older branches had the same error |
+| Desktop lab, home, one run | LCP 407 ms (before 442), CLS 0.0022, TBT 0 ms |
+| Home transfer, mobile lab | 361 KiB (before 359) |
+| Computed-style comparison of 54 conditions | **Not repeated.** This change alters those styles on purpose; the full suite and the before and after images were used instead |
 | Real iPhone, real Android, VoiceOver, TalkBack | **UNVERIFIED** |
 
 No limit was changed. The total CSS allowance has 80 B left, so the next visual addition must remove something first.
