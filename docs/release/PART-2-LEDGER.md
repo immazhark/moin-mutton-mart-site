@@ -8,7 +8,7 @@ Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026. 
 
 Any other H-numbering (for example in an external manual-operations prompt) is not canonical. Map it through the "Launch step" and "Older IDs" columns below before acting on it.
 
-Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the frozen candidate in its update of 28 December 2026 (same runtime as `main` after #135). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
+Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the frozen candidate in its update of 29 December 2026 (`3536f99`). A newer candidate is proposed, not frozen: [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
 
 | ID | Action | Actor | Needs first | Launch step | Older IDs | Evidence to record (no secrets, no UIDs) | Status |
 |---|---|---|---|---|---|---|---|
@@ -42,6 +42,6 @@ The 13 December version listed H10 (domain) after H09 and gave H06 no domain pre
 | Item | Why it matters |
 |---|---|
 | Holiday hours | Hours are 09:00 to 21:00 daily; holiday exceptions are unconfirmed. |
-| Real photos for bone-in, liver set, boti, brain, boneless chicken | These show labeled illustrations. No generated meat substitution. |
+| Real photos for brain and boneless chicken | These show labelled illustrations. No generated meat substitution. |
 | Decision on the thumbnail work on local branch `feat/sell-all-photographed-products` (`6bdadff`) | Not in the candidate. Left untouched until decided. |
 | Rate age rule (CONV-02) | No automatic expiry is invented. |

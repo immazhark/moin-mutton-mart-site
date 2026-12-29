@@ -943,3 +943,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Laboratory error `NO_NAVSTART`:** caused by the opener-policy header from #134, not by the pages. Repeat the failed job. Do not remove the header.
 - **Owner:** map embed HTML and its two approvals (PR-11 stays blocked); butcher's confirmation of the guide; whether the liver set really contains heart and spleen (the photograph clearly shows liver and lungs only); photographs for brain and boneless chicken; a check on real phones.
 - **Gates:** closed. No production, DNS, Firebase, rate, stock, indexing or billing change. Do not merge without the owner's approval.
+
+## 2026-12-29 #141 merged; independent audit fixes (PR #142)
+
+- **#141 merged** as `1e4cc13dcc3354bc78546324c7140e8e5757052b`. The two entries above that say "do not merge" describe the time before that approval.
+- **Fixed on `feat/final-gap-closure`:** search placement, desktop tray collision, focus return and first selection in the guide, representative-image wording (IA-01 to IA-05).
+- **`NO_NAVSTART`:** the laboratory now records again for this error only, and logs it. This replaces "Repeat the failed job" above.
+- **Everything else** (register, owner and butcher questions, phone check, candidate proposal, launch order): [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
+- **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the successor.
+- **Next:** the owner approves the merge of #142 and answers the seven questions; then H01.

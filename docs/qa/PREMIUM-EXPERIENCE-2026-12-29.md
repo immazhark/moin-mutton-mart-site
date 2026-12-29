@@ -1,6 +1,6 @@
 # Premium storefront experience, 29 December 2026
 
-Owner-directed work on `feat/butchers-atlas` (PR #141). **Preview proposal only.** It does not replace the release candidate `3536f99` in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md) and does not authorize production.
+Owner-directed work on `feat/butchers-atlas` (PR #141), **merged to `main` as `1e4cc13`**, preview only. Audit fixes and current status: [../release/LAUNCH-READINESS-2026-12-29.md](../release/LAUNCH-READINESS-2026-12-29.md). It does not replace the release candidate `3536f99` in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md) and does not authorize production.
 
 "Before" is the preview of `4ae6e0e`. "After" is this branch. Same browser and window sizes.
 
@@ -105,7 +105,7 @@ It is caused by the `Cross-Origin-Opener-Policy: same-origin` header, added on 2
 - 109 CI laboratory jobs: 11 of 64 failed with the header, 0 of 45 without it. Every failure was on a page that sends the header.
 - Lighthouse, Chrome and the runner image did not change in that period.
 
-The likely mechanism is that the header makes Chrome change process at the start of the page load, so the trace has no start mark. That part is not proven. The header stays and the gate is unchanged. A failed job is repeated and every attempt is recorded. A logged retry for this one error would need the owner's approval, because it changes a gate.
+The header makes Chrome change process at the start of the page load. In failing traces the new process has no start mark; in good traces it has one. The header and the limits stay. Since #142 the laboratory records again for this error only, at most three times, and logs it.
 
 ### `/cuts/` review
 

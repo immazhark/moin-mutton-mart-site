@@ -1,6 +1,6 @@
 # Storefront refinement, 29 December 2026
 
-Owner-directed visual and usability refinement of the frozen 28 December candidate (`main` `1c4a988`). **Preview proposal only.** It does not replace the frozen baseline in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md), and it does not authorize production. Production verdict: **NO-GO** (unchanged).
+Owner-directed visual and usability refinement of the frozen 28 December candidate (`main` `1c4a988`). **Merged to `main` as `32898d4` (#138)**, preview only. Current status: [../release/LAUNCH-READINESS-2026-12-29.md](../release/LAUNCH-READINESS-2026-12-29.md). It does not replace the frozen baseline in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md), and it does not authorize production. Production verdict: **NO-GO** (unchanged).
 
 "Before" is a local build of `1c4a988`. "After" is a local build of this branch. Both were measured on the same machine with Playwright 1.65.1.
 

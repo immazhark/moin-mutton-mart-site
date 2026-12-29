@@ -333,6 +333,8 @@ test('a search that matches only an enquiry photo shows it before the cut guide,
     await search.fill('gizzard');
     const result=page.locator('[data-role="photo-range"] li:visible');
     await expect(result).toHaveCount(1);
+    // Browsers scroll a focused field by different amounts, so start with the search at the top.
+    await search.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
     // On phones the search bar is above the hero, so "near" means within the first screen.
     expect((await result.boundingBox())!.y).toBeLessThan(viewport.height);
     // The cut guide is tall and loads later: the result must come before it.

@@ -26,7 +26,7 @@ This record is canonical for product photographs added from 29 December 2026. Fo
 | Served files | `public/art/products/batch-01/mutton-boti-set-320.webp`, `-800.webp` | `public/art/products/batch-01/mutton-liver-set-320.webp`, `-800.webp` |
 | Served sizes | 16,462 and 71,032 bytes | 6,634 and 28,314 bytes |
 | Alternative text | Raw mutton boti set with tripe and intestines | Raw mutton liver set with liver and lungs |
-| Status | Preview only (PR #141). Not in production | Preview only (PR #141). Not in production |
+| Status | Merged (#141). Not in production | Merged (#141). Not in production |
 
 The approved files are stored unchanged and are not served. The served files are resized copies (WebP quality 82); the build also makes a 192 px copy. No colour, crop or content change was made.
 
