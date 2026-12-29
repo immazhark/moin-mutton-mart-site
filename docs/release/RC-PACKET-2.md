@@ -143,3 +143,30 @@ The runtime is the same as on 24 December. Tested commit: `e5ef986c490510ee2d32b
 ## Update, 29 December 2026: separate refinement candidate
 
 The candidate frozen on 28 December is unchanged and stays the reference. A visual refinement was approved by the owner and merged to `main` as `32898d4` (#138); see [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is **not** the release candidate until this packet records the new subtree hashes, after the "Mutton with bone" photo change is reviewed. `firebase/` and `public/_headers` are identical to the frozen candidate. Production verdict: **NO-GO**.
+
+## Update, 29 December 2026: new release candidate
+
+This replaces the 28 December candidate. It contains the approved refinement (#138) and the owner-confirmed "Mutton with bone" photo (#139). Tested commit: `3536f99669e6f10542d6c055e90bd94d1dc09ff4`, tree `a471dd01bab1339cbbd0d9f4cda7d032b2c35c20`. A later documentation-only commit is the same candidate **only if** every hash below still matches.
+
+| Path | Git object |
+|---|---|
+| `src` | `bf907cc839b939a1b0736be6fc19f1a7f14b72db` |
+| `public` | `b838e781ba6bf8bc956244b7626bce851a412137` |
+| `firebase` | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` |
+| `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` |
+| `public/_headers` | `9f8e1448e4549ffe0f026a60bf3ec4c2cbae4f54` |
+| `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` |
+| `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` |
+| `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` |
+| `firebase/package-lock.json` | `430f8569728fd64e841e512a85066b61652a2ad5` |
+
+| Check | Result on 29 December |
+|---|---|
+| CI on `3536f99` | 52496349408 (check, unit, build, full Chromium), 52496349428 (Rules), 52496349442 (security), 52496349415 (unused code): success |
+| CI on #139 head `f8dc0b5` (identical tree) | All 11 checks pass, including the SDK emulator, Firefox and WebKit smoke, and the three laboratories |
+| Mobile home LCP (limit 1800 ms) | 1653 to 1658 ms in six of six laboratory runs. Laboratory values, not field data. |
+| Not repeated | The production-shaped build was last run in full on 28 December |
+
+Public observations on 29 December: `moinmuttonmart.in` uses Cloudflare name servers and answers HTTP with a redirect to HTTPS, which times out. The domain is not attached to the Pages project. Anonymous reads of `public/catalogue` and `public/campaigns` return 403. The only Production deployment is `09954dd3` (`cad4cc3`).
+
+The owner instructed on 29 December to merge and complete the steps to go live. H01 (console inventory) is the next step and was waiting for console access when this was written.
