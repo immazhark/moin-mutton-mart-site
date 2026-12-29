@@ -984,6 +984,7 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Card growth:** a selected card may grow by 20 px at most. The boti set has its own rule in `dialogs.css`, because its second line is long.
 - **Home HTML** has a second, lower limit: 62,800 B in `payload.spec.ts`. It is 61,402 B now.
 - **Owner console:** it uses the same picture map, so Brain now shows its picture there.
+- **Security advisory:** a new high-severity advisory for `tar` blocked the `rules` and `sdk` checks. The pin in `firebase/package.json` moved from 8.0.4 to 8.1.12. These are emulator test tools, not part of the website.
 - **#145** (records only) is part of #146. Close it as superseded after the merge.
 - **Content task, open:** authentic photographs of brain, boneless chicken and a boti set replace the temporary pictures.
 - **Register, results, butcher and phone checks, new candidate proposal:** [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
