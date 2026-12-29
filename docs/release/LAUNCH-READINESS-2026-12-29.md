@@ -1,4 +1,4 @@
-# Launch readiness, 29 December 2026
+# Launch readiness, 29 December 2026 (owner decisions reconciled 30 December 2026)
 
 Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03) and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
 
@@ -6,7 +6,7 @@ Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-
 
 | | Verdict | Why |
 |---|---|---|
-| Engineering | **GO** for a release candidate | IA-01 to IA-05 and FQA-01 to FQA-03 are fixed and tested. No known open defect |
+| Engineering | Prior build passed engineering checks; **freeze HOLD** | #144 fixes are tested. The owner has now confirmed sheep, boti contents and the representative-image direction. Correct the runtime and verify a new candidate before requesting freeze approval. |
 | Production | **NO-GO** | Owner steps H01 to H11 have not started: no Firebase variables, no attached domain, no live rates, no real-device check |
 
 ## Audit findings
@@ -17,7 +17,7 @@ Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-
 | IA-02 | Fixed | The floating tray covered parts of buttons from 651 to 1815 px | Full-width bar up to 1815 px; the same floating tray from 1816 px, where the margin can hold it | `desktop-tray.spec.ts`: 11 widths, every 130 px of scroll, real click |
 | IA-03 | Fixed | Focus went to the catalogue card | Focus returns to the guide link, also when the card is filtered out | `atlas.spec.ts` |
 | IA-04 | Fixed | Hind leg shown, nothing selected | Hind leg shown and selected, not announced on load | `atlas.spec.ts` |
-| IA-05 | Wording fixed. Boti set contents and two photos: owner | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names photos and drawings | `atlas.spec.ts` |
+| IA-05 | Wording fixed. Boti contents confirmed; catalogue and image validation pending. Two representative images to prepare and approve | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names photos and drawings | `atlas.spec.ts` |
 | IA-06 | Launch step H05 | Only `NODE_VERSION` is set | Not changed: needs approval | none |
 | IA-07 | Done | Records described an unmerged branch | Corrected; candidate proposed below | none |
 | IA-08 | Device: needs real phones | none | Phone check below | none |
@@ -134,8 +134,8 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | Engineering complete | UI-02, 03, 07, 10, 11, 13, 23, 24, 26, 28, 29, 30, 31, 32; PR-04, 05, 06, 09, 10, 12; AT-08 | 21 |
 | Engineering complete, device verification pending | UI-15, 16; PR-14; AT-05 | 4 |
 | Engineering complete, live-data verification pending | UI-06 | 1 |
-| Owner approval pending | UI-08 | 1 |
-| Butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
+| Owner direction received; image preparation and approval pending | UI-08 | 1 |
+| Sheep-specific refinement and butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
 | Deferred, **not implemented** | PR-11 | 1 |
 | **Original items** | | **56** |
 | Engineering complete, independent check pending | FQA-01, 02, 03 | 3 |
@@ -148,14 +148,14 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | UI-05 | Note tests |
 | UI-06 | Emulator tests. Real rates: H05 to H07 |
 | UI-07 | Owner-confirmed photo |
-| UI-08 | Photos of brain and boneless chicken, or acceptance of the drawings |
+| UI-08 | Owner directed preparation of representative brain and boneless chicken images; obtain specific asset approval, integrate, label provenance and verify. Current drawings are not accepted as the final launch solution by this decision. |
 | UI-09, 10, 11, 12, 13, 14 | Delivery, footer, logo, selected card, finish and wording tests |
 | UI-15 | Safe area on a real iPhone |
 | UI-16 | IA-01 fixed; real phone keyboard |
 | UI-17, 18 | WhatsApp label test; hero checked in pictures |
 | UI-19 | IA-01 fixed; seen by the auditor on `2650d89a`. FQA-03 improves it further |
 | UI-20, 21 | Gardan chosen by the owner; guide tests |
-| UI-22 | Region check |
+| UI-22 | Sheep-specific cut regions and terminology; butcher check after correction |
 | UI-23, 24, 25, 26, 27, 28 | Contact, footer, copy, FAQ and order checks |
 | UI-29, 30, 31, 32, 33 | Contrast, targets, tokens, logo; banner removed |
 | UI-34 | IA-03 fixed; seen by the auditor on `2650d89a` |
@@ -164,25 +164,39 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | PR-11 | Owner's directive of 29 December: directions link for launch, map optional later |
 | PR-12 | Links share one listing ID. The owner should open them once |
 | PR-14 | IA-02 fixed; real phones |
-| AT-01, 02, 03, 07 | Cut lines, names, text, dishes |
+| AT-01, 02, 03, 07 | Sheep atlas: correct drawing and copy, verify cut lines, names, text and dishes with the butcher |
 | AT-04, 06 | IA-03 and IA-04 fixed: `atlas.spec.ts`; seen by the auditor on `2650d89a` |
 | AT-08 | Static `/cuts/` page: size, width and no-script tests. The auditor recorded it but did not test it again |
 | AT-05 | Screen readers on real phones |
 | FQA-01, 02, 03 | [Final quality findings](#final-quality-findings) |
 
-## Owner questions
+## Owner decisions and remaining questions
+
+The owner confirmed the following in the project conversation on 30 December 2026 (IST). Do not request these decisions again.
+
+| Decision | Owner answer | Implementation status |
+|---|---|---|
+| Species | Sheep (not goat) | Correct the storefront, catalogue, search aliases, FAQ, `/cuts/`, accessible names, original atlas drawing, metadata and structured data as applicable. Do not infer animal age or claim lamb. Retain the familiar term mutton. |
+| Boti set | "Boti only the stomach intestines part" | Use stomach/tripe and intestines only. Do not include lung or other organs. Keep the existing per-set selling rule and rate policy. Verify that the existing approved representative image matches this definition; if not, prepare a corrected representative image for approval. |
+| Brain and boneless chicken imagery | "Prepare approved representative images" | Prepare two distinct catalogue assets for owner review. Prefer authentic or authorized reference photography, maintain the approved warm-ivory visual style, identify any AI enhancement or generation accurately and never present representative artwork as actual stock. Specific asset approval and integration are pending; this is not approval of the current illustrations for launch. |
 
 Already decided and not asked again: the liver set is liver, heart, lungs and spleen (9 December, [OWNER-DECISIONS.md](OWNER-DECISIONS.md)). Its photo clearly shows only liver and lungs, so "Representative image" stays until a photo of the complete set exists.
 
-| # | Question | Recommended answer | If not answered |
-|---|---|---|---|
-| 1 | Is your mutton goat, sheep, or both? No record says. `/cuts/` says "Goat meat cuts" and the drawing is a goat | The true answer | The wording could be wrong |
-| 2 | Exactly which parts are in one boti set? | Your own list | The site keeps "Ask the shop what is in it" |
-| 3 | Brain and boneless chicken: photos now, or accept the drawings for launch? | Accept the drawings | The drawings stay |
-| 4 | Do the Google profile, review and directions links open your listing? | Open each once | A wrong link could mislead customers |
-| 5 | Do you approve freezing the candidate below? | Yes, after you view the preview | H05 stays blocked |
+| Remaining owner action | Status |
+|---|---|
+| Open Google profile, review and directions links once; confirm the correct listing | Pending |
+| Review the specific representative assets (brain, boneless chicken and corrected boti if required) | Pending preparation |
+| Approve the new exact release candidate after implementation and verification | Pending; no freeze authorization |
 
-After each answer, engineering changes the wording, adds the photo or records the decision. Photo: your own product from above, plain light surface, daylight, at least 1200 × 1200 px, no text or hands. Brain: one piece. Boneless chicken: about 500 g.
+For the existing catalogue-photo style: plain light surface, soft daylight, at least 1200 × 1200 px source where practicable, no text or hands. Brain: one sheep brain. Boneless chicken: representative boneless chicken pieces, consistent with the catalogue. Apply existing image provenance and performance rules.
+
+### Pre-freeze engineering scope
+
+- Replace goat-specific visuals and wording with accurate sheep-specific equivalents. Review anatomical boundaries, names, descriptions and dish suggestions against credible sheep-cut references; do not claim butcher approval until obtained.
+- Correct Boti product copy, FAQ, search, guide, order details and accessible descriptions wherever applicable. Validate the representative Boti image against the approved contents. Preserve product IDs, selling units, rate sources and security gates.
+- Prepare, obtain approval for and integrate the two requested representative images; document their provenance and optimize for the existing responsive image and payload budgets.
+- Update the linked UI, premium, atlas and image-provenance registers in the implementation PR. Keep the existing 59 IDs and historical test results; the newly supplied answers close the questions, not the corresponding implementation or verification tasks.
+- Run targeted and full regression tests, confirm the three FQA fixes independently on desktop and mobile, recheck performance and preview/noindex, and report a new exact commit, tree, CI and deployment fingerprint. Do not freeze, publish production, or change DNS, Firebase, billing or indexing without separate approval.
 
 ## Butcher check
 
@@ -234,18 +248,18 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 
 Sources: [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), [share or embed](https://support.google.com/maps/answer/144361), [Embed API key](https://developers.google.com/maps/documentation/embed/get-api-key).
 
-## Proposed release candidate (not frozen)
+## Previous release candidate proposal (not frozen; freeze on hold)
 
-Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1dc09ff4` stays the frozen candidate until then.
+Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1dc09ff4` stays the frozen candidate until then. The following fingerprints record the tested #144 baseline, not a new freeze recommendation. The 30 December owner decisions require runtime corrections and a new candidate with fresh evidence.
 
 | | |
 |---|---|
-| Commit | The merge of #144 on `main`. A commit cannot contain its own hash, so the commit, tree, preview, deployment and CI links are in the description of [#144](https://github.com/immazhark/moin-mutton-mart-site/pull/144) |
+| Commit | `56fdc984c357bec4c942731cea4b66914c0f69d9` (merge of [#144](https://github.com/immazhark/moin-mutton-mart-site/pull/144)); historical preview `https://aeff71ae.moin-mutton-mart-site.pages.dev` |
 | Replaces | The earlier proposal `a424fc4`, which was never frozen |
 | Security | Secret scan, Rules tests and SDK tests pass; headers and noindex checked on the preview; no dependency change |
 | Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
 
-A later commit is the same candidate **only if** every hash below still matches.
+The following hashes identify the prior tested runtime. Matching them does not resolve the newly confirmed owner corrections; a changed runtime requires fresh fingerprints and evidence.
 
 | Path | Git object | Against the frozen `3536f99` |
 |---|---|---|
@@ -266,7 +280,7 @@ A later commit is the same candidate **only if** every hash below still matches.
 
 Each step needs its own approval. Details: [PART-2-LEDGER.md](PART-2-LEDGER.md).
 
-1. The owner approves the freeze of the candidate above.
+1. Finish the 30 December owner-decision implementation, obtain specific image approvals, verify the new preview and request explicit owner approval to freeze the new candidate.
 2. **H01** look at Firebase, read only. **H02** backup, or proof that it is empty.
 3. **H03** publish the Rules. **H04** first closed catalogue, only if the database is empty.
 4. **H05** set the five variables and deploy, noindex kept. **H10** attach the domain.
