@@ -46,6 +46,20 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   }
 });
 
+// Before the first paint these photos would delay the headline font and the hero.
+test('the first card photos start after the shop controls and need no scroll',async({page})=>{
+  const requests:string[]=[];
+  page.on('request',req=>{requests.push(new URL(req.url()).pathname);});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const photo=page.locator('[data-product="mutton-bone"] .cut-visual img');
+  await expect(photo).toBeVisible();
+  await expect.poll(()=>photo.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  const controls=requests.findIndex(path=>/\/counter\.[^/]+\.js$/.test(path));
+  expect(controls).toBeGreaterThan(-1);
+  expect(requests.findIndex(path=>path.includes('mutton-with-bone'))).toBeGreaterThan(controls);
+});
+
 // HTTP delivery should discover the same approved hero as the HTML, not fetch it twice.
 test('root response preloads the display font without duplicate requests',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});

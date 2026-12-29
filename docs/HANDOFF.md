@@ -968,6 +968,8 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Fixed:** guide details off screen after a choice (FQA-01), Paya quantity on three or more lines (FQA-02), no visible match while typing on a phone (FQA-03).
 - **Guide hover:** browsers report a hover when the page moves under a resting mouse. `atlas.ts` compares positions to ignore it. Keep that check if you change the scroll.
 - **Phone order while searching** is CSS only, in `dialogs.css`: search, matches, categories, hero. `counter.ts` then shows the matches after a category tap, because Safari does not hold the scroll position.
+- **Mobile paint time:** the first version of #144 failed the mobile laboratory (LCP 1808 ms, limit 1800). The first two card photos shared the connection with the headline font. They now stay `hidden` until `start()` in `Counter.astro`. Do not show a card photo before that.
+- **LCP on Windows:** Lighthouse with `--disable-gpu --disable-software-rasterizer --disable-gpu-compositing` and `--throttling.cpuSlowdownMultiplier=2` paints early and gives values near CI. Use it to compare builds. CI stays the gate.
 - **Register:** 59 items, with the auditor's check of `2650d89a`, in [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md). The candidate proposal there replaces `a424fc4`.
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the change.
 - **Next:** the owner's freeze decision, the open questions, butcher and phone checks; then H01.

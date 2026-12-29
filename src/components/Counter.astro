@@ -33,7 +33,8 @@ const photoOf=(n:string)=>['/art/products/batch-01/'+n+'-320.webp','/art/product
 const catPhoto:Record<string,string[]>={Mutton:photoOf('boneless-mutton'),Chicken:photoOf('skinless-chicken'),'Speciality cuts':photoOf('mutton-kidney')};
 const catSub:Record<string,string>={Mutton:'Bone-in, boneless & leg cuts',Chicken:'Live, skinless & boneless','Speciality cuts':'Kaleji, gurda, bheja, paya & more'};
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
-// Only the first two cards can be in the first phone view; later thumbnails start after the first frame (see counter.ts).
+// Only the first two cards can be in the first phone view. Hidden lazy photos are not requested, so these two start
+// with the shop controls (see start below) and later thumbnails after the first frame (see counter.ts).
 const firstViewCards=new Set(groups.flatMap(g=>g.products).slice(0,2).map(p=>p.id));
 const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
   Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
@@ -124,7 +125,7 @@ function unitHint(p:Product){
       const visualLabel=photo?'Product photo':'Cut illustration';
       return <article id={'p-'+p.id} class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo data-alt={photo.alt} {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo data-alt={photo.alt} {...(firstViewCards.has(p.id)?{hidden:true,src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
@@ -247,6 +248,7 @@ function unitHint(p:Product){
     let framesReady=false,paintReady=false;
     let paintObserver:PerformanceObserver|undefined;
     const hero=counter.querySelector<HTMLImageElement>('.market-hero img');
+    const firstPhotos=counter.querySelectorAll<HTMLElement>('.cut-visual img[hidden]');
     const fail=()=>{
       if(settled)return;
       settled=true;
@@ -291,6 +293,7 @@ function unitHint(p:Product){
       // Keep the stylesheet and controller parallel after the bounded paint wait.
       void import('../scripts/counter').then(module=>{mount=module.mountCounter;ready();},fail);
       document.head.append(styles);
+      for(const photo of firstPhotos)photo.hidden=false;
     }
     function startAfterPaint(){if(framesReady&&paintReady)start();}
     function afterHero(){

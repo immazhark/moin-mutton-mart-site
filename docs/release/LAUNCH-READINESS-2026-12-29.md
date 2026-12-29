@@ -67,7 +67,22 @@ These are browser checks. A responsive browser is **not** a real phone. The audi
 | Firefox and WebKit, quantity tests after the last CSS correction | 22 | 0 | 11 in each |
 | Types | All | 0 | 0 errors, 0 warnings, 0 hints |
 
-The full Chromium suite, unit tests, laboratories, Rules and security checks run in CI; their links are in the pull request (#144). Size: HTML 62,491 of 64,000 B; all CSS 56,992 of 58,700 B.
+The full Chromium suite, unit tests, laboratories, Rules and security checks run in CI; their links are in the pull request (#144). Size: HTML 62,505 of 64,000 B; all CSS 56,992 of 58,700 B.
+
+### Mobile laboratory
+
+The first version of #144 (`2b61391`) failed one check. The mobile laboratory measured an LCP of 1808 ms; the limit is 1800 ms. The measurement was valid, so it was **not** repeated.
+
+| | |
+|---|---|
+| Cause | The photos of the first two product cards (17 KB) downloaded together with the headline font, before the first paint. The modelled LCP moves in steps of about 75 ms. In 23 CI runs since 14 December it was near 1655 ms 14 times, near 1731 ms 5 times and near 1806 ms 4 times |
+| Fix | These two photos now start with the shop controls, directly after the paint. No picture, design or limit changed |
+| Modelled LCP, one PC, before | 1663 to 1809 ms in 4 recordings |
+| Modelled LCP, same PC, after | 1441 to 1635 ms in 6 recordings |
+| First card photo, emulated slow phone | 3077 ms before, 3098 ms after: no real difference |
+| Test | `payload.spec.ts`: fails on the old build. Photo and loading tests on the new build: Chromium 26, Firefox 5, WebKit 7, no failures |
+
+The CI value of the final version is in the description of #144.
 
 ### #142
 
@@ -234,7 +249,7 @@ A later commit is the same candidate **only if** every hash below still matches.
 
 | Path | Git object | Against the frozen `3536f99` |
 |---|---|---|
-| `src` | `dca207f25792de99a1a53a5741b741b48bb57959` | Changed |
+| `src` | `2b70a4479ee7fbab8fa21f17c6ae0b2827dfb053` | Changed |
 | `public` | `44cd4c786a3a755baf016a3676d7f73461d30870` | Changed |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Changed: rules for `/cuts/` added |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same |
