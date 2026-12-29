@@ -909,3 +909,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Not used:** the generated brain, intestines and tripe images. Liver set, boti set, brain and boneless chicken keep their labelled illustrations until real photographs exist.
 - **Gates:** closed. No production deployment, DNS, Rules, data, indexing or billing change.
 - **Next:** the owner reviews the photo on the preview. After merge, record the new subtree hashes in RC-PACKET-2.
+
+## 2026-12-29 Photo merged; launch started
+
+- **#139 merged** as `3536f99669e6f10542d6c055e90bd94d1dc09ff4`; tree identical to the checked head `f8dc0b5`. Product photos now use `decoding="async"`: without it the added photo put mobile LCP over 1800 ms in 3 of 6 laboratory runs; with it, 6 of 6 were 1653 to 1658 ms.
+- **Candidate** recorded in [release/RC-PACKET-2.md](release/RC-PACKET-2.md), "Update, 29 December 2026: new release candidate".
+- **Owner instruction:** merge everything and complete the steps to go live. Follow [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) in order.
+- **Next:** H01, the read-only Firebase console inventory. It needs console access. Nothing has been changed in production, Rules, data or DNS.
