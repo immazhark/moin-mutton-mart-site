@@ -1,4 +1,4 @@
-# Owner decisions (consolidated, updated 28 December 2026)
+# Owner decisions (consolidated, updated 30 December 2026)
 
 One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Live rates are never stored in the repository; the dated December figures in OWNER-PRICE-SHEET.md and `catalogue-review.json` are history and must not be used as current rates.
 
@@ -6,6 +6,9 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 
 | Topic | Decision | Date | Where it shows |
 |---|---|---|---|
+| Mutton species | Sheep, not goat. Do not infer age or claim lamb. | 30 Dec | Owner decision; correct catalogue and interactive sheep atlas, metadata and accessibility text before a new release candidate |
+| Boti set contents | Stomach (tripe) and intestines only; not lungs or other organs. Selling unit and rate policy unchanged. | 30 Dec | Owner decision; correct product text and verify or replace the representative asset |
+| Brain and boneless chicken imagery | Prepare representative images for owner review and approval, in the approved warm-ivory catalogue style. No approval of a specific new file or the current drawings is implied. | 30 Dec | UI-08; record provenance, obtain asset approval and integrate |
 | Desi chicken | Removed. Not sold. | 8 and 9 Dec | 18 products; `desi` in `RETIRED_OFFER_IDS`; Rules keep it only as an unpriced "ask" |
 | Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec | `liver-set` per set; contents in the FAQ; search aliases for each part name |
 | Liver only | Per kg, 250 g steps. | 8 Dec | `liver` |
@@ -45,7 +48,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Photos for brain and boneless chicken ("Mutton with bone", liver set and boti set resolved 29 December). See "New images" below. | Replace illustrations |
+| 4 | Approve the specific representative brain and boneless chicken assets after preparation. Review a corrected Boti asset if required. The image direction and Boti contents are already decided (part A). | Replace illustrations and validate the Boti asset |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
 | 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
@@ -73,7 +76,7 @@ Provenance is as stated in the owner's 28 December audit. On 29 December the own
 
 Later on 29 December the owner approved `mutton-boti-set.webp` and `mutton-liver-set.webp` (AI-enhanced versions of supplied reference photographs). They replace the `boti` and `liver-set` illustrations. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md).
 
-Brain and boneless chicken still have no photograph.
+Brain and boneless chicken still have no approved photographic-style asset integrated. On 30 December the owner directed preparation of representative images for review. Prefer authentic or authorized reference photography; if AI-enhanced or generated, disclose that provenance and never claim actual inventory. The earlier generated brain, tripe and intestine files are not automatically approved. The 29 December Boti image approval is historical: verify the asset against the newly confirmed stomach-and-intestines-only contents, and replace it if it depicts parts outside that scope. The separate liver set decision and image provenance remain unchanged.
 
 ## Refinement review, 29 December 2026
 
