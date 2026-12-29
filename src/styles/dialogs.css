@@ -195,8 +195,8 @@ body.sheet-open { overflow: hidden; }
 @font-face{font-family:"Noto Nastaliq Urdu";src:url(/fonts/nastaliq.woff2) format("woff2");font-display:swap}
 
 /* Cut atlas: its own stylesheet loads near the viewport; reserve its space until then. */
-#atlas{min-height:86rem}
-@media(min-width:900px){#atlas{min-height:56rem}}
+#atlas{min-height:90rem}
+@media(min-width:900px){#atlas{min-height:57rem}}
 
 /* Below-the-fold enquiry range (moved out of the initial CSS budget). */
 .photo-range{margin-block:24px 0;padding:8px 12px;border:1px solid var(--line);border-radius:0;background:var(--surface)}

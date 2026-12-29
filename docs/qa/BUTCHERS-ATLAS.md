@@ -63,6 +63,7 @@ Three treatments of the same original drawing were rendered: gold outline on obs
 | Home HTML | 62,452 of 64,000 B (before: 62,588) |
 | Home CSS with the guide loaded | 57,468 of 58,700 B (before: 58,101). No limit changed |
 | `/cuts/` | HTML 16,344 B; CSS 7,977 of 12,000 B; no script |
+| Reserved height | First CI run: 102 px short at 390 px against a limit of 100. The reserved height was corrected; the limit was not changed |
 | Loading | The guide loads after the load event and only within one screen of the section |
 | Real iPhone, real Android, VoiceOver, TalkBack | **UNVERIFIED** |
 
