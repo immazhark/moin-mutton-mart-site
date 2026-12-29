@@ -119,7 +119,7 @@ function unitHint(p:Product){
       const visualLabel=photo?'Product photo':'Cut illustration';
       return <article class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
