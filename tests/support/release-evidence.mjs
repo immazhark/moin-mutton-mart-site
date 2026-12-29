@@ -1,10 +1,11 @@
 import {chromium} from '@playwright/test';
 import {createRequire} from 'node:module';
-import {mkdirSync,writeFileSync,readFileSync,readdirSync,lstatSync} from 'node:fs';
+import {existsSync,mkdirSync,writeFileSync,readFileSync,readdirSync,lstatSync,renameSync,rmSync} from 'node:fs';
 import {join,relative,isAbsolute} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {recordOnce} from './lighthouse-recording.mjs';
 
 const origin='http://127.0.0.1:4324';
 const mode=process.env.MODE;
@@ -47,7 +48,18 @@ async function laboratory(){
       // Preserve the actual homepage trace and DevTools log with the existing
       // isolated artifact. This does not alter the Lighthouse settings or gate.
       if(name==='home')args.push('--save-assets');
-      execFileSync(join(tools,'node_modules','.bin','lighthouse'),args,{stdio:'inherit',timeout:120000,env:{...process.env,CHROME_PATH:chrome}});
+      recordOnce({
+        run:()=>{
+          rmSync(destination,{force:true});
+          execFileSync(join(tools,'node_modules','.bin','lighthouse'),args,{stdio:'inherit',timeout:120000,env:{...process.env,CHROME_PATH:chrome}});
+        },
+        // Lighthouse writes the report before it exits with an error.
+        errorCode:()=>existsSync(destination)?JSON.parse(readFileSync(destination,'utf8')).runtimeError?.code??null:null,
+        onRetry:({attempt,code})=>{
+          renameSync(destination,join(output,name+'-unrecorded-'+attempt+'.json'));
+          print('LIGHTHOUSE_RECORDING_RETRY',{route:name,mode,attempt,code});
+        }
+      });
       const report=JSON.parse(readFileSync(destination,'utf8'));
       if(report.runtimeError)throw Error(report.runtimeError.message||'Lighthouse runtime error');
       const metric=id=>report.audits[id]?.numericValue??null;

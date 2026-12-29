@@ -142,17 +142,17 @@ function unitHint(p:Product){
   </div>
   <p class="sr-only" role="status" data-role="filter-status"></p>
   <p class="no-results" data-role="no-results" hidden></p>
-  <section id="atlas" class="atlas" aria-labelledby="atlas-title">
-    <h2 id="atlas-title">Know your cuts</h2>
-    <p>Select a cut to learn its characteristics, cooking methods and the dishes it is suited for.</p>
-    <a class="atlas-link" href="/cuts/">See all cuts on one page</a>
-  </section>
   <details class="photo-range" data-role="photo-range">
     <summary><h2>More cuts to enquire about</h2></summary>
     <p>Ask the shop to confirm availability, quantity and today’s rate. Full photos open in a new tab.</p>
     <ul>{enquiryPhotos.map(photo=><li data-photo-category={photo.category}><a href={photoPath(photo,800)} target="_blank" rel="noopener noreferrer"><strong>{photo.name}</strong><span>{photo.localName}</span></a></li>)}</ul>
     <a class="btn-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={18}/> Ask about additional cuts</a>
   </details>
+  <section id="atlas" class="atlas" aria-labelledby="atlas-title">
+    <h2 id="atlas-title">Know your cuts</h2>
+    <p>Select a cut to learn its characteristics, cooking methods and the dishes it is suited for.</p>
+    <a class="atlas-link" href="/cuts/">See all cuts on one page</a>
+  </section>
   <details class="quantity-guide">
     <summary><CounterGlyph name="scale" size={18}/><span>Choosing quantities &amp; cuts</span><CounterGlyph name="chevron" size={18} class="guide-chevron"/></summary>
     <div class="guide-copy"><p>Choose by weight, piece or set as shown. These are requested quantities; the shop confirms the actual weight and charging unit.</p><p>Add your preparation preference in the review. The shop confirms whether it can provide the cut.</p></div>
@@ -199,6 +199,7 @@ function unitHint(p:Product){
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
     <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={22}/></button></div>
     <div class="detail-art" data-role="detail-art"></div>
+    <p class="detail-image-note">Representative image. Actual cuts and set contents can vary. Ask the shop.</p>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
       <div class="detail-facts"><CounterGlyph name="scale" size={22}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>

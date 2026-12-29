@@ -128,6 +128,7 @@ body.sheet-open { overflow: hidden; }
 .cut-detail .detail-art{min-height:156px;position:relative;background:#e9d8bb;display:grid;place-items:center;overflow:hidden;color:#761f2e}
 .detail-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .detail-art .cut-art{width:45%;max-width:150px}
+.detail-image-note{margin:0;padding:6px 16px 0;font-size:.8rem;color:#685143}
 .detail-art .cut-visual-label{font-size:.7rem;bottom:9px;left:9px}
 .detail-rate{font-family:var(--display);font-weight:700;font-size:1.45rem;color:#761f2e;margin-bottom:5px}
 .detail-availability,.detail-note,.detail-current{color:#62564b;font-size:.875rem}
@@ -200,15 +201,19 @@ body.sheet-open { overflow: hidden; }
 /* Below-the-fold enquiry range (moved out of the initial CSS budget). */
 .photo-range{margin-block:24px 0;padding:8px 12px;border:1px solid var(--line);background:var(--surface)}
 .photo-range h2{font-size:1.1rem}.photo-range>p{margin:0 0 12px;font-size:.85rem;color:#685143}
-.photo-range ul{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
-.photo-range li{min-width:0}.photo-range li a{display:block;text-decoration:none;color:var(--ink);border:1px solid #e1cdb0;border-radius:9px;overflow:hidden;background:#fffdf7;padding:5px}
+.photo-range ul{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px}
+.photo-range li{flex:1 1 120px;max-width:240px}.photo-range li a{display:block;text-decoration:none;color:var(--ink);border:1px solid #e1cdb0;border-radius:9px;overflow:hidden;background:#fffdf7;padding:5px}
 .photo-range img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:5px;object-fit:cover}
 .photo-range strong,.photo-range li span{display:block;padding-inline:3px;overflow-wrap:anywhere}.photo-range strong{margin-top:5px;font-size:.85rem}.photo-range li span{color:#685143;font-size:.75rem;margin-bottom:4px}
 @media(forced-colors:active){.photo-range,.photo-range li a{border-color:CanvasText}.local-cut-name,.photo-range li span{color:CanvasText}}
 .photo-range>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#49382c}.photo-range>summary h2{display:inline;margin:0}.photo-range[open]>summary{margin-bottom:8px}
 @media(forced-colors:active){.photo-range>summary{color:CanvasText}}
 /* Desktop: navigation lives in the header; only the request bar shows, lower right. */
-@media(min-width:1024px){.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:24px;transform:none;width:340px;max-width:340px}.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}.catalogue[data-mounted=true] .app-dock{grid-template-columns:1fr 1fr;border-radius:14px;border:1px solid #c6a65b55;padding:3px}.app-dock a,.app-dock button{flex-direction:row;gap:10px;font-size:.8125rem}.dock-cart{margin-right:8px}.basket-bar{width:100%}.app-bottom[data-hero]{visibility:hidden}}
+/* The tray is a full-width bar until the side margin can hold it beside the 1088 px content (1816 px). It never half-covers a control. */
+@media(min-width:651px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{max-width:none;background:var(--fo);border-top:1px solid #c6a65b55;pointer-events:auto}.basket-bar,.catalogue[data-mounted=true] .app-dock{max-width:650px;margin-inline:auto;border:0;box-shadow:none}}
+@media(min-width:1024px){.app-dock a[data-dock=home],.app-dock a[data-dock=shop],.app-dock a[data-dock=contact]{display:none}.catalogue[data-mounted=true] .app-dock{grid-template-columns:1fr 1fr;padding:3px}.app-dock a,.app-dock button{flex-direction:row;gap:10px;font-size:.8125rem}.dock-cart{margin-right:8px}.app-bottom[data-hero]{visibility:hidden}}
+@media(min-width:1024px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{flex-direction:row;justify-content:flex-end;gap:12px;padding:2px max(16px,calc(50vw - 544px))}.basket-bar,.catalogue[data-mounted=true] .app-dock{width:340px;margin-inline:0}}
+@media(min-width:1816px){.catalogue[data-mounted=true] .app-bottom{left:auto;right:24px;bottom:24px;transform:none;width:340px}.catalogue[data-mounted=true] .app-dock{border:1px solid #c6a65b55;border-radius:14px}.basket-bar{width:100%}}
 .storefront .sheet :is(input,textarea,select,.review-stage){border-radius:10px}
 .storefront :is(.btn-primary,.btn-secondary){border-radius:999px}
 
@@ -237,8 +242,8 @@ body.sheet-open { overflow: hidden; }
 .site-footer .foot-base{display:flex;align-items:center;gap:20px;margin-top:8px}
 .site-footer>p:last-child{max-width:75ch;font-size:.75rem}
 @media(min-width:900px){.foot-grid{grid-template-columns:1.7fr 1fr 1.2fr 1fr;gap:40px}.foot-brand,.foot-links{grid-column:auto}.foot-links{display:block}.site-footer .foot-tag{font-size:2.25rem;max-width:12ch}}
-/* Desktop: the last lines sit beside the fixed request tray, not above an empty band. */
-@media(min-width:1024px){.storefront .site-footer{padding-bottom:24px}.site-footer>p{max-width:calc(100vw - 400px - var(--edge))!important}.site-footer>p:last-child{min-height:calc(var(--app-bottom-height,0px) - 20px)}}
+/* Wide desktop: the last lines sit beside the floating request tray, not above an empty band. */
+@media(min-width:1816px){.storefront .site-footer{padding-bottom:24px}.site-footer>p{max-width:calc(100vw - 400px - var(--edge))!important}.site-footer>p:last-child{min-height:calc(var(--app-bottom-height,0px) - 20px)}}
 .storefront .counter-chapter{border-bottom:1px solid var(--line);padding:4px 0 10px;margin-bottom:14px}
 .storefront .counter-chapter .group-title{font:italic 600 1.7rem/1.1 var(--display);color:var(--ink);letter-spacing:-.01em}
 .storefront .counter-chapter .chapter-subtitle{font-size:.8125rem;color:#6b5a48}

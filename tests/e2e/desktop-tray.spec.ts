@@ -94,3 +94,50 @@ test('hero changes delivered in one batch leave the tray visible below the hero'
   await to(1500);
   expect(await visible(page)).toBe(true);
 });
+
+// The tray may cover the page only as a full-width bar. A narrower tray must sit beside the content.
+for(const width of [651,720,900,1024,1180,1348,1440,1600,1815,1816,1920]){
+  test(`the tray never half-covers the page at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await page.goto('/');
+    await page.evaluate(()=>localStorage.setItem('moin-request-v2',JSON.stringify({version:2,startedAt:Date.now(),items:[{productId:'mutton-bone',quantity:500},{productId:'boneless',quantity:500}]})));
+    await page.reload();
+    await expect(page.getByRole('button',{name:'Review request'})).toBeVisible();
+    await page.getByRole('searchbox',{name:'Search the range'}).fill('chicken');
+    await page.locator('#atlas').scrollIntoViewIfNeeded();
+    await expect(page.locator('.guide.live')).toBeVisible();
+    const blocked=await page.evaluate(async()=>{
+      const tray=document.querySelector('.app-bottom')!,problems:string[]=[];
+      const controls=[...document.querySelectorAll<HTMLElement>('.product-card .add,.photo-range a,.photo-range summary,#atlas :is(button,select,a),.quantity-guide summary')];
+      const last=document.querySelector('.quantity-guide')!.getBoundingClientRect().bottom+scrollY;
+      for(let top=document.querySelector('.categories')!.getBoundingClientRect().top+scrollY;top<last;top+=130){
+        scrollTo({top,behavior:'instant'});
+        await new Promise(done=>requestAnimationFrame(done));
+        const bar=tray.getBoundingClientRect(),full=bar.left<=0&&bar.right>=document.documentElement.clientWidth;
+        for(const control of controls){
+          const box=control.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
+          if(!box.width||getComputedStyle(control).visibility==='hidden'||box.top<0||box.bottom>innerHeight)continue;
+          const overlaps=box.right>bar.left&&box.left<bar.right&&box.bottom>bar.top&&box.top<bar.bottom;
+          // Above the bar, or beside the floating tray, a pointer must reach the control.
+          if(overlaps?!full:!control.contains(document.elementFromPoint(x,y)))problems.push(Math.round(top)+': '+(control.textContent||control.getAttribute('aria-label'))!.trim());
+        }
+      }
+      return problems;
+    });
+    expect(blocked).toEqual([]);
+    // The audit case: a real click on the guide's action with a basket open.
+    await page.locator('#atlas .cut.on .cut-action').click();
+    await expect(page.getByRole('dialog',{name:'Mutton leg piece'})).toBeVisible();
+  });
+}
+
+test('the end of the page clears the desktop bar',async({page})=>{
+  await page.setViewportSize({width:1348,height:900});
+  await page.goto('/');
+  await expect(page.locator('.catalogue')).toHaveAttribute('data-mounted','true');
+  await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>{
+    scrollTo({top:document.body.scrollHeight,behavior:'instant'});
+    return document.querySelector('.site-footer > p:last-child')!.getBoundingClientRect().bottom<=document.querySelector('.app-bottom')!.getBoundingClientRect().top;
+  })).toBe(true);
+});

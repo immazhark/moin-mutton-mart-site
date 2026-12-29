@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/release-evidence.yml'
       - 'tests/support/release-evidence.mjs'
+      - 'tests/support/lighthouse-recording.mjs'
       - 'src/**'
       - 'public/**'
       - 'package*.json'
