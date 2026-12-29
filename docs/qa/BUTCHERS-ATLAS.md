@@ -22,13 +22,13 @@ Preview proposal on `feat/butchers-atlas`. It replaces the seven-zone "Browse by
 
 Not available: the University of Georgia link returns 404, and the Michigan State goat-cuts PDF has no readable text. No source found gives a goat-only cut map.
 
-**Our inference, not a sourced statement:** the cuts suggested for haleem, kebabs and mutton curry; breast and flank as a curry cut; the character and cooking of head, liver, kidney and brain; the positions of breast and flank on the drawing.
+**Our inference, not a sourced statement:** the cuts suggested for haleem, kebabs, stew and mutton curry; neck for nihari; the dish names for head, kidney and brain; breast and flank as a curry cut; the character and cooking of head, liver, kidney and brain; the positions of breast and flank on the drawing.
 
 ## Region map
 
 | No. | Region | Local name | Product |
 |---|---|---|---|
-| 1 | Head | none approved | `head` |
+| 1 | Head | Siri | `head` |
 | 2 | Neck | Gardan | `neck` |
 | 3 | Shoulder | Dasti | `shoulder` |
 | 4 | Rack and ribs | Chanp | `chops` |
@@ -39,7 +39,7 @@ Not available: the University of Georgia link returns 404, and the Michigan Stat
 | 9 | Shanks | none approved | learning only |
 | 10 | Trotters | Paya (product name) | `paya` |
 
-Speciality cuts, not on the drawing: liver (Kaleji), liver set, kidney, brain, boti set. Boneless mutton and mince are not regions; they appear only as dish suggestions.
+Speciality cuts, not on the drawing: liver (Kaleji), liver set, kidney (Gurda), brain (Bheja), boti set. Gurda and Bheja are in the shop's own FAQ; Siri comes from the owner's directive and the existing search terms. Boneless mutton and mince are not regions; they appear only as dish suggestions.
 
 ## Design
 
@@ -52,6 +52,8 @@ Three treatments of the same original drawing were rendered: gold outline on obs
 - Marks that do not depend on colour: a thick outline for the pinned button, and a star for a recommended cut.
 
 ## Checks
+
+These are the results for `4ae6e0e`. Later changes: [PREMIUM-EXPERIENCE-2026-12-29.md](PREMIUM-EXPERIENCE-2026-12-29.md).
 
 | Check | Result |
 |---|---|
@@ -73,5 +75,5 @@ Pictures: [directions](butchers-atlas/directions.webp), [desktop](butchers-atlas
 
 1. The butcher confirms the ten regions and their cut lines.
 2. The butcher confirms the suggestions listed above as our inference.
-3. Local names for head, breast, flank, shanks, kidney and brain, if wanted. Candidates such as Siri, Seena, Nalli, Gurda and Bheja are not shown.
-4. What the liver set and boti set contain. The guide says to ask the shop.
+3. Local names for breast, flank and shanks, if wanted. Candidates such as Seena and Nalli are not shown.
+4. What the boti set contains. The guide says to ask the shop. The liver set now lists liver, heart, lungs and spleen, from the shop's FAQ.

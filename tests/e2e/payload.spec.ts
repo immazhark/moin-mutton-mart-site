@@ -40,13 +40,10 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   await expect(page.locator('head link[rel="preload"][as="font"]')).toHaveAttribute('href','/fonts/fraunces.woff2');
   const logo=page.locator('.brand img');
   await expect(logo).toHaveAttribute('fetchpriority','low');
-  for(const photo of await page.locator('.cut-visual img, .market-banner img, .cat-photo').all()){
+  for(const photo of await page.locator('.cut-visual img, .cat-photo').all()){
     await expect(photo).toHaveAttribute('loading','lazy');
     await expect(photo).toHaveAttribute('fetchpriority','low');
   }
-  const meal=page.locator('.market-banner img');
-  await expect(meal).toHaveAttribute('srcset',/\b240w\b/);
-  await expect(meal).toHaveAttribute('sizes',/px/);
 });
 
 // HTTP delivery should discover the same approved hero as the HTML, not fetch it twice.
@@ -173,31 +170,25 @@ test('stalled dialog stylesheet offers direct contact after a bounded wait',asyn
 test('offscreen informational sections retain anchor navigation and readable content',async({page,browser})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  const banner=page.locator('.market-banner');
   const visit=page.locator('.visit:not(.order-guide)');
   if(await page.evaluate(()=>CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 16rem'))){
-    for(const section of [banner,visit]){
-      await expect(section).toHaveCSS('content-visibility','auto');
-      expect(await section.evaluate(el=>getComputedStyle(el).containIntrinsicBlockSize)).toMatch(/auto.*px/);
-    }
+    await expect(visit).toHaveCSS('content-visibility','auto');
+    expect(await visit.evaluate(el=>getComputedStyle(el).containIntrinsicBlockSize)).toMatch(/auto.*px/);
   }
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
   await page.getByRole('navigation',{name:'Shop navigation'}).getByRole('link',{name:'Contact',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Visit the shop'})).toBeInViewport();
-  const map=visit.getByRole('link',{name:'Find us on Google Maps'});
+  const map=visit.getByRole('link',{name:'Get directions'});
   await map.focus();
   await expect(map).toBeFocused();
   await expect.poll(()=>map.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&el.contains(hit);})).toBe(true);
-  await banner.scrollIntoViewIfNeeded();
-  await expect(banner.getByRole('heading')).toBeInViewport();
-  await expect(banner.getByRole('img')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:700}});
   try{
     const staticPage=await context.newPage();
     await staticPage.goto('/#visit-title');
     await expect(staticPage.getByRole('heading',{name:'Visit the shop'})).toBeInViewport();
-    await expect(staticPage.getByRole('link',{name:'Find us on Google Maps'})).toBeVisible();
+    await expect(staticPage.locator('.visit-band').getByRole('link',{name:'Get directions'})).toBeVisible();
     expect(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }finally{await context.close();}
 });

@@ -29,7 +29,9 @@ export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyde
 export const openingHoursNote='Opening hours: 9 AM – 9 PM daily.';
 export const deliveryLimit='within approx. 4–5 km.';
 export const deliveryFarther='Farther away? Ask about Rapido.';
-export const googleReviewUrl='https://g.page/r/CWqhACwWfIT_ECE/review';
+// Same listing as mapPin: the short link and the Maps link carry the same Google customer ID.
+export const googleProfileUrl='https://g.page/r/CWqhACwWfIT_ECE';
+export const googleReviewUrl=googleProfileUrl+'/review';
 export const secondaryCallUrl='tel:'+shop.secondaryPhone;
 export const paymentNote='Cash and UPI accepted.';
 export const canonicalUrl=(path:'/'|'/privacy/'|'/cuts/')=>shop.origin+path;

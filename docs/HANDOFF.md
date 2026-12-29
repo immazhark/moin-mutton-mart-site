@@ -924,3 +924,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Not in the release candidate.** `3536f99` stays the launch version. If this is merged and is to launch, RC-PACKET-2 needs new `src` and `public` hashes.
 - **Gates:** closed. No production, DNS, Firebase, indexing or billing change. H01 still waits for console access.
 - **Next:** the owner reviews the preview, and the butcher checks the regions and suggestions.
+
+## 2026-12-29 Premium experience (preview only, same PR #141)
+
+- **Scope:** owner's unified directive, PR-01 to PR-14 and AT-01 to AT-08. Register, sizes and test changes: [qa/PREMIUM-EXPERIENCE-2026-12-29.md](qa/PREMIUM-EXPERIENCE-2026-12-29.md).
+- **Blocked:** the map inside the page (PR-11). It needs the owner's embed HTML, a frame permission on `/` and a privacy sentence. This work does not change `public/_headers`; the branch already adds the rules for `/cuts/`.
+- **Budget:** 80 B of the 58,700 B CSS limit are left on the home page.
+- **Not in the release candidate.** `3536f99` stays the launch version.
+- **Gates:** closed. No production, DNS, Firebase, indexing or billing change. Do not merge without the owner's approval of the preview.
+- **Next:** the owner reviews the preview on a real phone.

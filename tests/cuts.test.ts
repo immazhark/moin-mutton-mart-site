@@ -18,7 +18,7 @@ describe('cut guide data',()=>{
     expect(regions.filter(c=>!c.productId).map(c=>c.id)).toEqual(['breast','flank','shanks']);
   });
   it('takes local names from the catalogue',()=>{
-    expect(all.map(localName).filter(Boolean)).toEqual(['Gardan','Dasti','Chanp','Puth','Raan','Kaleji']);
+    expect(all.map(localName).filter(Boolean)).toEqual(['Siri','Gardan','Dasti','Chanp','Puth','Raan','Kaleji','Gurda','Bheja']);
     expect(viewLabel(regions[5])).toBe('View Raan');
     expect(viewLabel(regions[9])).toBe('View Paya');
   });

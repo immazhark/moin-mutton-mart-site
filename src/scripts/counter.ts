@@ -588,6 +588,10 @@ export function mountCounter(root:HTMLElement){
       case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line){role<HTMLDetailsElement>(line,'cut-field').open=true;role<HTMLInputElement>(line,'cut-input').focus();}}break;
     }
   });
+  // A footer link must not point at a category that a filter has hidden.
+  document.addEventListener('click',event=>{
+    if(event.target instanceof Element&&event.target.closest('a[href^="#cut-group-"]')){category='All';search.value='';filter();}
+  });
   search.addEventListener('input',filter);
   // Enter dismisses the phone keyboard and shows the results, which sit below the hero.
   search.addEventListener('keydown',event=>{

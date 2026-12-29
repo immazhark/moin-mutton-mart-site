@@ -28,6 +28,7 @@ const all=[...regions,...specialities];
       <div class="special">
         <h3>Speciality cuts</h3>
         <ul class="cut-list">{specialities.map(c=><li><a href={'#cut-'+c.id} data-cut={c.id}>{c.name}</a></li>)}</ul>
+        <p>Illustrative guide. Actual cuts can vary.</p>
       </div>
       <div class="dishes">
         <h3>Cooking a dish?</h3>
@@ -38,7 +39,7 @@ const all=[...regions,...specialities];
         {photo&&<img src={photo.src} alt={photo.alt} width="320" height="320" loading="lazy" decoding="async"/>}
         <h3>{c.name}{local&&<> <span>{local}</span></>}</h3>
         <dl><dt>Where</dt><dd>{c.where}</dd><dt>The meat</dt><dd>{c.meat}</dd><dt>Cook it by</dt><dd>{c.cook}</dd>{made.length>0&&<><dt>Good for</dt><dd>{made.join(', ')}</dd></>}</dl>
-        {c.productId?<a class="cut-action" href={'/#p-'+c.productId} data-view={c.productId}>{viewLabel(c)}</a>:<p class="cut-note">Shown for learning. It is not on our list, so <a href={whatsappUrl} rel="noreferrer">ask the shop</a>.</p>}
+        {c.productId?<a class="cut-action" href={'/#p-'+c.productId} data-view={c.productId}>{viewLabel(c)}</a>:<p class="cut-note">Shown for learning. It is not on our list, so <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">ask the shop</a>.</p>}
       </article>;})}</div>
     </div>
   </main>

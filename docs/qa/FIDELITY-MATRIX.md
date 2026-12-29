@@ -162,3 +162,7 @@ Colours, type, logo, hero, category art, the five-item dock and the layered butt
 ## 29 December: Know your cuts (preview proposal)
 
 The owner asked for the cut drawing to become a premium educational guide. Colours, type, button shapes and product photographs stay as approved. Changed: a new original goat drawing with ten regions, an information panel, a dish selector, and a static `/cuts/` page. See [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md).
+
+## 29 December: premium experience (preview proposal)
+
+Colours, type, logo, hero, dock and product photographs stay as approved. Changed at the owner's direction: the cooking banner is gone, the four service icons are redrawn, every button has hover, press and focus states, and the contact section and footer have a new layout. See [PREMIUM-EXPERIENCE-2026-12-29.md](PREMIUM-EXPERIENCE-2026-12-29.md). Awaiting owner approval; not checked on real devices.

@@ -80,6 +80,8 @@ Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-R
 | Decision | Why it matters |
 |---|---|
 | Butcher confirms the ten regions and the dish suggestions of the new cut guide. | See [../qa/BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md). |
-| Keep, replace or remove the cooking-inspiration photograph. | It is a licensed Pexels image, not the shop's food. |
+| Google map inside the contact section. | Needs the owner's "Embed a map" HTML, approval to allow `https://www.google.com` frames on the home page, and one privacy sentence. Until then Get directions opens Google Maps. See [../qa/PREMIUM-EXPERIENCE-2026-12-29.md](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). |
+
+The cooking-inspiration photograph question is closed: the owner's 29 December directive removes that banner.
 
 Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The owner confirmed on 29 December that "Farm fresh daily" and "Hygienic handling" are both true, and chose the spelling **Gardan** for mutton neck.

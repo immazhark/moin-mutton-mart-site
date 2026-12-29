@@ -64,9 +64,9 @@ test('hover previews a cut without losing the pinned one or moving the page',asy
 test('choosing a dish marks the recommended cuts',async({page})=>{
   await open(page,390);
   await page.getByLabel('Cooking a dish?').selectOption('Nihari');
-  await expect(page.locator('.dishes [role=status]')).toHaveText('Recommended: Shanks, Trotters, Head.');
-  await expect(page.locator('#atlas button.rec')).toHaveText([/Head/,/Shanks/,/Trotters/]);
-  await expect(page.locator('.zone.rec')).toHaveCount(3);
+  await expect(page.locator('.dishes [role=status]')).toHaveText('Recommended: Shanks, Trotters, Neck (Gardan), Head (Siri).');
+  await expect(page.locator('#atlas button.rec')).toHaveText([/Head/,/Neck/,/Shanks/,/Trotters/]);
+  await expect(page.locator('.zone.rec')).toHaveCount(4);
   await page.getByLabel('Cooking a dish?').selectOption('');
   await expect(page.locator('#atlas .rec')).toHaveCount(0);
 });
