@@ -68,6 +68,29 @@ for(const width of [390,1348])test(`closing the details returns to the guide at 
   await back();
 });
 
+for(const [width,height,touch] of [[320,568,true],[390,844,true],[1363,768,false],[1920,1080,false]] as const)test(`choosing a cut brings its details into view at ${width}x${height}`,async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,hasTouch:touch,viewport:{width,height}}),page=await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('.product-body .add').first()).toBeEnabled();
+  await page.locator('#atlas').scrollIntoViewIfNeeded();
+  await expect(page.locator('.guide.live')).toBeVisible();
+  // Speciality cuts sit below the details; on a phone the drawing sits above them.
+  for(const [control,name,at] of [['.special [data-cut=kidney]','Kidney Gurda',.12],['.special [data-cut=brain]','Brain Bheja',.45],['.goat .zone[data-cut=shoulder]','Shoulder Dasti',.6]] as const){
+    const target=page.locator('#atlas '+control);
+    await target.evaluate((el,at)=>{const r=el.getBoundingClientRect();scrollBy({top:r.top+r.height/2-innerHeight*at,behavior:'instant'});},at);
+    const box=(await target.boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2;
+    if(touch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+    await expect(title(page)).toHaveText(name);
+    await expect(title(page)).toBeInViewport({ratio:1});
+    // The page may have moved under a resting pointer: that, or a small tremor, is not a new choice.
+    if(!touch){await page.waitForTimeout(250);await page.mouse.move(x+1,y);}
+    await expect(title(page)).toHaveText(name);
+    // Nothing fixed to the screen covers the name.
+    expect(await title(page).evaluate(h=>{const r=h.getBoundingClientRect();return h.closest('.cut')!.contains(document.elementFromPoint(r.left+8,r.top+r.height/2));})).toBe(true);
+  }
+  await context.close();
+});
+
 test('every cut button shows its own panel, photo and action',async({page})=>{
   await open(page,390);
   const buttons=page.locator('#atlas .cut-list button');

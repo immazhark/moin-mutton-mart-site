@@ -1,12 +1,12 @@
 # Launch readiness, 29 December 2026
 
-Answers the independent audit (IA-01 to IA-10) and the final directives. #142 was merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21`. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
+Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03) and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
 
 ## Verdict
 
 | | Verdict | Why |
 |---|---|---|
-| Engineering | **GO** for a release candidate | IA-01 to IA-05 are fixed and tested. No known open defect |
+| Engineering | **GO** for a release candidate | IA-01 to IA-05 and FQA-01 to FQA-03 are fixed and tested. No known open defect |
 | Production | **NO-GO** | Owner steps H01 to H11 have not started: no Firebase variables, no attached domain, no live rates, no real-device check |
 
 ## Audit findings
@@ -30,7 +30,61 @@ The new tests on the old build: 14 fail, 2 pass (1816 and 1920 px, which were al
 
 **Laboratory error `NO_NAVSTART`.** Traces show the cause: the `Cross-Origin-Opener-Policy` header makes Chrome use a new process, and the recorder sometimes attaches too late. No measurement exists then. The laboratory now records again for this error only, at most three times, and logs it. A completed measurement is never repeated. The header and all limits are unchanged. In CI it happened once on this branch (`/privacy/`, mobile), then passed. The owner can ask to remove this.
 
+## Final quality findings
+
+Only the three descriptions in the owner's directive were available; no separate FQA report was found. Engineering first reproduced all three on `main` at `b888a36`.
+
+| ID | Decision | Before | After | Test |
+|---|---|---|---|---|
+| FQA-01 | Fixed | After a speciality cut was chosen, its name was off screen in 5 to 15 of 15 tries at each of six screen sizes, 320 to 1920 px wide, by up to 551 px. The drawing and the main list could do the same | 0 of 75 tries at each of the same six sizes, for the drawing, the main list and the speciality cuts | `atlas.spec.ts`: 4 screen sizes, tap and mouse |
+| FQA-02 | Fixed | At 320 px, "1 set (4 pieces)" took 3 lines and "2 sets (4 pieces each)" took 4. Two or more sets also took 3 lines up to 908 px, and in the request window at every width | 2 lines at every width from 320 to 1100 px, in the card and in the request window. Same words, same 45 × 45 px buttons, no other product changed | `storefront-refinement.spec.ts`: 7 widths |
+| FQA-03 | Fixed: customers saw no match while they typed | First match at 738 px (390 px wide, behind the bottom bar) and 771 px (320 px wide, off screen) | First match at 204 px (390 px wide) and 216 px (320 px wide), directly under the search box | `storefront-refinement.spec.ts`: 3 widths |
+
+Pictures: [before and after](../qa/launch-audit/fqa-before-after.webp).
+
+- **FQA-01 cause.** One click handler serves the drawing, the main list and the speciality list. It changed the details without checking that they were on screen. The page now moves only as far as needed, and not at all if the name is visible. Browsers also report a hover when the page moves under a resting mouse; the guide ignores that, so the chosen cut stays.
+- **FQA-03 order.** Below 900 px, while the search has text: search, matches, categories, then the hero and the rest. Nothing is hidden. Clearing the search restores the approved order. The Search key works as before.
+
 ## Verification
+
+### Independent checks
+
+| Preview | Commit | What the auditor checked | Result |
+|---|---|---|---|
+| #141 | `1e4cc13` | All 56 items | IA-01 to IA-10 |
+| `2650d89a` | `6e3736b`, the approved head of #142; same files as `a424fc4` | 1363, 1815, 1816 and 1920 px, and mobile-responsive 320 and 390 px: IA-01 to IA-05, Raan and Paya quantities, preparation-note spacing, guide focus return, image disclosure, WhatsApp message construction | Verified. FQA-01 to FQA-03 found |
+
+These are browser checks. A responsive browser is **not** a real phone. The auditor has not seen the FQA fixes yet.
+
+### FQA fixes
+
+| Check | Passed | Failed | Note |
+|---|---|---|---|
+| New tests on the old build | 0 | 14 | Expected: they detect the findings |
+| Chromium, search and category tests | 4 | 0 | The full suite runs in CI |
+| Firefox, guide and quantity tests | 50 | 1 | "Cut atlas at 1280 px" took 37 s of 30 allowed, while the browser closed. Alone it passed in 10 s |
+| WebKit, guide and quantity tests | 51 | 0 | |
+| Firefox and WebKit, quantity tests after the last CSS correction | 22 | 0 | 11 in each |
+| Types | All | 0 | 0 errors, 0 warnings, 0 hints |
+
+The full Chromium suite, unit tests, laboratories, Rules and security checks run in CI; their links are in the pull request (#144). Size: HTML 62,505 of 64,000 B; all CSS 56,992 of 58,700 B.
+
+### Mobile laboratory
+
+The first version of #144 (`2b61391`) failed one check. The mobile laboratory measured an LCP of 1808 ms; the limit is 1800 ms. The measurement was valid, so it was **not** repeated.
+
+| | |
+|---|---|
+| Cause | The photos of the first two product cards (17 KB) downloaded together with the headline font, before the first paint. The modelled LCP moves in steps of about 75 ms. In 23 CI runs since 14 December it was near 1655 ms 14 times, near 1731 ms 5 times and near 1806 ms 4 times |
+| Fix | These two photos now start with the shop controls, directly after the paint. No picture, design or limit changed |
+| Modelled LCP, one PC, before | 1663 to 1809 ms in 4 recordings |
+| Modelled LCP, same PC, after | 1441 to 1635 ms in 6 recordings |
+| First card photo, emulated slow phone | 3077 ms before, 3098 ms after: no real difference |
+| Test | `payload.spec.ts`: fails on the old build. Photo and loading tests on the new build: Chromium 26, Firefox 5, WebKit 7, no failures |
+
+The CI value of the final version is in the description of #144.
+
+### #142
 
 Runtime tested at `6a43ca5`. `src`, `public`, `firebase` and both lockfiles are identical on `main` at `a424fc4`; the whole tree of `a424fc4` equals the approved PR head `6e3736b`.
 
@@ -70,25 +124,27 @@ All of these passed when run alone. Other browser suites were running at the tim
 
 Laboratory values are not field data. Emulated WebKit is not an iPhone.
 
-## 56-item register
+## 59-item register
 
-Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). "Independently verified" means the auditor saw it work on the `1e4cc13` preview; all other results are engineering's own tests.
+Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). "Independently verified" means the auditor saw it work on the `1e4cc13` or `2650d89a` preview; all other results are engineering's own tests. The 56 original IDs are unchanged. The FQA items are added separately.
 
 | Status | Items | Count |
 |---|---|---|
-| Engineering complete and independently verified | UI-01, 05, 09, 12, 14, 17, 18, 20, 21, 25, 27, 33; PR-01, 02, 03, 07, 08, 13 | 18 |
-| Engineering complete | UI-02, 03, 04, 07, 10, 11, 13, 19, 23, 24, 26, 28, 29, 30, 31, 32, 34; PR-04, 05, 06, 09, 10, 12; AT-04, 06, 08 | 26 |
+| Engineering complete and independently verified | UI-01, 04, 05, 09, 12, 14, 17, 18, 19, 20, 21, 25, 27, 33, 34; PR-01, 02, 03, 07, 08, 13; AT-04, 06 | 23 |
+| Engineering complete | UI-02, 03, 07, 10, 11, 13, 23, 24, 26, 28, 29, 30, 31, 32; PR-04, 05, 06, 09, 10, 12; AT-08 | 21 |
 | Engineering complete, device verification pending | UI-15, 16; PR-14; AT-05 | 4 |
 | Engineering complete, live-data verification pending | UI-06 | 1 |
 | Owner approval pending | UI-08 | 1 |
 | Butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
 | Deferred, **not implemented** | PR-11 | 1 |
-| **Total** | | **56** |
+| **Original items** | | **56** |
+| Engineering complete, independent check pending | FQA-01, 02, 03 | 3 |
+| **All tracked items** | | **59** |
 
 | ID | Evidence, or what is left |
 |---|---|
 | UI-01, 02, 03 | Label, growth and image-frame tests, 320 to 1280 px |
-| UI-04 | IA-02 fixed: `desktop-tray.spec.ts` |
+| UI-04 | IA-02 fixed: `desktop-tray.spec.ts`; seen by the auditor on `2650d89a` |
 | UI-05 | Note tests |
 | UI-06 | Emulator tests. Real rates: H05 to H07 |
 | UI-07 | Owner-confirmed photo |
@@ -97,20 +153,22 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | UI-15 | Safe area on a real iPhone |
 | UI-16 | IA-01 fixed; real phone keyboard |
 | UI-17, 18 | WhatsApp label test; hero checked in pictures |
-| UI-19 | IA-01 fixed |
+| UI-19 | IA-01 fixed; seen by the auditor on `2650d89a`. FQA-03 improves it further |
 | UI-20, 21 | Gardan chosen by the owner; guide tests |
 | UI-22 | Region check |
 | UI-23, 24, 25, 26, 27, 28 | Contact, footer, copy, FAQ and order checks |
 | UI-29, 30, 31, 32, 33 | Contrast, targets, tokens, logo; banner removed |
-| UI-34 | IA-03 fixed |
+| UI-34 | IA-03 fixed; seen by the auditor on `2650d89a` |
 | PR-01, 02, 03, 04, 05, 06, 07 | `premium-experience.spec.ts` |
 | PR-08, 09, 10, 13 | Link, contact, footer and button tests |
 | PR-11 | Owner's directive of 29 December: directions link for launch, map optional later |
 | PR-12 | Links share one listing ID. The owner should open them once |
 | PR-14 | IA-02 fixed; real phones |
 | AT-01, 02, 03, 07 | Cut lines, names, text, dishes |
-| AT-04, 06, 08 | IA-03 and IA-04 fixed; `atlas.spec.ts` |
+| AT-04, 06 | IA-03 and IA-04 fixed: `atlas.spec.ts`; seen by the auditor on `2650d89a` |
+| AT-08 | Static `/cuts/` page: size, width and no-script tests. The auditor recorded it but did not test it again |
 | AT-05 | Screen readers on real phones |
+| FQA-01, 02, 03 | [Final quality findings](#final-quality-findings) |
 
 ## Owner questions
 
@@ -155,12 +213,12 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 | # | Check | Pass when | iPhone | Android |
 |---|---|---|---|---|
 | 1 | Scroll to the end | The bottom bar hides nothing | | |
-| 2 | Search "raan", then "gizzard", press Search | The keyboard closes and the match shows | | |
-| 3 | Add three cuts, use plus and minus | Amounts are right; kidney starts at 2 | | |
+| 2 | Search "raan", then "gizzard", press Search | A match shows under the search box while you type. Search closes the keyboard and the match still shows | | |
+| 3 | Add three cuts and Paya, use plus and minus | Amounts are right; kidney starts at 2; "2 sets (4 pieces each)" takes two lines | | |
 | 4 | Reload the page | The basket is still there | | |
 | 5 | Open the request, scroll it, type a note | It scrolls to the end; the keyboard does not cover the note | | |
 | 6 | Check rates, stop at WhatsApp, go back | Same cuts, amounts and note; the basket is still there | | |
-| 7 | Know your cuts: choose a cut, tap View, close | You return to the same place | | |
+| 7 | Know your cuts: choose Kidney below the details, tap View, close | The name and photo come into view; you return to the same place | | |
 | 8 | Get directions, Instagram, Call (cancel it) | The right place opens | | |
 | 9 | Turn the phone; set large text; try aeroplane mode | Readable; no old price | | |
 | 10 | VoiceOver or TalkBack through 2 to 7 | Names, amounts and "selected" are spoken; focus enters each window and returns after closing | | |
@@ -182,10 +240,8 @@ Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1
 
 | | |
 |---|---|
-| Commit | `a424fc48a341fb53c27cd4d23dd24350870a3b21` on `main` |
-| Tree | `f0e55786dd7596a1cefa5b276894715bf21a5f67` |
-| Preview | `https://7e8eb722.moin-mutton-mart-site.pages.dev/`, deployment `7e8eb722-9a5a-40cd-9a90-b2f8b61bd733`, built from `a424fc4` |
-| CI | [development](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978306), [Rules](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978399), [secret scan](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978466), [unused code](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978369): all pass. The laboratories, SDK and browser smoke tests ran on the PR head, which has the same tree |
+| Commit | The merge of #144 on `main`. A commit cannot contain its own hash, so the commit, tree, preview, deployment and CI links are in the description of [#144](https://github.com/immazhark/moin-mutton-mart-site/pull/144) |
+| Replaces | The earlier proposal `a424fc4`, which was never frozen |
 | Security | Secret scan, Rules tests and SDK tests pass; headers and noindex checked on the preview; no dependency change |
 | Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
 
@@ -193,7 +249,7 @@ A later commit is the same candidate **only if** every hash below still matches.
 
 | Path | Git object | Against the frozen `3536f99` |
 |---|---|---|
-| `src` | `4571f094256cb29a1ea85797e2b6aa370ee166a6` | Changed |
+| `src` | `2b70a4479ee7fbab8fa21f17c6ae0b2827dfb053` | Changed |
 | `public` | `44cd4c786a3a755baf016a3676d7f73461d30870` | Changed |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Changed: rules for `/cuts/` added |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same |
@@ -203,7 +259,7 @@ A later commit is the same candidate **only if** every hash below still matches.
 | `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same |
 | `firebase/package-lock.json` | `430f8569728fd64e841e512a85066b61652a2ad5` | Same |
 
-- **Difference:** the cut guide, the premium storefront work and the two set photographs (#141), and the audit fixes (#142).
+- **Difference:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142) and the FQA fixes (#144).
 - **Rollback:** `3536f99` as the earlier candidate; `cad4cc3` (deployment `09954dd3-1976-4337-a785-c17d734c9202`) as described in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
 
 ## Launch order

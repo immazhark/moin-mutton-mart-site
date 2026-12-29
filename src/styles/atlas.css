@@ -47,7 +47,7 @@
 .live .cut{grid-area:1/1;visibility:hidden}
 .live .cut.on{visibility:visible}
 .cut img{float:right;width:96px;height:96px;margin:0 0 8px 12px;object-fit:cover;border-radius:8px}
-.cut h3{font-size:1.5rem;line-height:1.2}
+.cut h3{font-size:1.5rem;line-height:1.2;scroll-margin-top:28px}
 .cut h3 span{display:block;font-size:1.0625rem;color:var(--paper)}
 .cut dl{margin:12px 0}
 .cut dt{font-size:.8125rem;color:var(--gold2)}

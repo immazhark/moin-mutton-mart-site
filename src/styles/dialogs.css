@@ -7,8 +7,13 @@
 .stepper button:not(:disabled):active svg{transform:scale(.82)}
 /* The label owns the space between the buttons and wraps inside it, so it can never run under them. */
 .stepper output{flex:1;min-width:0;padding-inline:2px;font-weight:700;font-size:.875rem;line-height:1.2;text-align:center;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.stepper output:has(small){padding-inline:0}
 .stepper small{display:block;font-size:.75rem;font-weight:600}
 .no-results{padding:var(--s5) 0;color:var(--muted)}
+/* Phones show the search above the hero. While it has text, its matches follow it, then the categories. */
+@media(max-width:899px){
+.catalogue:has(.search input:not(:placeholder-shown)) :is(.counter-groups,.no-results,.photo-range){order:-2;margin-block:16px}
+.catalogue:has(.search input:not(:placeholder-shown)) :is(.shop-head,.categories){order:-1}}
 .availability{font-size:.8125rem;color:var(--muted);line-height:1.35;margin:0}
 .product-card[data-restricted='true'] .availability{color:var(--maroon);font-weight:650}
 .storefront .product-card[data-selected=true]{background:#f0f5e9;border-color:var(--fo);box-shadow:0 0 0 1px var(--fo)}
@@ -24,10 +29,14 @@
 .product-card[data-selected=true] .product-body .rate{grid-area:4/1/5/-1}
 .product-card[data-selected=true] .product-body .availability{grid-area:5/1/6/-1}
 .product-body .stepper{grid-area:2/2/4/3;width:clamp(140px,41vw,156px);margin:0}
+/* Set contents, "(4 pieces each)", need 80px between the buttons to stay on one line. */
+.product-body .stepper:has(small){width:178px}
 }}
 @media(max-width:350px){.basket-text,.fallbacks .btn-secondary{font-size:.875rem}.fallbacks .btn-secondary{padding-inline:8px}
 @container (min-width:15.5rem){.product-card[data-selected=true] .product-body{column-gap:4px}
 .product-card[data-selected=true] .local-cut-name{grid-row:2/4;align-self:center}.product-card[data-selected=true] .product-heading:has(.local-cut-name)+.unit-hint{grid-row:4;white-space:nowrap;font-size:.75rem}.product-card[data-selected=true] .product-heading:not(:has(.local-cut-name))+.unit-hint{grid-row:2/5}.product-card[data-selected=true] .product-body .rate{grid-column:2;justify-self:end;margin-top:2px;font-size:.75rem}}}
+/* Beside that wider control the unit has no room in a narrow card, so it moves up next to the name. */
+@media(max-width:899px){@container (min-width:15.5rem) and (max-width:22.35rem){.product-card[data-selected=true]:has(.stepper small) .product-heading+.unit-hint.unit-hint{grid-area:1/2;justify-self:end;white-space:nowrap}}}
 
 /* Runtime-only basket, dock, specials and motion styles: loaded before controls enable. */
 .catalogue[data-mounted=true] .app-bottom{container-type:inline-size;display:flex;flex-direction:column;gap:4px;position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;pointer-events:none}
@@ -145,6 +154,7 @@ body.sheet-open { overflow: hidden; }
 .line-top{display:contents}
 .lines{container-type:inline-size}
 .line .stepper{width:max(156px,90px + 4rem);grid-area:1/2}
+.line .stepper:has(small){min-width:178px}
 .line .link-btn{transition:none;grid-area:2/2;place-self:start end;z-index:1}
 .line :is(.unit-hint,[role=alert],.chips){grid-column:1/-1;margin-block:4px}
 /* The note row spans the line. Remove stays level with its summary, so an open note always starts below it. */
