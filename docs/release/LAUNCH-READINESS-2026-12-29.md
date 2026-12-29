@@ -1,6 +1,6 @@
 # Launch readiness, 29 December 2026
 
-Answers the independent audit (IA-01 to IA-10) and the final gap directive. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
+Answers the independent audit (IA-01 to IA-10) and the final directives. #142 was merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21`. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
 
 ## Verdict
 
@@ -17,11 +17,11 @@ Answers the independent audit (IA-01 to IA-10) and the final gap directive. **Pr
 | IA-02 | Fixed | The floating tray covered parts of buttons from 651 to 1815 px | Full-width bar up to 1815 px; the same floating tray from 1816 px, where the margin can hold it | `desktop-tray.spec.ts`: 11 widths, every 130 px of scroll, real click |
 | IA-03 | Fixed | Focus went to the catalogue card | Focus returns to the guide link, also when the card is filtered out | `atlas.spec.ts` |
 | IA-04 | Fixed | Hind leg shown, nothing selected | Hind leg shown and selected, not announced on load | `atlas.spec.ts` |
-| IA-05 | Wording fixed. Contents and two photos: owner | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names photos and drawings | `atlas.spec.ts` |
+| IA-05 | Wording fixed. Boti set contents and two photos: owner | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names photos and drawings | `atlas.spec.ts` |
 | IA-06 | Launch step H05 | Only `NODE_VERSION` is set | Not changed: needs approval | none |
 | IA-07 | Done | Records described an unmerged branch | Corrected; candidate proposed below | none |
-| IA-08 | Open: needs real devices | none | Phone check below | none |
-| IA-09 | Recommendation below | none | Directions link kept | none |
+| IA-08 | Device: needs real phones | none | Phone check below | none |
+| IA-09 | Deferred by the owner's directive | none | Directions link kept; a map is a separate, optional improvement | none |
 | IA-10 | Decision at H08 | none | Header and 404 tests already existed: `security-headers`, `not-found-csp`, `payload` | existing |
 
 The new tests on the old build: 14 fail, 2 pass (1816 and 1920 px, which were already clear). Pictures: [search](../qa/launch-audit/search-before-after.webp), [tray](../qa/launch-audit/tray-before-after.webp), [representative image](../qa/launch-audit/representative-image.webp).
@@ -32,64 +32,97 @@ The new tests on the old build: 14 fail, 2 pass (1816 and 1920 px, which were al
 
 ## Verification
 
-Runtime commit `6a43ca5`.
+Runtime tested at `6a43ca5`. `src`, `public`, `firebase` and both lockfiles are identical on `main` at `a424fc4`; the whole tree of `a424fc4` equals the approved PR head `6e3736b`.
 
-| Check | Result |
+| Check | Passed | Failed | Not applicable |
+|---|---|---|---|
+| CI on PR head `6e3736b` | 11 | 0 | 0 |
+| CI on `main` `a424fc4` | 4 | 0 | 0 |
+| Unit tests | 195 | 0 | 0 |
+| Chromium, full suite, normal build | 231 | 0 | 0 |
+| Chromium, full suite, production-shaped build (dummy values) | 230 | 0 | 1 |
+| Owner page tests, normal build | 2 | 0 | 1 |
+| Owner page tests, production-shaped build | 2 | 0 | 1 |
+| Firefox, target tests, first run | 81 | 4 | 0 |
+| WebKit, target tests, first run | 84 | 1 | 0 |
+| Firefox and WebKit, the failed tests repeated alone | 6 | 0 | 0 |
+
+**Not applicable, explained.** One test checks that a build *without* Firebase variables shows "Owner access is not connected". It failed on the production-shaped build because that build has the variables. Each owner page test now states its build: `PLAYWRIGHT_BUILD=configured` selects the configured one. A new test covers the configured page: without JavaScript it explains itself and offers no sign-in. On a wrong host the configured build stays disconnected and makes no Firebase request.
+
+**First failures, kept as evidence.**
+
+| Engine | Test | Failure |
+|---|---|---|
+| Firefox | cut atlas at 1280 px; tray at 1920 px; local cut vocabulary; contact and footer at 1440 px | Each passed 30 seconds while the browser context was closing |
+| WebKit | enquiry photo search | Result at 1,101 px, limit 900. The test assumed how far a browser scrolls a focused field. It now sets the scroll position itself |
+| Both | the corrected search test, started while three other suites ran | WebKit: search field not ready after 5 seconds. Firefox: 30-second limit |
+
+All of these passed when run alone. Other browser suites were running at the time of the time-outs. That fits a busy computer, but it is **not proven**: processor load was not recorded.
+
+| Measure | Result |
 |---|---|
-| CI | 11 of 11 pass |
-| Unit tests; types | 195/195; 0 errors, 0 warnings, 0 hints |
-| Chromium, full suite | 231/231 |
-| WebKit and Firefox, target tests | 85/85 in each. First run: WebKit 84, Firefox 81. One new test assumed a scroll distance and was corrected; four Firefox tests timed out while other browser suites ran. Those passed when run alone |
-| Production-shaped build, dummy values | 230/231. The other test checks the "Owner access is not connected" page, which does not apply to a configured build |
+| Types | 0 errors, 0 warnings, 0 hints |
 | axe, home | 0 violations. The tool cannot judge contrast over photographs |
 | Mobile laboratory, home | LCP 1733 ms (limit 1800), CLS 0.005 (0.02), TBT 44 ms (150) |
 | Size | HTML 62,491 of 64,000 B; all CSS 56,380 of 58,700 B |
-| Preview | 44 of 44 compared files identical to the local build; noindex; no request to another host; WhatsApp message checked, **not sent** |
+| `main` preview | 99 of 99 served files identical to the tested build; noindex on `/`, `/cuts/`, `/privacy/`, `/admin/` and a 404 page |
+| WhatsApp | Message checked, **not sent** |
 
 Laboratory values are not field data. Emulated WebKit is not an iPhone.
 
 ## 56-item register
 
-**Closed** = built and tested. **Device** = closed in emulation, real device open. Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). Total: 49 closed (5 of them still need a real device or live data), 7 open.
+Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). "Independently verified" means the auditor saw it work on the `1e4cc13` preview; all other results are engineering's own tests.
 
-| ID | Status | Evidence, or what is left |
+| Status | Items | Count |
 |---|---|---|
-| UI-01, 02, 03 | Closed | Label, growth and image-frame tests, 320 to 1280 px |
-| UI-04 | Closed | IA-02 fixed: `desktop-tray.spec.ts` |
-| UI-05 | Closed | Note tests |
-| UI-06 | Closed, live data open | Emulator tests. Real rates: H05 to H07 |
-| UI-07 | Closed | Owner-confirmed photo |
-| UI-08 | **Open, owner** | Photos of brain and boneless chicken, or acceptance of the drawings |
-| UI-09, 10, 11, 12, 13, 14 | Closed | Delivery, footer, logo, selected card, finish and wording tests |
-| UI-15 | Device | Safe area on a real iPhone |
-| UI-16 | Device | IA-01 fixed; real phone keyboard |
-| UI-17, 18 | Closed | WhatsApp label test; hero checked in pictures |
-| UI-19 | Closed | IA-01 fixed |
-| UI-20, 21 | Closed | Gardan chosen by the owner; guide tests |
-| UI-22 | **Open, butcher** | Region check |
-| UI-23, 24, 25, 26, 27, 28 | Closed | Contact, footer, copy, FAQ and order checks |
-| UI-29, 30, 31, 32, 33 | Closed | Contrast, targets, tokens, logo; banner removed |
-| UI-34 | Closed | IA-03 fixed |
-| PR-01, 02, 03, 04, 05, 06, 07 | Closed | `premium-experience.spec.ts` |
-| PR-08, 09, 10, 13 | Closed | Link, contact, footer and button tests |
-| PR-11 | **Open, owner** | Map: add or defer |
-| PR-12 | Closed | Links share one listing ID. The owner should open them once |
-| PR-14 | Device | IA-02 fixed; real phones |
-| AT-01, 02, 03, 07 | **Open, butcher** | Cut lines, names, text, dishes |
-| AT-04, 06, 08 | Closed | IA-03 and IA-04 fixed; `atlas.spec.ts` |
-| AT-05 | Device | Screen readers on real phones |
+| Engineering complete and independently verified | UI-01, 05, 09, 12, 14, 17, 18, 20, 21, 25, 27, 33; PR-01, 02, 03, 07, 08, 13 | 18 |
+| Engineering complete | UI-02, 03, 04, 07, 10, 11, 13, 19, 23, 24, 26, 28, 29, 30, 31, 32, 34; PR-04, 05, 06, 09, 10, 12; AT-04, 06, 08 | 26 |
+| Engineering complete, device verification pending | UI-15, 16; PR-14; AT-05 | 4 |
+| Engineering complete, live-data verification pending | UI-06 | 1 |
+| Owner approval pending | UI-08 | 1 |
+| Butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
+| Deferred, **not implemented** | PR-11 | 1 |
+| **Total** | | **56** |
+
+| ID | Evidence, or what is left |
+|---|---|
+| UI-01, 02, 03 | Label, growth and image-frame tests, 320 to 1280 px |
+| UI-04 | IA-02 fixed: `desktop-tray.spec.ts` |
+| UI-05 | Note tests |
+| UI-06 | Emulator tests. Real rates: H05 to H07 |
+| UI-07 | Owner-confirmed photo |
+| UI-08 | Photos of brain and boneless chicken, or acceptance of the drawings |
+| UI-09, 10, 11, 12, 13, 14 | Delivery, footer, logo, selected card, finish and wording tests |
+| UI-15 | Safe area on a real iPhone |
+| UI-16 | IA-01 fixed; real phone keyboard |
+| UI-17, 18 | WhatsApp label test; hero checked in pictures |
+| UI-19 | IA-01 fixed |
+| UI-20, 21 | Gardan chosen by the owner; guide tests |
+| UI-22 | Region check |
+| UI-23, 24, 25, 26, 27, 28 | Contact, footer, copy, FAQ and order checks |
+| UI-29, 30, 31, 32, 33 | Contrast, targets, tokens, logo; banner removed |
+| UI-34 | IA-03 fixed |
+| PR-01, 02, 03, 04, 05, 06, 07 | `premium-experience.spec.ts` |
+| PR-08, 09, 10, 13 | Link, contact, footer and button tests |
+| PR-11 | Owner's directive of 29 December: directions link for launch, map optional later |
+| PR-12 | Links share one listing ID. The owner should open them once |
+| PR-14 | IA-02 fixed; real phones |
+| AT-01, 02, 03, 07 | Cut lines, names, text, dishes |
+| AT-04, 06, 08 | IA-03 and IA-04 fixed; `atlas.spec.ts` |
+| AT-05 | Screen readers on real phones |
 
 ## Owner questions
 
+Already decided and not asked again: the liver set is liver, heart, lungs and spleen (9 December, [OWNER-DECISIONS.md](OWNER-DECISIONS.md)). Its photo clearly shows only liver and lungs, so "Representative image" stays until a photo of the complete set exists.
+
 | # | Question | Recommended answer | If not answered |
 |---|---|---|---|
-| 1 | Is your mutton goat, sheep, or both? `/cuts/` says "Goat meat cuts" | Goat, if true | Wording could be wrong |
-| 2 | Exactly which parts are in one boti set? The photo seems to show tripe, intestines and perhaps lung | Your own list | The site keeps "Ask the shop what is in it" |
-| 3 | Does the liver set contain liver, heart, lungs and spleen? The photo clearly shows only liver and lungs | Yes, all four, if true | The site keeps the four parts and "Representative image" |
-| 4 | Brain and boneless chicken: photos now, or accept the drawings for launch? | Accept the drawings | The drawings stay |
-| 5 | Map on the page, or "Get directions" only? | "Get directions" for launch | No map |
-| 6 | Do the Google profile, review and directions links open your listing? | Open each once | A wrong link could mislead customers |
-| 7 | May the candidate be frozen after merge? | Yes, after you view the preview | H05 stays blocked |
+| 1 | Is your mutton goat, sheep, or both? No record says. `/cuts/` says "Goat meat cuts" and the drawing is a goat | The true answer | The wording could be wrong |
+| 2 | Exactly which parts are in one boti set? | Your own list | The site keeps "Ask the shop what is in it" |
+| 3 | Brain and boneless chicken: photos now, or accept the drawings for launch? | Accept the drawings | The drawings stay |
+| 4 | Do the Google profile, review and directions links open your listing? | Open each once | A wrong link could mislead customers |
+| 5 | Do you approve freezing the candidate below? | Yes, after you view the preview | H05 stays blocked |
 
 After each answer, engineering changes the wording, adds the photo or records the decision. Photo: your own product from above, plain light surface, daylight, at least 1200 × 1200 px, no text or hands. Brain: one piece. Boneless chicken: about 500 g.
 
@@ -117,21 +150,26 @@ Also confirm the cut lines on the drawing. General guidance, not shop practice: 
 
 ## Real phone check
 
-One iPhone with Safari and one Android phone with Chrome. Record device, versions, date, pass or fail. **Do not send the WhatsApp message.**
+One iPhone with Safari and one Android phone with Chrome. Use the preview below. Record device, versions, date, pass or fail for each phone. **Do not send the WhatsApp message.** Nothing here has been checked on a real phone yet.
 
-1. Scroll to the end: the bottom bar hides nothing.
-2. Search "raan", then "gizzard", and press Search: the keyboard closes and the match shows.
-3. Add three cuts, change quantities, open the request, type a note: the keyboard does not cover it.
-4. Check rates and stop at WhatsApp: same cuts, quantities and note. Go back: the basket is still there.
-5. Know your cuts: choose a cut, tap View, close: you return to the same place.
-6. Turn the phone; set large text; try aeroplane mode: readable, and no old price.
-7. VoiceOver and TalkBack: names, amounts and "selected" are spoken; focus enters each window and returns after closing.
+| # | Check | Pass when | iPhone | Android |
+|---|---|---|---|---|
+| 1 | Scroll to the end | The bottom bar hides nothing | | |
+| 2 | Search "raan", then "gizzard", press Search | The keyboard closes and the match shows | | |
+| 3 | Add three cuts, use plus and minus | Amounts are right; kidney starts at 2 | | |
+| 4 | Reload the page | The basket is still there | | |
+| 5 | Open the request, scroll it, type a note | It scrolls to the end; the keyboard does not cover the note | | |
+| 6 | Check rates, stop at WhatsApp, go back | Same cuts, amounts and note; the basket is still there | | |
+| 7 | Know your cuts: choose a cut, tap View, close | You return to the same place | | |
+| 8 | Get directions, Instagram, Call (cancel it) | The right place opens | | |
+| 9 | Turn the phone; set large text; try aeroplane mode | Readable; no old price | | |
+| 10 | VoiceOver or TalkBack through 2 to 7 | Names, amounts and "selected" are spoken; focus enters each window and returns after closing | | |
 
 ## Google Maps
 
 | Option | Key or billing | Effect | Advice |
 |---|---|---|---|
-| Directions link (now) | None | No contact with Google before a click | **Keep for launch** |
+| Directions link (now) | None | No contact with Google before a click | **Launch choice** |
 | Share embed, loaded after a click | None | Needs the owner's embed HTML, `frame-src https://www.google.com` on `/`, and one privacy sentence | Best choice if a map is wanted |
 | Share embed, loaded at once | None | Every visitor contacts Google | No |
 | Maps Embed API | Key and a project with billing | Against the no-billing rule | No |
@@ -140,7 +178,18 @@ Sources: [Maps URLs](https://developers.google.com/maps/documentation/urls/get-s
 
 ## Proposed release candidate (not frozen)
 
-The commit on `main` after this branch is merged, **only if** every hash matches. Tested runtime commit: `6a43ca596402ca6bc7c6c01e7dad97eb5474ee22`.
+Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1dc09ff4` stays the frozen candidate until then.
+
+| | |
+|---|---|
+| Commit | `a424fc48a341fb53c27cd4d23dd24350870a3b21` on `main` |
+| Tree | `f0e55786dd7596a1cefa5b276894715bf21a5f67` |
+| Preview | `https://7e8eb722.moin-mutton-mart-site.pages.dev/`, deployment `7e8eb722-9a5a-40cd-9a90-b2f8b61bd733`, built from `a424fc4` |
+| CI | [development](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978306), [Rules](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978399), [secret scan](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978466), [unused code](https://github.com/immazhark/moin-mutton-mart-site/actions/runs/52559978369): all pass. The laboratories, SDK and browser smoke tests ran on the PR head, which has the same tree |
+| Security | Secret scan, Rules tests and SDK tests pass; headers and noindex checked on the preview; no dependency change |
+| Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
+
+A later commit is the same candidate **only if** every hash below still matches.
 
 | Path | Git object | Against the frozen `3536f99` |
 |---|---|---|
@@ -152,17 +201,16 @@ The commit on `main` after this branch is merged, **only if** every hash matches
 | `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same |
 | `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same |
 | `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same |
+| `firebase/package-lock.json` | `430f8569728fd64e841e512a85066b61652a2ad5` | Same |
 
 - **Difference:** the cut guide, the premium storefront work and the two set photographs (#141), and the audit fixes (#142).
-- **Preview of the runtime commit:** `https://0d366160.moin-mutton-mart-site.pages.dev/`, deployment `0d366160-4040-446a-83a8-7437795e8dd4`.
 - **Rollback:** `3536f99` as the earlier candidate; `cad4cc3` (deployment `09954dd3-1976-4337-a785-c17d734c9202`) as described in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
-- **Freeze:** `3536f99` stays the frozen candidate until the owner approves this one in writing.
 
 ## Launch order
 
 Each step needs its own approval. Details: [PART-2-LEDGER.md](PART-2-LEDGER.md).
 
-1. Merge #142, compare the hashes, freeze the candidate.
+1. The owner approves the freeze of the candidate above.
 2. **H01** look at Firebase, read only. **H02** backup, or proof that it is empty.
 3. **H03** publish the Rules. **H04** first closed catalogue, only if the database is empty.
 4. **H05** set the five variables and deploy, noindex kept. **H10** attach the domain.

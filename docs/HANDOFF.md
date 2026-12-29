@@ -951,4 +951,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **`NO_NAVSTART`:** the laboratory now records again for this error only, and logs it. This replaces "Repeat the failed job" above.
 - **Everything else** (register, owner and butcher questions, phone check, candidate proposal, launch order): [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the successor.
-- **Next:** the owner approves the merge of #142 and answers the seven questions; then H01.
+- **Next:** see the entry below.
+
+## 2026-12-29 #142 merged; candidate proposed, not frozen
+
+- **#142 merged** as `a424fc48a341fb53c27cd4d23dd24350870a3b21` after the owner's conditional approval. Its tree equals the approved head `6e3736b`.
+- **Proposed candidate:** `a424fc4`, in [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md). `3536f99` stays frozen until the owner approves the change.
+- **Decided:** the directions link is the launch choice; a map is optional later. The liver set contents were already confirmed on 9 December: do not ask again.
+- **Owner page tests** now state their build. Use `PLAYWRIGHT_BUILD=configured` for a build with the Firebase variables.
+- **Gates:** closed. Production is still `09954dd3` (`cad4cc3`).
+- **Next:** the owner's freeze decision, five questions, butcher and phone checks; then H01.
