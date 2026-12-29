@@ -669,5 +669,5 @@ export function mountCounter(root:HTMLElement){
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
-  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(([entry])=>{overHero=entry.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
+  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(entries=>{overHero=entries.at(-1)!.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
 }

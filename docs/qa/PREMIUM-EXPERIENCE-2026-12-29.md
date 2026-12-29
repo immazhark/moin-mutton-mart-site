@@ -60,13 +60,13 @@ This section replaces the earlier check results for this branch.
 | Check | Result |
 |---|---|
 | Unit; type check | 189/189; 0 errors, 0 warnings, 0 hints |
-| Chromium, full suite | 214/214 on the final build |
-| Firefox and WebKit, seven files and the photo tests | Firefox 86/86, WebKit 86/86 on the final build, no retries. Earlier attempts failed 10 Firefox and 4 WebKit tests while other browser runs were loading the computer; run alone, all but two passed, and those two are explained under "Tests changed on purpose" |
+| Chromium, full suite | 215/215 on the final build |
+| Firefox and WebKit | Previous build `1a93709`: Firefox 86/86, WebKit 86/86. Final build: result and every repeat are in the description of PR #141. Several browsers at once overload the computer and cause 30-second timeouts; such tests are repeated alone |
 | axe-core 4.14.1 with the label-in-name rule, home, product details, request dialog and `/cuts/`, 390 and 1280 px | 0 violations. axe could not judge some contrast over photographs |
-| Home CSS with the guide | 55,583 of 58,700 B (before 58,620): **3,117 B free**, before 80 B. No limit changed |
-| Initial CSS, with the no-script file | 26,478 of 31,000 B (before 28,782) |
+| Home CSS with the guide | 55,754 of 58,700 B (before 58,620): **2,946 B free**, before 80 B. No limit changed |
+| Initial CSS, with the no-script file | 26,557 of 31,000 B (before 28,782) |
 | Home HTML | 62,368 of 64,000 B |
-| `/cuts/` | CSS 8,271 of 12,000 B; no script |
+| `/cuts/` | CSS 8,272 of 12,000 B; no script |
 | Real iPhone, real Android, VoiceOver, TalkBack | **UNVERIFIED**. All phone results are emulation |
 
 ### Basket names (fixed)
@@ -75,7 +75,15 @@ The visible text of both basket controls is now inside the spoken name, in the s
 
 ### CSS removed
 
-113 declarations that never took effect, 25 empty rules and 5 unused variables. They were found by testing each declaration in 75 page states: first frame, no scripts, hover, press, focus, 200% text and forced colours. One removal was wrong (the "Show all" button while a filter is on); the comparison below found it and it was restored.
+107 declarations that never took effect, 23 empty rules and 5 unused variables. They were found by testing each declaration in 75 page states: first frame, no scripts, hover, press, focus, 200% text and forced colours. Two removals were wrong and were restored:
+
+- The "Show all" button while a filter is on. The comparison below found it.
+- **Live prices.** They lost their weight, colour, size and typeface. The states were tested only without live rates. The CI emulator job found it on `1a93709`, a preview that was never merged. The original and final CSS were then compared in 88 more conditions with prices, owner specials, restrictions, every request stage and the opening-hours states forced on: no visible difference except the note text below.
+
+### Two faults found on the way (fixed)
+
+- **Desktop tray could stay hidden.** When a busy page reported "over the hero" and "past the hero" together, the script used the older report. The fault is on `main` since #126. It failed one keyboard test in CI on `1a93709`. A new test fails on the old build and passes on the new one.
+- **Basket note text shrank to 14 px after the cut guide loaded.** The guide and the basket used the same class name. The guide rule now applies to its own paragraph only. All 70 guide rules were checked: none matches outside the guide.
 
 ### Comparison of 54 conditions
 

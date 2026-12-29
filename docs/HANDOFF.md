@@ -938,7 +938,8 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 
 - **Scope:** owner's verification directive and image directive, same branch and PR. Results: [qa/PREMIUM-EXPERIENCE-2026-12-29.md](qa/PREMIUM-EXPERIENCE-2026-12-29.md), "Independent verification".
 - **Photographs:** `boti` and `liver-set` use the two owner-approved, AI-enhanced files. Hashes and limits: [design/IMAGE-PROVENANCE.md](design/IMAGE-PROVENANCE.md). Brain and boneless chicken keep labelled drawings.
-- **Fixed:** basket names for screen readers; 3,117 B of CSS are free again.
+- **Fixed:** basket names for screen readers; the desktop tray that could stay hidden after the hero (on `main` since #126); basket note text that shrank after the guide loaded; 2,946 B of CSS are free again.
+- **Test live prices when CSS is removed.** The normal suite has no live rates; only the emulator job shows them.
 - **Laboratory error `NO_NAVSTART`:** caused by the opener-policy header from #134, not by the pages. Repeat the failed job. Do not remove the header.
 - **Owner:** map embed HTML and its two approvals (PR-11 stays blocked); butcher's confirmation of the guide; whether the liver set really contains heart and spleen (the photograph clearly shows liver and lungs only); photographs for brain and boneless chicken; a check on real phones.
 - **Gates:** closed. No production, DNS, Firebase, rate, stock, indexing or billing change. Do not merge without the owner's approval.

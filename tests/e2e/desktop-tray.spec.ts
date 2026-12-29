@@ -62,3 +62,35 @@ test('a saved basket keeps the review bar reachable over the hero on desktop',as
   await page.reload();
   await expect(page.getByRole('button',{name:'Review request'})).toBeVisible();
 });
+
+// A busy page can deliver "over the hero" and "past the hero" in one batch; the newest entry must win.
+test('hero changes delivered in one batch leave the tray visible below the hero',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(()=>{
+    const Native=IntersectionObserver;
+    window.IntersectionObserver=class extends Native{
+      constructor(notify:IntersectionObserverCallback,options?:IntersectionObserverInit){
+        let held:IntersectionObserverEntry[]=[];
+        super((entries,observer)=>{
+          if(!entries.some(e=>e.target.matches('.market-hero')))return notify(entries,observer);
+          held.push(...entries);
+          if(document.documentElement.dataset.hold)return;
+          const batch=held;held=[];notify(batch,observer);
+        },options);
+      }
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('.catalogue')).toHaveAttribute('data-mounted','true');
+  const to=async(y:number)=>{
+    await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),y);
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,50)))));
+  };
+  await to(1500);await expect.poll(()=>visible(page)).toBe(true);
+  await page.evaluate(()=>{document.documentElement.dataset.hold='1';});
+  await to(0);
+  await page.evaluate(()=>{delete document.documentElement.dataset.hold;});
+  // The held "over the hero" entry now arrives together with this "past the hero" one.
+  await to(1500);
+  expect(await visible(page)).toBe(true);
+});

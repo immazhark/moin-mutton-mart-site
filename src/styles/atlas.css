@@ -56,7 +56,7 @@
 .cut-action,.cut-list button{transition:filter .18s,border-color .18s,background-color .18s}
 @media(hover:hover){.cut-action:hover{filter:brightness(1.1)}.dishes select:hover{border-color:var(--gold2)}.atlas a:hover{text-decoration-thickness:2px}}
 .special p{margin:10px 0 0;font-size:.875rem;color:#cdbf9f}
-.cut-note{clear:both;margin:0;font-size:.875rem}
+p.cut-note{clear:both;margin:0;font-size:.875rem}
 @media(max-width:639px){.goat :is(.names,.lead){display:none}}
 @media(min-width:640px){.goat .coins,.cut-list b{display:none}}
 @media(min-width:900px){.live{grid-template-columns:57fr 43fr}.live>*{grid-column:1}.live>.goat{grid-row:1/3}.live>:is(.cuts,.dishes){grid-column:2}.live>.cuts{grid-row:1}.live>.dishes{grid-row:2/5}}
