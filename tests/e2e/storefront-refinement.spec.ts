@@ -39,6 +39,32 @@ for(const width of [320,360,390,430,768,1280])test(`quantity labels never touch 
   await check('.line');
 });
 
+for(const width of [320,344,360,390,430,650,900])test(`a set quantity takes at most two lines at ${width}px`,async({page})=>{
+  await open(page,width);
+  const card=page.locator('.product-card[data-product=paya]');
+  const lines=(scope:string)=>page.locator(scope+' .stepper').evaluate(s=>{
+    const range=document.createRange(),tops:number[]=[];
+    range.selectNodeContents(s.querySelector('output')!);
+    for(const r of range.getClientRects())if(r.width>1&&!tops.some(t=>Math.abs(t-r.top)<5))tops.push(r.top);
+    return {label:s.querySelector('output')!.textContent,lines:tops.length,buttons:Array.from(s.querySelectorAll('button'),b=>b.offsetWidth+'x'+b.offsetHeight)};
+  });
+  await add(page,'paya');
+  for(const label of ['1 set (4 pieces)','2 sets (4 pieces each)','3 sets (4 pieces each)']){
+    if(!label.startsWith('1'))await card.getByRole('button',{name:'Increase Paya'}).click();
+    expect(await lines('.product-card[data-product=paya]')).toEqual({label,lines:2,buttons:['45x45','45x45']});
+  }
+  // The unit stays readable beside the name or the control, never under either.
+  const [name,unit,control,body]=await Promise.all(['h3','.unit-hint','.stepper','.product-body'].map(async s=>(await card.locator(s).boundingBox())!));
+  await expect(card.locator('.unit-hint')).toHaveText('Per set · 4 pieces');
+  expect(unit.height,'two lines').toBeLessThanOrEqual(42);
+  const text=await card.locator('h3').evaluate(h=>{const r=document.createRange();r.selectNodeContents(h);return r.getBoundingClientRect().right;});
+  expect(unit.y>=name.y+name.height-2||unit.x>=text+8).toBe(true);
+  expect(unit.y+unit.height<=control.y+2||unit.x+unit.width<=control.x).toBe(true);
+  expect(control.x+control.width).toBeLessThanOrEqual(body.x+body.width+.5);
+  await page.getByRole('button',{name:'Review request'}).click();
+  expect(await lines('.line')).toEqual({label:'3 sets (4 pieces each)',lines:2,buttons:['45x45','45x45']});
+});
+
 for(const width of [320,390])test(`all 18 cuts stay separate and reachable at 200% text on ${width}px`,async({page})=>{
   await open(page,width);
   await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
@@ -121,6 +147,34 @@ test('cut notes stay collapsed, summarise what was saved and reach the draft int
   const text=url.searchParams.get('text')!;
   expect(text).toContain(note);
   expect(text).toContain('\n');
+});
+
+for(const [width,height] of [[320,568],[390,844],[768,1024]] as const)test(`matches come straight after the search box while typing at ${width}px`,async({page})=>{
+  await open(page,width,height);
+  const search=page.getByRole('searchbox',{name:'Search the range'}),top=async(s:string)=>(await page.locator(s).first().boundingBox())!.y;
+  const below=async()=>{const b=(await page.locator('.app-search').boundingBox())!;return b.y+b.height;};
+  await search.click();
+  // A phone keyboard leaves about 400px of the screen, so the match has to start well above that.
+  for(const [query,match] of [['raan','#p-leg'],['gizzard','.photo-range li:not([hidden])'],['zzz','[data-role=no-results]']] as const){
+    await search.fill('');await search.pressSequentially(query);
+    await expect(page.locator(match)).toBeVisible();
+    expect(await top(match)-await below(),query).toBeLessThanOrEqual(170);
+    expect(await top('.hero'),query).toBeGreaterThan(await top(match));
+    await expect(search).toBeFocused();
+    await expect(search).toBeInViewport({ratio:1});
+  }
+  // The categories follow the matches, and choosing one shows what it leaves of the search.
+  await search.fill('gizzard');
+  expect(await top('.categories')).toBeGreaterThan(await top('.photo-range'));
+  expect(await top('.hero')).toBeGreaterThan(await top('.categories'));
+  await page.locator('.categories [data-category-filter=Mutton]').click();
+  await expect(page.locator('[data-role=no-results]')).toBeInViewport({ratio:1});
+  await page.locator('.shop-head [data-category-filter=All]').click();
+  await expect(page.locator('.photo-range li:not([hidden])')).toBeInViewport();
+  // Without a query the approved order returns.
+  await search.fill('');
+  expect(Math.abs(await top('.hero')-await below())).toBeLessThanOrEqual(1);
+  expect(await top('.counter-groups')).toBeGreaterThan(await top('.categories'));
 });
 
 test('Enter in search closes the keyboard and brings the matches into view',async({page})=>{

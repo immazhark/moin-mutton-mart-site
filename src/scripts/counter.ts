@@ -204,6 +204,7 @@ export function mountCounter(root:HTMLElement){
     if(filterStatus.textContent!==summary)text(filterStatus,summary);
     text(none,'No matching cuts. Try another word, clear your search or choose All. You can also call the shop.');
   }
+  const matchArea=()=>grid.hidden?photoRange.hidden?none:photoRange:grid;
   function renderStepper(stepper:HTMLElement,p:Product,q:number){
     const output=node<HTMLOutputElement>(stepper,'output'),label=formatQuantity(p,q);
     if(output.textContent!==label){
@@ -563,7 +564,10 @@ export function mountCounter(root:HTMLElement){
     if(!el||!root.contains(el))return;
     if(expireDraft()){event.preventDefault();return;}
     const filterValue=el.dataset.categoryFilter;
-    if(filterValue&&categories.includes(filterValue as typeof category)){const changed=category!==filterValue;category=filterValue as typeof category;filter();if(changed)motion.categories();return;}
+    if(filterValue&&categories.includes(filterValue as typeof category)){const changed=category!==filterValue;category=filterValue as typeof category;filter();if(changed)motion.categories();
+      // While a phone search has text, its matches stand above the categories.
+      if(matchArea().getBoundingClientRect().top<el.getBoundingClientRect().top)matchArea().scrollIntoView({block:'start'});
+      return;}
     const mode=el.dataset.fulfil;
     if(mode==='pickup'||mode==='delivery'||mode==='discuss'){fulfilment=mode;edited();renderLines();return;}
     const id=el.closest<HTMLElement>('[data-product]')?.dataset.product;
@@ -596,7 +600,7 @@ export function mountCounter(root:HTMLElement){
   // Enter dismisses the phone keyboard and shows the results, which sit below the hero.
   search.addEventListener('keydown',event=>{
     if(event.key!=='Enter'||event.isComposing)return;
-    search.blur();(grid.hidden?photoRange.hidden?none:photoRange:grid).scrollIntoView({block:'start'});
+    search.blur();matchArea().scrollIntoView({block:'start'});
   });
   photoRange.addEventListener('toggle',revealPhotos);
   dialog.addEventListener('input',event=>{
