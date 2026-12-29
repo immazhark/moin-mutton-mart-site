@@ -26,14 +26,16 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
       el.classList.toggle('pin',el.dataset.cut===id);
       if(el.localName==='button')el.setAttribute('aria-pressed',String(el.dataset.cut===id));
     }
-    status.textContent=guide.querySelector('#cut-'+id+' h3')!.textContent+' selected';
   };
   const cutAt=(e:Event)=>(e.target as Element).closest<HTMLElement>('[data-cut]')?.dataset.cut;
   for(const area of all('.goat,.cut-list')){
-    area.addEventListener('click',e=>{const id=cutAt(e);if(id)pin(id);});
-    // Hover previews a cut. Leaving returns to the pinned one, if any.
+    area.addEventListener('click',e=>{
+      const id=cutAt(e);if(!id)return;
+      pin(id);status.textContent=guide.querySelector('#cut-'+id+' h3')!.textContent+' selected';
+    });
+    // Hover previews a cut. Leaving returns to the pinned one.
     area.addEventListener('pointerover',e=>{const id=cutAt(e);if(id&&(e as PointerEvent).pointerType==='mouse')show(id);});
-    area.addEventListener('pointerleave',()=>{if(pinned)show(pinned);});
+    area.addEventListener('pointerleave',()=>show(pinned));
   }
   const select=document.createElement('select'),label=document.createElement('label'),result=document.createElement('p');
   label.textContent='Cooking a dish?';select.add(new Option('Choose a dish',''));result.setAttribute('role','status');
@@ -49,12 +51,13 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
   guide.addEventListener('click',e=>{
     const view=(e.target as Element).closest<HTMLElement>('[data-view]');
     const detail=view&&document.querySelector<HTMLButtonElement>('#p-'+view.dataset.view+' [data-action=detail]');
-    if(detail&&!detail.disabled){e.preventDefault();detail.click();}
+    // relatedTarget names the real opener, so closing the details returns focus here.
+    if(detail&&!detail.disabled){e.preventDefault();detail.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,relatedTarget:view}));}
   });
   // The panel follows the cut buttons, so a tap on the drawing shows its result nearby.
   guide.querySelector('.cut-list')!.after(guide.querySelector('.cuts')!);
   guide.classList.add('live');guide.append(status);
-  show('leg');suggest();
+  pin('leg');suggest();
   // The link stays, so keyboard focus on it is never lost.
   root.querySelector('.atlas-link')!.before(guide);
 };

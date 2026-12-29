@@ -324,6 +324,49 @@ test('search and category filters announce result counts and actionable empty st
   await expect(status).toHaveText('18 cuts in All categories.');
 });
 
+test('a search that matches only an enquiry photo shows it before the cut guide, at card size',async({page})=>{
+  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const search=page.getByRole('searchbox',{name:'Search the range'});
+    await expect(search).toBeEnabled();
+    await search.fill('gizzard');
+    const result=page.locator('[data-role="photo-range"] li:visible');
+    await expect(result).toHaveCount(1);
+    // Browsers scroll a focused field by different amounts, so start with the search at the top.
+    await search.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    // On phones the search bar is above the hero, so "near" means within the first screen.
+    expect((await result.boundingBox())!.y).toBeLessThan(viewport.height);
+    // The cut guide is tall and loads later: the result must come before it.
+    expect((await result.boundingBox())!.y).toBeLessThan((await page.locator('#atlas').boundingBox())!.y);
+    // One result must not stretch across the row: the file is 320 px wide.
+    expect((await result.boundingBox())!.width).toBeLessThanOrEqual(240);
+    await search.press('Enter');
+    await expect(result).toBeInViewport();
+    // Still an enquiry: a photo link, never an Add button.
+    await expect(result.getByRole('button')).toHaveCount(0);
+    await search.fill('sangdane');
+    await expect(result).toHaveText([/Chicken Gizzards/]);
+    await expect(page.locator('[data-role=filter-status]')).toContainText('1 additional cut to enquire about');
+    // Several matches: products first, then the enquiry photos.
+    await search.fill('chicken');
+    await expect(page.locator('.product-card:visible')).toHaveCount(3);
+    await expect(result).toHaveCount(2);
+    expect((await page.locator('.product-card:visible').last().boundingBox())!.y).toBeLessThan((await result.first().boundingBox())!.y);
+    // Another category hides them; nothing found says so and keeps focus in the search box.
+    await search.fill('gizzard');
+    await page.locator('[data-category-filter=Mutton]').click();
+    await expect(page.locator('[data-role="photo-range"]')).toBeHidden();
+    await expect(page.locator('[data-role="no-results"]')).toBeVisible();
+    await page.locator('[data-category-filter=All]').first().click();
+    await search.fill('zzz');
+    await expect(page.locator('[data-role="no-results"]')).toBeVisible();
+    await expect(search).toBeFocused();
+    await search.fill('');
+    await expect(page.locator('.product-card:visible')).toHaveCount(18);
+  }
+});
+
 test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
   const details:string[]=[];
   const extraRequests:string[]=[];

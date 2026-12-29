@@ -28,6 +28,46 @@ test('cut atlas pins a cut by click and keyboard and opens the existing product'
   await expect(page.locator('[data-role=dock-count]')).toBeHidden();
 });
 
+test('the cut shown first is also the selected one, and is not announced',async({page})=>{
+  await open(page,1280);
+  await expect(title(page)).toHaveText('Hind leg Raan');
+  await expect(page.locator('#atlas button[aria-pressed=true]')).toHaveText(['6 Hind leg']);
+  await expect(page.locator('#atlas .sr-only[role=status]')).toHaveText('');
+  // A preview does not move the selection, and leaving the drawing returns to it.
+  await page.locator('.zone[data-cut=ribs]').hover();
+  await expect(title(page)).toHaveText('Rack and ribs Chanp');
+  await expect(page.locator('#atlas button[aria-pressed=true]')).toHaveText(['6 Hind leg']);
+  await page.locator('#atlas-title').hover();
+  await expect(title(page)).toHaveText('Hind leg Raan');
+});
+
+for(const width of [390,1348])test(`closing the details returns to the guide at ${width}px`,async({page})=>{
+  await open(page,width);
+  await cut(page,/Shoulder/).click();
+  const view=page.getByRole('link',{name:'View Dasti'}),details=page.getByRole('dialog',{name:'Mutton shoulder'});
+  const back=async()=>{
+    await expect(details).toBeHidden();
+    await expect(view).toBeFocused();
+    await expect(view).toBeInViewport();
+    await expect(title(page)).toHaveText('Shoulder Dasti');
+  };
+  await view.click();
+  await details.getByRole('button',{name:'Close cut details'}).click();
+  await back();
+  await page.keyboard.press('Enter');
+  await expect(details).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await back();
+  // The card in the catalogue may be filtered out; the guide link is still the opener.
+  await page.getByRole('searchbox',{name:'Search the range'}).fill('kidney');
+  await expect(page.locator('#p-shoulder')).toBeHidden();
+  await view.click();
+  await expect(details.getByText('Representative image.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await back();
+});
+
 test('every cut button shows its own panel, photo and action',async({page})=>{
   await open(page,390);
   const buttons=page.locator('#atlas .cut-list button');

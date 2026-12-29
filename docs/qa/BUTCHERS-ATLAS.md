@@ -1,6 +1,6 @@
 # Know your cuts: the interactive cut guide (29 December 2026)
 
-Preview proposal on `feat/butchers-atlas`. It replaces the seven-zone "Browse by cut" drawing. It is **not** part of the release candidate `3536f99`. Production, DNS, Firebase, indexing and billing are unchanged.
+Merged to `main` as `1e4cc13` (#141), preview only. Butcher's checklist: [../release/LAUNCH-READINESS-2026-12-29.md](../release/LAUNCH-READINESS-2026-12-29.md). It replaces the seven-zone "Browse by cut" drawing. It is **not** part of the release candidate `3536f99`. Production, DNS, Firebase, indexing and billing are unchanged.
 
 ## What it is
 

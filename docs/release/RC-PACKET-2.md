@@ -170,3 +170,7 @@ This replaces the 28 December candidate. It contains the approved refinement (#1
 Public observations on 29 December: `moinmuttonmart.in` uses Cloudflare name servers and answers HTTP with a redirect to HTTPS, which times out. The domain is not attached to the Pages project. Anonymous reads of `public/catalogue` and `public/campaigns` return 403. The only Production deployment is `09954dd3` (`cad4cc3`).
 
 The owner instructed on 29 December to merge and complete the steps to go live. H01 (console inventory) is the next step and was waiting for console access when this was written.
+
+## Proposed successor, 29 December 2026 (not frozen)
+
+`3536f99` stays the frozen candidate. The proposed successor, its hashes and its evidence are in [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md). Record the freeze here only after the owner approves it in writing.

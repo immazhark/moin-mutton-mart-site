@@ -10,7 +10,7 @@ Current state only. Updated 29 December 2026. History is in [HANDOFF.md](HANDOFF
 
 ## Open for owner review
 
-Branch `feat/final-premium-storefront-refinement` proposes a visual and usability refinement of the storefront: [qa/STOREFRONT-REFINEMENT-2026-12-29.md](qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is not merged and does not change the frozen candidate below.
+The storefront refinement (#138), the bone-in photo (#139) and the cut guide with the premium storefront work (#141) are merged to `main`, preview only. Audit fixes, the 56-item register, owner and butcher checks, and the proposed release candidate: [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 
 ## Where `main` stands
 

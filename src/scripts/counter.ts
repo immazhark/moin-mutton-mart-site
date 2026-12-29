@@ -573,7 +573,7 @@ export function mountCounter(root:HTMLElement){
       case 'remove':if(id)remove(id);break;
       case 'open':case 'basket-nav':begin(el);break;
       case 'quick':event.preventDefault();category='All';search.value='';filter();search.focus();search.scrollIntoView({block:'center'});break;
-      case 'detail':if(id)openDetail(id,el);break;
+      case 'detail':if(id)openDetail(id,event.relatedTarget instanceof HTMLElement?event.relatedTarget:el);break;
       case 'detail-close':detail.close();break;
       case 'detail-steps':{const n=Number(el.dataset.steps);if(n>=1&&n<=4){detailSteps=n;renderDetail();detail.querySelector<HTMLElement>('[data-steps="'+n+'"]')?.focus();}break;}
       case 'detail-add':if(detailId){const p=indexed.get(detailId);if(p&&canIncrease(p,selection(p.id)?.quantity??0)){const selectedId=p.id,n=detailSteps;detail.close();for(let i=0;i<n;i++)change(selectedId,1);}}break;
