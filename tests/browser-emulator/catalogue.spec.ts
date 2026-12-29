@@ -159,7 +159,7 @@ test('live stock shrink preserves valid detail focus and safely handles sold-out
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByText('Current rates and stock · subject to confirmation')).toBeVisible({timeout:15000});
-  const trigger=page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true});
+  const trigger=page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true});
   await trigger.click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   const quantity=detail.getByRole('button',{name:'2 kg',exact:true});

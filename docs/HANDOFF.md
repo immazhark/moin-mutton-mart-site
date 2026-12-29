@@ -901,3 +901,11 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Unchanged:** `firebase/`, `public/_headers`, robots, packages, prices, product IDs, quantity rules, the WhatsApp message text, privacy rules and every budget.
 - **Gates:** closed. Nothing was deployed to production; no DNS, Rules, data, membership, indexing, notification or billing change.
 - **Next:** the owner reviews the preview on a real phone. Then either merge and refresh RC-PACKET-2, or record the requested changes.
+
+## 2026-12-29 Refinement merged; "Mutton with bone" photo
+
+- **#138 merged** as `32898d4710029e711a78d2659bedae90fbbf381f` after the owner approved the preview. Its tree equals the approved head `67b5117`. The four push workflows on `main` passed. Cloudflare built it as Preview `5f40a985`; the only Production deployment is still `09954dd3` (`cad4cc3`).
+- **Photo:** branch `feat/mutton-bone-photo` replaces the concept illustration on `mutton-bone` with the image the owner confirmed on 29 December. Same pipeline as the other cuts (320, 800 and a generated 192 px file). `public/art/approved-cuts.webp` had no other use and was removed. The full-size original is not in the repository.
+- **Not used:** the generated brain, intestines and tripe images. Liver set, boti set, brain and boneless chicken keep their labelled illustrations until real photographs exist.
+- **Gates:** closed. No production deployment, DNS, Rules, data, indexing or billing change.
+- **Next:** the owner reviews the photo on the preview. After merge, record the new subtree hashes in RC-PACKET-2.

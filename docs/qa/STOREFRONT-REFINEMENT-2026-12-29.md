@@ -44,7 +44,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-04 | Fixed | One region: 52 px strip, 4 px gap, 53 px dock. The button inside the strip is 44 px. | Region at most 112 px, gap 4 to 8 px |
 | UI-05 | Fixed | Preparation notes are collapsed; the row shows "Edit note: …" once saved. | Collapse, persistence, draft text |
 | UI-06 | Verified | Rate states unchanged. No rate is shown in the preview. | `catalogue`, `quality` and unit suites; emulator suite |
-| UI-07 | Improved + Owner | The labelled concept illustration is re-cropped from the approved board at native resolution (160×71 → 232×149). It is still an illustration. | Real photograph needed |
+| UI-07 | Improved + Owner | The labelled concept illustration is re-cropped from the approved board at native resolution (160×71 → 232×149). It is still an illustration. Superseded the same day by the owner-confirmed photo (OWNER-DECISIONS, "New images"). | None |
 | UI-08 | Owner | Liver set, Brain, Boti set and Boneless chicken keep honest labels. | Photographs needed |
 | UI-09 | Fixed | "within approx. 4–5 km" shows wherever free delivery appears; the FAQ matches. | `first-view-density`, `local-discovery` |
 | UI-10 | Fixed | Compact footer. Its last line used to end behind the dock. | Page end clears the dock |

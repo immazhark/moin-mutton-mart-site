@@ -45,7 +45,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Real photo for "Mutton with bone" and photos for liver set, boti, brain and boneless chicken. See "New images" below. | Replace illustrations |
+| 4 | Photos for liver set, boti, brain and boneless chicken ("Mutton with bone" resolved 29 December). See "New images" below. | Replace illustrations |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
 | 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
@@ -62,11 +62,11 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 
 ## New images reported on 28 December 2026
 
-Provenance is as stated in the owner's 28 December audit. No file was available to engineering, so none was inspected or added. The current labelled illustrations stay.
+Provenance is as stated in the owner's 28 December audit. On 29 December the owner supplied the files and engineering viewed them. The three original photographs behind the bone-in image were not in the supplied folder, so its enhancement was not compared with them; its use rests on the owner's confirmation.
 
 | File | Provenance | Status |
 |---|---|---|
-| Fresh Mutton Bone Cuts on Ivory Background.png | AI-enhanced from three owner photographs | Needs the file, the three originals and owner approval that it shows the true cut, colour and texture. Then it can replace the `mutton-bone` illustration. |
+| Fresh Mutton Bone Cuts on Ivory Background.png | AI-enhanced from three owner photographs | **Used.** On 29 December the owner confirmed it ("that is the correct image"). It replaces the `mutton-bone` concept illustration. |
 | Intricate Fresh Mutton Brain Close-Up.png | Fully generated | Not used. Generated meat is not shown as the shop's product. A real photograph is needed. |
 | Raw Intestines Coiled on Ivory.png | Fully generated | Not used. It does not show the contents of the boti set. |
 | Honeycomb Tripe Mound.png | Fully generated | Not used. Tripe is not intestines, and the shop has no confirmed tripe product. |
@@ -75,13 +75,12 @@ Liver set and boneless chicken still have no photograph.
 
 ## Refinement review, 29 December 2026
 
-Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). Nothing here is approved yet.
+Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). The preview was approved and merged on 29 December (#138, `32898d4`); the other rows stay open.
 
 | Decision | Why it matters |
 |---|---|
-| Approve, or ask for changes to, the refined storefront preview. | It is not merged without this. |
 | Spelling: "Garden" (shop list) or "Gardan" (title inside the cut drawing). | One name everywhere. |
 | Butcher confirms the seven numbered regions of the cut drawing. | The mapping is unchanged but not certified. |
 | Keep, replace or remove the cooking-inspiration photograph. | It is a licensed Pexels image, not the shop's food. |
 
-Row 17 above: if the refinement is approved, the delivery distance shows on phones and that part of the row is resolved. The "Farm fresh daily" and "Hygienic handling" claims still need confirmation.
+Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The "Farm fresh daily" and "Hygienic handling" claims still need confirmation.

@@ -142,4 +142,4 @@ The runtime is the same as on 24 December. Tested commit: `e5ef986c490510ee2d32b
 
 ## Update, 29 December 2026: separate refinement candidate
 
-The candidate frozen on 28 December is unchanged and stays the reference. A visual refinement is proposed on branch `feat/final-premium-storefront-refinement`; see [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is **not** the release candidate until the owner approves it, it is merged, and this packet records its new subtree hashes. `firebase/` and `public/_headers` are identical to the frozen candidate. Production verdict: **NO-GO**.
+The candidate frozen on 28 December is unchanged and stays the reference. A visual refinement was approved by the owner and merged to `main` as `32898d4` (#138); see [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is **not** the release candidate until this packet records the new subtree hashes, after the "Mutton with bone" photo change is reviewed. `firebase/` and `public/_headers` are identical to the frozen candidate. Production verdict: **NO-GO**.
