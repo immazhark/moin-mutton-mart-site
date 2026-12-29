@@ -1,0 +1,61 @@
+/* Know your cuts: ivory goat on obsidian, oxblood selection. Used by /cuts/ and, on demand, by the home page. */
+@font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
+.atlas{--obs:#171614;--paper:#f8f5ef;--gold2:#e3cd8f;--gold3:#8d7747;--display:Fraunces,Georgia,serif;margin:24px calc(50% - 50vw) 0;padding:28px max(16px,calc(50vw - 544px)) 32px;background:var(--obs);color:var(--paper);border-block:1px solid var(--gold3)}
+.atlas-page{max-width:none;margin:0;min-height:100vh}
+.atlas :is(h1,h2,h3){margin:0;font-family:var(--display);color:var(--gold2)}
+.atlas :is(h1,h2){font-size:1.75rem}
+.atlas>p{max-width:60ch;margin:4px 0 16px}
+.atlas-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold2)}
+.guide+.atlas-link{margin-top:12px}
+.guide{display:grid;gap:16px 32px}
+.goat{display:block;width:100%;height:auto;max-width:540px;margin-inline:auto}
+.goat :is(.zone,.coat){fill:#efe4cb}
+.goat .zone{stroke:var(--obs);stroke-width:2.5;transition:fill .15s}
+.goat .far{fill:#6f654f}
+.goat :is(.ink,.horn,.lead,.edge){fill:none;stroke:#2a1a14;stroke-linecap:round;pointer-events:none}
+.goat .ink{stroke-opacity:.45}
+.goat .edge{stroke:#efe4cb;stroke-width:2}
+.goat .coat{stroke:#2a1a14;pointer-events:none}
+.goat .eye{fill:#2a1a14}
+.goat .lead{stroke:var(--gold2)}
+.goat text{font:600 17px var(--display);fill:#2a1a14;text-anchor:middle;pointer-events:none}
+.goat .names :is([data-cut=shanks],[data-cut=trotters]){fill:var(--gold2)}
+.goat circle{fill:#2a1a14}
+.goat .coins{pointer-events:none}.goat .coins text{fill:#fff}
+.live .zone{cursor:pointer}
+.live .zone.rec{fill:#d6b25f}
+.live .zone.on{fill:#a8505c}
+.live .zone.pin{fill:#6d1f2d}
+.live .names :is(.on,.pin):not([data-cut=shanks],[data-cut=trotters]){fill:#fff}
+.special h3{margin-bottom:6px;font-size:1.0625rem}
+.cut-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.cut-list :is(a,button){display:flex;align-items:center;gap:6px;min-height:46px;padding:4px 12px;border:1px solid var(--gold3);border-radius:8px;background:none;color:inherit;font-size:.875rem;font-weight:600;text-decoration:none}
+.cut-list b{color:var(--gold2)}
+.cut-list .on{border-color:var(--gold2);background:#3b1119}
+.cut-list .rec:after{content:"★";color:var(--gold2)}
+.cut-list .pin{background:#6d1f2d;outline:2px solid var(--gold2)}
+.atlas :focus-visible{outline:3px solid #fff}
+.dishes ul{margin:4px 0;padding:0;list-style:none}
+.dishes li{padding:6px 0}
+.dishes p{margin:6px 0 0;font-size:.875rem}
+.live .dishes p{min-height:3lh}
+.dishes label{display:flex;align-items:center;gap:12px;font-weight:600}
+.dishes select{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--gold3);border-radius:8px;background:#211c19;color:inherit}
+.cuts{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.cut{padding:20px;border:1px solid var(--gold3);background:#211c19}
+.live .cuts{display:grid;grid-template-columns:minmax(0,1fr)}
+.live .cut{grid-area:1/1;visibility:hidden}
+.live .cut.on{visibility:visible}
+.cut img{float:right;width:96px;height:96px;margin:0 0 8px 12px;object-fit:cover;border-radius:8px}
+.cut h3{font-size:1.5rem;line-height:1.2}
+.cut h3 span{display:block;font-size:1.0625rem;color:var(--paper)}
+.cut dl{margin:12px 0}
+.cut dt{font-size:.8125rem;color:var(--gold2)}
+.cut dd{margin:0 0 8px}
+.cut-action{display:flex;align-items:center;justify-content:center;clear:both;min-height:48px;border-radius:999px;background:var(--gold2);color:var(--obs);font-weight:700;text-decoration:none}
+.cut-note{clear:both;margin:0;font-size:.875rem}
+@media(max-width:639px){.goat :is(.names,.lead){display:none}}
+@media(min-width:640px){.goat .coins,.cut-list b{display:none}}
+@media(min-width:900px){.live{grid-template-columns:57fr 43fr}.live>*{grid-column:1}.live>.goat{grid-row:1/3}.live>:is(.cuts,.dishes){grid-column:2}.live>.cuts{grid-row:1}.live>.dishes{grid-row:2/5}}
+@media(prefers-reduced-motion:reduce){.goat .zone{transition:none}}
+@media(forced-colors:active){.live .zone.on{fill:Highlight}}

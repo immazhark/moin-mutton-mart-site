@@ -42,7 +42,7 @@ export const productPhotos:readonly ProductPhoto[]=[
   {
     "slug": "mutton-neck",
     "name": "Mutton Neck",
-    "localName": "Garden",
+    "localName": "Gardan",
     "category": "Mutton",
     "productId": "neck"
   },

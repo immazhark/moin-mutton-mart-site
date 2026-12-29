@@ -1,64 +1,80 @@
-// Cut atlas: loads its SVG after the page load event, once near the viewport, then proxies to the catalogue cards,
-// so names, rates and availability always come from the same source as the rate board.
+import atlasStyles from '../styles/atlas.css?url';
+// Cut atlas: near the viewport, brings the guide in from /cuts/ and makes it interactive.
+// Without JavaScript, or if this fails, the section keeps its link to that page.
 const root=document.querySelector<HTMLElement>('#atlas');
-const stage=root?.querySelector<HTMLElement>('[data-role=atlas-stage]');
-const pick=root?.querySelector<HTMLElement>('[data-role=atlas-pick]');
-if(root&&stage&&pick){
-  const card=(id:string)=>document.querySelector<HTMLElement>('.product-card[data-product="'+id+'"]');
-  const set=(role:string,text:string)=>{const el=pick.querySelector<HTMLElement>('[data-role='+role+']');if(el)el.textContent=text;};
-  let current='';
-  const legend=document.createElement('ul');
-  legend.className='atlas-legend';
-  const select=(zone:Element)=>{
-    const id=zone.getAttribute('data-cut')??'',c=card(id);
-    if(!c)return;
-    current=id;
-    root.querySelectorAll('[data-cut]').forEach(z=>z.setAttribute('aria-pressed',String(z.getAttribute('data-cut')===id)));
-    set('pick-name',c.querySelector('h3')?.textContent?.trim()??'');
-    set('pick-local',c.querySelector('.local-cut-name')?.textContent?.trim()??'');
-    set('pick-rate',c.querySelector('.rate')?.textContent?.trim()??'');
-    pick.hidden=false;
+const setup=(root:HTMLElement,guide:HTMLElement)=>{
+  const all=<T extends Element=HTMLElement>(selector:string)=>[...guide.querySelectorAll<T>(selector)];
+  // One photo loads at a time, when its cut is shown.
+  for(const img of all<HTMLImageElement>('.cut img')){img.dataset.src=img.getAttribute('src')!;img.removeAttribute('src');}
+  for(const link of all('.cut-list a')){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.cut=link.dataset.cut;button.setAttribute('aria-pressed','false');
+    button.append(...link.childNodes);link.replaceWith(button);
+  }
+  const status=document.createElement('p');status.className='sr-only';status.setAttribute('role','status');
+  let pinned='';
+  const show=(id:string)=>{
+    for(const el of all('[data-cut]'))el.classList.toggle('on',el.dataset.cut===id);
+    for(const cut of all('.cut')){
+      const on=cut.id==='cut-'+id;cut.classList.toggle('on',on);
+      const img=cut.querySelector('img');if(on&&img&&!img.src)img.src=img.dataset.src!;
+    }
   };
+  const pin=(id:string)=>{
+    pinned=id;show(id);
+    for(const el of all('[data-cut]')){
+      el.classList.toggle('pin',el.dataset.cut===id);
+      if(el.localName==='button')el.setAttribute('aria-pressed',String(el.dataset.cut===id));
+    }
+    status.textContent=guide.querySelector('#cut-'+id+' h3')!.textContent+' selected';
+  };
+  const cutAt=(e:Event)=>(e.target as Element).closest<HTMLElement>('[data-cut]')?.dataset.cut;
+  for(const area of all('.goat,.cut-list')){
+    area.addEventListener('click',e=>{const id=cutAt(e);if(id)pin(id);});
+    // Hover previews a cut. Leaving returns to the pinned one, if any.
+    area.addEventListener('pointerover',e=>{const id=cutAt(e);if(id&&(e as PointerEvent).pointerType==='mouse')show(id);});
+    area.addEventListener('pointerleave',()=>{if(pinned)show(pinned);});
+  }
+  const select=document.createElement('select'),label=document.createElement('label'),result=document.createElement('p');
+  label.textContent='Cooking a dish?';select.add(new Option('Choose a dish',''));result.setAttribute('role','status');
+  const dishes=all('[data-dish]');
+  for(const dish of dishes)select.add(new Option(dish.dataset.dish!));
+  const suggest=()=>{
+    const dish=dishes.find(d=>d.dataset.dish===select.value),cuts=dish?.dataset.cuts!.split(' ')??[];
+    for(const el of all('[data-cut]'))el.classList.toggle('rec',cuts.includes(el.dataset.cut!));
+    result.textContent=dish?'Recommended: '+dish.querySelector('span')!.textContent+'.':'We’ll mark the cuts that suit it.';
+  };
+  select.addEventListener('change',suggest);label.append(select);
+  guide.querySelector('.dishes')!.replaceChildren(label,result);
+  guide.addEventListener('click',e=>{
+    const view=(e.target as Element).closest<HTMLElement>('[data-view]');
+    const detail=view&&document.querySelector<HTMLButtonElement>('#p-'+view.dataset.view+' [data-action=detail]');
+    if(detail&&!detail.disabled){e.preventDefault();detail.click();}
+  });
+  // The panel follows the cut buttons, so a tap on the drawing shows its result nearby.
+  guide.querySelector('.cut-list')!.after(guide.querySelector('.cuts')!);
+  guide.classList.add('live');guide.append(status);
+  show('leg');suggest();
+  // The link stays, so keyboard focus on it is never lost.
+  root.querySelector('.atlas-link')!.before(guide);
+};
+if(root){
   const load=async()=>{
     try{
-      const res=await fetch('/art/atlas.svg');
-      if(!res.ok)return;
-      const doc=new DOMParser().parseFromString(await res.text(),'image/svg+xml');
-      const svg=doc.documentElement;
-      if(svg.localName!=='svg')return;
-      stage.replaceChildren(document.importNode(svg,true));
-      root.hidden=false;
-      // Zones are in coin-number order. Names come from the catalogue cards, like the picked cut.
-      legend.replaceChildren(...Array.from(stage.querySelectorAll('.zone'),(z,i)=>{
-        z.setAttribute('aria-pressed','false');
-        const id=z.getAttribute('data-cut')??'',c=card(id);
-        const item=document.createElement('li'),b=document.createElement('button'),number=document.createElement('b'),local=document.createElement('small');
-        b.type='button';b.dataset.cut=id;b.setAttribute('aria-pressed','false');
-        number.textContent=String(i+1);
-        local.textContent=c?.querySelector('.local-cut-name')?.textContent?.trim()??'';
-        b.append(number,' ',c?.querySelector('h3')?.textContent?.trim()??'',' ',local);
-        item.append(b);
-        return item;
-      }));
-      stage.after(legend);
-    }catch{/* the rate board below still works without the atlas */}
+      const styles=document.createElement('link');styles.rel='stylesheet';styles.href=atlasStyles;
+      const styled=new Promise((resolve,reject)=>{styles.onload=resolve;styles.onerror=reject;});
+      document.head.append(styles);
+      const [res]=await Promise.all([fetch('/cuts/'),styled]);
+      const guide=res.ok&&new DOMParser().parseFromString(await res.text(),'text/html').querySelector<HTMLElement>('[data-guide]');
+      if(!guide)throw new Error('No cut guide');
+      setup(root,document.importNode(guide,true));
+    }catch{root.style.minHeight='0';}
   };
-  stage.addEventListener('click',e=>{const z=(e.target as Element).closest('.zone');if(z)select(z);});
-  legend.addEventListener('click',e=>{const b=(e.target as Element).closest('button');if(b)select(b);});
-  stage.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'&&e.key!==' ')return;
-    const z=(e.target as Element).closest('.zone');
-    if(z){e.preventDefault();select(z);}
-  });
-  pick.addEventListener('click',e=>{
-    const action=(e.target as Element).closest<HTMLElement>('[data-atlas-action]')?.dataset.atlasAction;
-    const c=card(current);
-    if(!c||!action)return;
-    c.querySelector<HTMLElement>(action==='add'?'.add':'[data-action=detail]')?.click();
-  });
-  let started=false;
-  // The catalogue starts in the first view, so wait for the load event: the fetch must not compete with the hero and fonts.
-  const start=()=>{if(started)return;started=true;if(document.readyState==='complete')void load();else addEventListener('load',()=>void load(),{once:true});};
-  const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start();}},{rootMargin:'400px'});
-  io.observe(root.parentElement!);
+  // Never before the load event: the fetch must not compete with the hero and fonts.
+  const io=new IntersectionObserver(entries=>{
+    if(!entries.some(e=>e.isIntersecting))return;
+    io.disconnect();
+    if(document.readyState==='complete')void load();else addEventListener('load',()=>void load(),{once:true});
+  },{rootMargin:'100% 0px'});
+  io.observe(root);
 }

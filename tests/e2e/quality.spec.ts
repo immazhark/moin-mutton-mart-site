@@ -23,7 +23,7 @@ test('unknown paths return a genuine 404 with a native route back to the shop',a
 });
 
 test('public HTML has one primary heading, declared language and no duplicate IDs',async({page})=>{
-  for(const path of ['/','/privacy/','/admin/','/404.html']){
+  for(const path of ['/','/cuts/','/privacy/','/admin/','/404.html']){
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang',/^en(?:-IN)?$/);
     await expect(page.locator('h1')).toHaveCount(1);
@@ -78,7 +78,7 @@ test('brand link includes its visible identity and pending handoff is not an emp
 
 
 test('each public route declares a small, resolvable local brand icon',async({page,request})=>{
-  for(const path of ['/','/privacy/','/admin/','/404.html']){
+  for(const path of ['/','/cuts/','/privacy/','/admin/','/404.html']){
     await page.goto(path);
     const icon=page.locator('head link[rel="icon"]');
     await expect(icon).toHaveCount(1);

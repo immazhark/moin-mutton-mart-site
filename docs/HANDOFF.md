@@ -916,3 +916,11 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Candidate** recorded in [release/RC-PACKET-2.md](release/RC-PACKET-2.md), "Update, 29 December 2026: new release candidate".
 - **Owner instruction:** merge everything and complete the steps to go live. Follow [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) in order.
 - **Next:** H01, the read-only Firebase console inventory. It needs console access. Nothing has been changed in production, Rules, data or DNS.
+
+## 2026-12-29 Interactive cut guide (preview only)
+
+- **Branch** `feat/butchers-atlas`; record in [qa/BUTCHERS-ATLAS.md](qa/BUTCHERS-ATLAS.md). It adds the `/cuts/` page and replaces the seven-zone drawing.
+- **Owner answers:** "Farm fresh daily" and "Hygienic handling" are true; mutton neck is spelled **Gardan**. Search still finds "garden".
+- **Not in the release candidate.** `3536f99` stays the launch version. If this is merged and is to launch, RC-PACKET-2 needs new `src` and `public` hashes.
+- **Gates:** closed. No production, DNS, Firebase, indexing or billing change. H01 still waits for console access.
+- **Next:** the owner reviews the preview, and the butcher checks the regions and suggestions.

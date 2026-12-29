@@ -18,7 +18,7 @@ if(!['mobile','desktop','accessibility'].includes(mode)||!tools||!output||!chrom
 }
 mkdirSync(output,{recursive:true});
 const requireTool=createRequire(join(tools,'package.json'));
-const routes=[['home','/'],['privacy','/privacy/'],['admin-unconfigured','/admin/'],['not-found-template','/404.html']];
+const routes=[['home','/'],['cuts','/cuts/'],['privacy','/privacy/'],['admin-unconfigured','/admin/'],['not-found-template','/404.html']];
 const flags=['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];
 const write=(name,value)=>writeFileSync(join(output,name),JSON.stringify(value,null,2)+'\n');
 const print=(name,value)=>console.log(name+' '+JSON.stringify(value));

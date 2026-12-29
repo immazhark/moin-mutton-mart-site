@@ -50,6 +50,10 @@ for(const [width,height,open] of [[320,568,false],[390,844,false],[1440,900,fals
     await page.setViewportSize({width,height});
     await page.goto('/');
     await page.waitForLoadState('networkidle');
+    // The cut guide loads near the viewport; load it first so its controls are swept too.
+    await page.locator('#atlas').scrollIntoViewIfNeeded();
+    await expect(page.locator('.guide.live')).toBeVisible();
+    await page.evaluate(()=>scrollTo(0,0));
     if(open)await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true;}));
     const expected=await tagTabbable(page,TABBABLE);
     expect(expected,'page has a real tab sequence').toBeGreaterThan(20);

@@ -79,8 +79,7 @@ Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-R
 
 | Decision | Why it matters |
 |---|---|
-| Spelling: "Garden" (shop list) or "Gardan" (title inside the cut drawing). | One name everywhere. |
-| Butcher confirms the seven numbered regions of the cut drawing. | The mapping is unchanged but not certified. |
+| Butcher confirms the ten regions and the dish suggestions of the new cut guide. | See [../qa/BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md). |
 | Keep, replace or remove the cooking-inspiration photograph. | It is a licensed Pexels image, not the shop's food. |
 
-Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The "Farm fresh daily" and "Hygienic handling" claims still need confirmation.
+Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The owner confirmed on 29 December that "Farm fresh daily" and "Hygienic handling" are both true, and chose the spelling **Gardan** for mutton neck.

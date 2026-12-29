@@ -11,7 +11,7 @@ Rates are integer paise. Charging basis is what the rate is per.
 | leg | Mutton leg (Raan) | 1,100 / kg | 110000 | kg | rate |
 | shoulder | Mutton shoulder (Dasti) | 1,100 / kg | 110000 | kg | rate |
 | chops | Mutton chops (Chanp) | 1,000 / kg | 100000 | kg | rate |
-| neck | Mutton neck (Garden) | 1,000 / kg | 100000 | kg | rate |
+| neck | Mutton neck (Gardan) | 1,000 / kg | 100000 | kg | rate |
 | loin | Mutton loin (Puth) | 1,000 / kg | 100000 | kg | rate |
 | mince | Mutton mince (Keema) | 1,200 / kg (same as boneless, owner instruction) | 120000 | kg | rate |
 | liver | Mutton liver (Kaleji) | 620 / kg | 62000 | kg | rate |

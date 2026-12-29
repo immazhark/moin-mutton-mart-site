@@ -194,35 +194,9 @@ body.sheet-open { overflow: hidden; }
 
 @font-face{font-family:"Noto Nastaliq Urdu";src:url(/fonts/nastaliq.woff2) format("woff2");font-display:swap}
 
-/* Cut atlas (lazy section): obsidian plate, gold hatch, oxblood selection. */
-.atlas{margin:24px calc(50% - 50vw) 0;padding:20px max(16px,calc(50vw - 544px));background:var(--obs);color:var(--paper);border-top:1px solid var(--gold3);border-bottom:1px solid var(--gold3)}
-.atlas[hidden]{display:none}
-.atlas h2{margin:0;font-family:var(--display);font-size:1.5rem;color:var(--gold2)}
-.atlas>p{margin:2px 0 10px;font-size:.875rem;opacity:.85}
-.atlas-stage svg{display:block;width:100%;height:auto;max-width:640px;max-height:320px;margin-inline:auto}
-.atlas-legend{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:6px}
-.atlas-legend button{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:8px;align-items:center;width:100%;height:100%;min-height:48px;padding:4px 8px;border:1px solid #c6a65b55;border-radius:8px;background:none;color:var(--paper);font-size:.875rem;font-weight:600;line-height:1.25;text-align:left}
-.atlas-legend b{grid-row:span 2;display:grid;place-items:center;height:24px;border-radius:50%;background:var(--gold);color:var(--obs);font-size:.75rem}
-.atlas-legend small{grid-column:2;font-size:.75rem;font-weight:500;color:var(--gold2)}
-.atlas-legend [aria-pressed=true]{background:var(--ox);outline:2px solid var(--gold)}
-@media(min-width:900px){.atlas:not([hidden]){display:grid;grid-template-columns:3fr 2fr;gap:0 32px}.atlas>:is(h2,p,.atlas-pick){grid-column:1/-1}.atlas-legend{align-content:center}}
-.atlas .zone{cursor:pointer;outline:none}
-.atlas .zone path{fill:url(#hatch) #1d1515;stroke:#d2b676;stroke-opacity:.7;stroke-width:1.2;transition:fill .15s}
-.atlas .zone .eye{fill:#d2b676;stroke:none}
-.atlas .zone:hover path{fill:#38101a}
-.atlas .zone[aria-pressed=true] path{fill:#4d1520;stroke-opacity:1}
-.atlas .zone:focus-visible path{stroke:#fff;stroke-width:2.4}
-.atlas .coins{pointer-events:none}
-.atlas .coins circle{fill:#d2b676}.atlas .coins text{fill:#141010}
-.atlas-pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--gold3);background:#1d1515}
-.atlas-pick div{display:grid;gap:2px;min-width:0}
-.atlas-pick strong{font-family:var(--display);font-size:1.15rem;color:var(--gold2)}
-.atlas-pick span{font-size:.8125rem}
-.atlas-pick .btn-secondary{background:transparent;color:var(--gold2);border-color:var(--gold3);min-height:44px}
-@media(max-width:420px){.atlas-pick{grid-template-columns:1fr 1fr}.atlas-pick div{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){.atlas .zone path{transition:none}}
-@media(forced-colors:active){.atlas .zone path{stroke:CanvasText}.atlas .zone[aria-pressed=true] path{fill:Highlight}}
-@media(max-width:640px){.atlas .coins circle{r:15px}.atlas .coins text{font-size:17px;transform:translateY(2px)}}
+/* Cut atlas: its own stylesheet loads near the viewport; reserve its space until then. */
+#atlas{min-height:86rem}
+@media(min-width:900px){#atlas{min-height:56rem}}
 
 /* Below-the-fold enquiry range (moved out of the initial CSS budget). */
 .photo-range{margin-block:24px 0;padding:8px 12px;border:1px solid var(--line);border-radius:0;background:var(--surface)}

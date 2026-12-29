@@ -123,20 +123,6 @@ test('cut notes stay collapsed, summarise what was saved and reach the draft int
   expect(text).toContain('\n');
 });
 
-test('every numbered zone has a visible, selectable cut name',async({page})=>{
-  await open(page,360);
-  await page.locator('.photo-range').scrollIntoViewIfNeeded();
-  const legend=page.locator('.atlas-legend button');
-  await expect(legend).toHaveCount(7);
-  for(const button of await legend.all())expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const leg=legend.filter({hasText:'Mutton leg piece'});
-  await leg.focus();
-  await page.keyboard.press('Enter');
-  await expect(leg).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.atlas .zone[data-cut=leg]')).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('[data-role=pick-name]')).toHaveText('Mutton leg piece');
-});
-
 test('Enter in search closes the keyboard and brings the matches into view',async({page})=>{
   await open(page,390);
   const search=page.getByLabel('Search the range');

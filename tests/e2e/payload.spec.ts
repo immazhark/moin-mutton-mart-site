@@ -16,7 +16,7 @@ test('utility and owner routes omit storefront CSS and keep local external style
   const homeLinks=await page.locator('link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(n=>(n as HTMLLinkElement).href));
   const homeStyles=await Promise.all(homeLinks.map(async href=>(await page.request.get(href)).text()));
   expect(homeStyles.some(css=>storefrontSelector.test(css))).toBe(true);
-  for(const [path,budget] of [['/privacy/',12000],['/404.html',12000],['/admin/',30000]] as const){
+  for(const [path,budget] of [['/cuts/',12000],['/privacy/',12000],['/404.html',12000],['/admin/',30000]] as const){
     await page.goto(path);
     const links=await page.locator('link[rel="stylesheet"]').evaluateAll(nodes=>nodes.map(n=>(n as HTMLLinkElement).href));
     expect(links.length,path).toBeGreaterThan(0);

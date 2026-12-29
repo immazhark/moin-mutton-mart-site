@@ -32,7 +32,7 @@ export const deliveryFarther='Farther away? Ask about Rapido.';
 export const googleReviewUrl='https://g.page/r/CWqhACwWfIT_ECE/review';
 export const secondaryCallUrl='tel:'+shop.secondaryPhone;
 export const paymentNote='Cash and UPI accepted.';
-export const canonicalUrl=(path:'/'|'/privacy/')=>shop.origin+path;
+export const canonicalUrl=(path:'/'|'/privacy/'|'/cuts/')=>shop.origin+path;
 export const socialLogo=shop.origin+'/images/logo.png';
 type GraphNode=Record<string,unknown>&{address?:Record<string,string>};
 /** Deliberately partial LocalBusiness entity, not a claim of rich-result eligibility.
