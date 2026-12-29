@@ -141,8 +141,13 @@ test('owner membership gates editing, session is separate from public, audited s
     await page.setViewportSize({width,height:844});
     const item=page.getByRole('group',{name:'Mutton with bone',exact:true});
     await expect(item).toBeVisible();
-    await expect(item.locator('legend svg')).toHaveAttribute('aria-hidden','true');
-    await expect(item.locator('legend svg path')).not.toHaveCount(0);
+    await expect(item.locator('img.owner-cut-photo')).toHaveAttribute('src','/art/products/batch-01/mutton-with-bone-320.webp');
+    await expect(item.locator('img.owner-cut-photo')).toHaveAttribute('alt','');
+    // A cut without a photograph keeps its decorative drawing.
+    const drawn=page.getByRole('group',{name:'Liver set',exact:true});
+    await expect(drawn).toBeVisible();
+    await expect(drawn.locator('legend svg')).toHaveAttribute('aria-hidden','true');
+    await expect(drawn.locator('legend svg path')).not.toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
   }
   await page.setViewportSize({width:390,height:844});

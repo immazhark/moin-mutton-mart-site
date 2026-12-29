@@ -166,7 +166,7 @@ test('approved app shell: browse, open cut details, add and review through the d
   await expect(nav.getByRole('link',{name:'Home'})).toBeVisible();
   await expect(nav.getByRole('button',{name:'Basket, 0 items'})).toBeDisabled();
   await nav.getByRole('link',{name:'Shop'}).click();
-  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   await expect(detail).toBeVisible();
   await expect(detail.getByText('Ask for today’s rate')).toBeVisible();
@@ -201,7 +201,7 @@ test('approved dock and basket never overlap at enlarged text',async({page})=>{
 test('cut detail: direct quantity pills add the chosen amount, keep focus and respect the limit',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   const pills=detail.getByRole('group',{name:'Choose quantity'}).getByRole('button');
   await expect(pills).toHaveText(['500 g','1 kg','1.5 kg','2 kg']);
@@ -282,7 +282,7 @@ test('quantity controls retain DOM identity and keyboard focus during catalogue 
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
-  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   const quantity=detail.getByRole('button',{name:'1 kg',exact:true});
   await quantity.click();
@@ -296,7 +296,7 @@ test('quantity controls retain DOM identity and keyboard focus during catalogue 
   await expect(detail.getByRole('button',{name:'Add 1 kg to basket'})).toBeEnabled();
   await page.keyboard.press('Escape');
   await expect(detail).not.toBeVisible();
-  await expect(page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true})).toBeFocused();
+  await expect(page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true})).toBeFocused();
 });
 
 test('local cut vocabulary finds the existing catalogue without changing product identities',async({page})=>{

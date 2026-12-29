@@ -34,7 +34,7 @@ test('hero keeps its photograph and primary action visible',async({page})=>{
 test('review and cut detail reuse existing local glyphs without changing accessible controls',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true}).click();
+  await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   const add=detail.getByRole('button',{name:'Add 500 g to basket'});
   await expect(add.locator('svg use')).toHaveAttribute('href','#moin-g-plus');

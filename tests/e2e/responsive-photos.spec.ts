@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 const photos=[
+  {id:'mutton-bone',slug:'mutton-with-bone',originalBytes:18170},
   {id:'boneless',slug:'boneless-mutton',originalBytes:15050},
   {id:'leg',slug:'mutton-leg',originalBytes:9066},
   {id:'liver',slug:'mutton-liver',originalBytes:14396},

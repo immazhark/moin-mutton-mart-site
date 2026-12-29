@@ -60,7 +60,7 @@ test('expiry of a focused special restores keyboard focus to its visible cut or 
   await page.goto('/');
   const box=page.getByRole('region',{name:'Today’s special'});
   const promotion=box.getByRole('button');
-  const cut=page.getByRole('button',{name:'View Mutton with bone — Concept illustration',exact:true});
+  const cut=page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true});
   await expect(promotion).toBeVisible();
   await promotion.focus();
   await expect(promotion).toBeFocused();

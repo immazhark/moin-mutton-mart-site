@@ -1,8 +1,16 @@
 // Batch 02 (owner-approved 8 December 2026: head, paya, kidney, skinless chicken, live chicken) shares this folder.
+// Mutton with bone: owner-confirmed 29 December 2026.
 // Batch 01: exact English and Roman Hindi/Urdu names supplied by the project owner.
 // Enhanced product photography, not evidence of current stock or a particular order.
 export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null}
 export const productPhotos:readonly ProductPhoto[]=[
+  {
+    "slug": "mutton-with-bone",
+    "name": "Mutton with bone",
+    "localName": "",
+    "category": "Mutton",
+    "productId": "mutton-bone"
+  },
   {
     "slug": "chicken-gizzards",
     "name": "Chicken Gizzards",
