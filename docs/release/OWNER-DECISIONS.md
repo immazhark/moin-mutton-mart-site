@@ -45,7 +45,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Photos for liver set, boti, brain and boneless chicken ("Mutton with bone" resolved 29 December). See "New images" below. | Replace illustrations |
+| 4 | Photos for brain and boneless chicken ("Mutton with bone", liver set and boti set resolved 29 December). See "New images" below. | Replace illustrations |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
 | 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
@@ -71,7 +71,9 @@ Provenance is as stated in the owner's 28 December audit. On 29 December the own
 | Raw Intestines Coiled on Ivory.png | Fully generated | Not used. It does not show the contents of the boti set. |
 | Honeycomb Tripe Mound.png | Fully generated | Not used. Tripe is not intestines, and the shop has no confirmed tripe product. |
 
-Liver set and boneless chicken still have no photograph.
+Later on 29 December the owner approved `mutton-boti-set.webp` and `mutton-liver-set.webp` (AI-enhanced versions of supplied reference photographs). They replace the `boti` and `liver-set` illustrations. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md).
+
+Brain and boneless chicken still have no photograph.
 
 ## Refinement review, 29 December 2026
 

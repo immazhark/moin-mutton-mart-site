@@ -22,12 +22,20 @@ Owner-directed work on `feat/butchers-atlas` (PR #141). **Preview proposal only.
 | PR-12 Google links | PASS | Profile, review and map links lead to the same listing (customer ID `0xff847c162c00a16a`). No ratings or reviews are shown | `shop.ts` |
 | PR-13 Button hierarchy | PASS | Primary green or gold, secondary outlined, supporting links, Remove with its own tint | [states](premium-experience/states.webp) |
 | PR-14 Page-wide check | PASS in emulation | 320 to 1920 px without overflow. Real devices **UNVERIFIED** | `premium-experience.spec.ts` |
-| AT-01 Anatomy | PASS; butcher confirmation open | Original drawing, ten regions | [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md) |
-| AT-02 Labels and names | PASS | Adds Siri, Gurda and Bheja, and the note "Illustrative guide. Actual cuts can vary." | `cuts.test.ts` |
-| AT-03 Education | PASS | More dish suggestions; the liver set now lists liver, heart, lungs and spleen, as the shop's own FAQ says | `cuts.ts` |
-| AT-04 to AT-08 | PASS | Unchanged: hover, pin, touch, keyboard, no scripts, product links, dish selector, deferred loading | `atlas.spec.ts` |
+| AT-01, AT-02, AT-03, AT-07 | Artwork and interface PASS; content **awaits the butcher** | Per-item split of what is drawn, sourced and still open | [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md), "What is proven and what is not" |
+| AT-04, AT-05, AT-06, AT-08 | PASS in emulation | Hover, pin, tap, keyboard, no scripts, product links, loading, widths. Real devices **UNVERIFIED** | `atlas.spec.ts`, `cuts.test.ts` |
 
-UI-01 to UI-34 keep their results in [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md); their tests still run.
+UI-01 to UI-34 keep their results in [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md) and their tests still run, except where later work replaced them:
+
+| ID | Now |
+|---|---|
+| UI-07 | The "Mutton with bone" illustration was replaced by the owner's photograph (#139) |
+| UI-08 | Liver set and boti set now have owner-approved photographs. Brain and boneless chicken still **need photographs** |
+| UI-20 | Closed: the owner chose "Gardan" |
+| UI-21, UI-22 | The old drawing was replaced by the cut guide. See AT-01 to AT-08; the butcher's confirmation is still open |
+| UI-23, UI-24 | Replaced by PR-09 and PR-10 |
+| UI-33 | Closed: the cooking photograph and its section were removed (PR-07) |
+| UI-15, UI-16 | Real iPhone and real keyboards still **UNVERIFIED** |
 
 ## Map
 
@@ -45,7 +53,70 @@ Three footer directions were rendered with the same content. Concierge was chose
 
 Reference: [W3C technique G201](https://www.w3.org/WAI/WCAG22/Techniques/general/G201) for announcing new tabs.
 
-## Checks
+## Independent verification, 29 December 2026
+
+This section replaces the earlier check results for this branch.
+
+| Check | Result |
+|---|---|
+| Unit; type check | 189/189; 0 errors, 0 warnings, 0 hints |
+| Chromium, full suite | 214/214 on the final build |
+| Firefox and WebKit, seven files and the photo tests | Firefox 86/86, WebKit 86/86 on the final build, no retries. Earlier attempts failed 10 Firefox and 4 WebKit tests while other browser runs were loading the computer; run alone, all but two passed, and those two are explained under "Tests changed on purpose" |
+| axe-core 4.14.1 with the label-in-name rule, home, product details, request dialog and `/cuts/`, 390 and 1280 px | 0 violations. axe could not judge some contrast over photographs |
+| Home CSS with the guide | 55,583 of 58,700 B (before 58,620): **3,117 B free**, before 80 B. No limit changed |
+| Initial CSS, with the no-script file | 26,478 of 31,000 B (before 28,782) |
+| Home HTML | 62,368 of 64,000 B |
+| `/cuts/` | CSS 8,271 of 12,000 B; no script |
+| Real iPhone, real Android, VoiceOver, TalkBack | **UNVERIFIED**. All phone results are emulation |
+
+### Basket names (fixed)
+
+The visible text of both basket controls is now inside the spoken name, in the same order. Header: "Your request, 2 items". Dock: "Basket, 2 items". In the dock the word now comes before the count in the page source, and CSS keeps the picture the same: 0 changed pixels in the header and the dock at 390 and 1280 px. A test checks 0, 1 and 2 items and opens the request with the keyboard from both.
+
+### CSS removed
+
+113 declarations that never took effect, 25 empty rules and 5 unused variables. They were found by testing each declaration in 75 page states: first frame, no scripts, hover, press, focus, 200% text and forced colours. One removal was wrong (the "Show all" button while a filter is on); the comparison below found it and it was restored.
+
+### Comparison of 54 conditions
+
+Computed styles of about 48,450 element records in 54 combinations of width, state and preference:
+
+| Comparison | Result |
+|---|---|
+| Before and after the CSS removal, with 63 more dialog conditions (117 in total) | No unintended difference. One line of guide text wraps differently because its words changed |
+| `main` against the final build | No difference in header, search, basket strip, group headings, guides or range heading. The dock differs only by the `order` property described above. Product cards differ only in the approved stepper hover and in the pictures of liver set and boti set. Every other difference is a change listed in this register |
+| Control: product cards changed on purpose | The method reported all 18 cards in all 54 conditions |
+
+The cards of liver only, liver set and boti set were also measured in Chromium and WebKit at 320, 375, 390, 430, 768, 1024, 1440 and 1920 px: same size as before, no overflow, both pictures loaded and undistorted.
+
+### Lighthouse `NO_NAVSTART`: cause found
+
+It is caused by the `Cross-Origin-Opener-Policy: same-origin` header, added on 24 December (#134) as a security control. It is not a page fault. The earlier note that "older branches had the same error" was wrong.
+
+- Local runs of `/privacy/`: 5 of 5 failed with the header, 0 of 5 without it, same build.
+- 109 CI laboratory jobs: 11 of 64 failed with the header, 0 of 45 without it. Every failure was on a page that sends the header.
+- Lighthouse, Chrome and the runner image did not change in that period.
+
+The likely mechanism is that the header makes Chrome change process at the start of the page load, so the trace has no start mark. That part is not proven. The header stays and the gate is unchanged. A failed job is repeated and every attempt is recorded. A logged retry for this one error would need the owner's approval, because it changes a gate.
+
+### `/cuts/` review
+
+Fifteen cuts, the same data as the home guide, links to existing products only. No price, stock or basket of its own. Works without scripts. Sends noindex, a strict content policy, and the same protection headers as the other pages. No overflow from 320 to 1440 px.
+
+### Liver set and boti set photographs
+
+Owner-approved on 29 December. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md). They replace the drawings on the card, details, basket, request, owner console and cut guide. Liver only keeps its own photograph. Products, units, search terms, rates (220 per set in the price sheet) and rules are unchanged.
+
+The details area was hidden from screen readers, so the new descriptions would not have been read. It is now exposed; other product pictures there stay decorative because the heading names them. Both pictures are shown whole on wide cards instead of trimmed.
+
+Pictures, before and after: [cards](speciality-photos/speciality.webp), [boti set](speciality-photos/boti-details.webp), [liver set](speciality-photos/liver-set-details.webp), [basket and request](speciality-photos/review-request.webp), [whole page](premium-experience/overview.webp).
+
+### Tests changed on purpose
+
+- Photo counts 14 to 16 and drawings 4 to 2. The owner console test uses Brain as the cut without a photograph.
+- Three Chromium-only assumptions in older tests now fit all engines: Firefox reports 44 px as 43.99998; Safari skips links on Tab by default; each engine has its own distance for loading pictures early. The size limit stays 44 px and the picture must still load.
+
+## Checks of the earlier previews
 
 | Check | Result |
 |---|---|

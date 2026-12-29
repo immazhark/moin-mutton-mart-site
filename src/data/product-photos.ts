@@ -1,8 +1,8 @@
 // Batch 02 (owner-approved 8 December 2026: head, paya, kidney, skinless chicken, live chicken) shares this folder.
-// Mutton with bone: owner-confirmed 29 December 2026.
+// Mutton with bone, liver set and boti set: owner-confirmed 29 December 2026. Record: docs/design/IMAGE-PROVENANCE.md.
 // Batch 01: exact English and Roman Hindi/Urdu names supplied by the project owner.
 // Enhanced product photography, not evidence of current stock or a particular order.
-export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null}
+export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null;alt?:string}
 export const productPhotos:readonly ProductPhoto[]=[
   {
     "slug": "mutton-with-bone",
@@ -94,6 +94,22 @@ export const productPhotos:readonly ProductPhoto[]=[
     "localName": "",
     "category": "Speciality cuts",
     "productId": "paya"
+  },
+  {
+    "slug": "mutton-liver-set",
+    "name": "Liver set",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "liver-set",
+    "alt": "Raw mutton liver set with liver and lungs"
+  },
+  {
+    "slug": "mutton-boti-set",
+    "name": "Boti set",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "boti",
+    "alt": "Raw mutton boti set with tripe and intestines"
   },
   {
     "slug": "mutton-kidney",

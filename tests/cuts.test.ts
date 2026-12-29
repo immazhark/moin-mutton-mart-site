@@ -31,7 +31,7 @@ describe('cut guide data',()=>{
   });
   it('makes no price, stock or cooking-time statement and invents no photo',()=>{
     expect(JSON.stringify(all)).not.toMatch(/₹|rupee|\d|in stock|available|minutes|hours|healthy/i);
-    expect(['breast','flank','shanks','liver-set','brain','boti-set'].map(id=>cutPhoto(all.find(c=>c.id===id)!))).toEqual(Array(6).fill(undefined));
+    expect(['breast','flank','shanks','brain'].map(id=>cutPhoto(all.find(c=>c.id===id)!))).toEqual(Array(4).fill(undefined));
   });
   it('still finds Mutton neck by the earlier spelling',()=>{
     for(const q of ['gardan','garden'])expect([...productSearch(q)]).toEqual(['neck']);

@@ -182,6 +182,8 @@ body.sheet-open { overflow: hidden; }
 @media(forced-colors:active){.storefront .review-stage[data-stage=handoff],.storefront [data-role=review-notice][data-kind=handoff]{background:Canvas;color:CanvasText;border:1px solid CanvasText}}
 
 .detail-art img[data-product-photo]{object-fit:contain;background:#f3ddc8}
+/* Set photos fill their frame edge to edge: show them whole, on their own background colour. */
+.storefront .cut-visual img[data-alt],.detail-art img[data-product-photo]:not([alt=""]){object-fit:contain;background:#f8e7d9}
 
 /* Local cut names need a light ink on the maroon detail header, not the
    brown catalogue caption color. Keep forced-colors contrast native. */

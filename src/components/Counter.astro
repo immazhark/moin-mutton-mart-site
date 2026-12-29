@@ -9,6 +9,8 @@ import chopsThumb from '../assets/product-thumbnails/mutton-chops-320.webp';
 import neckThumb from '../assets/product-thumbnails/mutton-neck-320.webp';
 import loinThumb from '../assets/product-thumbnails/mutton-loin-320.webp';
 import minceThumb from '../assets/product-thumbnails/mutton-mince-320.webp';
+import liverSet from '../assets/product-sources/mutton-liver-set.webp';
+import botiSet from '../assets/product-sources/mutton-boti-set.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import {products,categories} from '../data/products';
@@ -20,10 +22,10 @@ const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).l
 const hoursData=one?weekly.mon[0].start+'-'+weekly.mon[0].end:JSON.stringify(shop.hours);
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
 import {MAX_LINE_NOTE,MAX_ORDER_NOTE,minimumQuantity,formatQuantity,type Product} from '../lib/order/order';
-// These source blobs are exact copies of the approved public thumbnails.
+// These source blobs are exact copies of the approved public thumbnails, or the approved originals (liver set, boti set).
 // Generate smaller static derivatives only; the original 320/800 paths remain
 // the high-density fallback and full-size detail source.
-const thumbSources={'mutton-bone':boneThumb,boneless:bonelessThumb,leg:legThumb,liver:liverThumb,shoulder:shoulderThumb,chops:chopsThumb,neck:neckThumb,loin:loinThumb,mince:minceThumb};
+const thumbSources={'mutton-bone':boneThumb,boneless:bonelessThumb,leg:legThumb,liver:liverThumb,shoulder:shoulderThumb,chops:chopsThumb,neck:neckThumb,loin:loinThumb,mince:minceThumb,'liver-set':liverSet,boti:botiSet};
 const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(async([id,src])=>
   [id,(await getImage({src,width:192,format:'webp',quality:80})).src] as const
 )));
@@ -122,7 +124,7 @@ function unitHint(p:Product){
       const visualLabel=photo?'Product photo':'Cut illustration';
       return <article id={'p-'+p.id} class="product-card" data-category={p.category} data-product={p.id}>
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
-          {photo?<img data-product-photo {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
+          {photo?<img data-product-photo data-alt={photo.alt} {...(firstViewCards.has(p.id)?{src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           <span class={"cut-visual-label"+(photo?" is-photo":"")} aria-hidden="true">{visualLabel}</span>
           <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
@@ -196,7 +198,7 @@ function unitHint(p:Product){
   </dialog>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
     <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={22}/></button></div>
-    <div class="detail-art" data-role="detail-art" aria-hidden="true"></div>
+    <div class="detail-art" data-role="detail-art"></div>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
       <div class="detail-facts"><CounterGlyph name="scale" size={22}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>

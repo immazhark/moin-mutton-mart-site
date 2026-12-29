@@ -48,6 +48,6 @@ export const dishCuts=(dish:typeof dishes[number])=>[
 ].join(', ');
 export const cutPhoto=(cut:Cut)=>{
   const photo=cut.productId?cataloguePhoto(cut.productId):undefined;
-  return photo&&{src:photoPath(photo,320),alt:photo.name+', product photo'};
+  return photo&&{src:photoPath(photo,320),alt:photo.alt??photo.name+', product photo'};
 };
 export const viewLabel=(cut:Cut)=>'View '+(product(cut.productId)!.localName??product(cut.productId)!.name);

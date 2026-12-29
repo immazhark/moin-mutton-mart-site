@@ -323,7 +323,7 @@ export function mountCounter(root:HTMLElement){
           // A fresh image has no inherited responsive candidate or density state.
           const image=document.createElement('img');
           image.setAttribute('data-product-photo','');
-          image.alt=el.alt;image.width=800;image.height=800;
+          image.alt=el.dataset.alt??'';image.width=800;image.height=800;
           image.loading='eager';image.decoding='async';
           image.src=path.replace('-320.webp','-800.webp');
           return image;
