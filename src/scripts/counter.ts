@@ -323,7 +323,7 @@ export function mountCounter(root:HTMLElement){
           // A fresh image has no inherited responsive candidate or density state.
           const image=document.createElement('img');
           image.setAttribute('data-product-photo','');
-          image.alt=el.alt;image.width=800;image.height=800;
+          image.alt=el.dataset.alt??'';image.width=800;image.height=800;
           image.loading='eager';image.decoding='async';
           image.src=path.replace('-320.webp','-800.webp');
           return image;
@@ -588,6 +588,10 @@ export function mountCounter(root:HTMLElement){
       case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line){role<HTMLDetailsElement>(line,'cut-field').open=true;role<HTMLInputElement>(line,'cut-input').focus();}}break;
     }
   });
+  // A footer link must not point at a category that a filter has hidden.
+  document.addEventListener('click',event=>{
+    if(event.target instanceof Element&&event.target.closest('a[href^="#cut-group-"]')){category='All';search.value='';filter();}
+  });
   search.addEventListener('input',filter);
   // Enter dismisses the phone keyboard and shows the results, which sit below the hero.
   search.addEventListener('keydown',event=>{
@@ -665,5 +669,5 @@ export function mountCounter(root:HTMLElement){
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
   if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
-  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(([entry])=>{overHero=entry.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
+  if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(entries=>{overHero=entries.at(-1)!.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
 }

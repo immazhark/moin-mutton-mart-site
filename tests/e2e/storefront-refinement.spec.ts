@@ -89,8 +89,8 @@ for(const width of [320,390])test(`basket strip and dock share one compact regio
   expect(gap).toBeGreaterThanOrEqual(4);
   expect(gap).toBeLessThanOrEqual(8);
   // The end of the page stays readable above the region.
-  await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
-  await expect.poll(async()=>{const last=await box('.site-footer > p:last-child');return last.y+last.height<=(await box('.app-bottom')).y;}).toBe(true);
+  // Sections above can still settle to their real height, so scroll again on each try.
+  await expect.poll(async()=>{await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));const last=await box('.site-footer > p:last-child');return last.y+last.height<=(await box('.app-bottom')).y;}).toBe(true);
 });
 
 test('cut notes stay collapsed, summarise what was saved and reach the draft intact',async({page})=>{
@@ -121,20 +121,6 @@ test('cut notes stay collapsed, summarise what was saved and reach the draft int
   const text=url.searchParams.get('text')!;
   expect(text).toContain(note);
   expect(text).toContain('\n');
-});
-
-test('every numbered zone has a visible, selectable cut name',async({page})=>{
-  await open(page,360);
-  await page.locator('.photo-range').scrollIntoViewIfNeeded();
-  const legend=page.locator('.atlas-legend button');
-  await expect(legend).toHaveCount(7);
-  for(const button of await legend.all())expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const leg=legend.filter({hasText:'Mutton leg piece'});
-  await leg.focus();
-  await page.keyboard.press('Enter');
-  await expect(leg).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.atlas .zone[data-cut=leg]')).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('[data-role=pick-name]')).toHaveText('Mutton leg piece');
 });
 
 test('Enter in search closes the keyboard and brings the matches into view',async({page})=>{

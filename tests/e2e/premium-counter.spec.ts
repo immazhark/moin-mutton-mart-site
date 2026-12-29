@@ -135,8 +135,8 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.locator('.hero-photo')).toBeVisible();
   await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
-  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(4);
-  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(14);
+  await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(2);
+  await expect(page.locator('.product-card .cut-visual img')).toHaveCount(16);
   await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
   await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
@@ -251,33 +251,6 @@ test('restored browser history retains dock measurements and requires a fresh ch
 });
 
 
-test('secondary meal artwork remains readable and bounded without competing with the hero',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
-  await page.goto('/');
-  const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
-  await expect(meal).toHaveAttribute('loading','lazy');
-  await expect(meal).toHaveAttribute('fetchpriority','low');
-  await meal.scrollIntoViewIfNeeded();
-  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&Math.abs(img.naturalWidth/img.naturalHeight-1.5)<0.03)).toBe(true);
-  // naturalWidth is density-corrected; verify the downloaded bitmap separately.
-  const selected=await meal.evaluate(async (img:HTMLImageElement)=>{
-    const source=img.currentSrc;
-    const candidate=img.srcset.split(',').map(value=>value.trim().split(/\s+/)).find(([url])=>new URL(url,document.baseURI).href===source);
-    const bitmap=await createImageBitmap(await (await fetch(source)).blob());
-    try{return {candidate:Number(candidate?.[1]?.replace('w','')),width:bitmap.width,height:bitmap.height};}
-    finally{bitmap.close();}
-  });
-  expect([240,360,480,720]).toContain(selected.candidate);
-  expect(selected.width).toBe(selected.candidate);
-  expect(Math.abs(selected.width/selected.height-1.5)).toBeLessThan(0.03);
-  const source=await meal.evaluate((img:HTMLImageElement)=>img.currentSrc);
-  const response=await page.request.get(source);
-  expect(response.ok()).toBe(true);
-  expect((await response.body()).byteLength).toBeLessThanOrEqual(23000);
-  await expect(page.locator('.market-banner figcaption')).toHaveText('Cooking inspiration');
-});
-
-
 test('quantity controls retain DOM identity and keyboard focus during catalogue refresh',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
@@ -351,46 +324,6 @@ test('search and category filters announce result counts and actionable empty st
   await expect(status).toHaveText('18 cuts in All categories.');
 });
 
-test('desktop secondary meal artwork reduces delivered bytes while retaining responsive bitmap geometry',async({page})=>{
-  await page.setViewportSize({width:1280,height:844});
-  await page.goto('/');
-  const meal=page.getByRole('img',{name:'Illustrative bowl of biryani'});
-  await meal.scrollIntoViewIfNeeded();
-  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
-  // Measure the exact 480px candidate identified by the desktop lab; do not
-  // confuse the browser's density-corrected naturalWidth with bitmap size.
-  const candidate=await meal.evaluate((img:HTMLImageElement)=>{
-    const entry=img.srcset.split(',').map(value=>value.trim().split(/\s+/)).find(([,width])=>width==='480w');
-    return entry?new URL(entry[0],document.baseURI).href:null;
-  });
-  expect(candidate).toBeTruthy();
-  const response=await page.request.get(candidate!);
-  expect(response.ok()).toBe(true);
-  const bytes=(await response.body()).byteLength;
-  expect(bytes).toBeLessThanOrEqual(21000);
-  const size=await page.evaluate(async url=>{
-    const bitmap=await createImageBitmap(await (await fetch(url)).blob());
-    try{return {width:bitmap.width,height:bitmap.height};}finally{bitmap.close();}
-  },candidate!);
-  expect(size).toEqual({width:480,height:320});
-  await expect(meal).toHaveAttribute('loading','lazy');
-  await expect(meal).toHaveAttribute('fetchpriority','low');
-  await expect(page.locator('.market-banner figcaption')).toHaveText('Cooking inspiration');
-  await expect(page.locator('.market-banner')).toBeInViewport();
-  console.log('MOIN_MEAL_480_BYTES '+bytes);
-  const capture=async(width:number)=>{
-    const screenshot=await page.locator('.market-banner').screenshot({type:'png',animations:'disabled'});
-    await test.info().attach('meal-banner-'+width,{body:screenshot,contentType:'image/png'});
-    console.log('MOIN_MEAL_BANNER_'+width+' '+screenshot.toString('base64'));
-  };
-  await capture(1280);
-  await page.setViewportSize({width:390,height:844});
-  await meal.scrollIntoViewIfNeeded();
-  await expect.poll(()=>meal.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
-  await capture(390);
-});
-
-
 test('confirmed photographs use exact bilingual identities, lazy thumbnails and on-demand details',async({page})=>{
   const details:string[]=[];
   const extraRequests:string[]=[];
@@ -433,6 +366,7 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await expect(gallery).toHaveAttribute('open','');
   const gizzards=gallery.getByRole('link',{name:/Chicken Gizzards/});
   await expect(gizzards).toHaveAttribute('href','/art/products/batch-01/chicken-gizzards-800.webp');
+  await gizzards.locator('img').scrollIntoViewIfNeeded(); // each engine has its own lazy-loading distance
   await expect.poll(()=>gizzards.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');

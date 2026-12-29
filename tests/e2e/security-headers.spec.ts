@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('preview headers protect documents, preserve cache separation and enforce structural CSP while staging resource restrictions',async({page,request})=>{
-  for(const path of ['/','/index.html','/privacy/','/privacy/index.html','/admin/','/admin/index.html']){
+  for(const path of ['/','/index.html','/cuts/','/cuts/index.html','/privacy/','/privacy/index.html','/admin/','/admin/index.html']){
     const response=await request.get(path);
     expect(response.ok()).toBe(true);
     const h=response.headers();
@@ -12,7 +12,8 @@ test('preview headers protect documents, preserve cache separation and enforce s
     const structural="base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
     const storefront="script-src 'self'; script-src-attr 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; connect-src 'self' https://firestore.googleapis.com; img-src 'self'; font-src 'self'; media-src 'none'; manifest-src 'self'; style-src 'self'; style-src-attr 'none'";
     const privacy="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'";
-    const expected=path==='/'||path==='/index.html'?structural+', '+storefront:path.startsWith('/privacy/')?structural+', '+privacy:path.startsWith('/admin/')?structural+", script-src-attr 'none'; form-action 'self'":structural;
+    const cuts="default-src 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; form-action 'none'";
+    const expected=path.startsWith('/cuts/')?structural+', '+cuts:path==='/'||path==='/index.html'?structural+', '+storefront:path.startsWith('/privacy/')?structural+', '+privacy:path.startsWith('/admin/')?structural+", script-src-attr 'none'; form-action 'self'":structural;
     expect(h['content-security-policy']).toBe(expected);
     expect(h['content-security-policy']).not.toContain("'unsafe-inline'");
     expect(h['content-security-policy-report-only']).toContain("script-src 'self'");

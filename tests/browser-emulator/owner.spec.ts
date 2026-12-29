@@ -144,7 +144,7 @@ test('owner membership gates editing, session is separate from public, audited s
     await expect(item.locator('img.owner-cut-photo')).toHaveAttribute('src','/art/products/batch-01/mutton-with-bone-320.webp');
     await expect(item.locator('img.owner-cut-photo')).toHaveAttribute('alt','');
     // A cut without a photograph keeps its decorative drawing.
-    const drawn=page.getByRole('group',{name:'Liver set',exact:true});
+    const drawn=page.getByRole('group',{name:'Brain',exact:true});
     await expect(drawn).toBeVisible();
     await expect(drawn.locator('legend svg')).toHaveAttribute('aria-hidden','true');
     await expect(drawn.locator('legend svg path')).not.toHaveCount(0);

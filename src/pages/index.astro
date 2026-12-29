@@ -6,7 +6,7 @@ import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import shopfront from '../assets/shopfront.webp';
 import '../styles/global.css';
-import {shop,locality,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleReviewUrl,paymentNote,deliveryLimit} from '../data/shop';
+import {shop,locality,deliveryFarther,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleProfileUrl,googleReviewUrl,paymentNote,deliveryLimit} from '../data/shop';
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---
@@ -59,29 +59,31 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
     <main>
       <noscript>
         <link rel="stylesheet" href="/no-js.css" />
-        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary" href={whatsappUrl} rel="noreferrer"><CounterGlyph name="message" size={20}/> Ask on WhatsApp</a></section>
+        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={20}/> Ask on WhatsApp</a></section>
       </noscript>
       <Counter />
       <section class="visit visit-band" aria-labelledby="visit-title">
         <h2 id="visit-title">Visit the shop</h2>
-        <p class="visit-intro">{shop.name} is a halal meat counter in {locality}, for mutton, chicken and speciality cuts. Ask on WhatsApp or by phone about bulk orders for functions or home delivery.</p>
-        <figure class="visit-photo"><Image src={shopfront} width={420} widths={[420,560]} sizes="(min-width:900px) 340px, 90vw" format="webp" quality={72} loading="lazy" decoding="async" alt={shop.name+" shop front on Mallepally X Road"} /></figure>
+        <p class="visit-intro">A halal meat counter in {locality}, for mutton, chicken and speciality cuts. Ask us about bulk orders for functions.</p>
+        <figure class="visit-photo"><Image src={shopfront} width={420} widths={[420,560,840]} sizes="(min-width:900px) 520px, 100vw" format="webp" quality={72} loading="lazy" decoding="async" alt={shop.name+" shop front on Mallepally X Road"} /></figure>
         <address class="visit-address">
-          <strong>{shop.streetAddress??locality}</strong>
-          {shop.streetAddress&&<span>{shop.city}, {shop.region} {shop.postalCode}, India</span>}
-          <span>{openingHoursNote}</span>
-          <span>Call to confirm collection time.</span>
-          <span>{paymentNote}</span>
-          <span>Free home delivery {deliveryLimit}</span>
+          <strong><CounterGlyph name="pin" size={22}/> {shop.streetAddress??locality}</strong>
+          {shop.streetAddress&&<span class="visit-city">{shop.city}, {shop.region} {shop.postalCode}, India</span>}
+          <span><CounterGlyph name="clock" size={22}/> {openingHoursNote} Call to confirm collection time.</span>
+          <span><CounterGlyph name="cash" size={22}/> {paymentNote}</span>
+          <span><CounterGlyph name="truck" size={22}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
         </address>
         <div class="visit-actions">
-          <a class="btn-primary visit-message" href={whatsappUrl} rel="noreferrer"><CounterGlyph name="message" size={18}/> Message the shop on WhatsApp</a>
-          <a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={18}/> {shop.phoneDisplay}</a>
-          <a class="btn-secondary" href={secondaryCallUrl}><CounterGlyph name="phone" size={18}/> {shop.secondaryPhoneDisplay}</a>
-          <a class="btn-secondary" href={localityMapUrl} rel="noreferrer"><CounterGlyph name="pin" size={18}/> {shop.mapPin?'Find us on Google Maps':'Search Mallepally on Maps'}</a>
-          <a class="btn-secondary" href={shop.instagram} rel="noreferrer"><CounterGlyph name="insta" size={18}/> Instagram</a>
-          <a class="btn-secondary" href={googleReviewUrl} rel="noreferrer">Review us on Google</a>
+          <a class="btn-primary visit-message" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={20}/> Message the shop on WhatsApp</a>
+          <a class="btn-secondary" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="pin" size={20}/> Get directions</a>
+          <a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={20}/> Call {shop.phoneDisplay}</a>
         </div>
+        <ul class="visit-more">
+          <li><a href={secondaryCallUrl}><CounterGlyph name="phone" size={18}/> {shop.secondaryPhoneDisplay}</a></li>
+          <li><a href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="insta" size={18}/> Instagram</a></li>
+          <li><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store" size={18}/> Google profile</a></li>
+          <li><a href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="star" size={18}/> Leave a review</a></li>
+        </ul>
       </section>
       <section class="visit order-guide" aria-labelledby="guide-title">
         <h2 id="guide-title">Before you order</h2>
@@ -91,16 +93,15 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
     <footer class="site-footer" id="contact">
       <div class="foot-grid">
         <div class="foot-brand">
-          <a class="foot-mark" href="/"><Image src={logo} width={40} densities={[1,2,3]} format="webp" quality={80} loading="lazy" decoding="async" alt="" /><span class="brand-text"><strong>{shop.name}</strong><small>{locality}</small></span></a>
+          <a class="foot-mark" href="/"><Image src={logo} width={48} densities={[1,2,3]} format="webp" quality={80} loading="lazy" decoding="async" alt="" /><span class="brand-text"><strong>{shop.name}</strong><small>{locality}</small></span></a>
           <p class="foot-tag">Name the cut. We’ll cut it.</p>
         </div>
-        <div><h2>Visit</h2><p>{shop.streetAddress??locality}</p><p>{hoursLabel}</p><p><a href={localityMapUrl} rel="noreferrer">Get directions</a></p></div>
-        <div><h2>Order</h2><p><a href={callUrl}>{shop.phoneDisplay}</a></p><p><a href={secondaryCallUrl}>{shop.secondaryPhoneDisplay}</a></p></div>
-        <div class="foot-links"><h2>Follow</h2><p><a class="foot-social" href={shop.instagram} rel="noreferrer" aria-label="Moin Mutton Mart on Instagram"><CounterGlyph name="insta" size={20}/></a><a href="/privacy/">Privacy</a></p></div>
+        <nav aria-label="Explore the shop"><h2>Explore</h2><a href="#cut-group-0">Mutton</a><a href="#cut-group-1">Speciality cuts</a><a href="#cut-group-2">Chicken</a><a href="#atlas">Know your cuts</a></nav>
+        <div><h2>Visit</h2><p>{shop.streetAddress??locality}, {shop.city} {shop.postalCode}</p><p>{hoursLabel}</p><a href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="pin"/> Get directions</a></div>
+        <div class="foot-links"><h2>Contact</h2><a href={callUrl}><CounterGlyph name="phone"/> {shop.phoneDisplay}</a><a href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a><a href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message"/> WhatsApp</a><a href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="insta"/> Instagram</a></div>
       </div>
-      <div class="foot-base"><p>© 2026 {shop.name}, {locality}.</p><p>Rates and availability are confirmed by the shop.</p></div>
-      <p class="photo-credit">Illustrative photos: <a href="https://www.pexels.com/photo/close-up-photo-of-a-biryani-dish-7340956/" rel="noreferrer">meal inspiration</a>, <a href="https://www.pexels.com/photo/top-view-of-a-chicken-biryani-dish-12737817/" rel="noreferrer">family meal</a> and <a href="https://www.pexels.com/photo/close-up-of-a-raw-whole-chicken-10842246/" rel="noreferrer">chicken</a> via Pexels. Not photographs of Moin’s inventory.</p>
-      <p>Approved concept artwork is illustrative, not a photograph of actual inventory. Requested quantity options await shop approval.</p>
+      <p class="foot-base">© 2026 {shop.name} <a href="/privacy/">Privacy</a></p>
+      <p>Rates and availability are confirmed by the shop. Requested quantity options await shop approval. Approved concept artwork is illustrative, not a photograph of actual inventory.</p>
     </footer>
   </body>
 </html>

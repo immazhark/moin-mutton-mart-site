@@ -45,7 +45,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Photos for liver set, boti, brain and boneless chicken ("Mutton with bone" resolved 29 December). See "New images" below. | Replace illustrations |
+| 4 | Photos for brain and boneless chicken ("Mutton with bone", liver set and boti set resolved 29 December). See "New images" below. | Replace illustrations |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
 | 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
@@ -71,7 +71,9 @@ Provenance is as stated in the owner's 28 December audit. On 29 December the own
 | Raw Intestines Coiled on Ivory.png | Fully generated | Not used. It does not show the contents of the boti set. |
 | Honeycomb Tripe Mound.png | Fully generated | Not used. Tripe is not intestines, and the shop has no confirmed tripe product. |
 
-Liver set and boneless chicken still have no photograph.
+Later on 29 December the owner approved `mutton-boti-set.webp` and `mutton-liver-set.webp` (AI-enhanced versions of supplied reference photographs). They replace the `boti` and `liver-set` illustrations. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md).
+
+Brain and boneless chicken still have no photograph.
 
 ## Refinement review, 29 December 2026
 
@@ -79,8 +81,9 @@ Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-R
 
 | Decision | Why it matters |
 |---|---|
-| Spelling: "Garden" (shop list) or "Gardan" (title inside the cut drawing). | One name everywhere. |
-| Butcher confirms the seven numbered regions of the cut drawing. | The mapping is unchanged but not certified. |
-| Keep, replace or remove the cooking-inspiration photograph. | It is a licensed Pexels image, not the shop's food. |
+| Butcher confirms the ten regions and the dish suggestions of the new cut guide. | See [../qa/BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md). |
+| Google map inside the contact section. | Needs the owner's "Embed a map" HTML, approval to allow `https://www.google.com` frames on the home page, and one privacy sentence. Until then Get directions opens Google Maps. See [../qa/PREMIUM-EXPERIENCE-2026-12-29.md](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). |
 
-Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The "Farm fresh daily" and "Hygienic handling" claims still need confirmation.
+The cooking-inspiration photograph question is closed: the owner's 29 December directive removes that banner.
+
+Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The owner confirmed on 29 December that "Farm fresh daily" and "Hygienic handling" are both true, and chose the spelling **Gardan** for mutton neck.

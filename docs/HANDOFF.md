@@ -916,3 +916,30 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Candidate** recorded in [release/RC-PACKET-2.md](release/RC-PACKET-2.md), "Update, 29 December 2026: new release candidate".
 - **Owner instruction:** merge everything and complete the steps to go live. Follow [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) in order.
 - **Next:** H01, the read-only Firebase console inventory. It needs console access. Nothing has been changed in production, Rules, data or DNS.
+
+## 2026-12-29 Interactive cut guide (preview only)
+
+- **Branch** `feat/butchers-atlas`; record in [qa/BUTCHERS-ATLAS.md](qa/BUTCHERS-ATLAS.md). It adds the `/cuts/` page and replaces the seven-zone drawing.
+- **Owner answers:** "Farm fresh daily" and "Hygienic handling" are true; mutton neck is spelled **Gardan**. Search still finds "garden".
+- **Not in the release candidate.** `3536f99` stays the launch version. If this is merged and is to launch, RC-PACKET-2 needs new `src` and `public` hashes.
+- **Gates:** closed. No production, DNS, Firebase, indexing or billing change. H01 still waits for console access.
+- **Next:** the owner reviews the preview, and the butcher checks the regions and suggestions.
+
+## 2026-12-29 Premium experience (preview only, same PR #141)
+
+- **Scope:** owner's unified directive, PR-01 to PR-14 and AT-01 to AT-08. Register, sizes and test changes: [qa/PREMIUM-EXPERIENCE-2026-12-29.md](qa/PREMIUM-EXPERIENCE-2026-12-29.md).
+- **Blocked:** the map inside the page (PR-11). It needs the owner's embed HTML, a frame permission on `/` and a privacy sentence. This work does not change `public/_headers`; the branch already adds the rules for `/cuts/`.
+- **Budget:** 80 B of the 58,700 B CSS limit are left on the home page.
+- **Not in the release candidate.** `3536f99` stays the launch version.
+- **Gates:** closed. No production, DNS, Firebase, indexing or billing change. Do not merge without the owner's approval of the preview.
+- **Next:** the owner reviews the preview on a real phone.
+
+## 2026-12-29 Verification of PR #141; liver set and boti set photographs
+
+- **Scope:** owner's verification directive and image directive, same branch and PR. Results: [qa/PREMIUM-EXPERIENCE-2026-12-29.md](qa/PREMIUM-EXPERIENCE-2026-12-29.md), "Independent verification".
+- **Photographs:** `boti` and `liver-set` use the two owner-approved, AI-enhanced files. Hashes and limits: [design/IMAGE-PROVENANCE.md](design/IMAGE-PROVENANCE.md). Brain and boneless chicken keep labelled drawings.
+- **Fixed:** basket names for screen readers; the desktop tray that could stay hidden after the hero (on `main` since #126); basket note text that shrank after the guide loaded; 2,946 B of CSS are free again.
+- **Test live prices when CSS is removed.** The normal suite has no live rates; only the emulator job shows them.
+- **Laboratory error `NO_NAVSTART`:** caused by the opener-policy header from #134, not by the pages. Repeat the failed job. Do not remove the header.
+- **Owner:** map embed HTML and its two approvals (PR-11 stays blocked); butcher's confirmation of the guide; whether the liver set really contains heart and spleen (the photograph clearly shows liver and lungs only); photographs for brain and boneless chicken; a check on real phones.
+- **Gates:** closed. No production, DNS, Firebase, rate, stock, indexing or billing change. Do not merge without the owner's approval.
