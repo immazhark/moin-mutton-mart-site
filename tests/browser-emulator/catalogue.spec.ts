@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 import {measureCounter} from '../support/payload';
 import {initializeTestEnvironment,type RulesTestEnvironment} from '@firebase/rules-unit-testing';
 import {doc,setDoc,Timestamp} from 'firebase/firestore';
@@ -50,10 +51,10 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
   await sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}).click();
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Medium curry pieces & తెలుగు');
-  const check=sheet.getByRole('button',{name:'Check latest rates & availability'});
-  const continueLink=sheet.getByRole('link',{name:'Continue on WhatsApp'});
-  const fallback=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await (await cutNote(sheet)).fill('Medium curry pieces & తెలుగు');
+  const check=sheet.getByRole('button',{name:'Check rates and availability'});
+  const continueLink=sheet.getByRole('link',{name:'Open WhatsApp to send request'});
+  const fallback=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
   await seed(2,120000);
   await check.click();
   await expect(sheet.getByText('Please review the current rates and availability for: Mutton with bone.')).toBeVisible();
@@ -83,7 +84,7 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await page.screenshot({path:testInfo.outputPath('qa-attempted-handoff.png'),animations:'disabled'});
 
   await seed(3,120000,'sold_out');
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
+  await (await cutNote(sheet)).fill('Thin slices');
   await sheet.getByRole('button',{name:'Copy request'}).click();
   await expect(sheet.getByRole('textbox',{name:'Request text'})).toBeVisible();
   await check.click();
@@ -116,7 +117,7 @@ test('configured catalogue reviews changed rates, preserves blocked stock throug
   await check.click();
   await expect(continueLink).toBeVisible();
 
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Curry pieces');
+  await (await cutNote(sheet)).fill('Curry pieces');
   offline=true;
   await check.click();
   await expect(fallback).toBeVisible();
@@ -242,7 +243,7 @@ test('visible catalogue rates expire locally without polling and keep known stoc
   await expect(sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true})).toBeDisabled();
   expect(reads).toBe(before);
   await seed(2,120000,'available',1000);
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
   await expect(sheet.getByText(/Estimated total:.*600/)).toBeVisible();
   await expect(rate).toContainText('1,200');
   await expect(rate).toHaveAttribute('data-kind','price');

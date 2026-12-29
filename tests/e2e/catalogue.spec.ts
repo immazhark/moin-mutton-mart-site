@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 
 for (const width of [320, 360, 390, 430, 1280]) {
   test(`request journey and no horizontal overflow at ${width}px`, async ({ page }) => {
@@ -20,10 +21,10 @@ for (const width of [320, 360, 390, 430, 1280]) {
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText('1 kg', { exact: true })).toBeVisible();
-    await sheet.getByLabel('Cut or preparation (optional)').fill('Medium curry pieces');
+    await (await cutNote(sheet)).fill('Medium curry pieces');
     await sheet.getByRole('button', { name: 'Pickup Collect at the Mallepally counter', exact: true }).click();
-    await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-    const fallback=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+    await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+    const fallback=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
     await expect(fallback).toBeVisible();
     const url = await fallback.getAttribute('href');
     expect(new URL(url!).pathname).toBe('/918143730054');
@@ -86,14 +87,14 @@ test('editing during a clipboard write invalidates its feedback', async ({ page 
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Copy request', exact: true }).click();
   await expect(sheet.getByRole('button', { name: 'Copying…' })).toBeDisabled();
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Small pieces');
+  await (await cutNote(sheet)).fill('Small pieces');
   await page.evaluate(() => window.dispatchEvent(new Event('moin-test-finish-copy')));
   await expect(sheet.getByRole('button', { name: 'Copy request', exact: true })).toBeEnabled();
   await expect(sheet.getByRole('status', { name: 'Clipboard status' })).not.toContainText('Copied.');
   await sheet.getByRole('button', { name: 'Copy request', exact: true }).click();
   await page.evaluate(() => window.dispatchEvent(new Event('moin-test-finish-copy')));
   await expect(sheet.getByRole('status', { name: 'Clipboard status' })).toContainText('Copied.');
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Large pieces');
+  await (await cutNote(sheet)).fill('Large pieces');
   await expect(sheet.getByRole('status', { name: 'Clipboard status' })).not.toContainText('Copied.');
 });
 
@@ -111,14 +112,14 @@ test('editing invalidates a previously checked unpriced handoff',async({page})=>
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
-  await sheet.getByLabel('Cut or preparation (optional)').fill('');
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
+  await (await cutNote(sheet)).fill('Thin slices');
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
+  await (await cutNote(sheet)).fill('');
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
 });
 
 test('handoff approval expires without polling',async({page})=>{
@@ -127,11 +128,11 @@ test('handoff approval expires without polling',async({page})=>{
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
   await page.clock.fastForward(15001);
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
-  await expect(sheet.getByRole('button',{name:'Check latest rates & availability'})).toBeEnabled();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
+  await expect(sheet.getByRole('button',{name:'Check rates and availability'})).toBeEnabled();
 });
 
 test('handoff grant is scoped to one open review and every raw edit',async({page})=>{
@@ -140,15 +141,15 @@ test('handoff grant is scoped to one open review and every raw edit',async({page
   const open=page.getByRole('button',{name:'Review request'});
   await open.click();
   const sheet=page.getByRole('dialog');
-  const check=sheet.getByRole('button',{name:'Check latest rates & availability'});
-  const link=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  const check=sheet.getByRole('button',{name:'Check rates and availability'});
+  const link=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
   await check.click();await expect(link).toBeVisible();
   await sheet.getByRole('button',{name:'Close',exact:true}).click();
   await expect(sheet).not.toBeVisible();
   await open.click();
   await expect(link).toHaveCount(0);
   await check.click();await expect(link).toBeVisible();
-  await sheet.getByLabel('Cut or preparation (optional)').fill(' ');
+  await (await cutNote(sheet)).fill(' ');
   await expect(link).toHaveCount(0);
   await check.click();await expect(link).toBeVisible();
   await page.goBack();await expect(sheet).not.toBeVisible();
@@ -162,8 +163,8 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  const link=sheet.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  const link=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
   await expect(sheet.locator('.review-stage')).toHaveAttribute('data-stage','ready');
   const popup=context.waitForEvent('page');
   await link.click();
@@ -179,11 +180,11 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
   await expect(note).toHaveCSS('border-top-width','1px');
   await expect(note).toHaveCSS('background-color','rgb(255, 248, 236)');
   await expect(sheet.getByText(/order (is )?confirmed|order placed|on its way/i)).toHaveCount(0);
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Thin slices');
+  await (await cutNote(sheet)).fill('Thin slices');
   await expect(note).toBeHidden();
   await expect(stage).toHaveAttribute('data-stage','review');
   await expect(stage).toHaveText('Review your selection');
-  await expect(sheet.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
+  await expect(sheet.getByRole('button',{name:'Check rates and availability'})).toBeVisible();
 });
 
 
@@ -230,8 +231,8 @@ test('kidney starts at two, allows one-piece additions and removes below the min
   await page.getByRole('button',{name:'Review request'}).click();
   const review=page.getByRole('dialog');
   await expect(review.locator('output')).toHaveText('3 pieces');
-  await review.getByRole('button',{name:'Check latest rates & availability'}).click();
-  const link=review.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await review.getByRole('button',{name:'Check rates and availability'}).click();
+  const link=review.getByRole('link',{name:'Continue with unpriced enquiry'});
   await expect(link).toBeVisible();
   expect(new URL((await link.getAttribute('href'))!).searchParams.get('text')).toContain('Quantity: 3 pieces');
 });
@@ -245,8 +246,8 @@ test('leg requests use weight and preserve the unit in the reviewed message',asy
   await expect(card.locator('output')).toHaveText('1 kg');
   await page.getByRole('button',{name:'Review request'}).click();
   const review=page.getByRole('dialog');
-  await review.getByRole('button',{name:'Check latest rates & availability'}).click();
-  const link=review.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await review.getByRole('button',{name:'Check rates and availability'}).click();
+  const link=review.getByRole('link',{name:'Continue with unpriced enquiry'});
   await expect(link).toBeVisible();
   expect(new URL((await link.getAttribute('href'))!).searchParams.get('text')).toContain('Quantity: 1 kg');
 });

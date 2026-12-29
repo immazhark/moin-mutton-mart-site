@@ -1,4 +1,5 @@
 import {test,expect,type Locator} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 
 // Native focus must scroll the target clear of fixed navigation and sticky
 // modal chrome. Test the actual hit-tested rectangle, not a CSS assumption.
@@ -34,12 +35,12 @@ for(const {width,height,scale} of [{width:390,height:844,scale:100},{width:320,h
     await page.keyboard.press('Enter');
     const sheet=page.getByRole('dialog',{name:'Your request'});
     await expect(sheet).toBeVisible();
-    await clearFocus(sheet.getByLabel('Cut or preparation (optional)'));
+    await clearFocus((await cutNote(sheet)));
     await clearFocus(sheet.getByRole('button',{name:'Delivery Ask the shop if it can deliver to you',exact:true}));
-    await clearFocus(sheet.locator('.note summary'));
-    await clearFocus(sheet.getByRole('button',{name:'Check latest rates & availability'}));
+    await clearFocus(sheet.locator('.note:not(.cut-note) summary'));
+    await clearFocus(sheet.getByRole('button',{name:'Check rates and availability'}));
     await page.keyboard.press('Enter');
-    await clearFocus(sheet.getByRole('link',{name:'Continue as unpriced enquiry'}));
+    await clearFocus(sheet.getByRole('link',{name:'Continue with unpriced enquiry'}));
     await page.keyboard.press('Escape');
     await expect(sheet).not.toBeVisible();
     await expect(review).toBeFocused();

@@ -1,4 +1,5 @@
 import {test,expect,type Locator} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 
 async function target(locator:Locator){
   const box=await locator.boundingBox();
@@ -59,9 +60,9 @@ test('keyboard focus survives quantity controls and final removal',async({page})
   await page.keyboard.press('Enter');
   const sheet=page.getByRole('dialog');
   await expect(sheet.getByRole('button',{name:'Close',exact:true})).toBeFocused();
-  const check=sheet.getByRole('button',{name:'Check latest rates & availability'});
+  const check=sheet.getByRole('button',{name:'Check rates and availability'});
   await check.focus();await page.keyboard.press('Enter');
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeFocused();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeFocused();
   await sheet.getByRole('button',{name:'Remove Mutton with bone'}).focus();
   await page.keyboard.press('Enter');
   await expect(sheet.getByRole('button',{name:'Back to the counter'})).toBeFocused();
@@ -80,7 +81,7 @@ test('200% root text size, focused controls and forced colors remain usable',asy
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog');
   await expect.poll(()=>sheet.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await unobscured(sheet.getByLabel('Cut or preparation (optional)'));
+  await unobscured((await cutNote(sheet)));
   await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
   await expect(sheet.getByRole('button',{name:'Not sure yet'})).toHaveAttribute('aria-pressed','true');
   await expect(sheet.getByRole('button',{name:'Not sure yet'})).toHaveCSS('border-style','solid');

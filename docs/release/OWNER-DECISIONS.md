@@ -72,3 +72,16 @@ Provenance is as stated in the owner's 28 December audit. No file was available 
 | Honeycomb Tripe Mound.png | Fully generated | Not used. Tripe is not intestines, and the shop has no confirmed tripe product. |
 
 Liver set and boneless chicken still have no photograph.
+
+## Refinement review, 29 December 2026
+
+Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). Nothing here is approved yet.
+
+| Decision | Why it matters |
+|---|---|
+| Approve, or ask for changes to, the refined storefront preview. | It is not merged without this. |
+| Spelling: "Garden" (shop list) or "Gardan" (title inside the cut drawing). | One name everywhere. |
+| Butcher confirms the seven numbered regions of the cut drawing. | The mapping is unchanged but not certified. |
+| Keep, replace or remove the cooking-inspiration photograph. | It is a licensed Pexels image, not the shop's food. |
+
+Row 17 above: if the refinement is approved, the delivery distance shows on phones and that part of the row is resolved. The "Farm fresh daily" and "Hygienic handling" claims still need confirmation.

@@ -27,7 +27,8 @@ export const localityMapUrl=shop.mapPin??('https://www.google.com/maps/search/?a
 export const homeTitle='Halal Mutton & Chicken in Mallepally | '+shop.name;
 export const homeDescription='Fresh halal mutton and chicken in Mallepally, Hyderabad. Fresh cuts, hygienic handling, bulk orders, daily 9 AM–9 PM opening hours and free delivery within approximately 4–5 km. Ask on WhatsApp about farther delivery.';
 export const openingHoursNote='Opening hours: 9 AM – 9 PM daily.';
-export const deliveryNote='Free home delivery within approx. 4–5 km. Farther away? Ask about Rapido.';
+export const deliveryLimit='within approx. 4–5 km.';
+export const deliveryFarther='Farther away? Ask about Rapido.';
 export const googleReviewUrl='https://g.page/r/CWqhACwWfIT_ECE/review';
 export const secondaryCallUrl='tel:'+shop.secondaryPhone;
 export const paymentNote='Cash and UPI accepted.';
@@ -65,11 +66,11 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   ]};
 }
 export const questions=[
-  {question:'What are kaleji, gurda, bheja and paya?',answer:'Kaleji is liver, gurda is kidney, bheja is brain and paya means trotters. Search using either local or English cut names. A kaleji set (kaleji, dil and phephda) is liver, heart, lungs and spleen, sold per set, any weight. Confirm availability with the shop.'},
+  {question:'What are Kaleji, Gurda, Bheja and Paya?',answer:'Kaleji is liver, Gurda is kidney, Bheja is brain and Paya is trotters. You can search by the local or the English name. A Kaleji set is liver, heart, lungs and spleen, sold per set, any weight.'},
   {question:'Is the meat halal?',answer:'Yes. Moin Mutton Mart offers halal mutton and chicken, with an emphasis on fresh cuts and hygienic handling.'},
-  {question:'Can I order meat in bulk for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken orders for weddings, functions and other events. Confirm the quantity, rate and timing directly.'},
-  {question:'How do I know today’s rate?',answer:'The counter shows a rate when current information and the charging unit are confirmed. Otherwise, ask the shop for today’s rate. The final price and weight are confirmed by the shop.'},
-  {question:'How do I request my preferred cut?',answer:'Choose an item and quantity, review your request, then write your preparation preference next to the item. The shop confirms whether that cut is available.'},
-  {question:'Can I collect my request or ask for delivery?',answer:'Choose pickup or delivery in your request. Free home delivery is available around Mallepally, within about 4–5 km. For farther addresses or large orders, ask the shop. Delivery is agreed with you, free or by Rapido; charges and timing are confirmed first.'},
-  {question:'Is my order confirmed when I open WhatsApp?',answer:'No. You review and send the message yourself. The shop confirms availability, final weight, price and timing. There is no payment on this website.'},
+  {question:'Can I request meat for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken for weddings and other functions. The shop confirms the quantity, rate and timing with you.'},
+  {question:'How can I check today’s rate?',answer:'If the shop has published a current rate, it shows next to the cut. If not, ask the shop on WhatsApp or by phone. The shop confirms the final weight and price.'},
+  {question:'Can I request a preferred cut?',answer:'Yes. Add the item, open your request and choose “Add cut/preparation note”. The shop confirms whether it can prepare it that way.'},
+  {question:'Can I collect my request or ask for delivery?',answer:'Yes. Choose pickup or delivery in your request. Home delivery is free within approx. 4–5 km. For a farther address or a large order, ask the shop: delivery is agreed with you, free or by Rapido, and any charge and timing are confirmed first.'},
+  {question:'Is my request confirmed when I open WhatsApp?',answer:'No. WhatsApp opens a draft and you send it. The shop then confirms availability, final weight, price and timing. There is no payment on this website.'},
 ] as const;

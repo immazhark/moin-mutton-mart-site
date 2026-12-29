@@ -478,3 +478,7 @@ Security headers: `Cross-Origin-Opener-Policy: same-origin` on storefront and pr
 ## 28 December - release freeze
 
 No design or runtime change. All automated gates re-run and passed on the frozen candidate; evidence in [../release/RC-PACKET-2.md](../release/RC-PACKET-2.md), update of 28 December. Real devices, TalkBack, VoiceOver, field metrics and a real Google sign-in stay unverified, so no row is newly marked complete.
+
+## 29 December - storefront refinement (preview proposal)
+
+Register UI-01 to UI-34 with status and tests: [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md). No row above is newly marked complete: real devices, screen readers and field metrics stay unverified, and the owner has not yet approved the visuals.

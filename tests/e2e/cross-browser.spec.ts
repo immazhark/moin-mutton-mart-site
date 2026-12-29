@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 import {consolidatedCssValues} from '../support/consolidated-css-values';
 
 test('mobile customer native review, keyboard focus, fresh unpriced handoff and saved draft',async({page})=>{
@@ -24,10 +25,10 @@ test('mobile customer native review, keyboard focus, fresh unpriced handoff and 
   const dialog=page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button',{name:'Close',exact:true})).toBeFocused();
-  await dialog.getByLabel('Cut or preparation (optional)').fill('چھوٹے ٹکڑے');
+  await (await cutNote(dialog)).fill('چھوٹے ٹکڑے');
   await dialog.getByRole('button',{name:'Pickup Collect at the Mallepally counter',exact:true}).click();
-  await dialog.getByRole('button',{name:'Check latest rates & availability'}).click();
-  const link=dialog.getByRole('link',{name:'Continue as unpriced enquiry'});
+  await dialog.getByRole('button',{name:'Check rates and availability'}).click();
+  const link=dialog.getByRole('link',{name:'Continue with unpriced enquiry'});
   await expect(link).toBeVisible();
   const url=new URL((await link.getAttribute('href'))!);
   expect(url.pathname).toBe('/918143730054');
@@ -39,7 +40,7 @@ test('mobile customer native review, keyboard focus, fresh unpriced handoff and 
   await page.reload();
   await expect(opener).toBeVisible();
   await opener.click();
-  await expect(dialog.getByLabel('Cut or preparation (optional)')).toHaveValue('');
+  await expect((await cutNote(dialog))).toHaveValue('');
   await expect(link).toHaveCount(0);
   expect(errors).toEqual([]);
 });

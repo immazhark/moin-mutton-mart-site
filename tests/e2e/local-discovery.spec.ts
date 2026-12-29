@@ -34,7 +34,7 @@ test('local discovery is static and factual without making previews indexable',a
     expect(store).not.toHaveProperty('hasCertification');
     expect(store).not.toHaveProperty('shippingDetails');
     await expect(page.getByText('Is the meat halal?',{exact:true})).toBeVisible();
-    await expect(page.getByText('Can I order meat in bulk for a function?',{exact:true})).toBeVisible();
+    await expect(page.getByText('Can I request meat for a function?',{exact:true})).toBeVisible();
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -65,7 +65,7 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(maps).toHaveAttribute('href','https://maps.app.goo.gl/pPSioxT4mY2cRuAN9');
     await expect(page.getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/moin_mutton_mart/');
     await expect(page.getByRole('heading',{name:'Before you order'})).toBeVisible();
-    await expect(page.getByText('How do I know today’s rate?',{exact:true})).toBeVisible();
+    await expect(page.getByText('How can I check today’s rate?',{exact:true})).toBeVisible();
     const robots=await page.request.get('/robots.txt');
     expect(robots.ok()).toBe(true);
     expect(await robots.text()).not.toMatch(/Disallow:\s*\//i);

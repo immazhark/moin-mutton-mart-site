@@ -139,3 +139,7 @@ The runtime is the same as on 24 December. Tested commit: `e5ef986c490510ee2d32b
 | Production-shaped build (five variables set, dummy key and app ID) | 159 of 160 Chromium tests pass. The other one asserts the unconfigured admin page, so it does not apply. One photo test timed out under machine load and passed when run again. On a wrong host the build stayed disconnected and made no external request. No real key was used. |
 
 **Rollback pair (replaces "None" above).** `cad4cc3` makes no Firebase calls, so it cannot conflict with any Rules or data. It rebuilds from git; the HTML matches the live page except for one generated Astro island ID. It is not fit for customers, and its deployment may be deleted after H05. Use the app order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md), "Rollback by layer".
+
+## Update, 29 December 2026: separate refinement candidate
+
+The candidate frozen on 28 December is unchanged and stays the reference. A visual refinement is proposed on branch `feat/final-premium-storefront-refinement`; see [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is **not** the release candidate until the owner approves it, it is merged, and this packet records its new subtree hashes. `firebase/` and `public/_headers` are identical to the frozen candidate. Production verdict: **NO-GO**.

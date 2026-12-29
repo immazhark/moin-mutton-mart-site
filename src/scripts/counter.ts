@@ -205,8 +205,13 @@ export function mountCounter(root:HTMLElement){
     text(none,'No matching cuts. Try another word, clear your search or choose All. You can also call the shop.');
   }
   function renderStepper(stepper:HTMLElement,p:Product,q:number){
-    const output=node<HTMLOutputElement>(stepper,'output');
-    text(output,formatQuantity(p,q));
+    const output=node<HTMLOutputElement>(stepper,'output'),label=formatQuantity(p,q);
+    if(output.textContent!==label){
+      // Set contents take their own line, so a long label never runs under the buttons.
+      const split=label.indexOf(' (');
+      output.textContent=split<0?label:label.slice(0,split+1);
+      if(split>=0){const contents=document.createElement('small');contents.textContent=label.slice(split+1);output.append(contents);}
+    }
     button(stepper,'increase').disabled=!canIncrease(p,q);
   }
   function renderCards(){
@@ -257,7 +262,7 @@ export function mountCounter(root:HTMLElement){
     }
     show(basket,items.length>0);
     syncTray();
-    text(count,items.length+' '+(items.length===1?'item':'items'));
+    text(count,items.length+' selected '+(items.length===1?'cut':'cuts'));
     text(dockCount,String(items.length));show(dockCount,items.length>0);dockBasket.disabled=!items.length;dockBasket.setAttribute('aria-label','Basket, '+items.length+' '+(items.length===1?'item':'items'));
     if(detail.open)renderDetail();
   }
@@ -391,6 +396,7 @@ export function mountCounter(root:HTMLElement){
       show(role(line,'cut-field'),showOther);
       const input=role<HTMLInputElement>(line,'cut-input');
       if(input.value!==s.note)input.value=s.note;
+      text(role(line,'cut-summary'),s.note?'Edit note: '+s.note:'Add cut/preparation note');
       for(const chip of line.querySelectorAll<HTMLButtonElement>('[data-cut]'))chip.setAttribute('aria-pressed',String(chip.dataset.action==='other'?showOther:s.note===chip.dataset.cut));
     }
     if(lostFocus&&dialog.open)(items.length?button(list,'remove'):button(empty,'close')).focus();
@@ -412,7 +418,7 @@ export function mountCounter(root:HTMLElement){
     const oversized=!!valid&&!link;
     if(link&&valid){
       handoff.href=buildWhatsAppUrl(valid.message);
-      text(role(handoff,'handoff-label'),live.kind==='ready'?'Continue on WhatsApp':'Continue as unpriced enquiry');
+      text(role(handoff,'handoff-label'),live.kind==='ready'?'Open WhatsApp to send request':'Continue with unpriced enquiry');
     }else handoff.removeAttribute('href');
     show(handoff,link);show(longLink,oversized);show(check,!valid);
     const stage=role(dialog,'review-state');
@@ -421,7 +427,7 @@ export function mountCounter(root:HTMLElement){
     if(stageContainer)stageContainer.dataset.stage=handedOff?'handoff':link?'ready':checking?'checking':'review';
     text(stage,handedOff?'Continue in WhatsApp':link?'Ready to enquire':checking?'Checking your selection…':'Review your selection');
     check.setAttribute('aria-disabled',String(checking));
-    text(role(check,'check-label'),checking?'Checking latest information…':'Check latest rates & availability');
+    text(role(check,'check-label'),checking?'Checking latest information…':'Check rates and availability');
     const transferFocus=dialog.open&&[handoff,longLink,check].some(el=>el===active&&el.hidden);
     const estimate=requestEstimate(current(),products,items);
     show(estimateNode,estimate.kind==='complete'&&!restricted);
@@ -579,10 +585,15 @@ export function mountCounter(root:HTMLElement){
         else{notice=HANDOFF_NOTICE;renderAction();}
         break;
       case 'cut':if(id){const s=selection(id);if(s&&el.dataset.cut!==undefined){s.note=s.note===el.dataset.cut?'':el.dataset.cut;edited();renderLines();}}break;
-      case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line)role<HTMLInputElement>(line,'cut-input').focus();}break;
+      case 'other':if(id){otherOpen.add(id);renderLines();const line=lines.get(id);if(line){role<HTMLDetailsElement>(line,'cut-field').open=true;role<HTMLInputElement>(line,'cut-input').focus();}}break;
     }
   });
   search.addEventListener('input',filter);
+  // Enter dismisses the phone keyboard and shows the results, which sit below the hero.
+  search.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.isComposing)return;
+    search.blur();(grid.hidden?photoRange.hidden?none:photoRange:grid).scrollIntoView({block:'start'});
+  });
   photoRange.addEventListener('toggle',revealPhotos);
   dialog.addEventListener('input',event=>{
     if(expireDraft())return;
@@ -591,7 +602,7 @@ export function mountCounter(root:HTMLElement){
     else if(target instanceof HTMLInputElement&&target.dataset.role==='cut-input'){
       const id=target.closest<HTMLElement>('[data-product]')?.dataset.product;
       const s=id?selection(id):undefined;
-      if(s){s.note=target.value.slice(0,MAX_LINE_NOTE);edited();}
+      if(s){s.note=target.value.slice(0,MAX_LINE_NOTE);edited();renderLines();}
     }
   });
   dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});

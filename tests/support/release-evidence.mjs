@@ -218,8 +218,8 @@ async function accessibility(){
       const contrast=await page.locator('.destination').evaluateAll(nodes=>nodes.map(el=>{const foreground=getComputedStyle(el).color;const backgrounds=[];for(let n=el;n;n=n.parentElement){const css=getComputedStyle(n);backgrounds.push({tag:n.tagName,color:css.backgroundColor,image:css.backgroundImage,opacity:css.opacity});if(css.backgroundColor!=='rgba(0, 0, 0, 0)'&&css.backgroundColor!=='transparent')break;}return {foreground,backgrounds};}));
       print('REVIEW_CONTRAST_EVIDENCE',contrast);
       write('review-destination-contrast.json',contrast);
-      await page.getByRole('button',{name:'Check latest rates & availability'}).click();
-      await page.getByRole('link',{name:'Continue as unpriced enquiry'}).waitFor();
+      await page.getByRole('button',{name:'Check rates and availability'}).click();
+      await page.getByRole('link',{name:'Continue with unpriced enquiry'}).waitFor();
       await scan('review-ready-unpriced');
       await page.screenshot({path:join(output,'review-ready-390.png')});
       await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});

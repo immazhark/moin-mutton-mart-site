@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 
 for(const width of [360,390,768,1280,1920,3840]){
   test('visual commerce counter at '+width+'px',async({page})=>{
@@ -72,16 +73,16 @@ test('review readiness is explicit and immediately reset by edits',async({page})
   const sheet=page.getByRole('dialog');
   const state=sheet.locator('[data-role="review-state"]');
   await expect(state).toHaveText('Review your selection');
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
   await expect(state).toHaveText('Ready to enquire');
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
   await sheet.locator('.review-stage').scrollIntoViewIfNeeded();
   console.log('MOIN_REVIEW_QA_SCREENSHOT '+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(sheet.locator('.ready-check')).toHaveCSS('animation-name','none');
-  await sheet.getByLabel('Cut or preparation (optional)').fill('Small pieces');
+  await (await cutNote(sheet)).fill('Small pieces');
   await expect(state).toHaveText('Review your selection');
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
 });
 
 test('compact rows safely fall back with enlarged text at 390px',async({page})=>{
@@ -141,7 +142,7 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await page.getByRole('button',{name:'All',exact:true}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await expect(page.getByRole('button',{name:'Increase Mutton with bone',exact:true})).toBeVisible();
-  await expect(page.locator('[data-role="count"]')).toHaveText('1 item');
+  await expect(page.locator('[data-role="count"]')).toHaveText('1 selected cut');
   const calls=()=>page.evaluate(()=>Reflect.get(window,'__motionTestCalls') as string[]);
   expect(await calls()).toContain('basket');
   expect(await calls()).toContain('category');
@@ -153,7 +154,7 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   await expect(page.getByRole('dialog').locator('.receipt-intro')).toHaveCount(3);
   await expect(page.getByRole('dialog').locator('.receipt-intro').first()).toBeVisible();
   await expect(page.getByRole('dialog').getByText('1 kg',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Check rates and availability'})).toBeVisible();
 });
 
 
@@ -231,16 +232,16 @@ test('restored browser history retains dock measurements and requires a fresh ch
   await expect.poll(async()=>Math.abs(await measured()-Math.ceil((await dock.boundingBox())!.height))).toBeLessThanOrEqual(1);
   await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
-  await sheet.getByRole('button',{name:'Check latest rates & availability'}).click();
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toBeVisible();
+  await sheet.getByRole('button',{name:'Check rates and availability'}).click();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeVisible();
   // Exercise the persisted lifecycle handlers deterministically. This is not a
   // claim about actual browser BFCache eligibility or physical-device behavior.
   await page.evaluate(()=>{
     window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
     window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
   });
-  await expect(sheet.getByRole('link',{name:'Continue as unpriced enquiry'})).toHaveCount(0);
-  await expect(sheet.getByRole('button',{name:'Check latest rates & availability'})).toBeVisible();
+  await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
+  await expect(sheet.getByRole('button',{name:'Check rates and availability'})).toBeVisible();
   await expect(sheet.getByText('500 g',{exact:true})).toBeVisible();
   await sheet.getByRole('button',{name:'Close',exact:true}).click();
   await expect(sheet).not.toBeVisible();

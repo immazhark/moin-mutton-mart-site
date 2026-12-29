@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {cutNote} from '../support/cut-note';
 import {readdirSync,readFileSync,lstatSync} from 'node:fs';
 import {join,relative} from 'node:path';
 
@@ -60,17 +61,17 @@ test('brand link includes its visible identity and pending handoff is not an emp
   await page.goto('/');
   await expect(page.locator('.brand')).toHaveAccessibleName(/Moin Mutton Mart\s+Mallepally, Hyderabad/);
   const pending=page.locator('#review-handoff');
-  await expect(pending).toHaveText('Continue on WhatsApp');
+  await expect(pending).toHaveText('Open WhatsApp to send request');
   await expect(pending).toBeHidden();
   expect(await pending.getAttribute('href')).toBeNull();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(pending).toBeHidden();
   expect(await pending.getAttribute('href')).toBeNull();
-  await page.getByRole('button',{name:'Check latest rates & availability'}).click();
+  await page.getByRole('button',{name:'Check rates and availability'}).click();
   await expect(pending).toBeVisible();
-  await expect(pending).toHaveAccessibleName('Continue as unpriced enquiry');
-  await page.getByLabel('Cut or preparation (optional)').fill('Small pieces');
+  await expect(pending).toHaveAccessibleName('Continue with unpriced enquiry');
+  await (await cutNote(page)).fill('Small pieces');
   await expect(pending).toBeHidden();
   expect(await pending.getAttribute('href')).toBeNull();
 });

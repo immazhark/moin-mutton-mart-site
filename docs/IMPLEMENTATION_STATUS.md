@@ -1,12 +1,16 @@
 # Implementation status
 
-Current state only. Updated 28 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
+Current state only. Updated 29 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
 
 **Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, 28 December update at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
 
 ## Verdict
 
 **Code-ready with a tested release candidate; not launch-ready.** Nothing has been deployed to production. DNS, Firebase Rules and data, membership, API keys, authentication settings, indexing, notifications and spending are untouched and closed. No independently executable engineering task remains. What remains is owner decisions, owner-entered business data, external console steps and real-device checks (PART-2-LEDGER H01 to H11).
+
+## Open for owner review
+
+Branch `feat/final-premium-storefront-refinement` proposes a visual and usability refinement of the storefront: [qa/STOREFRONT-REFINEMENT-2026-12-29.md](qa/STOREFRONT-REFINEMENT-2026-12-29.md). It is not merged and does not change the frozen candidate below.
 
 ## Where `main` stands
 
