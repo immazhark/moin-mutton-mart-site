@@ -61,10 +61,10 @@ test('hover previews a cut without losing the pinned one or moving the page',asy
   await expect(title(page)).toHaveText('Hind leg Raan');
 });
 
-test('choosing a dish marks the recommended cuts',async({page})=>{
+test('choosing a dish marks the suggested cuts',async({page})=>{
   await open(page,390);
   await page.getByLabel('Cooking a dish?').selectOption('Nihari');
-  await expect(page.locator('.dishes [role=status]')).toHaveText('Recommended: Shanks, Trotters, Neck (Gardan), Head (Siri).');
+  await expect(page.locator('.dishes [role=status]')).toHaveText('Suggested: Shanks, Trotters, Neck (Gardan), Head (Siri).');
   await expect(page.locator('#atlas button.rec')).toHaveText([/Head/,/Neck/,/Shanks/,/Trotters/]);
   await expect(page.locator('.zone.rec')).toHaveCount(4);
   await page.getByLabel('Cooking a dish?').selectOption('');
@@ -122,4 +122,39 @@ test('a failed guide request keeps the link and leaves no empty gap',async({page
   await page.locator('#atlas').scrollIntoViewIfNeeded();
   await expect.poll(()=>page.locator('#atlas').evaluate(e=>e.getBoundingClientRect().height)).toBeLessThan(400);
   await expect(page.getByRole('link',{name:'See all cuts on one page'})).toBeVisible();
+});
+
+test('a tap pins a cut from the drawing and from the list',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,hasTouch:true});
+  const page=await context.newPage();
+  await open(page,390);
+  await page.locator('.zone[data-cut=shoulder]').tap();
+  await expect(title(page)).toHaveText('Shoulder Dasti');
+  await expect(cut(page,/Shoulder/)).toHaveAttribute('aria-pressed','true');
+  await cut(page,/Trotters/).tap();
+  await expect(title(page)).toHaveText('Trotters');
+  await expect(cut(page,/Shoulder/)).toHaveAttribute('aria-pressed','false');
+  await context.close();
+});
+
+test('the full cut page fits every width and matches the home guide',async({page})=>{
+  await open(page,1280);
+  const text=()=>page.locator('.cut').evaluateAll(cuts=>cuts.map(c=>c.id+c.textContent!.replace(/\s+/g,' ').trim()));
+  const home=await text();
+  const products=await page.locator('.product-card').evaluateAll(cards=>cards.map(c=>'/#'+c.id));
+  await page.goto('/cuts/');
+  expect(await text()).toEqual(home);
+  // Every action opens a product that exists; the page states no price, stock or offer of its own.
+  for(const href of await page.locator('.cut-action').evaluateAll(links=>links.map(a=>a.getAttribute('href')!)))expect(products).toContain(href);
+  expect(await page.locator('main').innerText()).not.toMatch(/₹|\brs\b|per kg|in stock|sold out/i);
+  expect(await page.locator('script[type="application/ld+json"]').count()).toBe(0);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,nofollow');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',/\/cuts\/$/);
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:844});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    for(const link of await page.locator('.cut-list a,.cut-action,.atlas-link').all())expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.locator('.cut-action[data-view=leg]').click();
+  await expect(page.locator('#p-leg')).toBeInViewport();
 });

@@ -42,7 +42,7 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
   const suggest=()=>{
     const dish=dishes.find(d=>d.dataset.dish===select.value),cuts=dish?.dataset.cuts!.split(' ')??[];
     for(const el of all('[data-cut]'))el.classList.toggle('rec',cuts.includes(el.dataset.cut!));
-    result.textContent=dish?'Recommended: '+dish.querySelector('span')!.textContent+'.':'We’ll mark the cuts that suit it.';
+    result.textContent=dish?'Suggested: '+dish.querySelector('span')!.textContent+'.':'We’ll mark our suggested cuts.';
   };
   select.addEventListener('change',suggest);label.append(select);
   guide.querySelector('.dishes')!.replaceChildren(label,result);

@@ -366,6 +366,7 @@ test('confirmed photographs use exact bilingual identities, lazy thumbnails and 
   await expect(gallery).toHaveAttribute('open','');
   const gizzards=gallery.getByRole('link',{name:/Chicken Gizzards/});
   await expect(gizzards).toHaveAttribute('href','/art/products/batch-01/chicken-gizzards-800.webp');
+  await gizzards.locator('img').scrollIntoViewIfNeeded(); // each engine has its own lazy-loading distance
   await expect.poll(()=>gizzards.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===320)).toBe(true);
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await search.fill('');

@@ -13,14 +13,14 @@ const all=[...regions,...specialities];
 <head><BrandIcon />
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/><link rel="canonical" href={canonicalUrl('/cuts/')}/>
-  <meta name="description" content="Goat meat cuts explained: where each cut comes from, how to cook it and the Hyderabadi dishes it suits."/><title>Know your cuts · {shop.name}</title>
+  <meta name="description" content="Goat meat cuts explained: where each cut comes from, how to cook it and Hyderabadi dish ideas."/><title>Know your cuts · {shop.name}</title>
   <link rel="stylesheet" href={atlasStyles}/>
 </head>
 <body>
   <main class="atlas atlas-page">
     <a class="atlas-link" href="/">← Back to the counter</a>
     <h1>Know your cuts</h1>
-    <p>Where each cut comes from, how to cook it and the dishes it suits.</p>
+    <p>Where each cut comes from, how to cook it and dish ideas.</p>
     <h2 class="sr-only">Cut guide</h2>
     <div class="guide" data-guide>
       <GoatDrawing/>
@@ -33,12 +33,12 @@ const all=[...regions,...specialities];
       <div class="dishes">
         <h3>Cooking a dish?</h3>
         <ul>{dishes.map(d=><li data-dish={d.name} data-cuts={d.cuts.join(' ')}><strong>{d.name}:</strong> <span>{dishCuts(d)}</span></li>)}</ul>
-        <p>Recommended cuts, not fixed rules.</p>
+        <p>Our suggestions, not fixed rules.</p>
       </div>
       <div class="cuts">{all.map(c=>{const photo=cutPhoto(c),local=localName(c),made=cutDishes(c);return <article class="cut" id={'cut-'+c.id}>
         {photo&&<img src={photo.src} alt={photo.alt} width="320" height="320" loading="lazy" decoding="async"/>}
         <h3>{c.name}{local&&<> <span>{local}</span></>}</h3>
-        <dl><dt>Where</dt><dd>{c.where}</dd><dt>The meat</dt><dd>{c.meat}</dd><dt>Cook it by</dt><dd>{c.cook}</dd>{made.length>0&&<><dt>Good for</dt><dd>{made.join(', ')}</dd></>}</dl>
+        <dl><dt>Where</dt><dd>{c.where}</dd><dt>The meat</dt><dd>{c.meat}</dd><dt>Cook it by</dt><dd>{c.cook}</dd>{made.length>0&&<><dt>Dish ideas</dt><dd>{made.join(', ')}</dd></>}</dl>
         {c.productId?<a class="cut-action" href={'/#p-'+c.productId} data-view={c.productId}>{viewLabel(c)}</a>:<p class="cut-note">Shown for learning. It is not on our list, so <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">ask the shop</a>.</p>}
       </article>;})}</div>
     </div>

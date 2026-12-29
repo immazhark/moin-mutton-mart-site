@@ -9,12 +9,12 @@ export interface Cut {id:string;name:string;productId?:string;where:string;meat:
 export const regions:readonly Cut[]=[
   {id:'head',name:'Head',productId:'head',where:'In front of the neck.',meat:'Mostly bone, with small pockets of meat that soften slowly.',cook:'Long, slow simmering.',also:['Siri ka salan'],local:'Siri'},
   {id:'neck',name:'Neck',productId:'neck',where:'Between the head and the shoulder.',meat:'Full of flavour. Its connective tissue softens in slow cooking.',cook:'Slow cooking, braising or stewing.',also:['Shorba']},
-  {id:'shoulder',name:'Shoulder',productId:'shoulder',where:'Front quarter, above the foreleg.',meat:'Well marbled meat on the bone.',cook:'Braising, slow cooking or roasting.'},
+  {id:'shoulder',name:'Shoulder',productId:'shoulder',where:'Front quarter, above the foreleg.',meat:'Flavourful meat on the bone. It softens in slow cooking.',cook:'Braising, slow cooking or roasting.'},
   {id:'ribs',name:'Rack and ribs',productId:'chops',where:'Upper back, behind the shoulder.',meat:'Tender rib meat on the bone.',cook:'Grilling, roasting or pan-frying.',also:['Mutton chanp']},
   {id:'loin',name:'Loin',productId:'loin',where:'Lower back, between the ribs and the hip.',meat:'A tender section.',cook:'Grilling or pan-searing.'},
   {id:'leg',name:'Hind leg',productId:'leg',where:'Hindquarter, from the hip to the shank.',meat:'Large, meaty and relatively lean.',cook:'Roasting, slow cooking or pressure cooking.',also:['Raan roast']},
   {id:'breast',name:'Breast',where:'Lower chest, under the shoulder and ribs.',meat:'Thin layers of meat, fat and bone.',cook:'Braising or stewing.',also:['Stew']},
-  {id:'flank',name:'Flank',where:'Belly, between the ribs and the hind leg.',meat:'Thin and lean, with a firm bite.',cook:'Braising or stewing.',also:['Stew']},
+  {id:'flank',name:'Flank',where:'Belly, between the ribs and the hind leg.',meat:'A thin cut. Slow cooking softens it.',cook:'Braising or stewing.',also:['Stew']},
   {id:'shanks',name:'Shanks',where:'Lower legs, above the knee and the hock.',meat:'Hard-working muscle around a marrow bone.',cook:'Slow braising, stewing or pressure cooking.',also:['Shorba']},
   {id:'trotters',name:'Trotters',productId:'paya',where:'The feet, below the knee and the hock.',meat:'Bone, skin and tendon. They give a rich, thick broth.',cook:'Slow simmering or pressure cooking.',also:['Paya shorba']},
 ];

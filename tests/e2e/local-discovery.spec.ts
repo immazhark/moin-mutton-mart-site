@@ -90,7 +90,7 @@ test('hero states halal and stays inside the viewport at every width',async({pag
   }
 });
 
-test('visit actions and native ordering guide stay usable without scripts at narrow and wide widths',async({browser})=>{
+test('visit actions and native ordering guide stay usable without scripts at narrow and wide widths',async({browser,browserName})=>{
   const context=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce'});
   try{
     const page=await context.newPage();
@@ -108,12 +108,14 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await expect(visit).toHaveCSS('background-color','rgb(255, 253, 249)');
       await expect(visit.locator('.visit-actions')).toHaveCSS('display','grid');
       const bounds=await Promise.all(await links.all().then(items=>items.map(item=>item.boundingBox())));
-      expect(bounds.every(b=>b&&b.height>=44&&b.width>=44)).toBe(true);
+      // Firefox reports 44 px as 43.99998: compare to 0.01 px.
+      const px=(n:number)=>Math.round(n*100)/100;
+      expect(bounds.every(b=>b&&px(b.height)>=44&&px(b.width)>=44)).toBe(true);
       if(width<640)expect(bounds.slice(0,3).every(b=>Math.abs(b!.x-bounds[0]!.x)<1)).toBe(true);
       else expect(bounds[2]!.x).toBeGreaterThan(bounds[1]!.x);
       await links.first().focus();
-      await page.keyboard.press('Tab');
-      await expect(links.nth(1)).toBeFocused();
+      // Safari's default setting skips links on Tab.
+      if(browserName!=='webkit'){await page.keyboard.press('Tab');await expect(links.nth(1)).toBeFocused();}
       const guide=page.getByRole('region',{name:'Before you order'});
       const question=guide.locator('summary').first();
       const answer=guide.locator('details').first().locator('p');

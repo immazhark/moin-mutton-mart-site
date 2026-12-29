@@ -125,3 +125,34 @@ for(const width of [320,360,390,430,768,1024,1280,1440,1920])test(`contact and f
   await expect(page.locator('.shop-promises').getByText(/within approx. 4–5 km/)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('both basket controls carry their visible label and live count in the accessible name',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const header=page.locator('[data-header-order]'),dock=page.locator('[data-action=basket-nav]');
+  const step=(id:string)=>page.locator('#p-'+id+' .add');
+  await expect(step('leg')).toBeEnabled();
+  await expect(header).toHaveAccessibleName('Your request');
+  await expect(dock).toHaveAccessibleName('Basket, 0 items');
+  for(const [id,count] of [['leg','1 item'],['paya','2 items']] as const){
+    await step(id).click();
+    await expect(header).toHaveAccessibleName('Your request, '+count);
+    await expect(dock).toHaveAccessibleName('Basket, '+count);
+    // The text on screen, in source order, is part of the name (WCAG 2.5.3).
+    for(const control of [header,dock]){
+      const badge=control.locator('[data-role=hdr-count],[data-role=dock-count]');
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText(count[0]);
+      const [name,visible]=await control.evaluate(e=>[e.getAttribute('aria-label')!.replace(',',''),e.textContent!.replace(/\s+/g,' ').trim()]);
+      expect(name).toContain(visible);
+    }
+  }
+  for(const control of [header,dock]){
+    await control.focus();
+    await page.keyboard.press('Enter');
+    const sheet=page.getByRole('dialog',{name:'Your request'});
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+  }
+});
