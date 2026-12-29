@@ -36,13 +36,14 @@ Only the three descriptions in the owner's directive were available; no separate
 
 | ID | Decision | Before | After | Test |
 |---|---|---|---|---|
-| FQA-01 | Fixed | After a speciality cut was chosen, its name was off screen in 5 to 15 of 15 tries at each of six screen sizes, 320 to 1920 px wide, by up to 551 px. The drawing and the main list could do the same | 0 of 75 tries at each of the same six sizes, for the drawing, the main list and the speciality cuts | `atlas.spec.ts`: 4 screen sizes, tap and mouse |
+| FQA-01 | Fixed | After a speciality cut was chosen, its name was off screen in 5 to 15 of 15 tries at each of six screen sizes, 320 to 1920 px wide, by up to 551 px. The drawing and the main list could do the same | 0 of 75 tries at each of the same six sizes, for the drawing, the main list and the speciality cuts | `atlas.spec.ts`: 5 screen sizes, tap and mouse |
 | FQA-02 | Fixed | At 320 px, "1 set (4 pieces)" took 3 lines and "2 sets (4 pieces each)" took 4. Two or more sets also took 3 lines up to 908 px, and in the request window at every width | 2 lines at every width from 320 to 1100 px, in the card and in the request window. Same words, same 45 × 45 px buttons, no other product changed | `storefront-refinement.spec.ts`: 7 widths |
 | FQA-03 | Fixed: customers saw no match while they typed | First match at 738 px (390 px wide, behind the bottom bar) and 771 px (320 px wide, off screen) | First match at 204 px (390 px wide) and 216 px (320 px wide), directly under the search box | `storefront-refinement.spec.ts`: 3 widths |
 
 Pictures: [before and after](../qa/launch-audit/fqa-before-after.webp).
 
 - **FQA-01 cause.** One click handler serves the drawing, the main list and the speciality list. It changed the details without checking that they were on screen. The page now moves only as far as needed, and not at all if the name is visible. Browsers also report a hover when the page moves under a resting mouse; the guide ignores that, so the chosen cut stays.
+- **FQA-01, one more case (30 December).** The engineering check of the #146 preview found it: WebKit, 360 × 740 px, emulated touch. A tap on "Boti set" showed the right cut. After about 0.1 second the details changed to "Liver". The page had moved, and WebKit then reported a mouse hover at the tapped point, where another cut now was. The guide now ignores a hover at the tapped point. `main` (`56fdc98`) had the same defect. It is not known if a real iPhone did this; see phone check 7. The new test case fails on the earlier build and passes now.
 - **FQA-03 order.** Below 900 px, while the search has text: search, matches, categories, then the hero and the rest. Nothing is hidden. Clearing the search restores the approved order. The Search key works as before.
 
 ## Verification
@@ -56,6 +57,8 @@ Pictures: [before and after](../qa/launch-audit/fqa-before-after.webp).
 | Chromium, changed areas | 144 | 0 | The full suite runs in CI |
 | WebKit, changed areas | 57 | 0 | Emulated, not an iPhone |
 | Firefox, changed areas | 57 | 0 | |
+| Guide tests after the last guide fix, in each of the three engines | 23 | 0 | The rows above and the production-shaped build are from before this small fix |
+| Production-shaped build, full Chromium suite | 246 | 0 | 1 skipped: it applies only to a build without Firebase variables |
 
 The three pictures were tested at 390 and 1440 px, in all three engines, from the card to the details, the basket thumbnail and the WhatsApp text: loaded, whole, not stretched, right product, right alternative text.
 
@@ -70,7 +73,7 @@ One older test read that hidden caption. It now checks the exact accessible name
 
 Size: HTML 61,402 of 64,000 B; all home CSS 57,304 of 58,700 B; `/cuts/` 20,153 B, no script. The structured data has no species or product text, so it did not change.
 
-CI, the production-shaped build, the mobile laboratory, the preview address and the check of the preview are in the description of #146.
+CI, the mobile laboratory, the preview address and the check of the preview are in the description of #146.
 
 ### Independent checks
 
@@ -253,7 +256,7 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 | 4 | Reload the page | The basket is still there | | |
 | 5 | Open the request, scroll it, type a note | It scrolls to the end; the keyboard does not cover the note | | |
 | 6 | Check rates, stop at WhatsApp, go back | Same cuts, amounts and note; the basket is still there | | |
-| 7 | Know your cuts: choose Kidney below the details, tap View, close | The name and photo come into view; you return to the same place | | |
+| 7 | Know your cuts: choose Kidney, then Boti set, below the details; tap View, close | The name and photo of each chosen cut come into view and stay; you return to the same place | | |
 | 8 | Get directions, Instagram, Call (cancel it) | The right place opens | | |
 | 9 | Turn the phone; set large text; try aeroplane mode | Readable; no old price | | |
 | 10 | VoiceOver or TalkBack through 2 to 7 | Names, amounts and "selected" are spoken; focus enters each window and returns after closing | | |
@@ -283,7 +286,7 @@ Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1
 
 | Path | Git object | Against `56fdc98` | Against the frozen `3536f99` |
 |---|---|---|---|
-| `src` | `2b87ec37cfd5e887106f8d43cb08f63b06faf624` | Changed | Changed |
+| `src` | `759942a0fb8119d3c0d2a5ef92344dc093fd102e` | Changed | Changed |
 | `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed: three pictures | Changed |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Same | Changed: rules for `/cuts/` added |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same | Same |

@@ -29,19 +29,21 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
   };
   const cutAt=(e:Event)=>(e.target as Element).closest<HTMLElement>('[data-cut]')?.dataset.cut;
   // Browsers also report a hover when the page scrolls under a resting pointer. Its position is then unchanged.
-  let last='';
+  // A tap leaves no pointer position, so its own point is kept too: Safari's engine reports the hover there.
+  let last='',tapped='';
   const position=(e:Event)=>(e as PointerEvent).clientX+','+(e as PointerEvent).clientY;
   addEventListener('pointermove',e=>{last=position(e);},{passive:true});
   for(const area of all('.sheep,.cut-list')){
     area.addEventListener('click',e=>{
       const id=cutAt(e);if(!id)return;
+      tapped=position(e);
       const name=guide.querySelector('#cut-'+id+' h3')!;
       pin(id);status.textContent=name.textContent+' selected';
       // The panel can be off screen: above the speciality cuts, or below the drawing on a phone.
       name.scrollIntoView({block:'nearest'});
     });
     // Hover previews a cut. Leaving returns to the pinned one.
-    area.addEventListener('pointerover',e=>{const id=cutAt(e);if(id&&(e as PointerEvent).pointerType==='mouse'&&position(e)!==last)show(id);});
+    area.addEventListener('pointerover',e=>{const id=cutAt(e);if(id&&(e as PointerEvent).pointerType==='mouse'&&![last,tapped].includes(position(e)))show(id);});
     area.addEventListener('pointerleave',()=>show(pinned));
   }
   const select=document.createElement('select'),label=document.createElement('label'),result=document.createElement('p');
