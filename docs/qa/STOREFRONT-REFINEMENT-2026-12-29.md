@@ -45,7 +45,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-05 | Fixed | Preparation notes are collapsed; the row shows "Edit note: …" once saved. | Collapse, persistence, draft text |
 | UI-06 | Verified | Rate states unchanged. No rate is shown in the preview. | `catalogue`, `quality` and unit suites; emulator suite |
 | UI-07 | Improved + Owner | The labelled concept illustration is re-cropped from the approved board at native resolution (160×71 → 232×149). It is still an illustration. Superseded the same day by the owner-confirmed photo (OWNER-DECISIONS, "New images"). | None |
-| UI-08 | Owner | Liver set, Brain, Boti set and Boneless chicken keep honest labels. | Photographs needed |
+| UI-08 | Fixed with temporary images (30 December, #146) | Liver set has an owner-approved photograph. Boti set, Brain and Boneless chicken have AI-generated representative images that the owner approved for temporary use. They are labelled "Representative image". | `product-photos`, card to WhatsApp text. Authentic photographs are a separate content task (OWNER-DECISIONS, row 18) |
 | UI-09 | Fixed | "within approx. 4–5 km" shows wherever free delivery appears; the FAQ matches. | `first-view-density`, `local-discovery` |
 | UI-10 | Fixed | Compact footer. Its last line used to end behind the dock. | Page end clears the dock |
 | UI-11 | Fixed | Footer logo served at 1x, 2x and 3x. | Built `srcset` |
@@ -59,7 +59,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-19 | Improved | Placeholder "Search cuts, e.g. Raan or Keema". The accessible name is unchanged. | Existing search tests |
 | UI-20 | Owner | Names unchanged. The shop list says "Garden"; the atlas drawing's own title says "Gardan". | Owner decides the spelling |
 | UI-21 | Fixed | Numbered, named buttons beside the drawing, linked both ways. | Legend test |
-| UI-22 | Owner | Region mapping unchanged and not certified. | Butcher to confirm |
+| UI-22 | Fixed for sheep (30 December, #146) + Owner | The drawing, regions and texts are now for sheep. They are not certified. | Butcher to confirm |
 | UI-23 | Improved | Equal contact buttons in a grid: three per row from 640 px. | `accessibility` targets; contact section test |
 | UI-24 | Improved | The footer keeps only essentials. | Screenshots |
 | UI-25 | Improved | Two-sentence shop introduction. | `local-discovery` |

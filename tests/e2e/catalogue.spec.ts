@@ -188,14 +188,17 @@ test('after opening WhatsApp the sheet says the request is not yet sent or confi
 });
 
 
-test('product artwork buttons include their visible labels in accessible names', async ({page}) => {
+test('product artwork buttons name the cut and the kind of picture', async ({page}) => {
   await page.goto('/');
   const buttons = page.locator('.product-card [data-action="detail"]');
   await expect(buttons).toHaveCount(18);
   for (const control of await buttons.all()) {
-    const label = (await control.locator('.cut-visual-label').innerText()).trim();
-    const product = (await control.locator('..').getByRole('heading').innerText()).trim();
-    await expect(control).toHaveAccessibleName('View '+product+' — '+label);
+    const card = control.locator('..');
+    const product = (await card.getByRole('heading').innerText()).trim();
+    const temporary = ['brain','boneless-chicken','boti'].includes((await card.getAttribute('data-product'))!);
+    await expect(control).toHaveAccessibleName('View '+product+' — '+(temporary?'Representative image':'Product photo'));
+    // No caption on the picture, so no visible word is missing from the name.
+    await expect(control).toHaveText('');
   }
 });
 

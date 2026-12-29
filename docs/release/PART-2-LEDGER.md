@@ -42,6 +42,6 @@ The 13 December version listed H10 (domain) after H09 and gave H06 no domain pre
 | Item | Why it matters |
 |---|---|
 | Holiday hours | Hours are 09:00 to 21:00 daily; holiday exceptions are unconfirmed. |
-| Real photos for brain and boneless chicken | These show labelled illustrations. No generated meat substitution. |
+| Real photos for brain, boneless chicken and boti set | Since 30 December these show AI-generated representative images, which the owner approved for temporary use (#146). Real photos replace them. |
 | Decision on the thumbnail work on local branch `feat/sell-all-photographed-products` (`6bdadff`) | Not in the candidate. Left untouched until decided. |
 | Rate age rule (CONV-02) | No automatic expiry is invented. |

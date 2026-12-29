@@ -37,7 +37,8 @@ export const products: Product[] = [
   // Any higher whole-number quantity may be requested, subject to availability.
   // One billion is a numeric safety cap, not a commercial or stock maximum.
   {...row('kidney', 'Kidney', 'Speciality cuts', 'piece', 1, 1_000_000_000), minimum: 2},
-  row('boti', 'Boti set', 'Speciality cuts', 'set', 1, 10),
+  // The second name line of this set says what it holds: these two and no other organ (owner, 30 December 2026).
+  row('boti', 'Boti set', 'Speciality cuts', 'set', 1, 10, undefined, 'Stomach and intestines'),
   row('brain', 'Brain', 'Speciality cuts', 'piece', 1, 10),
   row('head', 'Head', 'Speciality cuts', 'piece', 1, 5),
   row('paya', 'Paya', 'Speciality cuts', 'set', 1, 10, '4 pieces'),
@@ -57,6 +58,7 @@ const aliases:Readonly<Record<string,readonly string[]>>={
   'kidney':['gurda'],
   'brain':['bheja','maghaz'],
   'paya':['trotters'],
+  'boti':['tripe'],
   'mince':['kheema','minced mutton'],
 };
 export const normalizeSearch=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -66,5 +68,6 @@ export function productSearch(query:string):ReadonlySet<string>{
   const terms=normalized.split(' ').filter(Boolean);
   // Punctuation-only queries are not an invented product match.
   if(query.trim()&&!terms.length)return new Set();
-  return new Set(products.filter(p=>terms.every(term=>searchIndex.get(p.id)?.includes(term))).map(p=>p.id));
+  // The mutton is sheep (owner, 30 December 2026): the whole word finds every mutton and speciality cut.
+  return new Set(products.filter(p=>terms.every(term=>term==='sheep'&&p.category!=='Chicken'||searchIndex.get(p.id)?.includes(term))).map(p=>p.id));
 }

@@ -68,7 +68,8 @@ export function shopGraph():{'@context':string;'@graph':GraphNode[]}{
   ]};
 }
 export const questions=[
-  {question:'What are Kaleji, Gurda, Bheja and Paya?',answer:'Kaleji is liver, Gurda is kidney, Bheja is brain and Paya is trotters. You can search by the local or the English name. A Kaleji set is liver, heart, lungs and spleen, sold per set, any weight.'},
+  {question:'What are Kaleji, Gurda, Bheja, Paya and Boti?',answer:'Kaleji is liver, Gurda is kidney, Bheja is brain and Paya is trotters. You can search by the local or the English name. A Kaleji set is liver, heart, lungs and spleen, sold per set, any weight. A Boti set is stomach and intestines only, sold per set.'},
+  {question:'Is the mutton from sheep or goat?',answer:'Our mutton is from sheep, not goat.'},
   {question:'Is the meat halal?',answer:'Yes. Moin Mutton Mart offers halal mutton and chicken, with an emphasis on fresh cuts and hygienic handling.'},
   {question:'Can I request meat for a function?',answer:'Yes. Ask the shop on WhatsApp about bulk mutton or chicken for weddings and other functions. The shop confirms the quantity, rate and timing with you.'},
   {question:'How can I check today’s rate?',answer:'If the shop has published a current rate, it shows next to the cut. If not, ask the shop on WhatsApp or by phone. The shop confirms the final weight and price.'},

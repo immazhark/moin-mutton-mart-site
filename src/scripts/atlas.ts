@@ -32,7 +32,7 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
   let last='';
   const position=(e:Event)=>(e as PointerEvent).clientX+','+(e as PointerEvent).clientY;
   addEventListener('pointermove',e=>{last=position(e);},{passive:true});
-  for(const area of all('.goat,.cut-list')){
+  for(const area of all('.sheep,.cut-list')){
     area.addEventListener('click',e=>{
       const id=cutAt(e);if(!id)return;
       const name=guide.querySelector('#cut-'+id+' h3')!;

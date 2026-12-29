@@ -1,6 +1,6 @@
 ---
 import BrandIcon from '../components/BrandIcon.astro';
-import GoatDrawing from '../components/GoatDrawing.astro';
+import SheepDrawing from '../components/SheepDrawing.astro';
 import '../styles/utility.css';
 import atlasStyles from '../styles/atlas.css?url';
 import {canonicalUrl,shop,whatsappUrl} from '../data/shop';
@@ -13,7 +13,7 @@ const all=[...regions,...specialities];
 <head><BrandIcon />
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,nofollow"/><link rel="canonical" href={canonicalUrl('/cuts/')}/>
-  <meta name="description" content="Goat meat cuts explained: where each cut comes from, how to cook it and Hyderabadi dish ideas."/><title>Know your cuts · {shop.name}</title>
+  <meta name="description" content="Mutton cuts explained: where each cut is on the sheep, how to cook it and Hyderabadi dish ideas."/><title>Know your cuts · {shop.name}</title>
   <link rel="stylesheet" href={atlasStyles}/>
 </head>
 <body>
@@ -23,7 +23,7 @@ const all=[...regions,...specialities];
     <p>Where each cut comes from, how to cook it and dish ideas.</p>
     <h2 class="sr-only">Cut guide</h2>
     <div class="guide" data-guide>
-      <GoatDrawing/>
+      <SheepDrawing/>
       <ul class="cut-list" aria-label="Cuts on the drawing">{regions.map((c,i)=><li><a href={'#cut-'+c.id} data-cut={c.id}><b>{i+1}</b> {c.name}</a></li>)}</ul>
       <div class="special">
         <h3>Speciality cuts</h3>

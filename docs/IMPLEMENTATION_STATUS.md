@@ -1,6 +1,6 @@
 # Implementation status
 
-Current state only. Updated 29 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
+Current state only. Updated 30 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
 
 **Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, 28 December update at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
 
@@ -10,7 +10,7 @@ Current state only. Updated 29 December 2026. History is in [HANDOFF.md](HANDOFF
 
 ## Open for owner review
 
-The storefront refinement (#138), the bone-in photo (#139) and the cut guide with the premium storefront work (#141) are merged to `main`, preview only. Audit fixes (#142), final quality fixes (#144), the 59-item register, owner and butcher checks, and the proposed release candidate: [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
+The storefront refinement (#138), the bone-in photo (#139) and the cut guide with the premium storefront work (#141) are merged to `main`, preview only. Audit fixes (#142) and final quality fixes (#144) are merged too. The owner decisions of 30 December (sheep guide, Boti set contents, three temporary representative images) are implemented in #146. The verification results, the 59-item register, owner and butcher checks, and the proposed release candidate: [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 
 ## Where `main` stands
 

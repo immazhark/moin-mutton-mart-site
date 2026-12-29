@@ -1,8 +1,9 @@
 // Batch 02 (owner-approved 8 December 2026: head, paya, kidney, skinless chicken, live chicken) shares this folder.
-// Mutton with bone, liver set and boti set: owner-confirmed 29 December 2026. Record: docs/design/IMAGE-PROVENANCE.md.
+// Mutton with bone and liver set: owner-confirmed 29 December 2026. Record: docs/design/IMAGE-PROVENANCE.md.
+// `representative`: AI-generated image approved for temporary use, 30 December 2026. Replace it with an authentic photograph.
 // Batch 01: exact English and Roman Hindi/Urdu names supplied by the project owner.
 // Enhanced product photography, not evidence of current stock or a particular order.
-export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null;alt?:string}
+export interface ProductPhoto {slug:string;name:string;localName:string;category:string;productId:string|null;alt?:string;representative?:true}
 export const productPhotos:readonly ProductPhoto[]=[
   {
     "slug": "mutton-with-bone",
@@ -104,12 +105,22 @@ export const productPhotos:readonly ProductPhoto[]=[
     "alt": "Raw mutton liver set with liver and lungs"
   },
   {
-    "slug": "mutton-boti-set",
+    "slug": "mutton-boti-set-representative",
     "name": "Boti set",
     "localName": "",
     "category": "Speciality cuts",
     "productId": "boti",
-    "alt": "Raw mutton boti set with tripe and intestines"
+    "alt": "Raw mutton boti set with tripe and intestines, representative image",
+    "representative": true
+  },
+  {
+    "slug": "mutton-brain-representative",
+    "name": "Brain",
+    "localName": "",
+    "category": "Speciality cuts",
+    "productId": "brain",
+    "alt": "Raw mutton brain, representative image",
+    "representative": true
   },
   {
     "slug": "mutton-kidney",
@@ -124,6 +135,15 @@ export const productPhotos:readonly ProductPhoto[]=[
     "localName": "",
     "category": "Chicken",
     "productId": "skinless"
+  },
+  {
+    "slug": "boneless-chicken-representative",
+    "name": "Boneless chicken",
+    "localName": "",
+    "category": "Chicken",
+    "productId": "boneless-chicken",
+    "alt": "Raw boneless chicken pieces, representative image",
+    "representative": true
   },
   {
     "slug": "live-chicken",
