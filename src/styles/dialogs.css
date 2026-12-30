@@ -38,6 +38,9 @@
 /* Beside that wider control the unit has no room in a narrow card, so it moves up next to the name. */
 @media(max-width:899px){@container (min-width:15.5rem) and (max-width:22.35rem){.product-card[data-selected=true]:has(.stepper small) .product-heading+.unit-hint.unit-hint{grid-area:1/2;justify-self:end;white-space:nowrap}}}
 
+/* What a set holds is longer than a local name: it keeps its full-width line under the name, above the control. */
+@media(max-width:899px){@container (min-width:15.5rem){.product-card[data-selected=true][data-product=boti] .product-heading{display:block;grid-area:1/1/2/-1}.product-card[data-selected=true][data-product=boti] .local-cut-name{line-height:1.1}.product-card[data-selected=true][data-product=boti] .product-heading+.unit-hint.unit-hint{grid-row:2/4;align-self:center}}}
+
 /* Runtime-only basket, dock, specials and motion styles: loaded before controls enable. */
 .catalogue[data-mounted=true] .app-bottom{container-type:inline-size;display:flex;flex-direction:column;gap:4px;position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;pointer-events:none}
 .basket-bar{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:0 auto;padding:3px 3px 3px 10px;background:var(--fo);color:#fff;border:1px solid #c6a65b55;border-radius:999px;box-shadow:0 2px 8px #1716141f;font-weight:700;pointer-events:auto}
@@ -228,7 +231,6 @@ body.sheet-open { overflow: hidden; }
 .storefront :is(.btn-primary,.btn-secondary){border-radius:999px}
 
 /* Obsidian Signature: below-the-fold sections load late; nothing here is visible in the first screen. */
-.cut-visual-label.is-photo{display:none}
 .storefront .visit-band{display:grid;align-content:start;gap:14px;margin:0 0 24px;padding:28px 16px;background:#f1ebde;border-width:1px 0}
 .storefront .visit-band h2{margin:0;font:italic 600 1.9rem/1.1 FrI,var(--display);color:var(--ink)}
 .visit-band p{margin:0}.visit-photo{margin:0}.visit-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:8px}

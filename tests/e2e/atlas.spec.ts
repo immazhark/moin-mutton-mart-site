@@ -68,22 +68,22 @@ for(const width of [390,1348])test(`closing the details returns to the guide at 
   await back();
 });
 
-for(const [width,height,touch] of [[320,568,true],[390,844,true],[1363,768,false],[1920,1080,false]] as const)test(`choosing a cut brings its details into view at ${width}x${height}`,async({browser,baseURL})=>{
+for(const [width,height,touch] of [[320,568,true],[360,740,true],[390,844,true],[1363,768,false],[1920,1080,false]] as const)test(`choosing a cut brings its details into view at ${width}x${height}`,async({browser,baseURL})=>{
   const context=await browser.newContext({baseURL,hasTouch:touch,viewport:{width,height}}),page=await context.newPage();
   await page.goto('/');
   await expect(page.locator('.product-body .add').first()).toBeEnabled();
   await page.locator('#atlas').scrollIntoViewIfNeeded();
   await expect(page.locator('.guide.live')).toBeVisible();
   // Speciality cuts sit below the details; on a phone the drawing sits above them.
-  for(const [control,name,at] of [['.special [data-cut=kidney]','Kidney Gurda',.12],['.special [data-cut=brain]','Brain Bheja',.45],['.goat .zone[data-cut=shoulder]','Shoulder Dasti',.6]] as const){
+  for(const [control,name,at] of [['.special [data-cut=kidney]','Kidney Gurda',.12],['.special [data-cut=brain]','Brain Bheja',.45],['.special [data-cut=boti-set]','Boti set',.71],['.sheep .zone[data-cut=shoulder]','Shoulder Dasti',.6]] as const){
     const target=page.locator('#atlas '+control);
     await target.evaluate((el,at)=>{const r=el.getBoundingClientRect();scrollBy({top:r.top+r.height/2-innerHeight*at,behavior:'instant'});},at);
     const box=(await target.boundingBox())!,x=box.x+box.width/2,y=box.y+box.height/2;
     if(touch)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
     await expect(title(page)).toHaveText(name);
     await expect(title(page)).toBeInViewport({ratio:1});
-    // The page may have moved under a resting pointer: that, or a small tremor, is not a new choice.
-    if(!touch){await page.waitForTimeout(250);await page.mouse.move(x+1,y);}
+    // The page may have moved under a resting pointer, or under the tapped point: that, or a small tremor, is not a new choice.
+    await page.waitForTimeout(250);if(!touch)await page.mouse.move(x+1,y);
     await expect(title(page)).toHaveText(name);
     // Nothing fixed to the screen covers the name.
     expect(await title(page).evaluate(h=>{const r=h.getBoundingClientRect();return h.closest('.cut')!.contains(document.elementFromPoint(r.left+8,r.top+r.height/2));})).toBe(true);
@@ -148,8 +148,8 @@ for(const width of [320,360,390,430,768,1280])test(`cut atlas fits ${width}px wi
     expect(Math.min(box.height,box.width)).toBeGreaterThanOrEqual(44);
     expect(box.x+box.width).toBeLessThanOrEqual(width);
   }
-  const goat=(await page.locator('.goat').boundingBox())!;
-  expect(goat.width/goat.height).toBeCloseTo(546/486,1);
+  const sheep=(await page.getByRole('img',{name:/^Side view of a sheep/}).boundingBox())!;
+  expect(sheep.width/sheep.height).toBeCloseTo(546/486,1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -211,6 +211,8 @@ test('the full cut page fits every width and matches the home guide',async({page
   for(const href of await page.locator('.cut-action').evaluateAll(links=>links.map(a=>a.getAttribute('href')!)))expect(products).toContain(href);
   expect(await page.locator('main').innerText()).not.toMatch(/₹|\brs\b|per kg|in stock|sold out/i);
   expect(await page.locator('script[type="application/ld+json"]').count()).toBe(0);
+  expect(await page.content()).not.toMatch(/goat|lamb/i);
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content',/^Mutton cuts explained: where each cut is on the sheep/);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,nofollow');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',/\/cuts\/$/);
   for(const width of [320,390,768,1024,1440,1920]){

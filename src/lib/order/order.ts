@@ -4,7 +4,7 @@ export type Fulfilment = 'pickup' | 'delivery' | 'discuss';
 export interface Product {
   id: string;
   name: string;
-  /** Owner-confirmed Roman Hindi/Urdu cut name. */
+  /** Second name line: owner-confirmed Roman Hindi/Urdu cut name, or what a set holds. */
   localName?: string;
   category: string;
   unit: Unit;

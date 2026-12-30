@@ -1,4 +1,4 @@
-/* Know your cuts: ivory goat on obsidian, oxblood selection. Used by /cuts/ and, on demand, by the home page. */
+/* Know your cuts: ivory sheep on obsidian, oxblood selection. Used by /cuts/ and, on demand, by the home page. */
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
 .atlas{--obs:#171614;--paper:#f8f5ef;--gold2:#e3cd8f;--gold3:#8d7747;--display:Fraunces,Georgia,serif;margin:24px calc(50% - 50vw) 0;padding:28px max(16px,calc(50vw - 544px)) 32px;background:var(--obs);color:var(--paper);border-block:1px solid var(--gold3)}
 .atlas-page{max-width:none;margin:0;min-height:100vh}
@@ -8,20 +8,20 @@
 .atlas-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold2)}
 .guide+.atlas-link{margin-top:12px}
 .guide{display:grid;gap:16px 32px}
-.goat{display:block;width:100%;height:auto;max-width:540px;margin-inline:auto}
-.goat :is(.zone,.coat){fill:#efe4cb}
-.goat .zone{stroke:var(--obs);stroke-width:2.5;transition:fill .15s}
-.goat .far{fill:#6f654f}
-.goat :is(.ink,.horn,.lead,.edge){fill:none;stroke:#2a1a14;stroke-linecap:round;pointer-events:none}
-.goat .ink{stroke-opacity:.45}
-.goat .edge{stroke:#efe4cb;stroke-width:2}
-.goat .coat{stroke:#2a1a14;pointer-events:none}
-.goat .eye{fill:#2a1a14}
-.goat .lead{stroke:var(--gold2)}
-.goat text{font:600 17px var(--display);fill:#2a1a14;text-anchor:middle;pointer-events:none}
-.goat .names :is([data-cut=shanks],[data-cut=trotters]){fill:var(--gold2)}
-.goat circle{fill:#2a1a14}
-.goat .coins{pointer-events:none}.goat .coins text{fill:#fff}
+.sheep{display:block;width:100%;height:auto;max-width:540px;margin-inline:auto}
+.sheep :is(.zone,.coat){fill:#efe4cb}
+.sheep .zone{stroke:var(--obs);stroke-width:2.5;transition:fill .15s}
+.sheep .far{fill:#6f654f}
+.sheep :is(.ink,.lead,.edge){fill:none;stroke:#2a1a14;stroke-linecap:round;pointer-events:none}
+.sheep .ink{stroke-opacity:.45}
+.sheep .edge{stroke:#efe4cb;stroke-width:2}
+.sheep .coat{stroke:#2a1a14;pointer-events:none}
+.sheep .eye{fill:#2a1a14}
+.sheep .lead{stroke:var(--gold2)}
+.sheep text{font:600 17px var(--display);fill:#2a1a14;text-anchor:middle;pointer-events:none}
+.sheep .names :is([data-cut=shanks],[data-cut=trotters]){fill:var(--gold2)}
+.sheep circle{fill:#2a1a14}
+.sheep .coins{pointer-events:none}.sheep .coins text{fill:#fff}
 .live .zone{cursor:pointer}
 .live .zone.rec{fill:#d6b25f}
 .live .zone.on{fill:#a8505c}
@@ -57,8 +57,8 @@
 @media(hover:hover){.cut-action:hover{filter:brightness(1.1)}.dishes select:hover{border-color:var(--gold2)}.atlas a:hover{text-decoration-thickness:2px}}
 .special p{margin:10px 0 0;font-size:.875rem;color:#cdbf9f}
 p.cut-note{clear:both;margin:0;font-size:.875rem}
-@media(max-width:639px){.goat :is(.names,.lead){display:none}}
-@media(min-width:640px){.goat .coins,.cut-list b{display:none}}
-@media(min-width:900px){.live{grid-template-columns:57fr 43fr}.live>*{grid-column:1}.live>.goat{grid-row:1/3}.live>:is(.cuts,.dishes){grid-column:2}.live>.cuts{grid-row:1}.live>.dishes{grid-row:2/5}}
-@media(prefers-reduced-motion:reduce){.goat .zone{transition:none}}
+@media(max-width:639px){.sheep :is(.names,.lead){display:none}}
+@media(min-width:640px){.sheep .coins,.cut-list b{display:none}}
+@media(min-width:900px){.live{grid-template-columns:57fr 43fr}.live>*{grid-column:1}.live>.sheep{grid-row:1/3}.live>:is(.cuts,.dishes){grid-column:2}.live>.cuts{grid-row:1}.live>.dishes{grid-row:2/5}}
+@media(prefers-reduced-motion:reduce){.sheep .zone{transition:none}}
 @media(forced-colors:active){.live .zone.on{fill:Highlight}}

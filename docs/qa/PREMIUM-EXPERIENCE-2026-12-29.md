@@ -22,7 +22,7 @@ Owner-directed work on `feat/butchers-atlas` (PR #141), **merged to `main` as `1
 | PR-12 Google links | PASS | Profile, review and map links lead to the same listing (customer ID `0xff847c162c00a16a`). No ratings or reviews are shown | `shop.ts` |
 | PR-13 Button hierarchy | PASS | Primary green or gold, secondary outlined, supporting links, Remove with its own tint | [states](premium-experience/states.webp) |
 | PR-14 Page-wide check | PASS in emulation | 320 to 1920 px without overflow. Real devices **UNVERIFIED** | `premium-experience.spec.ts` |
-| AT-01, AT-02, AT-03, AT-07 | Artwork and interface PASS; content **awaits the butcher** | Per-item split of what is drawn, sourced and still open | [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md), "What is proven and what is not" |
+| AT-01, AT-02, AT-03, AT-07 | Artwork and interface PASS, for sheep since 30 December (#146); content **awaits the butcher** | Per-item split of what is drawn, sourced and still open | [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md), "What is proven and what is not" |
 | AT-04, AT-05, AT-06, AT-08 | PASS in emulation | Hover, pin, tap, keyboard, no scripts, product links, loading, widths. Real devices **UNVERIFIED** | `atlas.spec.ts`, `cuts.test.ts` |
 
 UI-01 to UI-34 keep their results in [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md) and their tests still run, except where later work replaced them:
@@ -30,9 +30,9 @@ UI-01 to UI-34 keep their results in [STOREFRONT-REFINEMENT-2026-12-29.md](STORE
 | ID | Now |
 |---|---|
 | UI-07 | The "Mutton with bone" illustration was replaced by the owner's photograph (#139) |
-| UI-08 | Liver set and boti set now have owner-approved photographs. Brain and boneless chicken still **need photographs** |
+| UI-08 | Implemented on 30 December (#146): liver set has an owner-approved photograph; boti set, brain and boneless chicken have approved temporary representative images. Authentic photographs are a separate content task |
 | UI-20 | Closed: the owner chose "Gardan" |
-| UI-21, UI-22 | The old drawing was replaced by the cut guide. See AT-01 to AT-08; the butcher's confirmation is still open |
+| UI-21, UI-22 | The old drawing was replaced by the cut guide, and on 30 December by a sheep drawing (#146). See AT-01 to AT-08; the butcher's confirmation is still open |
 | UI-23, UI-24 | Replaced by PR-09 and PR-10 |
 | UI-33 | Closed: the cooking photograph and its section were removed (PR-07) |
 | UI-15, UI-16 | Real iPhone and real keyboards still **UNVERIFIED** |
@@ -113,7 +113,7 @@ Fifteen cuts, the same data as the home guide, links to existing products only. 
 
 ### Liver set and boti set photographs
 
-Owner-approved on 29 December. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md). They replace the drawings on the card, details, basket, request, owner console and cut guide. Liver only keeps its own photograph. Products, units, search terms, rates (220 per set in the price sheet) and rules are unchanged.
+Owner-approved on 29 December. The boti set photograph was replaced on 30 December (#146). Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md). They replace the drawings on the card, details, basket, request, owner console and cut guide. Liver only keeps its own photograph. Products, units, search terms, rates (220 per set in the price sheet) and rules are unchanged.
 
 The details area was hidden from screen readers, so the new descriptions would not have been read. It is now exposed; other product pictures there stay decorative because the heading names them. Both pictures are shown whole on wide cards instead of trimmed.
 

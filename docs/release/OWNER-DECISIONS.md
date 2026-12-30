@@ -1,4 +1,4 @@
-# Owner decisions (consolidated, updated 28 December 2026)
+# Owner decisions (consolidated, updated 30 December 2026)
 
 One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Live rates are never stored in the repository; the dated December figures in OWNER-PRICE-SHEET.md and `catalogue-review.json` are history and must not be used as current rates.
 
@@ -6,8 +6,11 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 
 | Topic | Decision | Date | Where it shows |
 |---|---|---|---|
+| Mutton species | Sheep, not goat. Do not infer age or claim lamb. Customers keep reading "mutton". | 30 Dec | Sheep drawing in the guide and on `/cuts/`, its accessible name and description, one FAQ answer, the search word "sheep" (#146) |
+| Boti set contents | Stomach (tripe) and intestines only; not lungs, liver or other organs. Selling unit and rate policy unchanged. | 30 Dec | "Stomach and intestines" on the card, details, request and WhatsApp text; guide, FAQ and search words; new picture (#146) |
+| Representative images | Three supplied AI-generated pictures (brain, boneless chicken, corrected boti set) are approved for **temporary** use until authentic photographs exist. | 30 Dec | Every place that shows a product picture; record in [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md) (#146) |
 | Desi chicken | Removed. Not sold. | 8 and 9 Dec | 18 products; `desi` in `RETIRED_OFFER_IDS`; Rules keep it only as an unpriced "ask" |
-| Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec | `liver-set` per set; contents in the FAQ; search aliases for each part name |
+| Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec, confirmed again 30 Dec | `liver-set` per set; contents in the FAQ; search aliases for each part name |
 | Liver only | Per kg, 250 g steps. | 8 Dec | `liver` |
 | Kidney | Per piece. Minimum 2. Any higher whole number, subject to availability. 35 rupees a piece, 70 a pair. | 1 and 8 Dec | `kidney` piece, minimum 2; numeric cap is a safety cap, not stock |
 | Chicken units | All three products are priced **per kg**. Live chicken is **ordered by the bird** but priced per kg; the shop confirms the weight. Skinless and boneless chicken sell in 500 g steps. | 9 Dec | `live-chicken` piece, basis kg; others g, basis kg |
@@ -45,7 +48,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
 | 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
-| 4 | Photos for brain and boneless chicken ("Mutton with bone", liver set and boti set resolved 29 December). See "New images" below. | Replace illustrations |
+| 4 | Closed on 30 December: the three representative images are approved for temporary use (part A). | None |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
 | 6 | Closed: 35 a piece, so 70 for the minimum of two (part A). | None |
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
@@ -59,6 +62,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 15 | The 320 px thumbnail work, preserved on local branch `feat/sell-all-photographed-products` at `6bdadff` (24 December; the `../moin-rc` worktree was removed): commit or discard. The five WebP files are byte-identical to files already on `main` (`public/art/products/batch-01/`); the only unique work is a 9-line `Counter.astro` refactor (thumbnail sources by `import.meta.glob`). Backed up as a verified Git bundle (see [../qa/CLOSEOUT-2026-12-24.md](../qa/CLOSEOUT-2026-12-24.md), "Thumbnail backup"); not pushed, because the repository is public and every pushed branch gets a Cloudflare preview. Not in the release candidate. | Housekeeping |
 | 16 | Approve attaching `moinmuttonmart.in` to Pages (a DNS change) after the candidate deploys and **before** the first owner sign-in. Requests stay closed and noindex stays. The production build connects only on that host. | Owner sign-in and rate entry (H10 before H06 and H07 in [PART-2-LEDGER.md](PART-2-LEDGER.md)) |
 | 17 | Highlight strip claims, from the owner's flyer: "Farm fresh daily" and "Hygienic handling" (confirm both are true today), and "Free home delivery". On screens narrower than 1024 px (measured at 360, 390, 430 and 768 px) the strip hides the "within approx. 4–5 km" limit; the delivery FAQ states it. Keep, or show the limit on phones. Showing it changes the runtime and needs a new candidate. | Truthful claims before requests open (H08) |
+| 18 | **Content task:** authentic photographs of brain, boneless chicken and a boti set (stomach and intestines), to replace the temporary images. Steps: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md), "When an authentic photograph arrives". | Content; not a gate for the candidate |
 
 ## New images reported on 28 December 2026
 
@@ -73,7 +77,7 @@ Provenance is as stated in the owner's 28 December audit. On 29 December the own
 
 Later on 29 December the owner approved `mutton-boti-set.webp` and `mutton-liver-set.webp` (AI-enhanced versions of supplied reference photographs). They replace the `boti` and `liver-set` illustrations. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md).
 
-Brain and boneless chicken still have no photograph.
+**Changed on 30 December.** The owner supplied three new pictures and approved their temporary use: brain, boneless chicken and a boti set with stomach and intestines only. The generated files in the table above stay unused. The boti picture of 29 December was removed, because it shows what appears to be lung. The liver set picture stays.
 
 ## Refinement review, 29 December 2026
 
@@ -81,7 +85,7 @@ Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-R
 
 | Decision | Why it matters |
 |---|---|
-| Butcher confirms the ten regions and the dish suggestions of the new cut guide. | See [../qa/BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md). |
+| Butcher confirms the ten regions of the **sheep** drawing, the texts and the dish suggestions of the cut guide. | See [../qa/BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md). |
 | Google map inside the contact section. | Needs the owner's "Embed a map" HTML, approval to allow `https://www.google.com` frames on the home page, and one privacy sentence. Until then Get directions opens Google Maps. See [../qa/PREMIUM-EXPERIENCE-2026-12-29.md](../qa/PREMIUM-EXPERIENCE-2026-12-29.md). |
 
 The cooking-inspiration photograph question is closed: the owner's 29 December directive removes that banner.

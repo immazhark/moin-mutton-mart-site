@@ -973,3 +973,21 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Register:** 59 items, with the auditor's check of `2650d89a`, in [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md). The candidate proposal there replaces `a424fc4`.
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the change.
 - **Next:** the owner's freeze decision, the open questions, butcher and phone checks; then H01.
+
+## 2026-12-30 #144 merged; owner decisions implemented (#146)
+
+- **#144 merged** as `56fdc984c357bec4c942731cea4b66914c0f69d9`, preview only.
+- **Owner decisions, do not ask again:** the mutton is sheep, not goat. A boti set is stomach and intestines only. The liver set is liver, heart, lungs and spleen. Three AI-generated representative pictures (brain, boneless chicken, boti set) are approved for temporary use. Register: [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md).
+- **Implemented:** sheep drawing (`SheepDrawing.astro` replaces `GoatDrawing.astro`), guide texts from sheep sources, FAQ, search words, "Stomach and intestines" on the boti set, and the three pictures with the label "Representative image".
+- **Picture files:** the three named WebP files were not on the project computer. They were made from the supplied PNG files; see [design/IMAGE-PROVENANCE.md](design/IMAGE-PROVENANCE.md).
+- **`localName` in `products.ts`** is the second line of the name. For the boti set it says what the set holds. `catalogueName()` in `cuts.ts` keeps that line out of the guide's local names.
+- **Card growth:** a selected card may grow by 20 px at most. The boti set has its own rule in `dialogs.css`, because its second line is long.
+- **Home HTML** has a second, lower limit: 62,800 B in `payload.spec.ts`. It is 61,402 B now.
+- **Owner console:** it uses the same picture map, so Brain now shows its picture there.
+- **Security advisory:** a new high-severity advisory for `tar` blocked the `rules` and `sdk` checks. The pin in `firebase/package.json` moved from 8.0.4 to 8.1.12. These are emulator test tools, not part of the website.
+- **Guide after a tap:** in WebKit the page moves after a tap, and a mouse hover is then reported at the tapped point. The details could change to another cut. `atlas.ts` now ignores a hover at the last position and at the tapped point. Keep both checks.
+- **#145** (records only) is part of #146. Close it as superseded after the merge.
+- **Content task, open:** authentic photographs of brain, boneless chicken and a boti set replace the temporary pictures.
+- **Register, results, butcher and phone checks, new candidate proposal:** [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
+- **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the change.
+- **Next:** the owner approves the merge of #146, then the freeze; butcher and phone checks; then H01.

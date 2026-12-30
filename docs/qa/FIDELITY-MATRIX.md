@@ -166,3 +166,7 @@ The owner asked for the cut drawing to become a premium educational guide. Colou
 ## 29 December: premium experience (preview proposal)
 
 Colours, type, logo, hero, dock and product photographs stay as approved. Changed at the owner's direction: the cooking banner is gone, the four service icons are redrawn, every button has hover, press and focus states, and the contact section and footer have a new layout. See [PREMIUM-EXPERIENCE-2026-12-29.md](PREMIUM-EXPERIENCE-2026-12-29.md). Awaiting owner approval; not checked on real devices.
+
+## 30 December: sheep drawing and representative images (preview proposal)
+
+Colours, type, layout, frames and controls stay as approved. Changed: the guide shows a sheep in the same ivory treatment, because the owner confirmed that the mutton is sheep. Brain, Boneless chicken and Boti set show the owner's temporary representative images in the approved warm ivory style and frame. On phones, a selected Boti card keeps "Stomach and intestines" on its own line under the name. See [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md) and [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md). Not checked on real devices.

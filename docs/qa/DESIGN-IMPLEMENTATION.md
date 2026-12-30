@@ -482,3 +482,7 @@ No design or runtime change. All automated gates re-run and passed on the frozen
 ## 29 December - storefront refinement (preview proposal)
 
 Register UI-01 to UI-34 with status and tests: [STOREFRONT-REFINEMENT-2026-12-29.md](STOREFRONT-REFINEMENT-2026-12-29.md). No row above is newly marked complete: real devices, screen readers and field metrics stay unverified, and the owner has not yet approved the visuals.
+
+## 30 December - owner decisions (preview proposal)
+
+Sheep cut guide, boti set contents and three temporary representative images (#146). Status of all 59 items, tests and open checks: [LAUNCH-READINESS-2026-12-29.md](../release/LAUNCH-READINESS-2026-12-29.md). No row above is newly marked complete: real devices, screen readers, field metrics and the butcher's check are still open.

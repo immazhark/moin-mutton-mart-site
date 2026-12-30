@@ -1,12 +1,12 @@
-# Launch readiness, 29 December 2026
+# Launch readiness, 29 December 2026 (updated 30 December 2026)
 
-Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03) and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
+Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03), the owner decisions of 30 December and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`; #144 as `56fdc984c357bec4c942731cea4b66914c0f69d9`. #146 implements the owner decisions and contains #145, which recorded them. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
 
 ## Verdict
 
 | | Verdict | Why |
 |---|---|---|
-| Engineering | **GO** for a release candidate | IA-01 to IA-05 and FQA-01 to FQA-03 are fixed and tested. No known open defect |
+| Engineering | **Complete and tested; freeze HOLD** | #146 implements the three owner decisions of 30 December. The new candidate below needs the owner's approval before a freeze |
 | Production | **NO-GO** | Owner steps H01 to H11 have not started: no Firebase variables, no attached domain, no live rates, no real-device check |
 
 ## Audit findings
@@ -17,7 +17,7 @@ Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-
 | IA-02 | Fixed | The floating tray covered parts of buttons from 651 to 1815 px | Full-width bar up to 1815 px; the same floating tray from 1816 px, where the margin can hold it | `desktop-tray.spec.ts`: 11 widths, every 130 px of scroll, real click |
 | IA-03 | Fixed | Focus went to the catalogue card | Focus returns to the guide link, also when the card is filtered out | `atlas.spec.ts` |
 | IA-04 | Fixed | Hind leg shown, nothing selected | Hind leg shown and selected, not announced on load | `atlas.spec.ts` |
-| IA-05 | Wording fixed. Boti set contents and two photos: owner | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names photos and drawings | `atlas.spec.ts` |
+| IA-05 | Fixed. Boti contents and the three pictures: #146 | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names product images and drawings | `atlas.spec.ts`, `product-photos.spec.ts` |
 | IA-06 | Launch step H05 | Only `NODE_VERSION` is set | Not changed: needs approval | none |
 | IA-07 | Done | Records described an unmerged branch | Corrected; candidate proposed below | none |
 | IA-08 | Device: needs real phones | none | Phone check below | none |
@@ -36,16 +36,44 @@ Only the three descriptions in the owner's directive were available; no separate
 
 | ID | Decision | Before | After | Test |
 |---|---|---|---|---|
-| FQA-01 | Fixed | After a speciality cut was chosen, its name was off screen in 5 to 15 of 15 tries at each of six screen sizes, 320 to 1920 px wide, by up to 551 px. The drawing and the main list could do the same | 0 of 75 tries at each of the same six sizes, for the drawing, the main list and the speciality cuts | `atlas.spec.ts`: 4 screen sizes, tap and mouse |
+| FQA-01 | Fixed | After a speciality cut was chosen, its name was off screen in 5 to 15 of 15 tries at each of six screen sizes, 320 to 1920 px wide, by up to 551 px. The drawing and the main list could do the same | 0 of 75 tries at each of the same six sizes, for the drawing, the main list and the speciality cuts | `atlas.spec.ts`: 5 screen sizes, tap and mouse |
 | FQA-02 | Fixed | At 320 px, "1 set (4 pieces)" took 3 lines and "2 sets (4 pieces each)" took 4. Two or more sets also took 3 lines up to 908 px, and in the request window at every width | 2 lines at every width from 320 to 1100 px, in the card and in the request window. Same words, same 45 × 45 px buttons, no other product changed | `storefront-refinement.spec.ts`: 7 widths |
 | FQA-03 | Fixed: customers saw no match while they typed | First match at 738 px (390 px wide, behind the bottom bar) and 771 px (320 px wide, off screen) | First match at 204 px (390 px wide) and 216 px (320 px wide), directly under the search box | `storefront-refinement.spec.ts`: 3 widths |
 
 Pictures: [before and after](../qa/launch-audit/fqa-before-after.webp).
 
 - **FQA-01 cause.** One click handler serves the drawing, the main list and the speciality list. It changed the details without checking that they were on screen. The page now moves only as far as needed, and not at all if the name is visible. Browsers also report a hover when the page moves under a resting mouse; the guide ignores that, so the chosen cut stays.
+- **FQA-01, one more case (30 December).** The engineering check of the #146 preview found it: WebKit, 360 × 740 px, emulated touch. A tap on "Boti set" showed the right cut. After about 0.1 second the details changed to "Liver". The page had moved, and WebKit then reported a mouse hover at the tapped point, where another cut now was. The guide now ignores a hover at the tapped point. `main` (`56fdc98`) had the same defect. It is not known if a real iPhone did this; see phone check 7. The new test case fails on the earlier build and passes now.
 - **FQA-03 order.** Below 900 px, while the search has text: search, matches, categories, then the hero and the rest. Nothing is hidden. Clearing the search restores the approved order. The Search key works as before.
 
 ## Verification
+
+### Owner decisions (#146)
+
+| Check, final code | Passed | Failed | Note |
+|---|---|---|---|
+| Unit tests | 197 | 0 | Includes sheep, boti and picture-map tests |
+| Types | All | 0 | 0 errors, 0 warnings, 0 hints |
+| Chromium, changed areas | 144 | 0 | The full suite runs in CI |
+| WebKit, changed areas | 57 | 0 | Emulated, not an iPhone |
+| Firefox, changed areas | 57 | 0 | |
+| Guide tests after the last guide fix, in each of the three engines | 23 | 0 | The rows above and the production-shaped build are from before this small fix |
+| Production-shaped build, full Chromium suite | 246 | 0 | 1 skipped: it applies only to a build without Firebase variables |
+
+The three pictures were tested at 390 and 1440 px, in all three engines, from the card to the details, the basket thumbnail and the WhatsApp text: loaded, whole, not stretched, right product, right alternative text.
+
+**First Chromium run: 124 passed, 4 failed.** Two causes. Both were corrected in the code, not in a limit:
+
+| Finding | Limit | First run | Final |
+|---|---|---|---|
+| Home HTML, `payload.spec.ts` | 62,800 B | 62,845 B | 61,402 B. A caption that was in every card, but never shown, was removed |
+| Growth of the Boti card when selected, at 320, 360 and 390 px | 20 px | 21 px | 19 px. The line "Stomach and intestines" is slightly tighter |
+
+One older test read that hidden caption. It now checks the exact accessible name of all 18 picture buttons ("Product photo" or "Representative image").
+
+Size: HTML 61,402 of 64,000 B; all home CSS 57,304 of 58,700 B; `/cuts/` 20,153 B, no script. The structured data has no species or product text, so it did not change.
+
+CI, the mobile laboratory, the preview address and the check of the preview are in the description of #146.
 
 ### Independent checks
 
@@ -131,11 +159,10 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | Status | Items | Count |
 |---|---|---|
 | Engineering complete and independently verified | UI-01, 04, 05, 09, 12, 14, 17, 18, 19, 20, 21, 25, 27, 33, 34; PR-01, 02, 03, 07, 08, 13; AT-04, 06 | 23 |
-| Engineering complete | UI-02, 03, 07, 10, 11, 13, 23, 24, 26, 28, 29, 30, 31, 32; PR-04, 05, 06, 09, 10, 12; AT-08 | 21 |
+| Engineering complete | UI-02, 03, 07, 08, 10, 11, 13, 23, 24, 26, 28, 29, 30, 31, 32; PR-04, 05, 06, 09, 10, 12; AT-08 | 22 |
 | Engineering complete, device verification pending | UI-15, 16; PR-14; AT-05 | 4 |
 | Engineering complete, live-data verification pending | UI-06 | 1 |
-| Owner approval pending | UI-08 | 1 |
-| Butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
+| Engineering complete for sheep, butcher verification pending | UI-22; AT-01, 02, 03, 07 | 5 |
 | Deferred, **not implemented** | PR-11 | 1 |
 | **Original items** | | **56** |
 | Engineering complete, independent check pending | FQA-01, 02, 03 | 3 |
@@ -148,14 +175,14 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | UI-05 | Note tests |
 | UI-06 | Emulator tests. Real rates: H05 to H07 |
 | UI-07 | Owner-confirmed photo |
-| UI-08 | Photos of brain and boneless chicken, or acceptance of the drawings |
+| UI-08 | #146: approved temporary representative images for brain, boneless chicken and boti set; `product-photos.spec.ts`. Authentic photographs are a separate content task ([OWNER-DECISIONS.md](OWNER-DECISIONS.md), row 18) |
 | UI-09, 10, 11, 12, 13, 14 | Delivery, footer, logo, selected card, finish and wording tests |
 | UI-15 | Safe area on a real iPhone |
 | UI-16 | IA-01 fixed; real phone keyboard |
 | UI-17, 18 | WhatsApp label test; hero checked in pictures |
 | UI-19 | IA-01 fixed; seen by the auditor on `2650d89a`. FQA-03 improves it further |
 | UI-20, 21 | Gardan chosen by the owner; guide tests |
-| UI-22 | Region check |
+| UI-22 | #146: sheep drawing, regions and wording; the butcher's check is open |
 | UI-23, 24, 25, 26, 27, 28 | Contact, footer, copy, FAQ and order checks |
 | UI-29, 30, 31, 32, 33 | Contrast, targets, tokens, logo; banner removed |
 | UI-34 | IA-03 fixed; seen by the auditor on `2650d89a` |
@@ -164,25 +191,33 @@ Detail per item: [UI](../qa/STOREFRONT-REFINEMENT-2026-12-29.md), [PR and AT](..
 | PR-11 | Owner's directive of 29 December: directions link for launch, map optional later |
 | PR-12 | Links share one listing ID. The owner should open them once |
 | PR-14 | IA-02 fixed; real phones |
-| AT-01, 02, 03, 07 | Cut lines, names, text, dishes |
+| AT-01, 02, 03, 07 | #146: sheep drawing and texts from sheep sources; `atlas.spec.ts`, `cuts.test.ts`. The butcher confirms cut lines, names, texts and dishes |
 | AT-04, 06 | IA-03 and IA-04 fixed: `atlas.spec.ts`; seen by the auditor on `2650d89a` |
 | AT-08 | Static `/cuts/` page: size, width and no-script tests. The auditor recorded it but did not test it again |
 | AT-05 | Screen readers on real phones |
 | FQA-01, 02, 03 | [Final quality findings](#final-quality-findings) |
 
-## Owner questions
+## Owner decisions and remaining questions
 
-Already decided and not asked again: the liver set is liver, heart, lungs and spleen (9 December, [OWNER-DECISIONS.md](OWNER-DECISIONS.md)). Its photo clearly shows only liver and lungs, so "Representative image" stays until a photo of the complete set exists.
+The owner confirmed the following in the project conversation on 30 December 2026 (IST). Do not request these decisions again.
 
-| # | Question | Recommended answer | If not answered |
-|---|---|---|---|
-| 1 | Is your mutton goat, sheep, or both? No record says. `/cuts/` says "Goat meat cuts" and the drawing is a goat | The true answer | The wording could be wrong |
-| 2 | Exactly which parts are in one boti set? | Your own list | The site keeps "Ask the shop what is in it" |
-| 3 | Brain and boneless chicken: photos now, or accept the drawings for launch? | Accept the drawings | The drawings stay |
-| 4 | Do the Google profile, review and directions links open your listing? | Open each once | A wrong link could mislead customers |
-| 5 | Do you approve freezing the candidate below? | Yes, after you view the preview | H05 stays blocked |
+| Decision | Owner answer | Implemented in #146 |
+|---|---|---|
+| Species | Sheep, not goat | New original sheep drawing in the guide and on `/cuts/`, with its accessible name and the page description. New FAQ answer: "Our mutton is from sheep, not goat." The search word "sheep" finds every mutton product; "goat" finds nothing. Customers keep reading "mutton". No age and no lamb is claimed |
+| Boti set | "Boti only the stomach intestines part" | "Stomach and intestines" is the second line of the product name: on the card, in the details, in the request and in the WhatsApp text. Guide, FAQ and search words agree. The picture of 29 December shows what appears to be lung, so it was replaced. Same product ID, selling unit and rate policy |
+| Pictures of brain, boneless chicken and boti set | Three supplied AI-generated pictures, approved for **temporary** use | In cards, search results, details, basket thumbnails, request window and guide, through the one shared picture map. Label: "Representative image". Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md) |
+| Liver set | Liver, heart, lungs and spleen (9 December, confirmed again) | No change. Its photograph clearly shows liver and lungs only, so "Representative image" stays |
 
-After each answer, engineering changes the wording, adds the photo or records the decision. Photo: your own product from above, plain light surface, daylight, at least 1200 × 1200 px, no text or hands. Brain: one piece. Boneless chicken: about 500 g.
+Before and after: [sheep drawing](../qa/butchers-atlas/sheep-before-after.webp), [product pictures](../qa/launch-audit/representative-images-before-after.webp).
+
+| Remaining owner action | Status |
+|---|---|
+| Approve the merge of #146 into `main` (preview only) | Pending |
+| Approve the freeze of the new release candidate | Pending; no freeze authorization |
+| Open the Google profile, review and directions links once; confirm the correct listing | Pending |
+| Supply authentic photographs of brain, boneless chicken and a boti set | Open **content task**, not a gate for the candidate. They replace the temporary pictures |
+
+Photograph style: plain light surface, soft daylight, at least 1200 × 1200 px, no text or hands. Boti set: stomach and intestines only.
 
 ## Butcher check
 
@@ -191,20 +226,23 @@ The full text for each cut is on the site's `/cuts/` page. Mark each row right o
 | Cut | Name on site | Seen elsewhere | Dish ideas on site | Support | Right? |
 |---|---|---|---|---|---|
 | Head | Siri | Siri | Nihari, siri ka salan | Name [4]; nihari [3]. The rest is ours | |
-| Neck | Gardan (owner) | Gardan | Nihari, curry, shorba | Text [1][2][6]. Dishes are ours | |
-| Shoulder | Dasti | Dasti | Biryani, haleem, curry | Text [2][6]; biryani, curry [5]. Haleem is ours | |
-| Rack and ribs | Chanp | Chanp, Pasliyan | Grilled chops, mutton chanp | [2][5][6] | |
-| Loin | Puth | Puth | Kebabs, grilled chops | Text [1][2][6]. Kebabs is ours | |
-| Hind leg | Raan | Raan | Biryani, haleem, curry, raan roast | Text [2][6]; biryani, curry [5]; haleem [7] | |
-| Breast | none | Seena | Curry, stew | Text [1][2]. Dishes are ours | |
-| Flank | none | Pallay | Curry, stew | Text [1]. Dishes are ours | |
-| Shanks | none | Pindli, Nalli | Nihari, shorba | Text [1][2][6]; nihari [3]. Shorba is ours | |
+| Neck | Gardan (owner) | Gardan | Nihari, curry, shorba | Position [1]; cooking [6]. Dishes are ours | |
+| Shoulder | Dasti | Dasti | Biryani, haleem, curry | Position [1]; cooking [2]; biryani, curry [5]. Haleem is ours | |
+| Rack and ribs | Chanp | Chanp, Pasliyan | Grilled chops, mutton chanp | Position [1]; cooking [2]; chops [5] | |
+| Loin | Puth | Puth | Kebabs, grilled chops | Position [1]; cooking [2][8]. Kebabs is ours | |
+| Hind leg | Raan | Raan | Biryani, haleem, curry, raan roast | Position [1]; roasting [2]; slow cooking [8]; biryani, curry [5]; haleem [7] | |
+| Breast | none | Seena | Curry, stew | Position [1]. The rest is ours | |
+| Flank | none | Pallay | Curry, stew | Position [1]. The rest is ours | |
+| Shanks | none | Pindli, Nalli | Nihari, shorba | Position [1]; cooking [6]; nihari [3]. Shorba is ours | |
 | Trotters | Paya | Paya | Paya, nihari, paya shorba | [3][4] | |
 | Liver | Kaleji | Kaleji | Kaleji fry, kaleji masala | Text [4]. Dishes are ours | |
 | Kidney | Gurda | Gurda | Gurda fry, gurda masala | Name, masala [4]. Text is ours | |
 | Brain | Bheja | Bheja | Bheja fry, bheja masala | Name, fry [4]. Text is ours | |
+| Boti set | Stomach and intestines (owner) | Boti | Boti fry, boti curry | Cooking and dishes [9] | |
 
-Also confirm the cut lines on the drawing. General guidance, not shop practice: [1] [Daily Star, goat](https://www.thedailystar.net/lifestyle/aappayon/know-your-goat-1452043); [2] [University of Kentucky, lamb](https://afs.mgcafe.uky.edu/sheep/discovery/retail-cuts); [3] [Hyderabadi paya ki nihari](http://hyderabadicuisinerecipes.blogspot.com/2013/03/hyderabadi-paya-ki-nihari-lamb-trotters.html); [4] [Royal Desert Farm, UAE](https://royaldesertfarm.com/what-are-the-different-cuts-of-mutton-meat/) and [Nizami Farms, Islamabad](https://nizamifarms.com/blogs/guides/mutton-cuts-urdu-english); [5] [Meatigo](https://blogs.meatigo.com/?p=1236); [6] [Alabama Extension, goat](https://www.aces.edu/blog/topics/animals-urban/goat-healthy-meat-option/); [7] [Bong Eats, haleem](https://www.bongeats.com/recipe/mutton-haleem). More: [BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md).
+**Also confirm the ten cut lines on the new sheep drawing**, above all the line between shoulder and ribs: national standards differ by about one rib. Nobody has approved the drawing for the butcher.
+
+General guidance, not shop practice: [1] [Canadian Food Inspection Agency, lamb cuts](https://inspection.canada.ca/en/food-labels/labelling/industry/meat-and-poultry-products/meat-cuts/lamb); [2] [University of Kentucky, lamb](https://afs.mgcafe.uky.edu/sheep/discovery/retail-cuts); [3] [Hyderabadi paya ki nihari](http://hyderabadicuisinerecipes.blogspot.com/2013/03/hyderabadi-paya-ki-nihari-lamb-trotters.html); [4] [Royal Desert Farm, UAE](https://royaldesertfarm.com/what-are-the-different-cuts-of-mutton-meat/) and [Nizami Farms, Islamabad](https://nizamifarms.com/blogs/guides/mutton-cuts-urdu-english); [5] [Meatigo](https://blogs.meatigo.com/?p=1236); [6] [FAO, meat cutting](https://www.fao.org/4/t0279e/T0279E05.htm); [7] [Bong Eats, haleem](https://www.bongeats.com/recipe/mutton-haleem); [8] [Meat & Livestock Australia, mutton](https://www.mla.com.au/globalassets/mla-corporate/extensions-training-and-tools/creative-commons/the-effect-of-cut-and-cooking-method-on-sheepmeat-eating-quality---cc.pdf); [9] [Licious, mutton boti fry](https://www.licious.in/blog/recipe/mutton-boti-fry-recipe) and [Pachakam, boti curry](https://www.pachakam.com/?p=8866). More: [BUTCHERS-ATLAS.md](../qa/BUTCHERS-ATLAS.md).
 
 ## Real phone check
 
@@ -218,10 +256,11 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 | 4 | Reload the page | The basket is still there | | |
 | 5 | Open the request, scroll it, type a note | It scrolls to the end; the keyboard does not cover the note | | |
 | 6 | Check rates, stop at WhatsApp, go back | Same cuts, amounts and note; the basket is still there | | |
-| 7 | Know your cuts: choose Kidney below the details, tap View, close | The name and photo come into view; you return to the same place | | |
+| 7 | Know your cuts: choose Kidney, then Boti set, below the details; tap View, close | The name and photo of each chosen cut come into view and stay; you return to the same place | | |
 | 8 | Get directions, Instagram, Call (cancel it) | The right place opens | | |
 | 9 | Turn the phone; set large text; try aeroplane mode | Readable; no old price | | |
 | 10 | VoiceOver or TalkBack through 2 to 7 | Names, amounts and "selected" are spoken; focus enters each window and returns after closing | | |
+| 11 | Look at Brain, Boneless chicken and Boti set: card, details, basket. Add a Boti set | Whole picture, not stretched; "Stomach and intestines" is easy to read | | |
 
 ## Google Maps
 
@@ -234,39 +273,37 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 
 Sources: [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), [share or embed](https://support.google.com/maps/answer/144361), [Embed API key](https://developers.google.com/maps/documentation/embed/get-api-key).
 
-## Proposed release candidate (not frozen)
+## Release candidate proposal (not frozen)
 
 Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1dc09ff4` stays the frozen candidate until then.
 
 | | |
 |---|---|
-| Commit | The merge of #144 on `main`. A commit cannot contain its own hash, so the commit, tree, preview, deployment and CI links are in the description of [#144](https://github.com/immazhark/moin-mutton-mart-site/pull/144) |
-| Replaces | The earlier proposal `a424fc4`, which was never frozen |
-| Security | Secret scan, Rules tests and SDK tests pass; headers and noindex checked on the preview; no dependency change |
+| Commit | The merge commit of #146. It qualifies only if its paths equal the table below |
+| Replaces | The earlier proposals `a424fc4` and `56fdc98`, which were never frozen |
+| Security | No change to the website's dependencies, headers, `robots.txt`, live Firebase or Rules. One test tool is newer: `tar` in the isolated emulator tools, because of a high-severity advisory published on 30 December. CI runs the secret scan, Rules tests and SDK tests |
 | Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
 
-A later commit is the same candidate **only if** every hash below still matches.
+| Path | Git object | Against `56fdc98` | Against the frozen `3536f99` |
+|---|---|---|---|
+| `src` | `759942a0fb8119d3c0d2a5ef92344dc093fd102e` | Changed | Changed |
+| `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed: three pictures | Changed |
+| `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Same | Changed: rules for `/cuts/` added |
+| `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same | Same |
+| `firebase` | `6bb12e885da38113d6e55dd2583729803267c2ca` | Changed: test tools only | Changed: test tools only |
+| `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same | Same |
+| `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same | Same |
+| `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same | Same |
+| `firebase/package-lock.json` | `0a5f959e6ca455a19e65edb501c74e20cd6d3925` | Changed: `tar` 8.0.4 to 8.1.12 | Changed: the same |
 
-| Path | Git object | Against the frozen `3536f99` |
-|---|---|---|
-| `src` | `2b70a4479ee7fbab8fa21f17c6ae0b2827dfb053` | Changed |
-| `public` | `44cd4c786a3a755baf016a3676d7f73461d30870` | Changed |
-| `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Changed: rules for `/cuts/` added |
-| `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same |
-| `firebase` | `0e3d5ca04c55a7cb0893f39120bb3101a13c8004` | Same |
-| `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same |
-| `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same |
-| `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same |
-| `firebase/package-lock.json` | `430f8569728fd64e841e512a85066b61652a2ad5` | Same |
-
-- **Difference:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142) and the FQA fixes (#144).
+- **Difference from `3536f99`:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142), the FQA fixes (#144) and the owner decisions of 30 December (#146).
 - **Rollback:** `3536f99` as the earlier candidate; `cad4cc3` (deployment `09954dd3-1976-4337-a785-c17d734c9202`) as described in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
 
 ## Launch order
 
 Each step needs its own approval. Details: [PART-2-LEDGER.md](PART-2-LEDGER.md).
 
-1. The owner approves the freeze of the candidate above.
+1. The owner approves the merge of #146, then the freeze of the new candidate.
 2. **H01** look at Firebase, read only. **H02** backup, or proof that it is empty.
 3. **H03** publish the Rules. **H04** first closed catalogue, only if the database is empty.
 4. **H05** set the five variables and deploy, noindex kept. **H10** attach the domain.
