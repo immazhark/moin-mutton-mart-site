@@ -171,6 +171,24 @@ Public observations on 29 December: `moinmuttonmart.in` uses Cloudflare name ser
 
 The owner instructed on 29 December to merge and complete the steps to go live. H01 (console inventory) is the next step and was waiting for console access when this was written.
 
-## Proposed successor, 29 December 2026 (not frozen)
+## Update, 31 December 2026: new release candidate
 
-`3536f99` stays the frozen candidate. The proposed successor, its hashes and its evidence are in [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md). Record the freeze here only after the owner approves it in writing.
+This replaces `3536f99`. The owner approved it in writing on 31 December: correct NFA-01 and NFA-02, merge, and freeze the result without another question, if every mandatory check passes.
+
+**Candidate:** the squash-merge commit of #147. **The freeze takes effect** when all required checks pass on #147 and on that commit. The description of #147 records the commit, the CI runs and the checked preview. The candidate is valid **only if** every hash below matches (`git rev-parse <sha>:<path>`). A later documentation-only commit is the same candidate under the same condition.
+
+| Path | Git object | Against `3536f99` |
+|---|---|---|
+| `src` | `f7b239ae7da5e88017f6453a728822603f8f77d8` | Changed |
+| `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed |
+| `firebase` | `6bb12e885da38113d6e55dd2583729803267c2ca` | Changed: test tools only |
+| `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same |
+| `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Changed: rules for `/cuts/` |
+| `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same |
+| `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same |
+| `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same |
+| `firebase/package-lock.json` | `0a5f959e6ca455a19e65edb501c74e20cd6d3925` | Changed: test tools only |
+
+**Not repeated:** the production-shaped build was last run in full for #146. H05 must check it again with the real variables.
+
+**Production verdict: NO-GO** until H01 to H10 are done. The freeze gives no permission for any of them.

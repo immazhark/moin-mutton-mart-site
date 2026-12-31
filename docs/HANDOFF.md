@@ -991,3 +991,16 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Register, results, butcher and phone checks, new candidate proposal:** [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). `3536f99` stays frozen until the owner approves the change.
 - **Next:** the owner approves the merge of #146, then the freeze; butcher and phone checks; then H01.
+
+## 2026-12-31 #146 merged; liver set and image labels corrected (#147)
+
+- **#146 merged** on 30 December as `ea66e4c1652fd14fb63e53081912eb96f689ac35`, preview only. Its tree equals the tested head `64cb7f3`.
+- **Not in #146:** two findings of the independent audit of 30 December. #147 fixes both.
+  - **NFA-01:** the liver set did not say that it holds heart and spleen, and one sentence said that set contents can vary. Now the card, details, request and WhatsApp text say "Liver, heart, lungs and spleen", and that sentence is gone.
+  - **NFA-02:** the three temporary pictures had the label "Representative image" only in the name that screen readers use. Now the words are also visible on the three cards.
+- **Wrong evidence, removed before it was committed:** a draft record cited CI runs `46844769180` to `46844769427` for #146. Those runs tested `88b9b22` on 2 December. Do not cite them for later work. The runs for #146 are 52622071709 to 52622072030 (head `64cb7f3`) and 52657099822 to 52657099924 (`main`, `ea66e4c`).
+- **Before you cite a CI run,** compare its `head_sha` with your commit: `gh api repos/{owner}/{repo}/actions/runs/<id>`.
+- **Freeze:** the owner approved #147, its merge and the freeze of the result on 31 December, if every required check passes. Hashes: [release/RC-PACKET-2.md](release/RC-PACKET-2.md), update of 31 December.
+- **Domain:** `moinmuttonmart.in` does not work because it is not attached to the Pages project. Evidence: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 31 December. The fix is H10, after H05.
+- **Gates:** closed. Production is still `09954dd3` (`cad4cc3`).
+- **Next:** H01 in the Firebase console, read only.

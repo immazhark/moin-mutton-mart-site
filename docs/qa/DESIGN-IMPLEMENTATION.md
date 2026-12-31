@@ -486,3 +486,5 @@ Register UI-01 to UI-34 with status and tests: [STOREFRONT-REFINEMENT-2026-12-29
 ## 30 December - owner decisions (preview proposal)
 
 Sheep cut guide, boti set contents and three temporary representative images (#146). Status of all 59 items, tests and open checks: [LAUNCH-READINESS-2026-12-29.md](../release/LAUNCH-READINESS-2026-12-29.md). No row above is newly marked complete: real devices, screen readers, field metrics and the butcher's check are still open.
+
+After the independent audit of 30 December (#147, NFA-01 and NFA-02): the liver set names its four parts on the card, the three temporary pictures have the visible label "Representative image", and no text says that the contents of a set can vary. No limit changed.

@@ -35,16 +35,19 @@ The owner supplied these three pictures and approved their temporary use on 30 D
 - **How the stored files were made.** The owner's directive names the three WebP files, but they were not on the project computer. Engineering made them from the supplied PNG files: resized to 1024 px and saved as WebP (quality 90). Each colour channel was scaled by at most 2.4%, so that the background meets the approved frame colour `#f8e7d9` without a visible edge. The content was not changed.
 - **Served copies** are resized from the stored files (WebP quality 82). The build also makes a 192 px copy.
 - The owner did not say which tool made the pictures.
-- On the site their label is "Representative image", not "Product photo". The sentence "Representative image. Actual cuts and set contents can vary. Ask the shop." is under every product picture.
+- **Label on the site.** The words "Representative image" are on these three product cards: below the picture up to 899 px, above Add from 900 px. Search results use the same cards. The spoken name of the picture button says the same; the other pictures say "Product photo".
+- **Sentence in the details of every product:** "Representative image. Appearance and proportions may vary. Ask the shop to confirm availability." Until 30 December it said "Actual cuts and set contents can vary", which contradicted the fixed contents of the two sets (audit finding NFA-01).
+- The small pictures in the basket, the request and the cut guide have no visible label of their own. Their description in the guide says "representative image".
 
 ### When an authentic photograph arrives
 
 This is an open content task, separate from the engineering register.
 
 1. Add the photograph and its record here.
-2. In `src/data/product-photos.ts`, point the product to the new file, correct the description and remove `representative`.
+2. In `src/data/product-photos.ts`, point the product to the new file, correct the description and remove `representative`. This also removes the label from the card.
 3. Change the import in `src/components/Counter.astro`.
 4. Delete the temporary files from both folders and move their record to "Retired".
+5. Correct the expected file, description and label in `tests/e2e/product-photos.spec.ts`.
 
 ## Enhanced reference photograph
 
@@ -59,6 +62,7 @@ This is an open content task, separate from the engineering register.
 | Approval | Owner approved, 29 December 2026 |
 | Served files | `public/art/products/batch-01/mutton-liver-set-320.webp`, `-800.webp` |
 | Served sizes | 6,634 and 28,314 bytes |
+| Shows | Liver and lungs. The set also holds heart and spleen |
 | Alternative text | Raw mutton liver set with liver and lungs |
 | Status | Merged (#141). Not in production |
 
@@ -73,4 +77,4 @@ The approved file is stored unchanged and is not served. The served files are re
 ## Limits
 
 - The pictures do not promise what a customer receives. The shop confirms every request.
-- The liver set is liver, heart, lungs and spleen (owner, 9 December, confirmed again on 30 December). Its photograph clearly shows liver and lungs only.
+- The liver set is liver, heart, lungs and spleen (owner, 9 December, confirmed again on 30 December). Its photograph clearly shows liver and lungs only. The card, the details, the request and the WhatsApp text name all four parts, and no text says that the contents of a set can vary.

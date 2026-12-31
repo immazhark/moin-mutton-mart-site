@@ -105,4 +105,4 @@ Pictures: [directions](butchers-atlas/directions.webp), [desktop](butchers-atlas
 1. The butcher confirms the ten regions and their cut lines.
 2. The butcher confirms the text and dish ideas listed above as our inference.
 3. Local names for breast, flank and shanks, if wanted. Candidates such as Seena and Nalli are not shown.
-4. Closed on 30 December. The boti set is stomach and intestines only. The liver set is liver, heart, lungs and spleen; its approved photograph clearly shows liver and lungs only.
+4. Closed on 30 December. The boti set is stomach and intestines only. The liver set is liver, heart, lungs and spleen. Its approved photograph clearly shows liver and lungs only, so the card, the details, the request and the WhatsApp text name all four parts.
