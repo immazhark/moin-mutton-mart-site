@@ -8,7 +8,7 @@ Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026. 
 
 Any other H-numbering (for example in an external manual-operations prompt) is not canonical. Map it through the "Launch step" and "Older IDs" columns below before acting on it.
 
-Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the frozen candidate in its update of 29 December 2026 (`3536f99`). A newer candidate is proposed, not frozen: [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
+Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PACKET-2.md) records the frozen candidate in its update of 31 December 2026 (the merge commit of #147). Any later runtime change alters the `src` or `public` subtree hash: refresh RC-PACKET-2 before step H05.
 
 | ID | Action | Actor | Needs first | Launch step | Older IDs | Evidence to record (no secrets, no UIDs) | Status |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +32,20 @@ These support H01, H02 and H10. They close none of them: the console evidence is
 - `https://moin-mutton-mart-site.pages.dev/` still serves the `cad4cc3` build.
 - The apex serves the registrar parking page over HTTP and times out over HTTPS. `www`, MX and TXT records: none found in public DNS.
 - Rollback: the `cad4cc3` deployment is not a dependable target after H05. See "Rollback by layer" in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
+
+## Observations, 31 December 2026
+
+From public DNS, the domain registry and the Cloudflare command line, read only. They support H01, H05 and H10 and close none of them: the Firebase console is still to be read.
+
+| Subject | Fact |
+|---|---|
+| Why `moinmuttonmart.in` does not work | It is not attached to the Pages project. The project's only domain is `moin-mutton-mart-site.pages.dev`. Cloudflare answers for the apex, redirects HTTP to HTTPS, and then waits for another server that does not answer: no response in 25 seconds |
+| Not the cause | The registration is active until 24 November 2027. The name servers are Cloudflare's, DNSSEC is valid, and the certificate for the apex is valid until 23 February 2027 |
+| `www`, MX, TXT | No records in public DNS |
+| Not readable from outside | The apex record that points to the other server. Record its value from the Cloudflare DNS page before H10 |
+| Production deployment | One: `09954dd3-1976-4337-a785-c17d734c9202`, branch `feat/modern-market-storefront`, `cad4cc3` |
+| Pages variables | `NODE_VERSION` only, in production and preview. No secrets. The five Firebase variables are not set |
+| Anonymous read of `public/catalogue` and `public/campaigns` | 403 on both. This does not identify the Rules |
 
 ## Correction, 15 December 2026
 

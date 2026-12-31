@@ -18,7 +18,7 @@ Owner-directed work on `feat/butchers-atlas` (PR #141), **merged to `main` as `1
 | PR-08 External links | PASS | Every web link opens a new tab with `noopener noreferrer`, a drawn arrow in the contact section and footer, and the spoken text "(opens in a new tab)". Internal, phone and photo links are unchanged | tests "web links open a new tab", "a contact link leaves the page and its basket in place" |
 | PR-09 Contact hierarchy | PASS | Shop photo, facts with icons, one main action, two secondary, four supporting links | [contact](premium-experience/contact.webp) |
 | PR-10 Footer | PASS | Obsidian signature with the shop's own tagline, Explore, Visit and Contact, and a short legal line. No history is claimed | [footer](premium-experience/footer.webp), [directions](premium-experience/directions.webp) |
-| PR-11 Map | **BLOCKED** | See "Map" below. Get directions is the fallback, also without scripts. No request reaches Google before a click | test "Google is never contacted" |
+| PR-11 Map | **DEFERRED** (first recorded as BLOCKED) | On 29 December the owner chose the directions link for launch. A map is optional later; see "Map" below. Get directions also works without scripts. No request reaches Google before a click | test "Google is never contacted" |
 | PR-12 Google links | PASS | Profile, review and map links lead to the same listing (customer ID `0xff847c162c00a16a`). No ratings or reviews are shown | `shop.ts` |
 | PR-13 Button hierarchy | PASS | Primary green or gold, secondary outlined, supporting links, Remove with its own tint | [states](premium-experience/states.webp) |
 | PR-14 Page-wide check | PASS in emulation | 320 to 1920 px without overflow. Real devices **UNVERIFIED** | `premium-experience.spec.ts` |
@@ -30,7 +30,7 @@ UI-01 to UI-34 keep their results in [STOREFRONT-REFINEMENT-2026-12-29.md](STORE
 | ID | Now |
 |---|---|
 | UI-07 | The "Mutton with bone" illustration was replaced by the owner's photograph (#139) |
-| UI-08 | Implemented on 30 December (#146): liver set has an owner-approved photograph; boti set, brain and boneless chicken have approved temporary representative images. Authentic photographs are a separate content task |
+| UI-08 | Implemented on 30 December (#146): liver set has an owner-approved photograph; boti set, brain and boneless chicken have approved temporary representative images, with a visible label since #147. Authentic photographs are a separate content task |
 | UI-20 | Closed: the owner chose "Gardan" |
 | UI-21, UI-22 | The old drawing was replaced by the cut guide, and on 30 December by a sheep drawing (#146). See AT-01 to AT-08; the butcher's confirmation is still open |
 | UI-23, UI-24 | Replaced by PR-09 and PR-10 |

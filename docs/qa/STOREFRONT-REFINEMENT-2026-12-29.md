@@ -34,7 +34,9 @@ The first CI run also scored mobile accessibility 97, which no gate checks. Caus
 
 ## Register
 
-Status words: **Fixed** (defect reproduced, then removed), **Improved** (design refinement), **Verified** (already correct, checked), **Owner** (needs the owner). Tests are in `tests/e2e/storefront-refinement.spec.ts` unless named.
+The status of each item today is in one place: the [59-item register](../release/LAUNCH-READINESS-2026-12-29.md#59-item-register). The rows below keep the result of 29 December and say what replaced it.
+
+Status words: **Fixed** (defect reproduced, then removed), **Improved** (design refinement), **Verified** (already correct, checked), **Owner** (needs the owner), **Closed** (replaced by a later decision). Tests are in `tests/e2e/storefront-refinement.spec.ts` unless named.
 
 | ID | Status | Result | Check |
 |---|---|---|---|
@@ -45,7 +47,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-05 | Fixed | Preparation notes are collapsed; the row shows "Edit note: …" once saved. | Collapse, persistence, draft text |
 | UI-06 | Verified | Rate states unchanged. No rate is shown in the preview. | `catalogue`, `quality` and unit suites; emulator suite |
 | UI-07 | Improved + Owner | The labelled concept illustration is re-cropped from the approved board at native resolution (160×71 → 232×149). It is still an illustration. Superseded the same day by the owner-confirmed photo (OWNER-DECISIONS, "New images"). | None |
-| UI-08 | Fixed with temporary images (30 December, #146) | Liver set has an owner-approved photograph. Boti set, Brain and Boneless chicken have AI-generated representative images that the owner approved for temporary use. They are labelled "Representative image". | `product-photos`, card to WhatsApp text. Authentic photographs are a separate content task (OWNER-DECISIONS, row 18) |
+| UI-08 | Fixed with temporary images (30 December, #146; labels and liver set parts, #147) | Liver set has an owner-approved photograph, and its card names all four parts. Boti set, Brain and Boneless chicken have AI-generated representative images that the owner approved for temporary use. Their cards show the words "Representative image". | `product-photos`, card to WhatsApp text. Authentic photographs are a separate content task (OWNER-DECISIONS, row 18) |
 | UI-09 | Fixed | "within approx. 4–5 km" shows wherever free delivery appears; the FAQ matches. | `first-view-density`, `local-discovery` |
 | UI-10 | Fixed | Compact footer. Its last line used to end behind the dock. | Page end clears the dock |
 | UI-11 | Fixed | Footer logo served at 1x, 2x and 3x. | Built `srcset` |
@@ -57,7 +59,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-17 | Fixed | "Check rates and availability" has a tick. Only "Open WhatsApp to send request" and "Continue with unpriced enquiry" have the message icon. | Label, icon and destination test |
 | UI-18 | Verified | Approved hero kept; the title is legible from 320 px. | Screenshots |
 | UI-19 | Improved | Placeholder "Search cuts, e.g. Raan or Keema". The accessible name is unchanged. | Existing search tests |
-| UI-20 | Owner | Names unchanged. The shop list says "Garden"; the atlas drawing's own title says "Gardan". | Owner decides the spelling |
+| UI-20 | Closed (29 December) | The owner chose **Gardan**. The shop list, the cut guide, the search and the request text use it. When this register was written, the shop list still said "Garden". | `cuts.test.ts`, `atlas.spec.ts` |
 | UI-21 | Fixed | Numbered, named buttons beside the drawing, linked both ways. | Legend test |
 | UI-22 | Fixed for sheep (30 December, #146) + Owner | The drawing, regions and texts are now for sheep. They are not certified. | Butcher to confirm |
 | UI-23 | Improved | Equal contact buttons in a grid: three per row from 640 px. | `accessibility` targets; contact section test |
@@ -70,7 +72,7 @@ Status words: **Fixed** (defect reproduced, then removed), **Improved** (design 
 | UI-30 | Fixed | Instagram icon centred in a 44 px target. | Screenshots |
 | UI-31 | Improved | Shared border, radius and shadow values. | Styles got smaller |
 | UI-32 | Fixed | Header and footer use the same approved source file. | Built assets |
-| UI-33 | Verified + Owner | Cooking photograph and its Pexels attribution kept. | Owner may replace or remove it |
+| UI-33 | Closed (29 December) | The cooking photograph, its section and its Pexels attribution were removed (PR-07). When this register was written, they were still on the page. | `premium-experience`: the retired banner is gone |
 | UI-34 | Verified | Detail and add are separate controls; focus returns. | `premium-counter`, `review-return-focus` |
 
 ## Tests changed, and why

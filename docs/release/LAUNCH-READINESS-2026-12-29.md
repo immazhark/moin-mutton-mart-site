@@ -1,13 +1,13 @@
-# Launch readiness, 29 December 2026 (updated 30 December 2026)
+# Launch readiness, 29 December 2026 (updated 31 December 2026)
 
-Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03), the owner decisions of 30 December and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`; #144 as `56fdc984c357bec4c942731cea4b66914c0f69d9`. #146 implements the owner decisions and contains #145, which recorded them. **Proposal only:** the release candidate below is not frozen, and production is unchanged.
+Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-01 to FQA-03), the owner decisions of 30 December and the final directives. #142 and #143 were merged to `main` on 29 December 2026 as `a424fc48a341fb53c27cd4d23dd24350870a3b21` and `b888a362b7531603f8dfaca2a64b09cea7dc0b08`; #144 as `56fdc984c357bec4c942731cea4b66914c0f69d9`. #146 implements the owner decisions, contains #145, which recorded them, and was merged on 30 December as `ea66e4c1652fd14fb63e53081912eb96f689ac35`. #147 corrects NFA-01 and NFA-02. Production is unchanged.
 
 ## Verdict
 
 | | Verdict | Why |
 |---|---|---|
-| Engineering | **Complete and tested; freeze HOLD** | #146 implements the three owner decisions of 30 December. The new candidate below needs the owner's approval before a freeze |
-| Production | **NO-GO** | Owner steps H01 to H11 have not started: no Firebase variables, no attached domain, no live rates, no real-device check |
+| Engineering | **Complete; candidate frozen with the merge of #147** | The owner approved the correction, its merge and the freeze on 31 December, if every required check passes |
+| Production | **NO-GO** | H01 has started with public and Cloudflare facts; the Firebase console is still to be read. There are no Firebase variables, no attached domain, no live rates and no real-device check |
 
 ## Audit findings
 
@@ -17,7 +17,7 @@ Answers the independent audit (IA-01 to IA-10), the final quality findings (FQA-
 | IA-02 | Fixed | The floating tray covered parts of buttons from 651 to 1815 px | Full-width bar up to 1815 px; the same floating tray from 1816 px, where the margin can hold it | `desktop-tray.spec.ts`: 11 widths, every 130 px of scroll, real click |
 | IA-03 | Fixed | Focus went to the catalogue card | Focus returns to the guide link, also when the card is filtered out | `atlas.spec.ts` |
 | IA-04 | Fixed | Hind leg shown, nothing selected | Hind leg shown and selected, not announced on load | `atlas.spec.ts` |
-| IA-05 | Fixed. Boti contents and the three pictures: #146 | The footer named only "concept artwork" | "Representative image" under every product picture; the footer names product images and drawings | `atlas.spec.ts`, `product-photos.spec.ts` |
+| IA-05 | Fixed. Boti contents and the three pictures: #146. Visible label on the three cards: #147 | The footer named only "concept artwork" | "Representative image" in the details of every product; the footer names product images and drawings | `atlas.spec.ts`, `product-photos.spec.ts` |
 | IA-06 | Launch step H05 | Only `NODE_VERSION` is set | Not changed: needs approval | none |
 | IA-07 | Done | Records described an unmerged branch | Corrected; candidate proposed below | none |
 | IA-08 | Device: needs real phones | none | Phone check below | none |
@@ -29,6 +29,15 @@ The new tests on the old build: 14 fail, 2 pass (1816 and 1920 px, which were al
 **Known security limits (IA-10).** The full `/admin` policy only reports until Google sign-in is tested on the real domain. A 404 page has only the structural policy, because header rules match paths. Assess HSTS after the domain is attached.
 
 **Laboratory error `NO_NAVSTART`.** Traces show the cause: the `Cross-Origin-Opener-Policy` header makes Chrome use a new process, and the recorder sometimes attaches too late. No measurement exists then. The laboratory now records again for this error only, at most three times, and logs it. A completed measurement is never repeated. The header and all limits are unchanged. In CI it happened once on this branch (`/privacy/`, mobile), then passed. The owner can ask to remove this.
+
+## Findings of the audit of 30 December (#147)
+
+| ID | Before (`ea66e4c`) | After | Test |
+|---|---|---|---|
+| NFA-01 | The liver set card named no parts, its picture shows liver and lungs only, and the details of every product said "Actual cuts and set contents can vary" | "Liver, heart, lungs and spleen" on the card and in the details, request, WhatsApp text and guide. The sentence is now "Appearance and proportions may vary. Ask the shop to confirm availability." | `product-photos.spec.ts`, `storefront-refinement.spec.ts`, `search-aliases.test.ts` |
+| NFA-02 | On the cards of Brain, Boneless chicken and Boti set, only screen readers got the words "Representative image" | The words are visible on these three cards and on no other. The picture frames keep their size | `product-photos.spec.ts`: 13 widths from 320 to 1816 px, and text at 200% |
+
+Local results and CI links are in the description of #147.
 
 ## Final quality findings
 
@@ -205,15 +214,16 @@ The owner confirmed the following in the project conversation on 30 December 202
 |---|---|---|
 | Species | Sheep, not goat | New original sheep drawing in the guide and on `/cuts/`, with its accessible name and the page description. New FAQ answer: "Our mutton is from sheep, not goat." The search word "sheep" finds every mutton product; "goat" finds nothing. Customers keep reading "mutton". No age and no lamb is claimed |
 | Boti set | "Boti only the stomach intestines part" | "Stomach and intestines" is the second line of the product name: on the card, in the details, in the request and in the WhatsApp text. Guide, FAQ and search words agree. The picture of 29 December shows what appears to be lung, so it was replaced. Same product ID, selling unit and rate policy |
-| Pictures of brain, boneless chicken and boti set | Three supplied AI-generated pictures, approved for **temporary** use | In cards, search results, details, basket thumbnails, request window and guide, through the one shared picture map. Label: "Representative image". Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md) |
-| Liver set | Liver, heart, lungs and spleen (9 December, confirmed again) | No change. Its photograph clearly shows liver and lungs only, so "Representative image" stays |
+| Pictures of brain, boneless chicken and boti set | Three supplied AI-generated pictures, approved for **temporary** use | In cards, search results, details, basket thumbnails, request window and guide, through the one shared picture map. Label: "Representative image", visible on the cards since #147. Record: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md) |
+| Liver set | Liver, heart, lungs and spleen (9 December, confirmed again) | Not in #146. #147 names the four parts, because its photograph clearly shows liver and lungs only |
 
 Before and after: [sheep drawing](../qa/butchers-atlas/sheep-before-after.webp), [product pictures](../qa/launch-audit/representative-images-before-after.webp).
 
 | Remaining owner action | Status |
 |---|---|
-| Approve the merge of #146 into `main` (preview only) | Pending |
-| Approve the freeze of the new release candidate | Pending; no freeze authorization |
+| Approve the merge of #146 into `main` (preview only) | Done, 30 December |
+| Approve #147, its merge and the freeze of the result | Done, 31 December |
+| Give read access to the Firebase console for H01 | Open. This is the next step |
 | Open the Google profile, review and directions links once; confirm the correct listing | Pending |
 | Supply authentic photographs of brain, boneless chicken and a boti set | Open **content task**, not a gate for the candidate. They replace the temporary pictures |
 
@@ -273,37 +283,38 @@ One iPhone with Safari and one Android phone with Chrome. Use the preview below.
 
 Sources: [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), [share or embed](https://support.google.com/maps/answer/144361), [Embed API key](https://developers.google.com/maps/documentation/embed/get-api-key).
 
-## Release candidate proposal (not frozen)
+## Release candidate (frozen with the merge of #147)
 
-Freezing needs the owner's explicit approval. `3536f99669e6f10542d6c055e90bd94d1dc09ff4` stays the frozen candidate until then.
+The owner approved this freeze on 31 December. It takes effect only if every required check passes on #147 and on its merge commit. Record: [RC-PACKET-2.md](RC-PACKET-2.md), update of 31 December. It replaces `3536f99669e6f10542d6c055e90bd94d1dc09ff4`.
 
 | | |
 |---|---|
-| Commit | The merge commit of #146. It qualifies only if its paths equal the table below |
-| Replaces | The earlier proposals `a424fc4` and `56fdc98`, which were never frozen |
-| Security | No change to the website's dependencies, headers, `robots.txt`, live Firebase or Rules. One test tool is newer: `tar` in the isolated emulator tools, because of a high-severity advisory published on 30 December. CI runs the secret scan, Rules tests and SDK tests |
+| Commit | The merge commit of #147. It qualifies only if its paths equal the table below |
+| Replaces | The earlier proposals `a424fc4`, `56fdc98` and `ea66e4c`, which were never frozen |
+| Security | No change to the website's dependencies, headers, `robots.txt`, live Firebase or Rules. Three packages in the isolated emulator tools are newer, because of new high-severity advisories: `tar` (30 December, #146), and `ws` and `js-yaml` (31 December, #147). CI runs the secret scan, Rules tests and SDK tests |
 | Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
 
 | Path | Git object | Against `56fdc98` | Against the frozen `3536f99` |
 |---|---|---|---|
-| `src` | `759942a0fb8119d3c0d2a5ef92344dc093fd102e` | Changed | Changed |
+| `src` | `f7b239ae7da5e88017f6453a728822603f8f77d8` | Changed | Changed |
 | `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed: three pictures | Changed |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Same | Changed: rules for `/cuts/` added |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same | Same |
-| `firebase` | `6bb12e885da38113d6e55dd2583729803267c2ca` | Changed: test tools only | Changed: test tools only |
+| `firebase` | `e2b7c51573a39d3e8009b8d155ceff79c56c0e01` | Changed: test tools only | Changed: test tools only |
 | `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same | Same |
 | `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same | Same |
 | `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same | Same |
-| `firebase/package-lock.json` | `0a5f959e6ca455a19e65edb501c74e20cd6d3925` | Changed: `tar` 8.0.4 to 8.1.12 | Changed: the same |
+| `firebase/package-lock.json` | `ec1060d37e0f3eb0a4836860fc526eae549edac4` | Changed: `tar` 8.0.4 to 8.1.12, `ws` 8.23.0 to 8.23.4, `js-yaml` 4.3.2 to 4.3.3 | Changed: the same |
 
-- **Difference from `3536f99`:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142), the FQA fixes (#144) and the owner decisions of 30 December (#146).
+- **Difference from `3536f99`:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142), the FQA fixes (#144) the owner decisions of 30 December (#146) and the correction #147.
+- **Against `ea66e4c`:** only `src` and the lock file of the emulator test tools changed.
 - **Rollback:** `3536f99` as the earlier candidate; `cad4cc3` (deployment `09954dd3-1976-4337-a785-c17d734c9202`) as described in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
 
 ## Launch order
 
 Each step needs its own approval. Details: [PART-2-LEDGER.md](PART-2-LEDGER.md).
 
-1. The owner approves the merge of #146, then the freeze of the new candidate.
+1. Done with the merge of #147: the new candidate is frozen.
 2. **H01** look at Firebase, read only. **H02** backup, or proof that it is empty.
 3. **H03** publish the Rules. **H04** first closed catalogue, only if the database is empty.
 4. **H05** set the five variables and deploy, noindex kept. **H10** attach the domain.
