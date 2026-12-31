@@ -135,6 +135,7 @@ function unitHint(p:Product){
           <div class="product-heading"><h3>{p.name}</h3>{p.localName&&<span class="local-cut-name">{p.localName}</span>}</div>
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate" data-kind="ask">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
+          {photo?.representative&&<p class="image-note">{visualLabel}</p>}
           <button disabled data-style-gated type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/> Add</button>
 
         </div>
@@ -202,7 +203,7 @@ function unitHint(p:Product){
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
     <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={22}/></button></div>
     <div class="detail-art" data-role="detail-art"></div>
-    <p class="detail-image-note">Representative image. Actual cuts and set contents can vary. Ask the shop.</p>
+    <p class="detail-image-note">Representative image. Appearance and proportions may vary. Ask the shop to confirm availability.</p>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
       <div class="detail-facts"><CounterGlyph name="scale" size={22}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>

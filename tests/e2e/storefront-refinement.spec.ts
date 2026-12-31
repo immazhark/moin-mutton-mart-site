@@ -3,7 +3,7 @@ import {cutNote} from '../support/cut-note';
 
 // Phone geometry and basket behaviour from the storefront refinement: quantity labels, stable
 // cards, one bottom region, collapsed notes and truthful action labels.
-const ids=['mutton-bone','boneless','leg','head','paya','boti','kidney','live-chicken'];
+const ids=['mutton-bone','boneless','leg','head','paya','liver-set','boti','kidney','brain','live-chicken','boneless-chicken'];
 
 async function open(page:Page,width:number,height=844){
   await page.setViewportSize({width,height});
@@ -37,7 +37,7 @@ for(const width of [320,360,390,430,768,1280])test(`quantity labels never touch 
   await check('.product-card');
   // The second name line (a local name, or what a set holds) keeps whole words, clear of the control.
   const names=page.locator('.product-card[data-selected=true] .local-cut-name');
-  await expect(names).toHaveText(['Baghair Haddi','Raan','Stomach and intestines']);
+  await expect(names).toHaveText(['Baghair Haddi','Raan','Liver, heart, lungs and spleen','Stomach and intestines']);
   expect(await names.evaluateAll(all=>all.flatMap(name=>{
     const control=name.closest('.product-card')!.querySelector('.stepper')!.getBoundingClientRect(),range=document.createRange();
     return Array.from(name.textContent!.matchAll(/\S+/g)).filter(word=>{

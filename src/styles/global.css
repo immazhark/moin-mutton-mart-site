@@ -247,6 +247,9 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 /* Confirmed, enhanced product photography; preserve distinct orderable and enquiry-only ranges. */
 .storefront .product-heading:has(.local-cut-name){display:block}
 .local-cut-name{display:block;color:#685143;font-size:.76rem;font-weight:550;line-height:1.25;margin-bottom:3px}
+/* Temporary pictures are labelled in plain text: a caption line of its own on a phone card, so selecting never adds height for it; above Add on a wide card. */
+.image-note{margin:-6px 0 8px;font-size:.69rem;line-height:1.2;color:#685143}
+@media(max-width:899px){.image-note{position:absolute;bottom:6px;left:0;margin:0}.storefront .product-card:has(.image-note){position:relative;padding-bottom:calc(10px + .83rem)}}
 
 /* Approved mobile home: blend the existing illustrative hero into its paper-
    counter composition and return the first complete cut to the first view.

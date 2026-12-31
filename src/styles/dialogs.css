@@ -39,7 +39,7 @@
 @media(max-width:899px){@container (min-width:15.5rem) and (max-width:22.35rem){.product-card[data-selected=true]:has(.stepper small) .product-heading+.unit-hint.unit-hint{grid-area:1/2;justify-self:end;white-space:nowrap}}}
 
 /* What a set holds is longer than a local name: it keeps its full-width line under the name, above the control. */
-@media(max-width:899px){@container (min-width:15.5rem){.product-card[data-selected=true][data-product=boti] .product-heading{display:block;grid-area:1/1/2/-1}.product-card[data-selected=true][data-product=boti] .local-cut-name{line-height:1.1}.product-card[data-selected=true][data-product=boti] .product-heading+.unit-hint.unit-hint{grid-row:2/4;align-self:center}}}
+@media(max-width:899px){@container (min-width:15.5rem){.product-card[data-selected=true]:is([data-product=boti],[data-product=liver-set]) .product-heading{display:block;grid-area:1/1/2/-1}.product-card[data-selected=true]:is([data-product=boti],[data-product=liver-set]) .local-cut-name{line-height:1.1}.product-card[data-selected=true]:is([data-product=boti],[data-product=liver-set]) .product-heading+.unit-hint.unit-hint{grid-row:2/4;align-self:center}}}
 
 /* Runtime-only basket, dock, specials and motion styles: loaded before controls enable. */
 .catalogue[data-mounted=true] .app-bottom{container-type:inline-size;display:flex;flex-direction:column;gap:4px;position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:650px;pointer-events:none}
