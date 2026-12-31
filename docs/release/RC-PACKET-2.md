@@ -181,13 +181,13 @@ This replaces `3536f99`. The owner approved it in writing on 31 December: correc
 |---|---|---|
 | `src` | `f7b239ae7da5e88017f6453a728822603f8f77d8` | Changed |
 | `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed |
-| `firebase` | `6bb12e885da38113d6e55dd2583729803267c2ca` | Changed: test tools only |
+| `firebase` | `e2b7c51573a39d3e8009b8d155ceff79c56c0e01` | Changed: test tools only |
 | `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Changed: rules for `/cuts/` |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same |
 | `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same |
 | `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same |
-| `firebase/package-lock.json` | `0a5f959e6ca455a19e65edb501c74e20cd6d3925` | Changed: test tools only |
+| `firebase/package-lock.json` | `ec1060d37e0f3eb0a4836860fc526eae549edac4` | Changed: test tools only |
 
 **Not repeated:** the production-shaped build was last run in full for #146. H05 must check it again with the real variables.
 

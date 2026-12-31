@@ -1000,6 +1000,7 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
   - **NFA-02:** the three temporary pictures had the label "Representative image" only in the name that screen readers use. Now the words are also visible on the three cards.
 - **Wrong evidence, removed before it was committed:** a draft record cited CI runs `46844769180` to `46844769427` for #146. Those runs tested `88b9b22` on 2 December. Do not cite them for later work. The runs for #146 are 52622071709 to 52622072030 (head `64cb7f3`) and 52657099822 to 52657099924 (`main`, `ea66e4c`).
 - **Before you cite a CI run,** compare its `head_sha` with your commit: `gh api repos/{owner}/{repo}/actions/runs/<id>`.
+- **Security advisories:** new high-severity advisories for `ws` and `js-yaml` stopped the `rules` and `sdk` checks of #147. Both moved to the fixed patch version in `firebase/package-lock.json`. These are emulator test tools, not part of the website. No gate changed.
 - **Freeze:** the owner approved #147, its merge and the freeze of the result on 31 December, if every required check passes. Hashes: [release/RC-PACKET-2.md](release/RC-PACKET-2.md), update of 31 December.
 - **Domain:** `moinmuttonmart.in` does not work because it is not attached to the Pages project. Evidence: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 31 December. The fix is H10, after H05.
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`).

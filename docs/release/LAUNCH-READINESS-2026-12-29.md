@@ -291,7 +291,7 @@ The owner approved this freeze on 31 December. It takes effect only if every req
 |---|---|
 | Commit | The merge commit of #147. It qualifies only if its paths equal the table below |
 | Replaces | The earlier proposals `a424fc4`, `56fdc98` and `ea66e4c`, which were never frozen |
-| Security | No change to the website's dependencies, headers, `robots.txt`, live Firebase or Rules. One test tool is newer: `tar` in the isolated emulator tools, because of a high-severity advisory published on 30 December. CI runs the secret scan, Rules tests and SDK tests |
+| Security | No change to the website's dependencies, headers, `robots.txt`, live Firebase or Rules. Three packages in the isolated emulator tools are newer, because of new high-severity advisories: `tar` (30 December, #146), and `ws` and `js-yaml` (31 December, #147). CI runs the secret scan, Rules tests and SDK tests |
 | Production now | `cad4cc3`, deployment `09954dd3-1976-4337-a785-c17d734c9202`, unchanged |
 
 | Path | Git object | Against `56fdc98` | Against the frozen `3536f99` |
@@ -300,14 +300,14 @@ The owner approved this freeze on 31 December. It takes effect only if every req
 | `public` | `0dc253e56cf8ed81d4efd21b8dcb510f0e6273fc` | Changed: three pictures | Changed |
 | `public/_headers` | `464ec91332507efa507654db5b38e601b904db73` | Same | Changed: rules for `/cuts/` added |
 | `public/robots.txt` | `4ab4500d09d7ae7d98cc962835e549ce8867abd7` | Same | Same |
-| `firebase` | `6bb12e885da38113d6e55dd2583729803267c2ca` | Changed: test tools only | Changed: test tools only |
+| `firebase` | `e2b7c51573a39d3e8009b8d155ceff79c56c0e01` | Changed: test tools only | Changed: test tools only |
 | `firebase/firestore.rules` | `d1f256a58992936361906ccd9e6aeb5812fea16b` | Same | Same |
 | `package.json` | `8a078bd5c883cb8fcae57804b85b34ac03af3b2b` | Same | Same |
 | `package-lock.json` | `d8fcea1662c38bd618376a7730dd4d712e0915cb` | Same | Same |
-| `firebase/package-lock.json` | `0a5f959e6ca455a19e65edb501c74e20cd6d3925` | Changed: `tar` 8.0.4 to 8.1.12 | Changed: the same |
+| `firebase/package-lock.json` | `ec1060d37e0f3eb0a4836860fc526eae549edac4` | Changed: `tar` 8.0.4 to 8.1.12, `ws` 8.23.0 to 8.23.4, `js-yaml` 4.3.2 to 4.3.3 | Changed: the same |
 
 - **Difference from `3536f99`:** the cut guide, the premium storefront work and the two set photographs (#141), the audit fixes (#142), the FQA fixes (#144) the owner decisions of 30 December (#146) and the correction #147.
-- **Against `ea66e4c`:** only `src` changed.
+- **Against `ea66e4c`:** only `src` and the lock file of the emulator test tools changed.
 - **Rollback:** `3536f99` as the earlier candidate; `cad4cc3` (deployment `09954dd3-1976-4337-a785-c17d734c9202`) as described in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md).
 
 ## Launch order
