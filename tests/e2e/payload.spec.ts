@@ -131,7 +131,7 @@ test('failed shopping module leaves truthful static availability and direct What
   expect(blocked.length).toBeGreaterThan(0);
   await expect(page.locator('[data-role="status"]')).toHaveText('Live rates not checked · ask the shop');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
-  const direct=page.getByRole('link',{name:'Message the shop on WhatsApp',exact:true});
+  const direct=page.getByRole('link',{name:/^Message the shop on WhatsApp/});
   await expect(direct).toBeVisible();
   await expect(direct).toHaveAttribute('href',/wa\.me\/918143730054$/);
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();

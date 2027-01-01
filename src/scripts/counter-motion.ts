@@ -3,7 +3,6 @@ export function createCounterMotion(root:HTMLElement){
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const active=new Map<Element,Animation>();
   let token:HTMLElement|null=null;
-  let observer:IntersectionObserver|undefined;
   const enabled=()=>!reduced.matches&&typeof Element.prototype.animate==='function';
   function animate(el:HTMLElement,frames:Keyframe[],duration:number){
     if(!enabled())return;
@@ -41,11 +40,7 @@ export function createCounterMotion(root:HTMLElement){
     if(!animation){clear();return;}
     animation.addEventListener('finish',clear,{once:true});animation.addEventListener('cancel',clear,{once:true});
   }
-  if('IntersectionObserver' in window){
-    observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer?.unobserve(entry.target);if(entry.target instanceof HTMLElement)animate(entry.target,[{transform:'translateY(8px)',opacity:.84},{transform:'none',opacity:1}],280);}},{threshold:.22});
-    for(const el of root.querySelectorAll('[data-motion-reveal]'))observer.observe(el);
-  }
   reduced.addEventListener('change',()=>{if(reduced.matches)stop();});
-  window.addEventListener('pagehide',event=>{stop();if(!event.persisted)observer?.disconnect();});
+  window.addEventListener('pagehide',stop);
   return {categories,added};
 }

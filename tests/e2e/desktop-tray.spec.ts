@@ -8,11 +8,11 @@ for(const [width,height] of [[1920,1080],[1440,900],[1280,800],[1024,768]]){
     await page.goto('/');
     await expect(page.locator('.catalogue')).toHaveAttribute('data-mounted','true');
     expect(await visible(page)).toBe(false);
-    const quick=page.locator('.app-bottom a[data-dock=quick]');
-    await expect(quick).toBeHidden();
+    const basket=page.locator('.app-bottom button[data-dock=basket]');
+    await expect(basket).toBeHidden();
     // A hidden tray must never take keyboard focus.
-    await quick.evaluate(el=>(el as HTMLElement).focus());
-    expect(await quick.evaluate(el=>el===document.activeElement)).toBe(false);
+    await basket.evaluate(el=>(el as HTMLElement).focus());
+    expect(await basket.evaluate(el=>el===document.activeElement)).toBe(false);
     await page.locator('#cut-range').scrollIntoViewIfNeeded();
     await page.evaluate(()=>window.scrollTo(0,document.querySelector('.market-hero')!.getBoundingClientRect().bottom+scrollY+40));
     await expect.poll(()=>visible(page)).toBe(true);

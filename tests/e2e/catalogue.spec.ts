@@ -10,7 +10,7 @@ for (const width of [320, 360, 390, 430, 1280]) {
 
     await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
     await expect(page.getByRole('heading', { name: 'Mutton with bone', exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^All\b/}).click();
     await page.getByLabel('Search the range').fill('paya');
     await expect(page.getByRole('heading', { name: 'Paya' })).toBeVisible();
     await page.getByLabel('Search the range').fill('');
@@ -43,7 +43,7 @@ for (const width of [320, 360, 390, 430, 1280]) {
 
     await page.getByRole('button', { name: 'Review request' }).click();
     await sheet.getByRole('button', { name: 'Remove Mutton with bone' }).click();
-    await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
+    await expect(sheet.getByText('Your basket is empty')).toBeVisible();
   });
 }
 
@@ -64,10 +64,10 @@ test('review Back, Forward, repeated close and final-item removal keep focus usa
   await opener.click();
   await expect(sheet).toBeVisible();
   await sheet.getByRole('button', { name: 'Remove Mutton with bone' }).click();
-  await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
-  await sheet.getByRole('button', { name: 'Back to the counter' }).click();
+  await expect(sheet.getByText('Your basket is empty')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Browse cuts' }).click();
   await expect(sheet).not.toBeVisible();
-  await expect(page.getByLabel('Search the range')).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeFocused();
   await expect(page.locator('body')).not.toHaveClass(/sheet-open/);
   await page.goForward();
   await expect(sheet).not.toBeVisible();

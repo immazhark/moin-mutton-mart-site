@@ -27,7 +27,7 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(highlights).toContainText('Halal');
     await expect(highlights).toContainText('Farm fresh daily');
     await expect(highlights).toContainText('Hygienic');
-    await expect(highlights).toContainText('Fresh cuts');
+    await expect(highlights).toContainText('hand-slaughtered');
     await expect(highlights).toContainText('Free home delivery');
     await expect(highlights).toContainText('4–5 km');
     await expect(highlights).toContainText('Rapido');

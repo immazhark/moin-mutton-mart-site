@@ -65,9 +65,9 @@ test('keyboard focus survives quantity controls and final removal',async({page})
   await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toBeFocused();
   await sheet.getByRole('button',{name:'Remove Mutton with bone'}).focus();
   await page.keyboard.press('Enter');
-  await expect(sheet.getByRole('button',{name:'Back to the counter'})).toBeFocused();
+  await expect(sheet.getByRole('button',{name:'Browse cuts'})).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Search the range')).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeFocused();
 });
 test('200% root text size, focused controls and forced colors remain usable',async({page})=>{
   await page.setViewportSize({width:320,height:700});

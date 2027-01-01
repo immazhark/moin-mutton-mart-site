@@ -17,14 +17,14 @@ for(const from of ['dock','bar'] as const){
   });
 }
 
-test('emptying a review returns focus to usable search rather than a hidden opener',async({page})=>{
+test('emptying a review returns focus to the cuts rather than a hidden opener',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
-  await page.getByRole('button',{name:'Basket, 1 item'}).click();
+  await page.getByRole('button',{name:'Review request'}).click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
   await sheet.getByRole('button',{name:'Remove Mutton with bone',exact:true}).click();
-  await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
-  await sheet.getByRole('button',{name:'Back to the counter'}).click();
+  await expect(sheet.getByText('Your basket is empty')).toBeVisible();
+  await sheet.getByRole('button',{name:'Browse cuts'}).click();
   await expect(sheet).not.toBeVisible();
-  await expect(page.getByRole('searchbox',{name:'Search the range'})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Choose your cuts'})).toBeFocused();
 });

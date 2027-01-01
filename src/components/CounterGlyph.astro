@@ -1,10 +1,7 @@
 ---
-interface Props {
-  name:'plus'|'minus'|'chevron'|'message'|'phone'|'pin'|'truck'|'scale'|'basket'|'store'|'arrow'|'close'|'search'|'check'|'copy'|'trash'|'home'|'cleaver'|'bolt'|'insta'|'halal'|'farm'|'glove'|'clock'|'cash'|'star';
-  class?:string;
-  size?:number;
-}
-const {name,size=18,class:cls}=Astro.props;
-const view=name==='plus'||name==='minus'||name==='chevron'?18:24;
+import type {IconName} from '../data/icons';
+/** `on` is the filled form that replaces the outline while the control is the current one. */
+interface Props {name:IconName;on?:IconName;class?:string;size?:16|20|24|28}
+const {name,on,size=20,class:cls}=Astro.props;
 ---
-<svg class={cls} width={size} height={size} viewBox={`0 0 ${view} ${view}`} aria-hidden="true"><use href={'#moin-g-'+name}/></svg>
+<svg class={cls} width={size} height={size} aria-hidden="true"><use class={on&&'icon-off'} href={'#moin-g-'+name}/>{on&&<use class="icon-on" href={'#moin-g-'+on}/>}</svg>

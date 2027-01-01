@@ -16,7 +16,7 @@ test('resuming after missed storage deletion clears the active basket and notes'
     localStorage.removeItem(k);
     window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
   },key);
-  await expect(page.getByText('Nothing selected yet.')).toBeVisible();
+  await expect(page.getByText('Your basket is empty')).toBeVisible();
   await expect(page.locator('[data-role="order-note"]')).toHaveValue('');
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
 });

@@ -1,11 +1,13 @@
 /* Know your cuts: ivory sheep on obsidian, oxblood selection. Used by /cuts/ and, on demand, by the home page. */
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
-.atlas{--obs:#171614;--paper:#f8f5ef;--gold2:#e3cd8f;--gold3:#8d7747;--display:Fraunces,Georgia,serif;margin:24px calc(50% - 50vw) 0;padding:28px max(16px,calc(50vw - 544px)) 32px;background:var(--obs);color:var(--paper);border-block:1px solid var(--gold3)}
+.atlas{--obs:#171614;--paper:#f8f5ef;--gold2:#e3cd8f;--gold3:#8d7747;--display:Fraunces,Georgia,serif;margin:24px calc(50% - 50vw) 0;padding:24px max(16px,calc(50vw - 544px));background:var(--obs);color:var(--paper);border-block:1px solid var(--gold3)}
+/* The home page reserves a height until the guide is in place; the guide then sets its own. */
+#atlas:has(.live){min-height:0}
 .atlas-page{max-width:none;margin:0;min-height:100vh}
 .atlas :is(h1,h2,h3){margin:0;font-family:var(--display);color:var(--gold2)}
 .atlas :is(h1,h2){font-size:1.75rem}
 .atlas>p{max-width:60ch;margin:4px 0 16px}
-.atlas-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gold2)}
+.atlas-link{display:inline-flex;align-items:center;min-height:48px;color:var(--gold2)}
 .guide+.atlas-link{margin-top:12px}
 .guide{display:grid;gap:16px 32px}
 .sheep{display:block;width:100%;height:auto;max-width:540px;margin-inline:auto}
@@ -27,35 +29,38 @@
 .live .zone.on{fill:#a8505c}
 .live .zone.pin{fill:#6d1f2d}
 .live .names :is(.on,.pin):not([data-cut=shanks],[data-cut=trotters]){fill:#fff}
-.special h3{margin-bottom:6px;font-size:1.0625rem}
-.cut-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.cut-list :is(a,button){display:flex;align-items:center;gap:6px;min-height:46px;padding:4px 12px;border:1px solid var(--gold3);border-radius:8px;background:none;color:inherit;font-size:.875rem;font-weight:600;text-decoration:none}
+.special h3{margin-bottom:8px;font-size:1.125rem}
+.cut-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.cut-list :is(a,button){display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px;border:1px solid var(--gold3);border-radius:8px;background:none;color:inherit;font-size:.875rem;font-weight:600;text-decoration:none}
 .cut-list b{color:var(--gold2)}
 .cut-list .on{border-color:var(--gold2);background:#3b1119}
 .cut-list .rec:after{content:"★";color:var(--gold2)}
 .cut-list .pin{background:#6d1f2d;outline:2px solid var(--gold2)}
 .atlas :focus-visible{outline:3px solid #fff}
 .dishes ul{margin:4px 0;padding:0;list-style:none}
-.dishes li{padding:6px 0}
-.dishes p{margin:6px 0 0;font-size:.875rem}
+.dishes li{padding:8px 0}
+.dishes p{margin:8px 0 0;font-size:.875rem}
 .live .dishes p{min-height:3lh}
 .dishes label{display:flex;align-items:center;gap:12px;font-weight:600}
 .dishes select{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--gold3);border-radius:8px;background:#211c19;color:inherit}
 .cuts{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
-.cut{padding:20px;border:1px solid var(--gold3);background:#211c19}
+.cut{padding:16px;border:1px solid var(--gold3);border-radius:12px;background:#211c19}
 .live .cuts{display:grid;grid-template-columns:minmax(0,1fr)}
 .live .cut{grid-area:1/1;visibility:hidden}
 .live .cut.on{visibility:visible}
+/* All cut panels share one height, so the action keeps one place while the customer compares cuts. */
+.live .cut:has(.cut-action){position:relative;padding-bottom:80px}
+.live .cut-action{position:absolute;inset:auto 16px 16px}
 .cut img{float:right;width:96px;height:96px;margin:0 0 8px 12px;object-fit:cover;border-radius:8px}
 .cut h3{font-size:1.5rem;line-height:1.2;scroll-margin-top:28px}
-.cut h3 span{display:block;font-size:1.0625rem;color:var(--paper)}
+.cut h3 span{display:block;font-size:1.125rem;color:var(--paper)}
 .cut dl{margin:12px 0}
-.cut dt{font-size:.8125rem;color:var(--gold2)}
+.cut dt{font-size:.875rem;color:var(--gold2)}
 .cut dd{margin:0 0 8px}
 .cut-action{display:flex;align-items:center;justify-content:center;clear:both;min-height:48px;border-radius:999px;background:var(--gold2);color:var(--obs);font-weight:700;text-decoration:none}
 .cut-action,.cut-list button{transition:filter .18s,border-color .18s,background-color .18s}
 @media(hover:hover){.cut-action:hover{filter:brightness(1.1)}.dishes select:hover{border-color:var(--gold2)}.atlas a:hover{text-decoration-thickness:2px}}
-.special p{margin:10px 0 0;font-size:.875rem;color:#cdbf9f}
+.special p{margin:8px 0 0;font-size:.875rem;color:#cdbf9f}
 p.cut-note{clear:both;margin:0;font-size:.875rem}
 @media(max-width:639px){.sheep :is(.names,.lead){display:none}}
 @media(min-width:640px){.sheep .coins,.cut-list b{display:none}}

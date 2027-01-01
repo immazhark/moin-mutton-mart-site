@@ -14,9 +14,9 @@ test('privacy control clears the saved basket and invalidates another open count
   await privacy.getByRole('button',{name:'Clear saved basket',exact:true}).click();
   await expect(privacy.getByRole('status')).toContainText('Saved basket cleared');
   await expect.poll(()=>privacy.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBeNull();
-  await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
+  await expect(sheet.getByText('Your basket is empty')).toBeVisible();
   await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
-  await sheet.getByRole('button',{name:'Back to the counter'}).click();
+  await sheet.getByRole('button',{name:'Browse cuts'}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(sheet.getByLabel('Order note')).toHaveValue('');
@@ -32,7 +32,7 @@ test('removing the last item forgets order-level notes and fulfilment',async({pa
   await sheet.getByText('Add a note (optional)',{exact:true}).click();
   await sheet.getByLabel('Order note').fill('Old request note');
   await sheet.getByRole('button',{name:'Remove Mutton with bone'}).click();
-  await sheet.getByRole('button',{name:'Back to the counter'}).click();
+  await sheet.getByRole('button',{name:'Browse cuts'}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(sheet.getByLabel('Order note')).toHaveValue('');
@@ -66,10 +66,10 @@ for(const newerDraft of [false,true]){
     }
     // No navigation, visibility change or edit is needed for expiry.
     await page.clock.fastForward(31000);
-    await expect(sheet.getByText('Nothing selected yet.')).toBeVisible();
+    await expect(sheet.getByText('Your basket is empty')).toBeVisible();
     await expect(sheet.getByRole('link',{name:'Continue with unpriced enquiry'})).toHaveCount(0);
     expect(await page.evaluate(()=>localStorage.getItem('moin-request-v2'))).toBe(fresh);
-    await sheet.getByRole('button',{name:'Back to the counter'}).click();
+    await sheet.getByRole('button',{name:'Browse cuts'}).click();
     await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
     await page.getByRole('button',{name:'Review request'}).click();
     await expect(sheet.getByLabel('Order note')).toHaveValue('');

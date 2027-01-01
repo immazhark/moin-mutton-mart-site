@@ -6,7 +6,7 @@ import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import shopfront from '../assets/shopfront.webp';
 import '../styles/global.css';
-import {shop,locality,deliveryFarther,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleProfileUrl,googleReviewUrl,paymentNote,deliveryLimit} from '../data/shop';
+import {shop,locality,deliveryFarther,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleProfileUrl,googleReviewUrl,paymentNote,deliveryLimit,halalLabel,halalNote} from '../data/shop';
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---
@@ -48,41 +48,45 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         <Image src={logo} width={40} densities={[1,2,3]} format="webp" quality={80} loading="eager" fetchpriority="low" decoding="async" alt="" />
         <span class="brand-text">
           <strong>{shop.name}</strong>
-          <small><CounterGlyph name="pin" size={13}/> {locality}</small>
+          <small><CounterGlyph name="pin" size={16}/> {locality}</small>
         </span>
       </a>
-      <nav class="site-nav" aria-label="Sections"><a href="#catalogue" class="on" aria-current="page">Home</a><a href="#cut-range">Shop</a><a href="#atlas">Cut atlas</a><a href="#visit-title">Visit the shop</a><a href="#contact">Contact</a></nav>
-      <a class="hdr-search" href="#cut-range" aria-label="Find a cut"><CounterGlyph name="search" size={20}/></a>
-      <a class="hdr-order" href="#cut-range" data-header-order aria-label="Your request"><CounterGlyph name="basket" size={22}/><b data-role="hdr-count" hidden>0</b></a>
-      <a class="call" href={callUrl} aria-label="Call"><CounterGlyph name="phone" size={18}/><span class="call-t">Call</span></a>
+      <nav class="site-nav" aria-label="Sections"><a href="#top" data-dock="home" aria-current="location">Home</a><a href="#cut-range" data-dock="shop">Cuts</a><a href="#atlas" data-dock="guide">Know your cuts</a><a href="#visit-title" data-dock="contact">Contact</a></nav>
+      <a class="hdr-search" href="#cut-range" aria-label="Find a cut"><CounterGlyph name="search"/></a>
+      <a class="hdr-order" href="#cut-range" data-header-order aria-label="Your request"><CounterGlyph name="basket" size={24}/><b data-role="hdr-count" hidden>0</b></a>
+      <a class="call" href={callUrl} aria-label="Call"><CounterGlyph name="phone"/><span class="call-t">Call</span></a>
     </header>
     <main>
       <noscript>
         <link rel="stylesheet" href="/no-js.css" />
-        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={20}/> Ask on WhatsApp</a></section>
+        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message"/> Ask on WhatsApp</a></section>
       </noscript>
       <Counter />
+      <section class="halal-note" aria-labelledby="halal-title">
+        <img src="/art/halal-seal.svg" width="112" height="112" alt="Halal, Moin Mutton Mart" loading="lazy" decoding="async"/>
+        <div><h2 id="halal-title">{halalLabel}</h2><p>{halalNote}</p></div>
+      </section>
       <section class="visit visit-band" aria-labelledby="visit-title">
         <h2 id="visit-title">Visit the shop</h2>
         <p class="visit-intro">A halal meat counter in {locality}, for mutton, chicken and speciality cuts. Ask us about bulk orders for functions.</p>
         <figure class="visit-photo"><Image src={shopfront} width={420} widths={[420,560,840]} sizes="(min-width:900px) 520px, 100vw" format="webp" quality={72} loading="lazy" decoding="async" alt={shop.name+" shop front on Mallepally X Road"} /></figure>
         <address class="visit-address">
-          <strong><CounterGlyph name="pin" size={22}/> {shop.streetAddress??locality}</strong>
+          <strong><CounterGlyph name="pin" size={24}/> {shop.streetAddress??locality}</strong>
           {shop.streetAddress&&<span class="visit-city">{shop.city}, {shop.region} {shop.postalCode}, India</span>}
-          <span><CounterGlyph name="clock" size={22}/> {openingHoursNote} Call to confirm collection time.</span>
-          <span><CounterGlyph name="cash" size={22}/> {paymentNote}</span>
-          <span><CounterGlyph name="truck" size={22}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
+          <span><CounterGlyph name="clock" size={24}/> {openingHoursNote} Call to confirm collection time.</span>
+          <span><CounterGlyph name="cash" size={24}/> {paymentNote}</span>
+          <span><CounterGlyph name="truck" size={24}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
         </address>
         <div class="visit-actions">
-          <a class="btn-primary visit-message" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={20}/> Message the shop on WhatsApp</a>
-          <a class="btn-secondary" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="pin" size={20}/> Get directions</a>
-          <a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={20}/> Call {shop.phoneDisplay}</a>
+          <a class="btn-primary visit-message" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message"/> Message the shop on WhatsApp</a>
+          <a class="btn-secondary" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="pin"/> Get directions</a>
+          <a class="btn-secondary" href={callUrl}><CounterGlyph name="phone"/> Call {shop.phoneDisplay}</a>
         </div>
         <ul class="visit-more">
-          <li><a href={secondaryCallUrl}><CounterGlyph name="phone" size={18}/> {shop.secondaryPhoneDisplay}</a></li>
-          <li><a href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="insta" size={18}/> Instagram</a></li>
-          <li><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store" size={18}/> Google profile</a></li>
-          <li><a href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="star" size={18}/> Leave a review</a></li>
+          <li><a href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a></li>
+          <li><a href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="insta"/> Instagram</a></li>
+          <li><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store"/> Google profile</a></li>
+          <li><a href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="star"/> Leave a review</a></li>
         </ul>
       </section>
       <section class="visit order-guide" aria-labelledby="guide-title">

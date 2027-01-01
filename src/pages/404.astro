@@ -2,7 +2,7 @@
 import BrandIcon from '../components/BrandIcon.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
-import {ArrowLeft,Phone} from 'lucide-react';
+import {iconPath} from '../data/icons';
 import {shop,callUrl} from '../data/shop';
 import '../styles/utility.css';
 ---
@@ -26,8 +26,8 @@ import '../styles/utility.css';
     <h1>This page is not on the counter</h1>
     <p>The link may have changed. Browse the range or call the shop for help.</p>
     <div class="missing-actions">
-      <a class="btn-primary" href="/"><ArrowLeft size={18} aria-hidden="true"/> Back to the counter</a>
-      <a class="btn-secondary" href={callUrl}><Phone size={18} aria-hidden="true"/> Call the shop</a>
+      <a class="btn-primary" href="/"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d={iconPath('arrow-left')}/></svg> Back to the counter</a>
+      <a class="btn-secondary" href={callUrl}><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d={iconPath('phone')}/></svg> Call the shop</a>
     </div>
   </main>
 </body>

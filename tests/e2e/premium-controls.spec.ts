@@ -1,8 +1,8 @@
 import {test,expect,type Page} from '@playwright/test';
 
-// Approved button and icon finish (13 Dec 2026): layered depth on primary
-// controls, a pressed state that sinks, duotone icons, and no motion under
-// prefers-reduced-motion. These assertions read computed styles only.
+// Approved button finish (13 Dec 2026): layered depth on primary controls, a
+// pressed state that sinks, and no motion under prefers-reduced-motion. Icons
+// are one family, Phosphor regular with fill for the active item (MMM-UI-RC-01). These assertions read computed styles only.
 const SIZES=[{width:390,height:844},{width:1440,height:900}];
 
 async function ready(page:Page){
@@ -34,22 +34,22 @@ for(const size of SIZES){
   });
 }
 
-test('icon tint is a duotone fill, not a 14% wash',async({page})=>{
+test('icons are one family: each use has its symbol, each symbol is used, and sizes are on the scale',async({page})=>{
   await ready(page);
-  for(const id of ['basket','store','home','bolt','phone','message','search']){
-    const o=await page.evaluate((n)=>{const p=document.querySelector(`#moin-g-${n} .gd`);return p?{op:getComputedStyle(p).fillOpacity,fill:getComputedStyle(p).fill}:null;},id);
-    expect(o,`${id} has a tint shape`).not.toBeNull();
-    expect(Number(o!.op),`${id} fill-opacity`).toBeGreaterThanOrEqual(0.5);
-    expect(Number(o!.op),`${id} fill-opacity is not the default 1`).toBeLessThan(1);
-    expect(o!.fill,`${id} fill is the gold accent`).not.toBe('none');
-  }
-});
-
-test('Quick order keeps its raised gold medallion with the new finish',async({page})=>{
-  await page.setViewportSize({width:390,height:844});await ready(page);
-  const s=await page.locator('.app-dock a[data-dock=quick] svg').evaluate((el)=>{const c=getComputedStyle(el);return{bg:c.backgroundImage,shadow:c.boxShadow,radius:c.borderRadius};});
-  expect(s.bg).toContain('linear-gradient');
-  expect(s.shadow).toContain('inset');
+  const r=await page.evaluate(()=>{
+    const ids=[...document.querySelectorAll('symbol')].map(s=>s.id),trees=[document,...[...document.querySelectorAll('template')].map(t=>t.content)];
+    const uses=trees.flatMap(t=>[...t.querySelectorAll('use')]).map(u=>u.getAttribute('href')!.slice(1));
+    return {
+      ids,missing:uses.filter(u=>!ids.includes(u)),unused:ids.filter(id=>!uses.includes(id)),
+      boxes:[...new Set([...document.querySelectorAll('symbol')].map(s=>s.getAttribute('viewBox')))],
+      parts:document.querySelectorAll('symbol :not(path)').length,
+      sizes:[...new Set([...document.querySelectorAll('svg:has(use)')].map(s=>s.getAttribute('width')))].sort(),
+    };
+  });
+  expect(new Set(r.ids).size).toBe(r.ids.length);
+  expect(r.missing).toEqual([]);expect(r.unused).toEqual([]);
+  expect(r.boxes).toEqual(['0 0 256 256']);expect(r.parts).toBe(0);
+  for(const size of r.sizes)expect(['16','20','24','28']).toContain(size);
 });
 
 test('no transitions or nudges under prefers-reduced-motion',async({page})=>{

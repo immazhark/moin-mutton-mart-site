@@ -30,7 +30,7 @@ for(const width of [360,390,768,1280,1920,3840]){
       await test.info().attach('storefront-'+width,{body:screenshot,contentType:'image/jpeg'});
     }
     const search=page.locator('.app-search .search');
-    await expect(search).toHaveCSS('min-height',width>=900?'50px':'46px');
+    await expect(search).toHaveCSS('min-height','48px');
     for(const grid of await page.locator('.product-grid').all()){
       await expect(grid).toHaveCSS('display','grid');
       if(width<640)expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(1);
@@ -60,7 +60,7 @@ for(const width of [360,390,768,1280,1920,3840]){
     await expect(page.locator('.product-card:visible')).toHaveCount(3);
     await expect(page.locator('.counter-group:visible')).toHaveCount(1);
     await expect(page.locator('.counter-group:visible .group-title')).toHaveText('Chicken');
-    await page.getByRole('button',{name:'All',exact:true}).click();
+    await categories.getByRole('button',{name:/^All\b/}).click();
     await expect(page.locator('.product-card:visible')).toHaveCount(18);
     await expect(page.locator('.counter-group:visible')).toHaveCount(3);
   });
@@ -133,12 +133,12 @@ test('themed counter, signature artwork and motion preserve direct shopping',asy
   // The hero headline is static text over a real product photograph.
   await expect(page.getByRole('heading',{name:'Fresh Halal Cuts for Your Kitchen'})).toHaveCSS('animation-name','none');
   await expect(page.locator('.hero-photo')).toBeVisible();
-  await expect(page.locator('.counter-group[data-theme]')).toHaveCount(3);
+  await expect(page.locator('.counter-group[data-group]')).toHaveCount(3);
   await expect(page.locator('.product-card .cut-visual')).toHaveCount(18);
   await expect(page.locator('.product-card .cut-visual .cut-mark')).toHaveCount(0);
   await expect(page.locator('.product-card .cut-visual img')).toHaveCount(18);
   await page.getByRole('group',{name:'Categories'}).getByRole('button',{name:/^Chicken\b/}).click();
-  await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-theme','chicken');
+  await expect(page.locator('.counter-group:visible')).toHaveAttribute('data-group','Chicken');
   await page.getByRole('button',{name:'All',exact:true}).click();
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
   await expect(page.getByRole('button',{name:'Increase Mutton with bone',exact:true})).toBeVisible();
@@ -164,8 +164,8 @@ test('approved app shell: browse, open cut details, add and review through the d
   const nav=page.getByRole('navigation',{name:'Shop navigation'});
   await expect(nav).toBeInViewport();
   await expect(nav.getByRole('link',{name:'Home'})).toBeVisible();
-  await expect(nav.getByRole('button',{name:'Basket, 0 items'})).toBeDisabled();
-  await nav.getByRole('link',{name:'Shop'}).click();
+  await expect(nav.getByRole('button',{name:'Basket, 0 items'})).toBeEnabled();
+  await nav.getByRole('link',{name:'Cuts'}).click();
   await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   await expect(detail).toBeVisible();
@@ -316,11 +316,12 @@ test('search and category filters announce result counts and actionable empty st
   await expect(status).toHaveText('1 cut in Chicken.');
   await expect(page.locator('[data-role="no-results"]')).toBeHidden();
   await expect(search).toHaveAttribute('maxlength','80');
-  // The desktop tray appears only once the hero has scrolled away.
-  await page.evaluate(()=>window.scrollTo(0,document.querySelector('.market-hero')!.getBoundingClientRect().bottom+scrollY+40));
-  await page.getByRole('link',{name:'Quick order',exact:true}).click();
+  // The header search link goes to the same field and keeps what the customer typed.
+  await page.getByRole('link',{name:'Find a cut',exact:true}).click();
   await expect(search).toBeFocused();
-  await expect(search).toHaveValue('');
+  await expect(search).toHaveValue('skinless');
+  await search.fill('');
+  await page.getByRole('button',{name:/^All\b/}).click();
   await expect(status).toHaveText('18 cuts in All categories.');
 });
 
