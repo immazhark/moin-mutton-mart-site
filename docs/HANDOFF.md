@@ -1015,3 +1015,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Do not repeat H01 to H04.** Do not create the catalogue again. Change it only through the owner console after H07 starts.
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). No DNS, deployment, billing, indexing, membership or request change.
 - **Next:** H05, with its own approval. Set the five variables of Checkpoint 002 section 7 in the Pages **Production** environment, and choose how the candidate reaches the production branch. Read "Cloudflare facts for A3 and A3a" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) first.
+
+## 2027-01-01 H05 done: the candidate is live on pages.dev; H10 is next
+
+- **H05 done and closed.** Production deployment `8c89f131-3a01-415b-9f5e-8b6391d36699` serves `015de9f3f7678a6e9929d8d80b770cd6b6078970`. Evidence and limits: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 1 January (H05).
+- **Branches:** `feat/modern-market-storefront` is at the candidate; a push to it goes live. `backup/production-cad4cc3` keeps the earlier production commit.
+- **State:** catalogue closed at revision 1, requests closed, prices hidden, noindex on. Previews have no Firebase variables.
+- **`pages.dev` is not for customers:** it cannot read the closed state and offers an unpriced WhatsApp enquiry by design.
+- **Do not repeat H01 to H05.**
+- **Gates:** closed. No DNS, domain, Firestore data, Rules, billing, membership or indexing change.
+- **Next:** H10, with its own approval. First record the two apex A records privately. Then attach the domain in Pages under **Custom domains**, as in "Cloudflare facts for A3 and A3a" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md).

@@ -1,12 +1,12 @@
 # Implementation status
 
-Current state only. Updated 31 December 2026. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
+Current state only. Updated 1 January 2027. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
 
-**Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, update of 31 December at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
+**Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, updates of 31 December and 1 January at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
 
 ## Verdict
 
-**Code-ready with a tested release candidate; not launch-ready.** Nothing has been deployed to production. DNS, Firebase Rules and data, membership, API keys, authentication settings, indexing, notifications and spending are untouched and closed. No independently executable engineering task remains. What remains is owner decisions, owner-entered business data, external console steps and real-device checks (PART-2-LEDGER H01 to H11).
+**The release candidate is deployed to production on `pages.dev`; not launched.** H01 to H05 are done (1 January 2027): the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. `moinmuttonmart.in` is not attached yet, so customers cannot use the site there. Requests are closed and prices hidden. DNS, owner membership, indexing, notifications and spending are untouched. No independently executable engineering task remains. Next: H10, the domain, with the owner's approval.
 
 ## Open for owner review
 
@@ -16,9 +16,9 @@ The storefront refinement (#138), the bone-in photo (#139) and the cut guide wit
 
 | Item | Value |
 |---|---|
-| Release candidate | The merge commit of #147, with the hashes in RC-PACKET-2, update of 31 December. It replaces `3536f99`. Compare **subtree hashes**, not commit SHAs. |
+| Release candidate | `015de9f3f7678a6e9929d8d80b770cd6b6078970` (#147), with the hashes in RC-PACKET-2, update of 31 December. Later commits on `main` change documentation only. Compare **subtree hashes**, not commit SHAs. |
 | Runtime changes since the 15 December candidate `a80bcd1` | #126 desktop tray after the hero (UX-03), #132 atlas fetched after the load event, #133 LF line endings (blob bytes only), #134 COOP on storefront and privacy, #135 category accessible names, `domutils` override, overridden-declaration CSS removal. |
-| Production branch | Cloudflare Pages deploys `feat/modern-market-storefront` (`cad4cc3`), an ancestor of `main`. Merges to `main` build previews only (checked 24 December: the production alias serves a different build). Do not delete that branch. Its deployment is not a dependable rollback after cutover (LAUNCH-SEQUENCE, "Rollback by layer"). The owner decides whether Pages should follow `main` (OWNER-DECISIONS B1). |
+| Production | Cloudflare Pages deploys `feat/modern-market-storefront`, now at `015de9f`: deployment `8c89f131-3a01-415b-9f5e-8b6391d36699`, 1 January 2027. **A push to that branch goes live.** Merges to `main` build previews only. The earlier production commit is kept on `backup/production-cad4cc3`; do not delete either branch. Rollback: LAUNCH-SEQUENCE, "Rollback by layer". The owner decides whether Pages should follow `main` (OWNER-DECISIONS B1). |
 
 ## Completed (merged to `main`)
 
@@ -65,19 +65,19 @@ None that is independently executable. Items that need approval or an external s
 
 ### Owner and external (full list in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) and [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) part B)
 
-Pages production branch; H01 inventory onwards; domain attachment; first owner sign-in and membership; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
+Domain attachment (H10, next); whether Pages should follow `main`; first owner sign-in and membership; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); production Cloudflare behaviour; a real Google sign-in.
+Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); the real domain, its certificate and redirects (H10); a real Google sign-in. Headers and fail-closed behaviour on `pages.dev` were verified on 1 January.
 
 ## Closed gates (unchanged)
 
-No production promotion, DNS or certificate change, live Rules publish or data seed, owner membership, indexing, customer notification or paid service. Preview builds never touch production Firebase.
+Still closed: DNS or certificate change, any further production deployment, Rules or data change, owner membership, indexing, customer notification and paid service. H03, H04 and H05 were each approved and done once on 1 January 2027. Preview builds never touch production Firebase.
 
 ## Notes for the next agent
 
-- **Branches:** `main` and `feat/modern-market-storefront` (production, rollback reference). Local-only `feat/sell-all-photographed-products` holds the 320 px thumbnail work at `6bdadff` (its `../moin-rc` worktree was removed on 24 December). `docs/qa/EXECUTION-2026-12-15.md` in the main checkout is an untracked draft from another session; its numbers are not authoritative.
+- **Branches:** `main`, `feat/modern-market-storefront` (production, at the candidate) and `backup/production-cad4cc3` (earlier production, rollback reference). Local-only `feat/sell-all-photographed-products` holds the 320 px thumbnail work at `6bdadff` (its `../moin-rc` worktree was removed on 24 December). `docs/qa/EXECUTION-2026-12-15.md` in the main checkout is an untracked draft from another session; its numbers are not authoritative.
 - **OneDrive breaks `npm ci`.** Work in a worktree outside OneDrive (for example `C:\Users\khana\work\<name>`), then `npm ci --ignore-scripts`.
 - **Local browser tests:** build, then serve with `python tests/support/serve-preview.py <port> dist` (not `astro preview`). Restart the server after every build. `pw.local.config.mjs` (untracked) points Playwright at port 4399.
 - **Local emulator:** Java 21 is installed. `npm ci --ignore-scripts --prefix firebase`; Rules: `npm test` in `firebase/`; SDK: `./firebase/node_modules/.bin/firebase emulators:exec --config firebase/firebase.json --project demo-moin-security --only firestore 'npm run test:emulator'`. The browser-emulator runner needs Bash symlinks and runs in CI only.
