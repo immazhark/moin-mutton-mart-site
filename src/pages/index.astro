@@ -43,7 +43,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
   </head>
   <body class="storefront">
     <a class="skip" href="#catalogue">Skip to the range</a>
-    <header class="site-header">
+    <header class="site-header" id="top">
       <a class="brand" href="/">
         <Image src={logo} width={40} densities={[1,2,3]} format="webp" quality={80} loading="eager" fetchpriority="low" decoding="async" alt="" />
         <span class="brand-text">

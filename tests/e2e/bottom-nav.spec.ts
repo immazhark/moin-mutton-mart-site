@@ -215,3 +215,9 @@ test('opening the basket over the desktop hero shows no part of the hidden bar',
   await expect(page.getByRole('dialog',{name:'Your request'})).toBeVisible();
   expect(await page.locator('.app-bottom *').evaluateAll(all=>all.filter(el=>getComputedStyle(el).visibility==='visible').length)).toBe(0);
 });
+
+test('every link to a place on this page has that place',async({page})=>{
+  await open(page);
+  const missing=await page.locator('a[href^="#"]').evaluateAll(all=>all.map(a=>a.getAttribute('href')!.slice(1)).filter(id=>!document.getElementById(id)));
+  expect(missing).toEqual([]);
+});

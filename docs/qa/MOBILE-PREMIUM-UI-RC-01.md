@@ -44,6 +44,7 @@ Found in this release when the real screens were examined, and corrected:
 | RC-03 | The sides of the square detail photo showed as two hard lines | The photo fades into its band | screens | PASS |
 | RC-04 | At 200 % text the basket count was larger than its badge | The badge grows with its text | `corrective-release.spec.ts` | PASS |
 | RC-05 | Only with rates shown: on a selected card at 390 px the price shared a row with the quantity control and broke inside the number. A fault of the new style files. No test uses rates, so only the four-state review found it | The price and its note have their own row, and a number never breaks | `corrective-release.spec.ts`, screens | PASS |
+| RC-06 | "Home" went to `#top`, a place that the page did not name. Browsers go to the top, but the GitHub accessibility check correctly failed | The header has that name | `bottom-nav.spec.ts`: each link to a place on the page has its place | PASS |
 
 At the same review, other faults of the new style files were found by the existing tests and corrected before the first commit: the place of a set unit, a three-line set label, Remove at 200 % text, the height of a selected card at 320 px, the reserved height of the contact section, "Representative image" against the rate at 320 px with 200 % text, and the card padding without JavaScript. The limits of those tests did not change.
 
@@ -85,6 +86,17 @@ File sizes in bytes, same build command:
 | Halal mark and seal | 0 | 15,646 |
 
 The compressed page is 1.4 KB larger because the icons are now drawn in the page itself. They need no request of their own.
+
+Laboratory speed of the home page (GitHub, Lighthouse 13.6.0; before: run 52961608799, after: run 53212050394). These are not measurements of real customers.
+
+| Measure | Limit | Before | After |
+| --- | --- | --- | --- |
+| Phone: largest paint | 1,800 ms | 1,656 ms | 1,655 ms |
+| Phone: blocking time | 150 ms | 24 ms | 36 ms |
+| Phone: layout shift | 0.02 | 0.005 | 0.002 |
+| Desktop: largest paint | none | 405 ms | 386 ms |
+
+A second, throttled sample in the same workflow was slower: 864 ms, before 696 ms. The two runs had different machines (benchmark 2,310 against 2,584 to 3,696). Nine alternating pairs on one computer gave a median of 1,924 ms after and 2,852 ms before, with a wide spread. Result: no sign that this version is slower; no claim that it is faster.
 
 ## Existing tests that changed
 
