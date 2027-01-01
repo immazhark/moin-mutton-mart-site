@@ -1,12 +1,12 @@
 # Implementation status
 
-Current state only. Updated 1 January 2027. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
+Current state only. Updated 2 January 2027. History is in [HANDOFF.md](HANDOFF.md); requirement matrix in [qa/DESIGN-IMPLEMENTATION.md](qa/DESIGN-IMPLEMENTATION.md); visual fidelity in [qa/FIDELITY-MATRIX.md](qa/FIDELITY-MATRIX.md); the 24 December audit register in [qa/CLOSEOUT-2026-12-24.md](qa/CLOSEOUT-2026-12-24.md).
 
 **Read first:** [release/RC-PACKET-2.md](release/RC-PACKET-2.md) (frozen release candidate, updates of 31 December and 1 January at the end), [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) (H01 to H11), [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) (manual launch order), [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) (decided and outstanding).
 
 ## Verdict
 
-**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 are done (1 January 2027): the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. The domain was attached the same day and passed the certificate, redirect, revision, noindex and closed-catalogue checks. Requests are closed and prices hidden. Owner membership, indexing, notifications and spending are untouched. **H10 is still open** for two Cloudflare settings that need the owner's approval: the analytics script that Cloudflare adds, and `www`. See the H10 observations in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md). Next after that: H06.
+**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 (1 January 2027) and H10 (2 January 2027) are done: the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. The domain passed the certificate, redirect, revision, noindex and closed-catalogue checks. Cloudflare's analytics script is off and `www` redirects to the apex. Requests are closed and prices hidden. Owner membership, indexing, notifications and spending are untouched. **Next: H06, the first owner sign-in.** It needs the owner in person. Evidence and status: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
 
 ## Open for owner review
 
@@ -65,15 +65,15 @@ None that is independently executable. Items that need approval or an external s
 
 ### Owner and external (full list in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) and [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) part B)
 
-The two open H10 settings (next); whether Pages should follow `main`; first owner sign-in and membership; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
+First owner sign-in and membership (H06, next); whether Pages should follow `main`; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); a real Google sign-in. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January.
+Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); a real Google sign-in. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect on 2 January.
 
 ## Closed gates (unchanged)
 
-Still closed: any further DNS or certificate change, any further production deployment, Rules or data change, owner membership, indexing, customer notification and paid service. H03, H04, H05 and the domain attachment of H10 were each approved and done once on 1 January 2027. Preview builds never touch production Firebase.
+Still closed: any further DNS or certificate change, any further production deployment, Rules or data change, owner membership, indexing, customer notification and paid service. H03, H04, H05 and the domain attachment of H10 were each approved and done once on 1 January 2027, and the last two H10 settings on 2 January. Preview builds never touch production Firebase.
 
 ## Notes for the next agent
 

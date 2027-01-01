@@ -1034,3 +1034,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **After the owner changes both settings, check only those two:** no `cloudflareinsights` tag in a browser request to `/` and `/admin/`, and `www` gives a 301 to the apex over HTTP and HTTPS. Then close H10. Do not repeat the other checks.
 - **Gates:** closed. No Firestore data, Rules, billing, membership, indexing, request, price or deployment change.
 - **Next:** the two settings, then H06 (Checkpoint 002 section 4).
+
+## 2027-01-02 H10 done; H06 is next and needs the owner
+
+- **Closed:** Cloudflare's analytics script is absent from `/`, `/cuts/`, `/privacy/` and `/admin/` in a real browser, and `www` gives one 301 to the apex over HTTP and HTTPS with path and query kept. Evidence: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 2 January.
+- **Do not repeat H01 to H05 or H10.**
+- **Gates:** closed. No Firestore data, Rules, billing, membership, indexing, request, price or deployment change. Production stays at `015de9f` (deployment `8c89f131`).
+- **Next:** H06, [release/MANUAL-OPS-CHECKPOINT-002.md](release/MANUAL-OPS-CHECKPOINT-002.md) section 4, from step 2. The owner signs in at `https://moinmuttonmart.in/admin/`. "Access not authorised" is the expected result. Then stop: the `admins/<uid>` document is a live data write and needs its own approval. Keep the UID and e-mail out of Git.
