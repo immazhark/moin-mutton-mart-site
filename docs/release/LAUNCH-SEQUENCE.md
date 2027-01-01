@@ -80,6 +80,22 @@ The document may hold 12 offers (before #105), 13 (with the retired `desi`), or 
 - Every chicken product needs a rate or "Ask for rate" before requests open. Publication blocks a chicken product with no rate. A saved rate stays visible until the owner changes it. See [CONV-02 in DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md).
 - Kidney is per piece with a minimum of 2.
 
+### First entry of all 18 rates (H07): one file, one save
+
+The console already has the path. **Load backup** puts a file into the draft only. **Save changes** is the normal audited save. This replaces about 90 separate inputs and gives one revision.
+
+1. The owner gives the 18 rates of the day in rupees, and the exceptions: not sold, sold out, or a known stock quantity.
+2. Engineering writes one private file in the console's own backup format, outside the repository, and checks it with `decodeBackup` of the live commit. In the file `acceptingRequests` and `showPrices` are false. Each confirmed rate has `priceVisibility` "inherit", so it stays hidden while the shop setting is off. A rate that the owner did not confirm stays empty with "ask".
+3. An active administrator opens `https://moinmuttonmart.in/admin/`, checks "Catalogue revision 1" and "Up to date", and selects **Load backup**.
+4. Before the save, compare the draft rate on every card with the owner's list. **Accept customer requests** and **Show saved rates by default** must be off.
+5. Select **Save changes** one time. Expected: "Saved successfully. Revision 2."
+6. Engineering reads the public document one time: revision 2, the 18 rates of the file, requests closed, prices hidden. The Rules refuse a save without its audit record.
+
+- **Uncertain save:** keep the tab open and select **Verify / retry**. Do not load the file again. **Conflict:** stop.
+- **A saved rate is public data.** The site hides it, but anyone can read the public document. Save only rates that may be public.
+- The file holds no identity. Keep it private and never commit it.
+- Chicken rates change daily. Check them again on the day when requests open (H09).
+
 ## Authorized domains (SEC-01, corrects MANUAL-OPS-CHECKPOINT-002 section 2)
 
 Firebase sign-in opens `https://<authDomain>/__/auth/handler`. The app sets `authDomain` to `moin-mutton-mart.firebaseapp.com`. Firebase documents that this redirect domain must be in the authorized domains list, and that the page origin (`continue_uri`) must also be authorized.

@@ -1,4 +1,4 @@
-# Owner decisions (consolidated, updated 30 December 2026)
+# Owner decisions (consolidated, updated 2 January 2027)
 
 One place for what the owner has decided. Sources are the owner's own messages, recorded in [HANDOFF.md](../HANDOFF.md), [OWNER-PRICE-SHEET.md](OWNER-PRICE-SHEET.md), [LOCAL-DISCOVERY.md](../LOCAL-DISCOVERY.md) and the deleted checkpoint 003, recovered at a pinned commit: [MANUAL-OPS-CHECKPOINT-003.md (deleted in #113)](https://github.com/immazhark/moin-mutton-mart-site/blob/690bebc23f00317bf0d9257a5e6753ab817f2f55/docs/release/MANUAL-OPS-CHECKPOINT-003.md), section 9. Resolved decisions below are **closed**. Do not reopen them. Live rates are never stored in the repository; the dated December figures in OWNER-PRICE-SHEET.md and `catalogue-review.json` are history and must not be used as current rates.
 
@@ -14,6 +14,7 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 | H05, production configuration and deployment | Approved: the five Production variables, a backup branch for `cad4cc3`, and the exact candidate `015de9f` on the production branch without force. **Not** approved: DNS, custom domains, Firestore data, Rules, billing, owner membership or indexing. | 1 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H05 |
 | H10, domain attachment | Approved and done by the owner: `moinmuttonmart.in` attached to Pages in place of the two apex A records. **Not** approved: requests, prices, indexing, owner membership, a new deployment, or any other setting without a separate approval. | 1 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H10 |
 | H10, analytics script and `www` | Approved and done by the owner: Cloudflare Real User Measurements disabled for the domain; a proxied `www` record and one 301 redirect rule to the apex. **Not** approved: requests, prices, indexing, owner membership or a new deployment. | 2 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H10 |
+| H06, administrator accounts | The developer's personal Google account is the **temporary** administrator during development and launch; its membership was approved and created. The dedicated business Google account gets its membership at the final owner handover. First verify that the owner's access works, then revoke the temporary one, unless continued maintenance access is agreed. Never commit e-mail addresses, UIDs or private screenshots. | 2 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H06 |
 | Desi chicken | Removed. Not sold. | 8 and 9 Dec | 18 products; `desi` in `RETIRED_OFFER_IDS`; Rules keep it only as an unpriced "ask" |
 | Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec, confirmed again 30 Dec | `liver-set` per set; "Liver, heart, lungs and spleen" on the card and in the details, request, WhatsApp text and guide (#147); FAQ; search words for each part |
 | Liver only | Per kg, 250 g steps. | 8 Dec | `liver` |
@@ -68,6 +69,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 16 | Closed on 2 January: the domain is attached and H10 is done (part A). | None |
 | 17 | Highlight strip claims, from the owner's flyer: "Farm fresh daily" and "Hygienic handling" (confirm both are true today), and "Free home delivery". On screens narrower than 1024 px (measured at 360, 390, 430 and 768 px) the strip hides the "within approx. 4–5 km" limit; the delivery FAQ states it. Keep, or show the limit on phones. Showing it changes the runtime and needs a new candidate. | Truthful claims before requests open (H08) |
 | 18 | **Content task:** authentic photographs of brain, boneless chicken and a boti set (stomach and intestines), to replace the temporary images. Steps: [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md), "When an authentic photograph arrives". | Content; not a gate for the candidate |
+| 19 | Final owner handover: membership for the business Google account, a check that it works, then the temporary administrator: revoke, or agree on maintenance access. Each membership change needs its own approval. | Handover |
 
 ## New images reported on 28 December 2026
 
