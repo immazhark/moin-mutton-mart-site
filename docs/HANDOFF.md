@@ -1052,6 +1052,14 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Next:** H07. Ask the owner for the 18 rates of the day, then follow "First entry of all 18 rates" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md). The method passed once on the emulator from the same closed state, with made-up rates: one file, one save, revision 2, audit records present, still closed and hidden. The save is a live data write and needs its own approval.
 - **By hand, a typed rate is not enough:** the seed has "Ask for rate" on every product, so "Rate visibility" must also change to "Use shop setting". The file does both.
 
+## 2027-01-02 Corrective UI release MMM-UI-RC-01 (pull request, not merged)
+
+- **Register:** [qa/MOBILE-PREMIUM-UI-RC-01.md](qa/MOBILE-PREMIUM-UI-RC-01.md) is the only progress record. It holds each audit finding, the decisions, the changed tests, the owner console assessment and the H08 rows to repeat.
+- **Where things are now:** names, colours and spacing in `global.css`; controls, sheets and interaction states in `dialogs.css`; icons in `src/data/icons.ts` and `src/assets/icons`. Each component has one definition. Add an icon to both places, or the test fails.
+- **The bottom bar** has Home, Cuts, Basket and Contact. Basket opens at zero. `#cut-range` is the cuts heading; do not put an anchor on the search field again.
+- **Order of work:** the owner approves the look, the halal mark and its wording on the preview; then merge; then the phone checks of H08 on that version; then a production release with its own approval.
+- **Gates:** closed. No production, catalogue, Rules, DNS, billing or indexing change.
+
 ## 2027-01-02 H07 done; H08 is next
 
 - **Closed:** the 18 approved rates are saved. One file, one save, revision 2 at 01:47:50 IST. One anonymous read of the live record equals the approved list and the validated backup; the live home page shows no rate and is closed for requests. Evidence and limits: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 2 January (H07).

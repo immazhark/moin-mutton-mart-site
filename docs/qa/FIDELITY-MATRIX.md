@@ -170,3 +170,7 @@ Colours, type, logo, hero, dock and product photographs stay as approved. Change
 ## 30 December: sheep drawing and representative images (preview proposal)
 
 Colours, type, layout, frames and controls stay as approved. Changed: the guide shows a sheep in the same ivory treatment, because the owner confirmed that the mutton is sheep. Brain, Boneless chicken and Boti set show the owner's temporary representative images in the approved warm ivory style and frame. On phones, a selected Boti set or Liver set card keeps its contents on their own line under the name. Since #147, the three temporary pictures have a small plain-text label, "Representative image", in the existing brown text colour: below the picture up to 899 px, above Add from 900 px. It has no badge or icon, and the picture frames keep their size. See [BUTCHERS-ATLAS.md](BUTCHERS-ATLAS.md) and [IMAGE-PROVENANCE.md](../design/IMAGE-PROVENANCE.md). Not checked on real devices.
+
+## 2 January 2027: corrective UI release (preview proposal)
+
+Colours, crest, hero photograph, product photographs, serif and sans type, dark and ivory surfaces and full-width panels stay as approved. Changed by directive MMM-UI-RC-01: the bar has four items without a raised centre; one outline icon family replaces the drawn and duotone icons; headings use upright letters only; the halal mark is new; gold is the main action on dark surfaces and green on light ones. Register: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md). Awaiting owner approval; not checked on real devices.

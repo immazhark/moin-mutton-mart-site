@@ -99,3 +99,14 @@ Outstanding, from [../qa/STOREFRONT-REFINEMENT-2026-12-29.md](../qa/STOREFRONT-R
 The cooking-inspiration photograph question is closed: the owner's 29 December directive removes that banner.
 
 Row 17 above: the delivery distance now shows on phones, so that part of the row is resolved. The owner confirmed on 29 December that "Farm fresh daily" and "Hygienic handling" are both true, and chose the spelling **Gardan** for mutton neck.
+
+## Corrective UI release, 2 January 2027
+
+Confirmed by the owner: each animal is slaughtered by hand by Muslims, in front of the owner, and the meat comes directly from the halal slaughter. The site may say this, but never "certified".
+
+| Decision still needed | Proposal on the preview |
+|---|---|
+| Exact wording of the halal label and note | "Halal, hand-slaughtered". "Every animal is slaughtered by hand by Muslims, in front of our owner. Our meat comes directly from the halal slaughter." |
+| Halal mark of the shop | Option A, Naskh letters. Options B and C: [../design/halal-seal](../design/halal-seal) |
+| Bottom bar and header | Home, Cuts, Basket, Contact; one phone button in the header |
+| Look of the release | The preview of the pull request. Register: [../qa/MOBILE-PREMIUM-UI-RC-01.md](../qa/MOBILE-PREMIUM-UI-RC-01.md) |
