@@ -6,7 +6,7 @@ Current state only. Updated 2 January 2027. History is in [HANDOFF.md](HANDOFF.m
 
 ## Verdict
 
-**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 (1 January 2027), H10 and H06 (2 January 2027) are done: the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. The domain passed the certificate, redirect, revision, noindex and closed-catalogue checks. Cloudflare's analytics script is off and `www` redirects to the apex. Requests are closed and prices hidden. One temporary administrator (the developer) can open the owner console; a signed-out visitor and a second Google account cannot. Nothing has been saved: the catalogue is still at revision 1. Indexing, notifications and spending are untouched. **Next: H07, the 18 rates.** It needs the owner's rates of the day. Method: [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md), "First entry of all 18 rates". Evidence and status: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
+**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 (1 January 2027), H10, H06 and H07 (2 January 2027) are done: the Firestore Rules are published, the catalogue holds the 18 approved rates at revision 2, the five Production variables are set, and `015de9f` is live with noindex. The domain passed the certificate, redirect, revision, noindex and closed-catalogue checks. Cloudflare's analytics script is off and `www` redirects to the apex. Requests are closed and prices hidden. One temporary administrator (the developer) can open the owner console; a signed-out visitor and a second Google account cannot. All 18 products are listed with "Confirm with shop" and unknown stock, and the site shows no rate. Indexing, notifications and spending are untouched. **Next: H08, acceptance.** The remaining automated and manual checks are in the ledger, "H08: what is left". Evidence and status: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
 
 ## Open for owner review
 
@@ -59,21 +59,21 @@ None that is independently executable. Items that need approval or an external s
 | Item | Status |
 |---|---|
 | Price age (CONV-02) | Options A to D in [qa/DELTA-AUDIT-RESPONSE.md](qa/DELTA-AUDIT-RESPONSE.md); recommendation C (owner console only). Owner choice. |
-| `/admin` CSP enforcement | Real sign-ins worked on the production host on 2 January (H06), but nobody recorded the browser console. Still needed: one sign-in with the console open and zero report-only violations (H08). |
+| `/admin` CSP enforcement | Real sign-ins and one real save worked on the production host on 2 January (H06, H07), but nobody recorded the browser console. Owner decision in H08; recommendation: keep report-only for the launch. Only for enforcement: one sign-in with the console open and zero report-only violations. |
 | `firebase-tools` 16 | Separate PR once its emulator behaviour is verified against the Rules and SDK suites. |
 | Further mobile LCP margin | Hero re-encode or font trimming change files; needs approval. |
 
 ### Owner and external (full list in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) and [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) part B)
 
-Real rates, availability and stock (H07, next); the owner's own administrator account at handover; whether Pages should follow `main`; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
+The three chicken rates again on the day when requests open (H09); the owner's own administrator account at handover; whether Pages should follow `main`; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); Google sign-in on a real phone. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect and a real Google sign-in on 2 January.
+Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); Google sign-in on a real phone. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect, a real Google sign-in and a real save on 2 January.
 
 ## Closed gates (unchanged)
 
-Still closed: any further DNS or certificate change, any further production deployment, Rules or data change, any further membership change, indexing, customer notification and paid service. H03, H04, H05 and the domain attachment of H10 were each approved and done once on 1 January 2027, and the last two H10 settings and the temporary administrator membership (H06) on 2 January. Preview builds never touch production Firebase.
+Still closed: any further DNS or certificate change, any further production deployment, Rules or data change, any further membership change, indexing, customer notification and paid service. H03, H04, H05 and the domain attachment of H10 were each approved and done once on 1 January 2027, and the last two H10 settings, the temporary administrator membership (H06) and the one catalogue save (H07) on 2 January. Preview builds never touch production Firebase.
 
 ## Notes for the next agent
 

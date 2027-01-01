@@ -15,6 +15,7 @@ One place for what the owner has decided. Sources are the owner's own messages, 
 | H10, domain attachment | Approved and done by the owner: `moinmuttonmart.in` attached to Pages in place of the two apex A records. **Not** approved: requests, prices, indexing, owner membership, a new deployment, or any other setting without a separate approval. | 1 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H10 |
 | H10, analytics script and `www` | Approved and done by the owner: Cloudflare Real User Measurements disabled for the domain; a proxied `www` record and one 301 redirect rule to the apex. **Not** approved: requests, prices, indexing, owner membership or a new deployment. | 2 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H10 |
 | H06, administrator accounts | The developer's personal Google account is the **temporary** administrator during development and launch; its membership was approved and created. The dedicated business Google account gets its membership at the final owner handover. First verify that the owner's access works, then revoke the temporary one, unless continued maintenance access is agreed. Never commit e-mail addresses, UIDs or private screenshots. | 2 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H06 |
+| H07, rates and listing | Approved and done: the 18 rates of 2 January, which replace every earlier figure; all 18 products listed, "Confirm with shop", stock unknown; one save through the owner console. It was accepted that a saved rate is public data although the site hides it. The rates themselves are not in this repository. **Not** approved: opening requests, showing rates, indexing or a new deployment. | 2 Jan | [PART-2-LEDGER.md](PART-2-LEDGER.md), H07 |
 | Desi chicken | Removed. Not sold. | 8 and 9 Dec | 18 products; `desi` in `RETIRED_OFFER_IDS`; Rules keep it only as an unpriced "ask" |
 | Liver set | "Mutton Liver Set (Kaleji, Dil & Phephda)": liver, heart, lungs and spleen (kaleji, dil, phepse or phephda, tilli). Sold per set at any weight. | 9 Dec, confirmed again 30 Dec | `liver-set` per set; "Liver, heart, lungs and spleen" on the card and in the details, request, WhatsApp text and guide (#147); FAQ; search words for each part |
 | Liver only | Per kg, 250 g steps. | 8 Dec | `liver` |
@@ -52,7 +53,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | # | Decision | Needed for |
 |---|---|---|
 | 1 | Pages production branch (`feat/modern-market-storefront` today). If it becomes `main`, decide whether automatic production deployments stay on: each merge to `main` would then go live. | Promotion |
-| 2 | Real rates, availability and stock, entered by the owner in the console. | Opening requests |
+| 2 | Closed on 2 January: the 18 rates are saved (part A, H07). Still to do on the day when requests open: confirm the three chicken rates again. | H09 |
 | 3 | FSSAI number, reviews, holiday hours, Urdu cut names. | Content claims |
 | 4 | Closed on 30 December: the three representative images are approved for temporary use (part A). | None |
 | 5 | Product names against the price sheet: "Liver only" against "Mutton liver (Kaleji)"; "Paya" against "Trotters (Paya)"; "Mutton leg piece" against "Mutton leg (Raan)". Align or keep. | Wording only |
@@ -60,7 +61,7 @@ Engineering cannot decide these. None blocks unblocked engineering work.
 | 7 | Rates for chicken liver, gizzards and leg pieces (shown only in the enquiry gallery). | Optional |
 | 8 | Custom cutting and bulk services: explicit acceptance of the wording. | Claims (O5) |
 | 9 | Confirm the Instagram profile is the official one; Google approval of the two phone numbers; Google profile ownership handover and description (O8 to O11). | Profile |
-| 10 | `/admin` CSP enforcement window; isolated Firebase test project for owner-console checks. | Security |
+| 10 | `/admin` CSP: keep report-only for the launch (recommended) or enforce it with a separate plan. Isolated Firebase test project for owner-console checks. | Security (H08, M4 in the ledger) |
 | 11 | Real-device and screen-reader checks, including the new button and icon finish on a phone and in forced-colours mode. | Acceptance |
 | 12 | Price-age presentation (CONV-02): options A to D in [DELTA-AUDIT-RESPONSE.md](../qa/DELTA-AUDIT-RESPONSE.md), recommendation C (owner console only). The desktop tray part of this row was resolved on 14 December (part A). | Design approval |
 | 13 | Genuine customer questions; AI-crawler policy; `llms.txt`. | Content and SEO |

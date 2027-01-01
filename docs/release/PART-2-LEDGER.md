@@ -19,8 +19,8 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H05 | Set the five production variables and deploy the exact candidate SHA with noindex. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | DONE 1 January 2027: deployment `8c89f131`, commit `015de9f` |
 | H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | DONE 2 January 2027: domain attached 1 January; Cloudflare analytics script off and `www` redirects to the apex since 2 January |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | DONE 2 January 2027: one temporary administrator (the developer); every control passed. The owner's own account follows at handover |
-| H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | NEXT: waits for the owner's 18 rates. Method: LAUNCH-SEQUENCE, "First entry of all 18 rates" |
-| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | BLOCKED |
+| H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | DONE 2 January 2027: revision 2, one save by the temporary administrator |
+| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | NEXT: "H08: what is left" below |
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
 | H11 | Indexing and Google Business Profile approval, then remove noindex. Separate approval. | Owner | H09, H10 | Gates that stay closed | ACCEPTANCE-RUNBOOK §7 | Written approval | BLOCKED |
 
@@ -173,6 +173,69 @@ The engineer checked the technical controls from 01:21, without signing in:
 - **Limit, `/admin/` security policy:** the browser console was not recorded during the sign-ins, so they are no evidence for CSP enforcement (H08).
 - **For a repeat of the offline check:** `disableNetwork()` of the Firestore SDK does not stop a transaction. Cut the connection itself.
 - **Handover, later:** [OWNER-DECISIONS.md](OWNER-DECISIONS.md), part A "H06, administrator accounts" and part B row 19.
+
+## Observations, 2 January 2027 (H07)
+
+Source of the first table: the developer's screenshots, checked by ChatGPT. The engineer who wrote this entry did not see them. They stay outside the repository. Times are IST.
+
+| Time | Fact |
+|---|---|
+| 01:37 | Owner console: revision 1, 18 products, draft up to date |
+| 01:41 | The validated backup was loaded into the draft. Nothing was published |
+| 01:46 | Review before the save: 18 listed, 18 edited, none sold out, requests off, rates off |
+| 01:48 | "Saved successfully. Revision 2." Then: 18 listed, no unsaved edits, requests off, rates off |
+
+The engineer read the live public record one time at 01:51, without signing in, and decoded it with the code of the release. The approved rates are not repeated here, because live rates are not stored in this repository.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Revision | PASS | 2, one more than before. Server time of the save: 01:47:50 |
+| Products | PASS | Exactly the 18 product IDs, all listed |
+| Rates | PASS | All 18 equal the list that was approved on 2 January, and equal the validated backup |
+| Units | PASS | The charging basis of each product in the release equals the approved list. The units in the backup equal the release. Live chicken is ordered by the bird and priced per kg, so the site gives no total for it. Kidney keeps its minimum of 2 |
+| Availability and stock | PASS | "Confirm with shop" and unknown stock (an explicit null) on all 18 |
+| Settings | PASS | Requests closed, saved rates hidden. Each product follows the shop setting |
+| Whole record | PASS | The editable content is identical to the validated backup. No account identifier in the public record |
+| Storefront | PASS | Live home page in a real browser (Chromium, 390 px): 18 products, no rupee amount anywhere in the page, "The shop is not taking requests right now", "Requests paused" on all 18 |
+| Campaigns | PASS, unchanged | `public/campaigns` does not exist (404) |
+| Deployment and noindex | PASS, unchanged | The home page is byte-identical to deployment `8c89f131`. The production branch is at `015de9f`. The noindex header and meta tag are present |
+| Audit record | PASS, indirect | The save has the random operation ID that the console makes, and all 36 change times equal the one save time. The console writes the catalogue and its audit records in one transaction, and the Rules refuse that save without them (`hasNewMatchingAudit`; emulator tests) |
+
+- **H07 is closed.**
+- **Limit, audit record:** nobody opened it. Only a signed-in administrator can read it, and the engineer does not sign in. It is not needed to close H07. To look at it: Firebase console, Data view, `audit`, the document whose name is the `operationId` in `public/catalogue`.
+- **Repair forward only.** The closed first catalogue can no longer simply be deleted. Correct a mistake with one more save in the console.
+- **Saved rates are public data** from now on, although the site hides them.
+- **The console of the browser shows one 404** on the home page, for the campaigns that do not exist. This is by design.
+
+## H08: what is left
+
+Status 2 January 2027: nothing in this section has been done. Evidence that already exists is not repeated: routes, headers, certificate and redirect (H05, H10), sign-in and refused accounts (H06), one real save (H07), and conflict, interrupted save, revoked member and offline save (emulator).
+
+**Engineering, automated, read only**
+
+| # | Check | Why it is still open |
+|---|---|---|
+| E1 | The 404 page on the domain: no analytics script, noindex present | Not opened again after the script was turned off (H10 limit) |
+| E2 | Live domain with the 18 listed products at phone and desktop width: search, details, closed requests, no rate | Only the home page at 390 px was opened after H07 |
+| E3 | Rehearsal of H09: the live page with the real record, and the two settings switched on **only inside the test browser**. All 18 rates and units, kidney from 2, no total for live chicken, the WhatsApp text not sent | The tests use made-up rates. This writes nothing |
+| E4 | `/admin/`, signed out: messages of the report-only policy | Never recorded on the live host |
+| E5 | Laboratory speed of the live domain; forced colours in an emulated browser | Measured only on test builds. It stays laboratory evidence |
+
+**Manual, necessary**
+
+| # | Check | Who |
+|---|---|---|
+| M1 | iPhone, Safari: the 11 rows of "Real phone check" in [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md), with VoiceOver in row 10 | A person with the phone |
+| M2 | Android, Chrome: the same 11 rows on mobile data, with TalkBack in row 10 | A person with the phone |
+| M3 | On the phone that will be used for the rates: sign in at `https://moinmuttonmart.in/admin/`, look, sign out. **No save** | Temporary administrator |
+| M4 | Decision on `/admin/` policy enforcement. Recommendation: keep report-only for the launch and decide later. Then no more work is needed for H08 | Owner |
+
+- **Address for M1 and M2:** `https://moin-mutton-mart-site.pages.dev/`. It is the same deployment, and the basket and the WhatsApp step work there without rates. On the domain they are closed until H09. Look at the domain once on each phone: no rates, requests closed.
+- **Never send the WhatsApp message.**
+- **Only if M4 is "enforce":** one sign-in on a computer with the browser console open and no policy message, then a separate plan with a rollback and a new deployment.
+- **Field speed data (INP, Core Web Vitals):** UNVERIFIED. It needs real visitors, so it cannot be finished before the launch.
+- **Advised before H09, not an H08 gate:** the butcher check of the cut guide (same document).
+- **On the day of H09:** the owner confirms the three chicken rates again, because they change daily.
 
 ## Correction, 15 December 2026
 
