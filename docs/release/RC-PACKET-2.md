@@ -192,3 +192,9 @@ This replaces `3536f99`. The owner approved it in writing on 31 December: correc
 **Not repeated:** the production-shaped build was last run in full for #146. H05 must check it again with the real variables.
 
 **Production verdict: NO-GO** until H01 to H10 are done. The freeze gives no permission for any of them.
+
+## Update, 1 January 2027: candidate deployed
+
+`015de9f3f7678a6e9929d8d80b770cd6b6078970` is the current production deployment on `pages.dev`, with the hashes of 31 December and the real variables. This completes the check that the 31 December update left for H05. Evidence: [PART-2-LEDGER.md](PART-2-LEDGER.md), observations of 1 January (H05). The rollback branch for `cad4cc3` is now `backup/production-cad4cc3`.
+
+**Launch verdict: still NO-GO** until H10 and the later steps are done.

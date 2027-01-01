@@ -16,8 +16,8 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H02 | Path B: private backup of catalogue and campaign documents with revision and audit context, opened and checked against the live revision. Path A: absence proof (empty Data view, zero Authentication users, recorded Rules text; zero usage supports but does not prove absence). | Developer | H01 | Step 0 | Checkpoint 002 §3 step 1, §8 step 1 | Backup location named privately; proof screenshots kept out of the repository | DONE 1 January 2027: Path A absence proof |
 | H03 | Publish the compatible Rules from the candidate blob. | Developer | H01, H02 | A1, B2 | Checkpoint 002 §8 step 3 | Rules tab text equals the candidate blob, publish time recorded privately; anonymous GET status as corroboration (404 on Path A, 200 on Path B); old app still works on Path B | DONE 1 January 2027: live text equals the candidate blob, except for the missing final newline |
 | H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | DONE 1 January 2027: created once by script, an exception approved by the owner; anonymous GET 200 with the seed |
-| H05 | Set the five production variables and deploy the exact candidate SHA with noindex. The production Pages branch deploys `cad4cc3`, which is not proven compatible. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | BLOCKED |
-| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. The apex is not attached today. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | BLOCKED |
+| H05 | Set the five production variables and deploy the exact candidate SHA with noindex. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | DONE 1 January 2027: deployment `8c89f131`, commit `015de9f` |
+| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. The apex is not attached today. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | NEXT: waits for the owner's approval of the DNS change |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | BLOCKED |
 | H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | BLOCKED |
 | H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | BLOCKED |
@@ -70,6 +70,32 @@ The owner approved H03 and H04. Source of the rows up to 20:28: the owner's cons
 - **H04 method:** Checkpoint 002 section 3 allows the first document only from the Firebase console. On 1 January the owner approved one scripted create as an exception. It used the owner's Google sign-in in the Firebase command line, with no service account key. The command line was signed out afterwards. The exception is used; the console-only rule applies again.
 - **H04 checks before the write:** the seed passed the parser of `015de9f`, and 9 damaged seeds were rejected. On the local emulator with the candidate Rules, a second create returned 409 and changed nothing, and an anonymous create returned 403.
 - **Undo:** Checkpoint 002 section 3. The seed may be deleted in the console only before the first owner save.
+
+## Observations, 1 January 2027 (H05)
+
+The owner approved H05 in writing. Source of the first row: the owner's console screenshots, checked by ChatGPT. The engineer read the other rows from the Cloudflare command line, Git and the live site. Times are IST.
+
+| Time | Fact |
+|---|---|
+| 21:00 | The five variables are saved in the Pages Production environment. `NODE_VERSION` is unchanged |
+| 21:05 | Read back from Cloudflare: Production has `NODE_VERSION` and the five variables. Preview has `NODE_VERSION` only. No value was printed or kept |
+| 21:05 | The values pass `validatePublicConfig` of `015de9f` on `moinmuttonmart.in`. It rejects them on `moin-mutton-mart-site.pages.dev`, `www.moinmuttonmart.in` and `localhost`. The API key and the app ID belong to the same Firebase project |
+| 21:06 | Branch `backup/production-cad4cc3` created at `cad4cc3ce9579b4bf0e1fa3a1a7c9314ef0d969c` |
+| 21:06 | `feat/modern-market-storefront` moved from `cad4cc3` to `015de9f3f7678a6e9929d8d80b770cd6b6078970`: fast-forward, no force |
+| 21:07 | Production deployment `8c89f131-3a01-415b-9f5e-8b6391d36699` succeeded: branch `feat/modern-market-storefront`, commit `015de9f`. Git started it; there was no manual deployment |
+
+Checks after the deployment, each done once:
+
+| Subject | Result |
+|---|---|
+| Deployed revision | `https://moin-mutton-mart-site.pages.dev` serves the same bytes as `8c89f131` on five routes. Against the preview of the same commit, 33 shared files are identical. Only script files that contain the variables have other names |
+| noindex and security headers | Header and meta noindex are present. The repository tests `security-headers`, `owner` and `not-found-csp` ran against the live address: 12 passed, 1 skipped because it applies only to a build without variables |
+| Fail-closed on `pages.dev` | No request to Firebase or to any other outside host. 18 products, no price. `/admin/` shows "Owner access is not connected" and has no sign-in button |
+| Closed catalogue with the real variables | The deployed files were opened under the name `moinmuttonmart.in` inside one test browser; DNS was not used. The page made two reads: `public/catalogue` 200 and `public/campaigns` 404 (that document does not exist). It showed "The shop is not taking requests right now", "Requests paused" on every card, no price and no WhatsApp request link |
+
+- **H05 is closed.** No DNS, domain, Firestore data, Rules, billing, membership or indexing change.
+- **Limit on `pages.dev`:** this address cannot read the catalogue, so it cannot know that requests are closed. By design it offers "Continue with unpriced enquiry", which opens a WhatsApp draft without a price. The closed state applies on `moinmuttonmart.in`, after H10. Do not give the `pages.dev` address to customers.
+- **Limit of the test browser check:** it does not prove the real domain, certificate or redirect. H10 must check those.
 
 ## Correction, 15 December 2026
 
