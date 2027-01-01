@@ -1041,3 +1041,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Do not repeat H01 to H05 or H10.**
 - **Gates:** closed. No Firestore data, Rules, billing, membership, indexing, request, price or deployment change. Production stays at `015de9f` (deployment `8c89f131`).
 - **Next:** H06, [release/MANUAL-OPS-CHECKPOINT-002.md](release/MANUAL-OPS-CHECKPOINT-002.md) section 4, from step 2. The owner signs in at `https://moinmuttonmart.in/admin/`. "Access not authorised" is the expected result. Then stop: the `admins/<uid>` document is a live data write and needs its own approval. Keep the UID and e-mail out of Git.
+
+## 2027-01-02 H06 done; H07 is next and needs the owner's rates
+
+- **Closed:** sign-in, one temporary administrator membership, and every negative control. Evidence and limits: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 2 January (H06).
+- **Accounts:** the developer's personal account is the temporary administrator. The business account is refused on purpose until handover. Order at handover: give the owner access, verify it, then revoke the temporary one. Never commit e-mail addresses or UIDs.
+- **Do not repeat H01 to H06 or H10.**
+- **Comparing two catalogue reads:** Firestore returns map fields in a random order. Sort the keys or compare `updateTime`; a plain text comparison reports a change that did not happen.
+- **Gates:** closed. Nothing was saved: catalogue revision 1, requests closed, prices hidden, noindex on, production at `015de9f` (deployment `8c89f131`). No Rules, DNS, billing, indexing or deployment change.
+- **Next:** H07. Ask the owner for the 18 rates of the day, then follow "First entry of all 18 rates" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md). The method passed once on the emulator from the same closed state, with made-up rates: one file, one save, revision 2, audit records present, still closed and hidden. The save is a live data write and needs its own approval.
+- **By hand, a typed rate is not enough:** the seed has "Ask for rate" on every product, so "Rate visibility" must also change to "Use shop setting". The file does both.

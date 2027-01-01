@@ -18,8 +18,8 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | DONE 1 January 2027: created once by script, an exception approved by the owner; anonymous GET 200 with the seed |
 | H05 | Set the five production variables and deploy the exact candidate SHA with noindex. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | DONE 1 January 2027: deployment `8c89f131`, commit `015de9f` |
 | H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | DONE 2 January 2027: domain attached 1 January; Cloudflare analytics script off and `www` redirects to the apex since 2 January |
-| H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | NEXT: waits for the owner's first sign-in, then for approval of the membership document |
-| H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | BLOCKED |
+| H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | DONE 2 January 2027: one temporary administrator (the developer); every control passed. The owner's own account follows at handover |
+| H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | NEXT: waits for the owner's 18 rates. Method: LAUNCH-SEQUENCE, "First entry of all 18 rates" |
 | H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | BLOCKED |
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
 | H11 | Indexing and Google Business Profile approval, then remove noindex. Separate approval. | Owner | H09, H10 | Gates that stay closed | ACCEPTANCE-RUNBOOK §7 | Written approval | BLOCKED |
@@ -141,6 +141,38 @@ The owner approved and made both changes. Source of the rows up to 00:43: the ow
 - **H10 is closed.** The other H10 evidence is in the observations of 1 January and was not repeated.
 - **Limit:** the 404 page was not opened again. The analytics setting applies to the whole domain.
 - **Unchanged:** deployment `8c89f131` (`015de9f`), Firestore data, Rules, billing, membership, indexing, requests and prices.
+
+## Observations, 2 January 2027 (H06)
+
+Source of the first table: the developer's screenshots and confirmations, checked by ChatGPT. The engineer who wrote this entry did not see them. They stay outside the repository. Times are IST.
+
+| Time | Fact |
+|---|---|
+| Before sign-in | The developer confirmed 2-step verification on the personal Google account |
+| 01:01 | Google sign-in worked on `https://moinmuttonmart.in/admin/`. Without a membership the page showed "Access not authorised" |
+| 01:08 | The approved temporary administrator membership was created in the Firebase console: one root-level document in `admins`, with `active` set to the Boolean true |
+| 01:10 to 01:11 | The administrator opened the console: revision 1, 18 products, zero edits, prices hidden, requests closed |
+| 01:12 | A signed-out visitor in a private window saw only the sign-in page |
+| 01:17 | A second Google account (the business account) signed in and was refused: "Access not authorised" |
+
+The engineer checked the technical controls from 01:21, without signing in:
+
+| Control | Result | Evidence |
+|---|---|---|
+| Second account | PASS | 01:17 above |
+| Signed-out visitor | PASS | 01:12 above. Live server at 01:21, no sign-in: reading or listing `admins` and `audit`, and listing `public`, each returned 403 |
+| Anonymous write | PASS | Live server at 01:21: writes to `public/catalogue`, `admins` and `audit` each returned 403. Each write had a condition that can never be true, so it could not store anything even with wrong Rules |
+| Wrong project or host | PASS | Live: the pages equal deployment `8c89f131` and name only `moin-mutton-mart.firebaseapp.com`. Firebase accepts sign-in from four domains: the apex, `firebaseapp.com`, `web.app` and `localhost`; no `pages.dev` or `www`. H05 showed that the live values are refused on every other host. `tests/firebase-config.test.ts`, and one extra check of a complete configuration of another project on the production host: refused |
+| Write by a signed-in account that is not a member | PASS, emulator | Rules and SDK tests of `fff029f`, whose tree equals `015de9f`: CI runs 52961608707 and 52961608793 |
+| Revoked member | PASS, emulator | The same two CI runs, including a member who is already signed in. Not tried on the live project, because that changes the membership |
+| Offline save is never queued | PASS, emulator | No test covered this, so it ran once, with a connection that was really cut. The save failed with `unavailable`. After the client was online again, the revision did not change and no audit record appeared. The same save worked when it was retried on purpose |
+
+- **H06 is closed.** The live catalogue has not changed since 1 January, 20:45:24 (server time of the document): revision 1, no product enabled or priced, requests closed, prices hidden.
+- **The kidney control** in MIGRATION-PROPOSAL no longer applies. Kidney has a confirmed basis, per piece.
+- **Limit, Rules text:** the page decides "Access not authorised" after it reads the account's own membership. That the server refuses a write by such an account is shown by the emulator tests. The live Rules text was read and compared on 1 January (H03) and was not read again. The live answers of 2 January fit it.
+- **Limit, `/admin/` security policy:** the browser console was not recorded during the sign-ins, so they are no evidence for CSP enforcement (H08).
+- **For a repeat of the offline check:** `disableNetwork()` of the Firestore SDK does not stop a transaction. Cut the connection itself.
+- **Handover, later:** [OWNER-DECISIONS.md](OWNER-DECISIONS.md), part A "H06, administrator accounts" and part B row 19.
 
 ## Correction, 15 December 2026
 
