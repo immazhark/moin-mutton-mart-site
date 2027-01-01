@@ -1,6 +1,6 @@
 # Part 2 ledger: human-gated release prerequisites (H01 to H11)
 
-Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026, statuses updated 1 January 2027. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
+Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026, statuses updated 2 January 2027. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
 
 **Canonical identifiers.** This ledger is the only definition of H01 to H11. The IDs are stable and are never renumbered, so older references stay valid. The execution order is not numeric:
 
@@ -17,8 +17,8 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H03 | Publish the compatible Rules from the candidate blob. | Developer | H01, H02 | A1, B2 | Checkpoint 002 §8 step 3 | Rules tab text equals the candidate blob, publish time recorded privately; anonymous GET status as corroboration (404 on Path A, 200 on Path B); old app still works on Path B | DONE 1 January 2027: live text equals the candidate blob, except for the missing final newline |
 | H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | DONE 1 January 2027: created once by script, an exception approved by the owner; anonymous GET 200 with the seed |
 | H05 | Set the five production variables and deploy the exact candidate SHA with noindex. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | DONE 1 January 2027: deployment `8c89f131`, commit `015de9f` |
-| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | OPEN 1 January 2027: domain attached and working; two items left, see the H10 observations |
-| H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | BLOCKED |
+| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | DONE 2 January 2027: domain attached 1 January; Cloudflare analytics script off and `www` redirects to the apex since 2 January |
+| H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | NEXT: waits for the owner's first sign-in, then for approval of the membership document |
 | H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | BLOCKED |
 | H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | BLOCKED |
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
@@ -115,7 +115,7 @@ The owner approved and made the DNS change. Source of the first three rows: the 
 | Shop page | "The shop is not taking requests right now", "Requests paused" on all 18 cards, no price, no usable add button. The general WhatsApp contact links remain and carry no request text |
 | `/admin/` | Connected: it shows "Continue with Google". Nobody signed in |
 
-**H10 stays open. Two items are left. Both are Cloudflare settings and need the owner's approval:**
+**On 1 January two items were left. Both are Cloudflare settings. Both were corrected on 2 January; see the next section:**
 
 1. **Cloudflare adds an analytics script.** Every HTML page sent to a browser on this domain has one extra tag, `static.cloudflareinsights.com/beacon.min.js`. Without that tag the pages equal `8c89f131`. `pages.dev` does not have it. Cloudflare [turns this on for free domains](https://developers.cloudflare.com/speed/observatory/rum-beacon/). The enforced policy blocks it on `/`, `/cuts/` and `/privacy/`. It can load on the 404 page, and it did load on `/admin/`, where the full policy only reports. The privacy page says that the site adds no analytics trackers. Correction: [Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/), **Manage site**, **Disable**. Do this before H06.
 2. **`www` does not exist.** `www.moinmuttonmart.in` has no DNS record, so it gives an error and does not redirect. The H10 row asks for a redirect; LAUNCH-SEQUENCE A3a asks for it only if `www` is present. Correction: a proxied `www` record and one redirect rule to the apex. Otherwise the owner accepts in writing that `www` stays absent.
@@ -124,6 +124,23 @@ Not blocking, for later:
 
 - On this domain Cloudflare lets browsers keep `robots.txt`, fonts and images for 4 hours (`max-age=14400`). On `pages.dev` they are checked each time. Remember this at H11 and when an image is replaced under the same name.
 - There is no HSTS header. It was deferred until the domain was attached and can be assessed after H10.
+
+## Observations, 2 January 2027 (H10 closed)
+
+The owner approved and made both changes. Source of the rows up to 00:43: the owner's Cloudflare screenshots, checked by ChatGPT. The engineer who wrote this entry did not see them. The engineer checked the live site from 00:45, read only. Times are IST.
+
+| Time or subject | Result |
+|---|---|
+| 00:33 | Real User Measurements (Web Analytics) set to Disable for `moinmuttonmart.in`. The owner confirmed the update |
+| 00:39 | Redirect rule "WWW to Apex HTTPS" deployed and enabled: `http*://www.moinmuttonmart.in/*` to `https://moinmuttonmart.in/${2}`, 301, query string kept |
+| 00:43 | DNS: apex CNAME to `moin-mutton-mart-site.pages.dev`, proxied, unchanged. New `www` A record `192.0.2.1`, proxied. That address is a documentation address: Cloudflare answers, and no server is behind it. No other DNS change |
+| Analytics script | Absent. In a real browser (Chromium), `/`, `/cuts/`, `/privacy/` and `/admin/` have no `cloudflareinsights` tag and make no request to it. The HTML of all four, as the browser receives it, is byte-identical to `pages.dev` |
+| `www` redirect | Over HTTP and HTTPS: one 301 to the same path and query on `https://moinmuttonmart.in`, then 200. Checked with `/`, `/cuts/?a=1&b=two%20words` and `/privacy/?ref=x`. No loop. The certificate is valid for `www` |
+| noindex | Header present on the four pages |
+
+- **H10 is closed.** The other H10 evidence is in the observations of 1 January and was not repeated.
+- **Limit:** the 404 page was not opened again. The analytics setting applies to the whole domain.
+- **Unchanged:** deployment `8c89f131` (`015de9f`), Firestore data, Rules, billing, membership, indexing, requests and prices.
 
 ## Correction, 15 December 2026
 
