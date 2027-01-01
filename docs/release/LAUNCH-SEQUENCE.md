@@ -82,6 +82,8 @@ The document may hold 12 offers (before #105), 13 (with the retired `desi`), or 
 
 ### First entry of all 18 rates (H07): one file, one save
 
+Done on 2 January 2027 (ledger, H07 observations). Do not load that file again. The method stays valid for a later change of many rates, with the revision of that day.
+
 The console already has the path. **Load backup** puts a file into the draft only. **Save changes** is the normal audited save. This replaces about 90 separate inputs and gives one revision.
 
 1. The owner gives the 18 rates of the day in rupees, and the exceptions: not sold, sold out, or a known stock quantity.

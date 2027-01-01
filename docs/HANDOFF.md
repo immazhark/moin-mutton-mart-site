@@ -1051,3 +1051,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Gates:** closed. Nothing was saved: catalogue revision 1, requests closed, prices hidden, noindex on, production at `015de9f` (deployment `8c89f131`). No Rules, DNS, billing, indexing or deployment change.
 - **Next:** H07. Ask the owner for the 18 rates of the day, then follow "First entry of all 18 rates" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md). The method passed once on the emulator from the same closed state, with made-up rates: one file, one save, revision 2, audit records present, still closed and hidden. The save is a live data write and needs its own approval.
 - **By hand, a typed rate is not enough:** the seed has "Ask for rate" on every product, so "Rate visibility" must also change to "Use shop setting". The file does both.
+
+## 2027-01-02 H07 done; H08 is next
+
+- **Closed:** the 18 approved rates are saved. One file, one save, revision 2 at 01:47:50 IST. One anonymous read of the live record equals the approved list and the validated backup; the live home page shows no rate and is closed for requests. Evidence and limits: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 2 January (H07).
+- **Audit record:** shown indirectly (one transaction, and the Rules refuse a save without it). Nobody opened it.
+- **Do not repeat H01 to H07 or H10.** Do not load the backup again. A correction is one more save in the console.
+- **Never write the live rates into this repository.** The December figures in OWNER-PRICE-SHEET stay history, also where they are equal to the live rates.
+- **Gates:** closed. Requests closed, prices hidden, noindex on, campaigns absent, production at `015de9f` (deployment `8c89f131`). No Rules, DNS, billing, membership, indexing or deployment change.
+- **Next:** H08, the list "H08: what is left" in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md): five automated read-only checks (E1 to E5) and four manual ones (M1 to M4). H09 needs its own approval.
