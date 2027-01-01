@@ -6,7 +6,7 @@ Current state only. Updated 1 January 2027. History is in [HANDOFF.md](HANDOFF.m
 
 ## Verdict
 
-**The release candidate is deployed to production on `pages.dev`; not launched.** H01 to H05 are done (1 January 2027): the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. `moinmuttonmart.in` is not attached yet, so customers cannot use the site there. Requests are closed and prices hidden. DNS, owner membership, indexing, notifications and spending are untouched. No independently executable engineering task remains. Next: H10, the domain, with the owner's approval.
+**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 are done (1 January 2027): the Firestore Rules are published, the closed catalogue exists, the five Production variables are set, and `015de9f` is live with noindex. The domain was attached the same day and passed the certificate, redirect, revision, noindex and closed-catalogue checks. Requests are closed and prices hidden. Owner membership, indexing, notifications and spending are untouched. **H10 is still open** for two Cloudflare settings that need the owner's approval: the analytics script that Cloudflare adds, and `www`. See the H10 observations in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md). Next after that: H06.
 
 ## Open for owner review
 
@@ -65,15 +65,15 @@ None that is independently executable. Items that need approval or an external s
 
 ### Owner and external (full list in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md) and [release/OWNER-DECISIONS.md](release/OWNER-DECISIONS.md) part B)
 
-Domain attachment (H10, next); whether Pages should follow `main`; first owner sign-in and membership; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
+The two open H10 settings (next); whether Pages should follow `main`; first owner sign-in and membership; real rates and stock; real-device and screen-reader checks; FSSAI number, reviews, holiday hours, Urdu cut names; authentic photographs of a boti set, brain and boneless chicken, which now have temporary pictures; product names against the price sheet; indexing approval; the thumbnail work on local branch `feat/sell-all-photographed-products` (commit `6bdadff`, commit or discard).
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); the real domain, its certificate and redirects (H10); a real Google sign-in. Headers and fail-closed behaviour on `pages.dev` were verified on 1 January.
+Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); a real Google sign-in. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January.
 
 ## Closed gates (unchanged)
 
-Still closed: DNS or certificate change, any further production deployment, Rules or data change, owner membership, indexing, customer notification and paid service. H03, H04 and H05 were each approved and done once on 1 January 2027. Preview builds never touch production Firebase.
+Still closed: any further DNS or certificate change, any further production deployment, Rules or data change, owner membership, indexing, customer notification and paid service. H03, H04, H05 and the domain attachment of H10 were each approved and done once on 1 January 2027. Preview builds never touch production Firebase.
 
 ## Notes for the next agent
 

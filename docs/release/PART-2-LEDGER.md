@@ -17,7 +17,7 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H03 | Publish the compatible Rules from the candidate blob. | Developer | H01, H02 | A1, B2 | Checkpoint 002 §8 step 3 | Rules tab text equals the candidate blob, publish time recorded privately; anonymous GET status as corroboration (404 on Path A, 200 on Path B); old app still works on Path B | DONE 1 January 2027: live text equals the candidate blob, except for the missing final newline |
 | H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | DONE 1 January 2027: created once by script, an exception approved by the owner; anonymous GET 200 with the seed |
 | H05 | Set the five production variables and deploy the exact candidate SHA with noindex. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | DONE 1 January 2027: deployment `8c89f131`, commit `015de9f` |
-| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. The apex is not attached today. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | NEXT: waits for the owner's approval of the DNS change |
+| H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | OPEN 1 January 2027: domain attached and working; two items left, see the H10 observations |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | BLOCKED |
 | H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | BLOCKED |
 | H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | BLOCKED |
@@ -96,6 +96,34 @@ Checks after the deployment, each done once:
 - **H05 is closed.** No DNS, domain, Firestore data, Rules, billing, membership or indexing change.
 - **Limit on `pages.dev`:** this address cannot read the catalogue, so it cannot know that requests are closed. By design it offers "Continue with unpriced enquiry", which opens a WhatsApp draft without a price. The closed state applies on `moinmuttonmart.in`, after H10. Do not give the `pages.dev` address to customers.
 - **Limit of the test browser check:** it does not prove the real domain, certificate or redirect. H10 must check those.
+
+## Observations, 1 January 2027 (H10)
+
+The owner approved and made the DNS change. Source of the first three rows: the owner's Cloudflare screenshots, checked by ChatGPT. The engineer checked the rest from public DNS, the Cloudflare command line and the live site, read only, after 23:48. Times are IST.
+
+| Time or subject | Result |
+|---|---|
+| 23:23 | Full DNS list recorded privately, for rollback |
+| 23:39 | Cloudflare proposed one CNAME, `moinmuttonmart.in` to `moin-mutton-mart-site.pages.dev`, in place of the two apex A records |
+| 23:48 | `moinmuttonmart.in` is Active with SSL enabled |
+| DNS | Two public resolvers return Cloudflare addresses for the apex. Name servers unchanged. MX, TXT and `www`: no record, as before. The Pages project lists the domain. A proxied record hides its CNAME target from public DNS |
+| Certificate | Valid and trusted: `CN=moinmuttonmart.in`, Google Trust Services, TLS 1.3, ends 1 April 2027 |
+| HTTP to HTTPS | 301 to the same path and query on `https://moinmuttonmart.in` |
+| Deployed revision | 78 files, requested by a plain client, are byte-identical to `8c89f131` (`015de9f`). For browsers, see item 1 below |
+| noindex and security headers | Header and meta noindex on all five page types, 404 included. Security headers equal those of `8c89f131` |
+| Catalogue | `public/catalogue` 200: revision 1, 18 offers, none enabled, requests closed, prices hidden. `public/campaigns` 404 (that document does not exist) |
+| Shop page | "The shop is not taking requests right now", "Requests paused" on all 18 cards, no price, no usable add button. The general WhatsApp contact links remain and carry no request text |
+| `/admin/` | Connected: it shows "Continue with Google". Nobody signed in |
+
+**H10 stays open. Two items are left. Both are Cloudflare settings and need the owner's approval:**
+
+1. **Cloudflare adds an analytics script.** Every HTML page sent to a browser on this domain has one extra tag, `static.cloudflareinsights.com/beacon.min.js`. Without that tag the pages equal `8c89f131`. `pages.dev` does not have it. Cloudflare [turns this on for free domains](https://developers.cloudflare.com/speed/observatory/rum-beacon/). The enforced policy blocks it on `/`, `/cuts/` and `/privacy/`. It can load on the 404 page, and it did load on `/admin/`, where the full policy only reports. The privacy page says that the site adds no analytics trackers. Correction: [Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/), **Manage site**, **Disable**. Do this before H06.
+2. **`www` does not exist.** `www.moinmuttonmart.in` has no DNS record, so it gives an error and does not redirect. The H10 row asks for a redirect; LAUNCH-SEQUENCE A3a asks for it only if `www` is present. Correction: a proxied `www` record and one redirect rule to the apex. Otherwise the owner accepts in writing that `www` stays absent.
+
+Not blocking, for later:
+
+- On this domain Cloudflare lets browsers keep `robots.txt`, fonts and images for 4 hours (`max-age=14400`). On `pages.dev` they are checked each time. Remember this at H11 and when an image is replaced under the same name.
+- There is no HSTS header. It was deferred until the domain was attached and can be assessed after H10.
 
 ## Correction, 15 December 2026
 
