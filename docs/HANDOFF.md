@@ -1005,3 +1005,13 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Domain:** `moinmuttonmart.in` does not work because it is not attached to the Pages project. Evidence: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 31 December. The fix is H10, after H05.
 - **Gates:** closed. Production is still `09954dd3` (`cad4cc3`).
 - **Next:** H01 in the Firebase console, read only.
+
+## 2027-01-01 #147 merged and frozen; H01 to H04 done; H05 is next
+
+- **#147 merged** on 31 December as `015de9f3f7678a6e9929d8d80b770cd6b6078970`, the frozen candidate.
+- **H01 and H02 done by the owner:** Path A, empty database. Facts and limits: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 1 January.
+- **H03 done:** the live Rules text equals the candidate blob, except for the missing final newline.
+- **H04 done:** `public/catalogue` exists at revision 1 with 18 disabled, unpriced offers, prices hidden and requests closed. The owner approved one scripted create as an exception to the console-only procedure. The Firebase command line is signed out.
+- **Do not repeat H01 to H04.** Do not create the catalogue again. Change it only through the owner console after H07 starts.
+- **Gates:** closed. Production is still `09954dd3` (`cad4cc3`). No DNS, deployment, billing, indexing, membership or request change.
+- **Next:** H05, with its own approval. Set the five variables of Checkpoint 002 section 7 in the Pages **Production** environment, and choose how the candidate reaches the production branch. Read "Cloudflare facts for A3 and A3a" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md) first.

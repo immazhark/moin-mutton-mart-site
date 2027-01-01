@@ -1,6 +1,6 @@
 # Part 2 ledger: human-gated release prerequisites (H01 to H11)
 
-Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
+Status: review only. Date: 13 December 2026, corrected 15 and 28 December 2026, statuses updated 1 January 2027. This ledger adds no new facts. It indexes the order in [LAUNCH-SEQUENCE.md](LAUNCH-SEQUENCE.md) as owner or developer actions that stay BLOCKED until each is separately approved. Nothing here is permission to change production, DNS, Rules, data, membership, API keys, indexing, notifications or billing.
 
 **Canonical identifiers.** This ledger is the only definition of H01 to H11. The IDs are stable and are never renumbered, so older references stay valid. The execution order is not numeric:
 
@@ -12,10 +12,10 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 
 | ID | Action | Actor | Needs first | Launch step | Older IDs | Evidence to record (no secrets, no UIDs) | Status |
 |---|---|---|---|---|---|---|---|
-| H01 | Read-only console inventory: Rules text and publish time (Rules tab), `public/catalogue`, `public/campaigns`, every other collection in the Data view, Authentication users, and the domain state (Pages attachment, certificate, full DNS record set). A 404 on two paths alone does not prove the database is empty, and a 403 alone does not identify the deployed Rules. | Owner or developer in the console | none | Step 0 | Checkpoint 002 §8 step 1 | Dated counts and the chosen path (A or B) | BLOCKED |
-| H02 | Path B: private backup of catalogue and campaign documents with revision and audit context, opened and checked against the live revision. Path A: absence proof (empty Data view, zero Authentication users, recorded Rules text; zero usage supports but does not prove absence). | Developer | H01 | Step 0 | Checkpoint 002 §3 step 1, §8 step 1 | Backup location named privately; proof screenshots kept out of the repository | BLOCKED |
-| H03 | Publish the compatible Rules from the candidate blob. | Developer | H01, H02 | A1, B2 | Checkpoint 002 §8 step 3 | Rules tab text equals the candidate blob, publish time recorded privately; anonymous GET status as corroboration (404 on Path A, 200 on Path B); old app still works on Path B | BLOCKED |
-| H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | BLOCKED |
+| H01 | Read-only console inventory: Rules text and publish time (Rules tab), `public/catalogue`, `public/campaigns`, every other collection in the Data view, Authentication users, and the domain state (Pages attachment, certificate, full DNS record set). A 404 on two paths alone does not prove the database is empty, and a 403 alone does not identify the deployed Rules. | Owner or developer in the console | none | Step 0 | Checkpoint 002 §8 step 1 | Dated counts and the chosen path (A or B) | DONE 1 January 2027: Path A |
+| H02 | Path B: private backup of catalogue and campaign documents with revision and audit context, opened and checked against the live revision. Path A: absence proof (empty Data view, zero Authentication users, recorded Rules text; zero usage supports but does not prove absence). | Developer | H01 | Step 0 | Checkpoint 002 §3 step 1, §8 step 1 | Backup location named privately; proof screenshots kept out of the repository | DONE 1 January 2027: Path A absence proof |
+| H03 | Publish the compatible Rules from the candidate blob. | Developer | H01, H02 | A1, B2 | Checkpoint 002 §8 step 3 | Rules tab text equals the candidate blob, publish time recorded privately; anonymous GET status as corroboration (404 on Path A, 200 on Path B); old app still works on Path B | DONE 1 January 2027: live text equals the candidate blob, except for the missing final newline |
+| H04 | Path A only: seed the closed catalogue (`revision: 1`, requests closed, prices hidden, 18 unpriced offers). Never use `catalogue-review.json`. | Developer (project Owner) | H03 | A2 | Checkpoint 002 §3 steps 3-4, §8 step 4 | GET 200 with the seed | DONE 1 January 2027: created once by script, an exception approved by the owner; anonymous GET 200 with the seed |
 | H05 | Set the five production variables and deploy the exact candidate SHA with noindex. The production Pages branch deploys `cad4cc3`, which is not proven compatible. Previews keep only their own non-production project. | Developer | H03, H04 or Path B, refreshed RC-PACKET-2 | A3, B3 | Checkpoint 002 §8 step 5 | Deployed SHA, response headers; storefront disconnected on `*.pages.dev` | BLOCKED |
 | H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. The apex is not attached today. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | BLOCKED |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | BLOCKED |
@@ -46,6 +46,30 @@ From public DNS, the domain registry and the Cloudflare command line, read only.
 | Production deployment | One: `09954dd3-1976-4337-a785-c17d734c9202`, branch `feat/modern-market-storefront`, `cad4cc3` |
 | Pages variables | `NODE_VERSION` only, in production and preview. No secrets. The five Firebase variables are not set |
 | Anonymous read of `public/catalogue` and `public/campaigns` | 403 on both. This does not identify the Rules |
+
+## Observations, 1 January 2027 (H01 to H04)
+
+The owner approved H03 and H04. Source of the rows up to 20:28: the owner's console screenshots, checked by ChatGPT. The engineer who wrote this entry did not see them. They stay outside the repository. The engineer read the later rows directly from the Google APIs. Times are IST.
+
+| Time | Fact | Supports |
+|---|---|---|
+| 20:18 | Firebase project `moin-mutton-mart`, default Firestore database, no collection visible, Spark free plan | H01, H02 |
+| 20:19 | The deny-all Rules text then in use was captured. Its publish time in the console: 27 November 2026, 02:17 | H01, H02 |
+| 20:20 | Zero Authentication users | H01, H02 |
+| 20:21 | Cloudflare Free plan. Two proxied apex A records, TTL Auto. No `www`, MX or TXT record | H01, H10 |
+| 20:26 | The candidate Rules were published. Intended blob: `d1f256a58992936361906ccd9e6aeb5812fea16b` | H03 |
+| 20:28 | Anonymous GET of `public/catalogue`: 404 `NOT_FOUND` | H03 |
+| After 20:28 | The full live Rules text was read and compared with the blob of `015de9f`. The project has one Firestore release with one file, last updated at 20:26:47. Live: 11,218 bytes. Candidate: 11,219 bytes. The only difference is the final newline, which the live text does not have | H03 |
+| 20:45:24 | `public/catalogue` was created. A signed-in read just before it returned 404. The create had the condition "must not exist", ran once and returned 200 | H04 |
+| After 20:45 | Anonymous GET of `public/catalogue`: 200. Every field equals the seed, and the document passes the parser of `015de9f` | H04 |
+
+- **Path A** (empty database). The Pages attachment and certificate facts are in the observations of 31 December.
+- **Limits:** usage counters were not reported; they only support the absence proof. The 404 shows that the read was allowed. It does not identify the Rules text.
+- **H03 is closed.** The newline has no effect on the Rules. The live text has its own Git hash, `bc64042111c1979b60826fbba7127c51d60f269f`, for this reason.
+- **H04 is closed.** Stored state: `schemaVersion` 1, `revision` 1, `operationId` `bootstrap-2027-01-01`, requests closed, prices hidden, exactly 18 offers. No offer is enabled, priced or stocked. Creation and update times are equal, so nothing changed the document after the create.
+- **H04 method:** Checkpoint 002 section 3 allows the first document only from the Firebase console. On 1 January the owner approved one scripted create as an exception. It used the owner's Google sign-in in the Firebase command line, with no service account key. The command line was signed out afterwards. The exception is used; the console-only rule applies again.
+- **H04 checks before the write:** the seed passed the parser of `015de9f`, and 9 damaged seeds were rejected. On the local emulator with the candidate Rules, a second create returned 409 and changed nothing, and an anonymous create returned 403.
+- **Undo:** Checkpoint 002 section 3. The seed may be deleted in the console only before the first owner save.
 
 ## Correction, 15 December 2026
 
