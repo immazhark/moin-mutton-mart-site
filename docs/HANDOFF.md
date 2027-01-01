@@ -1025,3 +1025,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Do not repeat H01 to H05.**
 - **Gates:** closed. No DNS, domain, Firestore data, Rules, billing, membership or indexing change.
 - **Next:** H10, with its own approval. First record the two apex A records privately. Then attach the domain in Pages under **Custom domains**, as in "Cloudflare facts for A3 and A3a" in [release/LAUNCH-SEQUENCE.md](release/LAUNCH-SEQUENCE.md).
+
+## 2027-01-01 H10: the domain works; two Cloudflare settings are left
+
+- **Live:** `https://moinmuttonmart.in` serves `015de9f` (deployment `8c89f131`) with a valid certificate, HTTP to HTTPS, noindex and the closed catalogue at revision 1. Evidence: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 1 January (H10).
+- **H10 is not closed.** Left: (1) Cloudflare adds its Web Analytics script to pages sent to browsers, and it loads on `/admin/`; (2) `www` has no record, so it does not redirect.
+- **Check with browser headers.** A plain client does not receive the added script, so a byte comparison alone misses it.
+- **After the owner changes both settings, check only those two:** no `cloudflareinsights` tag in a browser request to `/` and `/admin/`, and `www` gives a 301 to the apex over HTTP and HTTPS. Then close H10. Do not repeat the other checks.
+- **Gates:** closed. No Firestore data, Rules, billing, membership, indexing, request, price or deployment change.
+- **Next:** the two settings, then H06 (Checkpoint 002 section 4).

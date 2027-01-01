@@ -101,7 +101,7 @@ Sources: Cloudflare Pages documentation for [rollbacks](https://developers.cloud
 - **A preview cannot be promoted by rollback.** Preview deployments are not valid rollback targets. A3 needs a new production build from git.
 - **The production build is not byte-identical to the preview.** The five variables change four JavaScript bundles and the HTML that names them. Verify A3 by commit SHA, subtree hashes, headers and behaviour, not by comparing hashes with the preview.
 - **If the production branch becomes `main`, every later merge to `main` goes live** while automatic production deployments are on. Turn them off for the launch window, or stop merging.
-- **The apex still shows the registrar parking page.** On 28 December `http://moinmuttonmart.in` returned "Parking Page" and HTTPS connected but timed out with no response. A3a must replace the parking records at the apex. Record their values privately first. Use **Custom domains > Set up a custom domain** in the dashboard; it creates the DNS record. The API does not, and a hand-made CNAME without the attachment gives error 522.
+- **The apex showed the registrar parking page until 1 January 2027, when it was attached** (ledger, H10 observations). On 28 December `http://moinmuttonmart.in` returned "Parking Page" and HTTPS connected but timed out with no response. A3a must replace the parking records at the apex. Record their values privately first. Use **Custom domains > Set up a custom domain** in the dashboard; it creates the DNS record. The API does not, and a hand-made CNAME without the attachment gives error 522.
 
 ## Rollback by layer (app layer corrected 28 December 2026)
 
