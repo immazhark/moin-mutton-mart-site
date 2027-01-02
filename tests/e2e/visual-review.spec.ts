@@ -30,8 +30,12 @@ for(const [width,height] of [[390,844],[1440,900]] as const){
     const search=page.getByRole('searchbox',{name:'Search the range'});
     await search.fill('raan');
     await expect(page.locator('#p-leg')).toBeVisible();
-    await capture(page,width+'_search','#cut-range');
+    await search.press('Enter');
+    await expect(page.locator('#p-leg')).toBeInViewport();
+    await capture(page,width+'_search');
     await search.fill('');
+    await capture(page,width+'_speciality','#p-liver');
+    await capture(page,width+'_chicken','#p-live-chicken');
     await page.locator('#p-leg .cut-visual').click();
     await expect(page.getByRole('dialog',{name:'Mutton leg piece'})).toBeVisible();
     await capture(page,width+'_details');
@@ -40,7 +44,7 @@ for(const [width,height] of [[390,844],[1440,900]] as const){
     await page.getByRole('button',{name:'Review request'}).click();
     await expect(page.locator('.line')).toHaveCount(3);
     await capture(page,width+'_basket');
-    await page.locator('dialog[open] .note summary').click();
+    await page.getByText('Add a note (optional)',{exact:true}).click();
     await page.getByRole('textbox',{name:'Order note'}).fill('Test note');
     await capture(page,width+'_request_note');
     await page.getByRole('button',{name:'Check rates and availability'}).click();
