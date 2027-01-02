@@ -1,6 +1,6 @@
 /* Owner console: one definition for each component. Storefront palette: dark surfaces gold, light surfaces forest green,
-   oxblood for errors only. Spacing 4 8 12 16 24 32 48; type 12 14 16 18 22 28; corners 8 12 999. */
-.owner-app{--obs:#171614;--ox:#7a1f2b;--fo:#193d30;--gold:#c6a65b;--gold2:#e3cd8f;--edge:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--tint:#f1ebde;--line:#e5dcc9;--ink:#1a1413;--muted:#62534a;--green:var(--fo);
+   mutton red for the brand and the current choice. An error always has its icon, its words and a pale red box. Spacing 4 8 12 16 24 32 48; type 12 14 16 18 22 28; corners 8 12 999. */
+.owner-app{--obs:#171614;--ox:#7a1f2b;--red:#8e1b2a;--fo:#193d30;--gold:#c6a65b;--gold2:#e3cd8f;--edge:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--tint:#f3efe7;--line:#e6e1d8;--ink:#1a1413;--muted:#5c5652;--green:var(--fo);
   --gutter:max(16px,calc(50vw - 524px));--bleed:calc(50% - 50vw);--serif:Georgia,"Times New Roman",serif;
   min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);overflow-x:clip}
 .owner-app .site-header{min-height:64px;padding:max(8px,env(safe-area-inset-top)) var(--gutter) 8px;background:var(--obs);border-bottom:1px solid #c6a65b33}
@@ -15,12 +15,11 @@
 .owner-page h4{font-size:1rem}
 .owner-page :is(small,.owner-muted){font-size:.875rem;color:var(--muted)}
 
-/* The band continues the header, edge to edge. */
-.owner-welcome{margin:0 var(--bleed) 16px;padding:4px var(--gutter) 24px;background:var(--obs);color:#fbf3e0}
+/* One slim brand band under the header, edge to edge. */
+.owner-welcome{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin:0 var(--bleed) 16px;padding:4px var(--gutter);border-bottom:1px solid var(--gold);background:var(--red);color:#fff}
 .owner-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold2);font-size:.875rem;font-weight:600;text-decoration:none}
-.owner-page .owner-kicker{margin-top:8px;color:var(--gold2);font-size:.75rem;font-weight:600;letter-spacing:.06em}
-.owner-welcome h1{margin:4px 0;font-size:1.75rem}
-.owner-intro{color:#e9dfc9}
+.owner-welcome h1{font-size:1.375rem}
+:is(.owner-section-title h2,.owner-cards-title,#campaign-title,.owner-access h2){padding-left:12px;border-left:4px solid var(--red)}
 
 .oi{flex:none;display:block}
 
@@ -44,16 +43,17 @@
 .owner-session small{display:block}
 .owner-workspace-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:16px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
 .owner-workspace-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--fo);font-weight:600}
-.owner-workspace-switch button[aria-pressed=true]{background:var(--obs);color:var(--gold2)}
+.owner-workspace-switch button[aria-pressed=true]{background:var(--red);color:#fff}
 .owner-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .owner-shortcuts>*{flex:1 0 auto;padding-inline:12px;text-decoration:none}
 @media(min-width:768px){.owner-shortcuts>*{flex:none}}
-.owner-counter-status{margin-bottom:24px;padding:16px 0;border-block:1px solid var(--line)}
-.owner-counter-status p{margin:4px 0 12px;color:var(--muted);font-size:.875rem}
-.owner-counter-status dl{display:grid;grid-template-columns:repeat(3,1fr)}
-.owner-counter-status dl div+div{padding-left:16px;border-left:1px solid var(--line)}
+.owner-counter-status{margin-bottom:16px}
+.owner-counter-status p{margin:8px 0;color:var(--muted);font-size:.875rem}
+.owner-counter-status dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.owner-counter-status dl div{padding:8px 12px;border:1px solid var(--line);border-top:3px solid var(--edge);border-radius:8px;background:var(--surface);overflow-wrap:anywhere}
+.owner-counter-status [data-on=true]{border-top-color:var(--fo);background:#eaf1ea}
 .owner-counter-status dt{color:var(--muted);font-size:.875rem}
-.owner-counter-status dd{font:600 1.75rem/1.2 var(--serif);font-variant-numeric:tabular-nums lining-nums}
+.owner-counter-status dd{font:600 1.375rem/1.2 var(--serif);font-variant-numeric:tabular-nums lining-nums}
 
 /* Find and filter */
 .owner-section-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px}
@@ -64,7 +64,7 @@
 .owner-page input[aria-invalid=true]{border:2px solid var(--ox)}
 .owner-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .owner-filters button{min-width:44px;min-height:48px;padding:4px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);font-size:.875rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.owner-filters button[aria-pressed=true]{border-color:var(--fo);background:var(--fo);color:#fff}
+.owner-filters button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 @media(max-width:520px){.owner-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .owner-toggle{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer}
 .owner-toggle input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--fo)}
@@ -74,8 +74,10 @@
 .owner-page legend{padding:0}
 .owner-rates>.owner-muted{margin:4px 0 8px}
 .owner-rates ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));column-gap:32px;padding:0;border-top:1px solid var(--line);list-style:none}
-.owner-rates li{padding:8px 0;border-bottom:1px solid var(--line)}
-.owner-rates label{display:grid;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:12px;font-weight:600}
+.owner-rates li{padding:8px;border-bottom:1px solid var(--line)}
+.owner-rates li[data-edited]{background:#fbf1d8;box-shadow:inset 3px 0 #b88927}
+.owner-rates .owner-cut-mark{width:48px}
+.owner-rates label{display:grid;grid-template-columns:48px minmax(0,1fr) min(7.5rem,40%);align-items:center;gap:12px;font-weight:600}
 .owner-rates label small{display:block;font-weight:400}
 .owner-rates input,.owner-fields input{text-align:right}
 .owner-sees{display:block;margin-top:4px}

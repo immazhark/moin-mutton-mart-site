@@ -5,7 +5,8 @@ import { doc, setDoc, getDocFromServer, Timestamp, disableNetwork, enableNetwork
 import { products } from '../../src/data/products.ts';
 import { getCatalogueFromServer, getActiveMembership, saveCatalogue } from '../../src/lib/catalogue/firestore.ts';
 import { editableDraft } from '../../src/lib/catalogue/publication.ts';
-import { getCampaignsFromServer, saveCampaigns } from '../../src/lib/catalogue/campaigns-firestore.ts';
+import { saveCampaigns } from '../../src/lib/catalogue/campaigns-firestore.ts';
+import { readPublicCampaigns } from '../../src/lib/catalogue/public-read.ts';
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8088') throw Error('Refusing non-local Firestore');
 // The disposable integration model exercises all other authorized writes while
@@ -22,6 +23,8 @@ let env;
 const owner = () => env.authenticatedContext('owner').firestore();
 const publicDb = () => env.unauthenticatedContext().firestore();
 const currentRef = db => doc(db, 'public', 'catalogue');
+const readCampaigns = () => readPublicCampaigns('demo-moin-security', 'fixture', products,
+  (url, init) => fetch(String(url).replace('https://firestore.googleapis.com', 'http://127.0.0.1:8088'), init));
 const auditRef = (db, id) => doc(db, 'audit', id);
 async function intent(db, id) {
   const current = await getCatalogueFromServer(db, approved);
@@ -127,14 +130,14 @@ describe('campaigns through the real Firestore Web SDK', () => {
   const campaignAuditRef = (db, id) => doc(db, 'campaignAudit', id);
   it('reads an unprovisioned document as no campaigns, then creates revision 1 with a matching audit', async () => {
     const db = owner();
-    expect(await getCampaignsFromServer(publicDb(), products)).toEqual({ revision: 0, operationId: null, specials: [] });
+    expect(await readCampaigns()).toEqual({ revision: 0, operationId: null, specials: [] });
     expect(await saveCampaigns(db, 'owner', { expectedRevision: 0, operationId: 'c1', specials: [special()] }, products)).toEqual({ kind: 'saved', revision: 1 });
     const raw = (await getDocFromServer(campaignsRef(db))).data();
     const audit = (await getDocFromServer(campaignAuditRef(db, 'c1'))).data();
     expect(raw.revision).toBe(1);
     expect(audit.snapshot).toEqual(raw);
     expect(audit.createdAt.isEqual(raw.updatedAt)).toBe(true);
-    expect((await getCampaignsFromServer(publicDb(), products)).specials).toEqual([special()]);
+    expect((await readCampaigns()).specials).toEqual([special()]);
   });
   it('updates by exactly one revision, ignores unchanged drafts and reports an already committed retry', async () => {
     const db = owner();
@@ -156,7 +159,7 @@ describe('campaigns through the real Firestore Web SDK', () => {
     const second = { expectedRevision: 1, operationId: 'c-second', specials: [special({ enabled: false })] };
     expect(await saveCampaigns(other, 'second', second, products)).toEqual({ kind: 'saved', revision: 2 });
     expect(await saveCampaigns(db, 'owner', first, products)).toEqual({ kind: 'already_committed', revision: 1 });
-    expect(await getCampaignsFromServer(publicDb(), products)).toMatchObject({ revision: 2, specials: second.specials });
+    expect(await readCampaigns()).toMatchObject({ revision: 2, specials: second.specials });
     expect((await getDocFromServer(campaignAuditRef(db, 'c-first'))).data().snapshot.specials).toEqual(first.specials);
   });
   it('rejects inconsistent campaign audit metadata without accepting or changing a save', async () => {
@@ -169,7 +172,7 @@ describe('campaigns through the real Firestore Web SDK', () => {
       await setDoc(ref, { ...audit, createdAt: stamp });
     });
     await expect(saveCampaigns(db, 'owner', first, products)).rejects.toThrow();
-    expect((await getCampaignsFromServer(publicDb(), products)).revision).toBe(1);
+    expect((await readCampaigns()).revision).toBe(1);
   });
   it('does not overwrite a competing editor and rejects invalid or unauthorised saves', async () => {
     const a = owner(), b = env.authenticatedContext('second').firestore();
@@ -178,6 +181,6 @@ describe('campaigns through the real Firestore Web SDK', () => {
     await expect(saveCampaigns(a, 'owner', { expectedRevision: 1, operationId: 'bad', specials: [special({ headline: 'Flat 10% off' })] }, products)).rejects.toThrow();
     const other = env.authenticatedContext('other').firestore();
     await expect(saveCampaigns(other, 'other', { expectedRevision: 1, operationId: 'c5', specials: [] }, products)).rejects.toThrow();
-    expect((await getCampaignsFromServer(publicDb(), products)).revision).toBe(1);
+    expect((await readCampaigns()).revision).toBe(1);
   });
 });

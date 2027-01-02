@@ -1,8 +1,8 @@
-import { doc, getDocFromServer, runTransaction, serverTimestamp, Timestamp, type Firestore } from 'firebase/firestore';
-import { NO_CAMPAIGNS, normalizeSpecials, parseCampaigns, sameSpecials, type Campaigns, type Special } from './campaigns';
+import { doc, runTransaction, serverTimestamp, Timestamp, type Firestore } from 'firebase/firestore';
+import { NO_CAMPAIGNS, normalizeSpecials, parseCampaigns, sameSpecials, type Special } from './campaigns';
 import type { Product } from '../order/order';
 
-/** Owner/SDK side of campaigns. Kept out of the customer bundle, which reads campaigns over REST. */
+/** Owner/SDK side of campaigns: the audited save. Both the console and the customer page read campaigns over REST. */
 export interface CampaignIntent { expectedRevision: number; operationId: string; specials: Special[] }
 export type CampaignSaveResult = { kind: 'saved' | 'unchanged' | 'already_committed' | 'conflict'; revision: number };
 
@@ -28,11 +28,6 @@ function decodeAudit(data: unknown, products: readonly Product[]) {
       !Number.isSafeInteger(raw.previousRevision) || raw.previousRevision !== snapshot.state.revision - 1 ||
       !timestamp(raw.createdAt).isEqual(snapshot.updatedAt)) throw Error('Invalid campaign audit metadata');
   return { actorUid: raw.actorUid, previousRevision: raw.previousRevision, snapshot };
-}
-export async function getCampaignsFromServer(db: Firestore, products: readonly Product[]): Promise<Campaigns> {
-  const snapshot = await getDocFromServer(doc(db, 'public', 'campaigns'));
-  if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) throw Error('Fresh server data unavailable');
-  return snapshot.exists() ? decode(snapshot.data(), products).state : NO_CAMPAIGNS;
 }
 /** Online transaction. Retry the same intent (same operation ID) when the outcome is uncertain. */
 export async function saveCampaigns(db: Firestore, uid: string, intent: CampaignIntent, products: readonly Product[]): Promise<CampaignSaveResult> {
