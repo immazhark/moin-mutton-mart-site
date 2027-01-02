@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {Icon,SaveBar} from './OwnerParts';
+import {Icon,SaveBar,type IconName} from './OwnerParts';
 import {products} from '../data/products';
 import {MAX_SPECIALS,MAX_HEADLINE,normalizeSpecials,sameSpecials,type Campaigns,type Special} from '../lib/catalogue/campaigns';
 import {getCampaignsFromServer,saveCampaigns,type CampaignIntent} from '../lib/catalogue/campaigns-firestore';
@@ -127,7 +127,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     setNotice(result.kind==='unchanged'?'No changes to publish.':'Campaign saved. Revision '+result.revision+'.');
     await refresh();
   }
-  const [barIcon,barText]=status==='saving'?['edit','Publishing…']:status==='loading'?['edit','Loading…']:status==='uncertain'?['warning','Save not verified']
+  const [barIcon,barText]:[IconName,string]=status==='saving'?['edit','Publishing…']:status==='loading'?['edit','Loading…']:status==='uncertain'?['warning','Save not verified']
     :status==='conflict'?['warning','Not saved: conflict']:warning?['warning','Check the previous save']:error?['error','Not saved: see message']
     :dirty?['edit','Unsaved specials']:['success',base?.revision?'Saved · revision '+base.revision:'No changes'];
   return <section ref={sectionRef} className="owner-campaigns" aria-labelledby="campaign-title">

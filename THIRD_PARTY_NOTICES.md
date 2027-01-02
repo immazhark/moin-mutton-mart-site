@@ -2,10 +2,6 @@
 
 Icons, fonts and letter shapes in this repository that other people made. Product code dependencies keep their own licences in `package.json` and `node_modules`.
 
-## Signature Hardware icons 1.0.0
-
-Supplied by the shop owner for this site. The files that the site uses are in `src/assets/signature-hardware/`, unchanged, with their checksums. They contain no WhatsApp or Instagram mark; those are listed next.
-
 ## WhatsApp and Instagram marks
 
 The shapes in `src/assets/brand-marks/` come from Simple Icons 15 (CC0 1.0, https://simpleicons.org), recoloured in the green and gold of the shop. CC0 covers the files only: the marks are trademarks of their owners. They label links to the shop's own WhatsApp and Instagram, and do not mean endorsement.

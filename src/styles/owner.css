@@ -22,33 +22,7 @@
 .owner-welcome h1{margin:4px 0;font-size:1.75rem}
 .owner-intro{color:#e9dfc9}
 
-/* Signature Hardware icons: --n normal, --h hover, --p pressed, --d disabled, --m one-colour mask for forced colours. */
-.oi{flex:none;display:inline-block;width:20px;height:20px;background:var(--n) center/contain no-repeat}
-/* All states load with the icon, at size 0: a phone that goes offline cannot fetch them later. */
-.oi::before{content:"";position:absolute;background:var(--h,none) 0 0/0 0,var(--p,none) 0 0/0 0,var(--d,none) 0 0/0 0}
-@media(hover:hover){:is(a,button,summary):hover .oi{background-image:var(--h,var(--n))}}
-:is(a,button,summary):active .oi{background-image:var(--p,var(--n))}
-button:disabled .oi{background-image:var(--d,var(--n))}
-.oi-arrow-left{--n:url(../assets/signature-hardware/dark/arrow-left/normal.svg);--h:url(../assets/signature-hardware/dark/arrow-left/hover.svg);--p:url(../assets/signature-hardware/dark/arrow-left/pressed.svg);--m:url(../assets/signature-hardware/mono/arrow-left.svg)}
-.oi-campaign{--n:url(../assets/signature-hardware/light/campaign/normal.svg);--h:url(../assets/signature-hardware/light/campaign/hover.svg);--p:url(../assets/signature-hardware/light/campaign/pressed.svg);--d:url(../assets/signature-hardware/light/campaign/disabled.svg);--m:url(../assets/signature-hardware/mono/campaign.svg)}
-[aria-pressed=true] .oi-campaign{--n:url(../assets/signature-hardware/dark/campaign/selected.svg);--h:url(../assets/signature-hardware/dark/campaign/selected-hover.svg);--p:url(../assets/signature-hardware/dark/campaign/selected-pressed.svg);--d:url(../assets/signature-hardware/dark/campaign/disabled.svg)}
-.oi-chevron-down{--n:url(../assets/signature-hardware/light/chevron-down/normal.svg);--h:url(../assets/signature-hardware/light/chevron-down/hover.svg);--p:url(../assets/signature-hardware/light/chevron-down/pressed.svg);--m:url(../assets/signature-hardware/mono/chevron-down.svg)}
-.oi-edit{--n:url(../assets/signature-hardware/light/edit/normal.svg);--m:url(../assets/signature-hardware/mono/edit.svg)}
-.oi-error{--n:url(../assets/signature-hardware/light/error/normal.svg);--m:url(../assets/signature-hardware/mono/error.svg)}
-.oi-export{--n:url(../assets/signature-hardware/light/export/normal.svg);--h:url(../assets/signature-hardware/light/export/hover.svg);--p:url(../assets/signature-hardware/light/export/pressed.svg);--d:url(../assets/signature-hardware/light/export/disabled.svg);--m:url(../assets/signature-hardware/mono/export.svg)}
-.oi-inventory{--n:url(../assets/signature-hardware/light/inventory/normal.svg);--h:url(../assets/signature-hardware/light/inventory/hover.svg);--p:url(../assets/signature-hardware/light/inventory/pressed.svg);--d:url(../assets/signature-hardware/light/inventory/disabled.svg);--m:url(../assets/signature-hardware/mono/inventory.svg)}
-[aria-pressed=true] .oi-inventory{--n:url(../assets/signature-hardware/dark/inventory/selected.svg);--h:url(../assets/signature-hardware/dark/inventory/selected-hover.svg);--p:url(../assets/signature-hardware/dark/inventory/selected-pressed.svg);--d:url(../assets/signature-hardware/dark/inventory/disabled.svg)}
-.oi-offline{--n:url(../assets/signature-hardware/light/offline/normal.svg);--m:url(../assets/signature-hardware/mono/offline.svg)}
-.oi-plus{--n:url(../assets/signature-hardware/light/plus/normal.svg);--h:url(../assets/signature-hardware/light/plus/hover.svg);--p:url(../assets/signature-hardware/light/plus/pressed.svg);--d:url(../assets/signature-hardware/light/plus/disabled.svg);--m:url(../assets/signature-hardware/mono/plus.svg)}
-.oi-refresh{--n:url(../assets/signature-hardware/light/refresh/normal.svg);--h:url(../assets/signature-hardware/light/refresh/hover.svg);--p:url(../assets/signature-hardware/light/refresh/pressed.svg);--d:url(../assets/signature-hardware/light/refresh/disabled.svg);--m:url(../assets/signature-hardware/mono/refresh.svg)}
-.oi-save{--n:url(../assets/signature-hardware/dark/save/normal.svg);--h:url(../assets/signature-hardware/dark/save/hover.svg);--p:url(../assets/signature-hardware/dark/save/pressed.svg);--d:url(../assets/signature-hardware/light/save/disabled.svg);--m:url(../assets/signature-hardware/mono/save.svg)}
-.oi-search{--n:url(../assets/signature-hardware/light/search/normal.svg);--h:url(../assets/signature-hardware/light/search/hover.svg);--p:url(../assets/signature-hardware/light/search/pressed.svg);--m:url(../assets/signature-hardware/mono/search.svg)}
-.oi-shield{--n:url(../assets/signature-hardware/light/shield/normal.svg);--m:url(../assets/signature-hardware/mono/shield.svg);width:32px;height:32px}
-.oi-sign-out{--n:url(../assets/signature-hardware/light/sign-out/normal.svg);--h:url(../assets/signature-hardware/light/sign-out/hover.svg);--p:url(../assets/signature-hardware/light/sign-out/pressed.svg);--d:url(../assets/signature-hardware/light/sign-out/disabled.svg);--m:url(../assets/signature-hardware/mono/sign-out.svg)}
-.oi-success{--n:url(../assets/signature-hardware/light/success/normal.svg);--m:url(../assets/signature-hardware/mono/success.svg)}
-.oi-trash{--n:url(../assets/signature-hardware/light/trash/normal.svg);--h:url(../assets/signature-hardware/light/trash/hover.svg);--p:url(../assets/signature-hardware/light/trash/pressed.svg);--d:url(../assets/signature-hardware/light/trash/disabled.svg);--m:url(../assets/signature-hardware/mono/trash.svg)}
-.oi-upload{--n:url(../assets/signature-hardware/light/upload/normal.svg);--h:url(../assets/signature-hardware/light/upload/hover.svg);--p:url(../assets/signature-hardware/light/upload/pressed.svg);--d:url(../assets/signature-hardware/light/upload/disabled.svg);--m:url(../assets/signature-hardware/mono/upload.svg)}
-.oi-warning{--n:url(../assets/signature-hardware/light/warning/normal.svg);--m:url(../assets/signature-hardware/mono/warning.svg)}
+.oi{flex:none;display:block}
 
 /* Actions */
 .owner-primary,.owner-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;min-height:48px;max-width:100%;padding:8px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--surface);color:var(--fo);font-weight:600;line-height:1.25}
@@ -156,8 +130,6 @@ input:disabled~.owner-toggle-track{opacity:.5}
 
 /* Save bar: one line, edge to edge */
 .owner-save{position:sticky;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;margin:24px var(--bleed) 0;padding:8px var(--gutter) calc(8px + var(--safe-bottom));border-top:1px solid var(--edge);background:var(--surface);box-shadow:0 -4px 16px #17161414}
-/* The same for the icons of the states that this bar can show later. */
-.owner-save::after{content:"";position:absolute;background:url(../assets/signature-hardware/light/offline/normal.svg) 0 0/0 0,url(../assets/signature-hardware/light/warning/normal.svg) 0 0/0 0,url(../assets/signature-hardware/light/error/normal.svg) 0 0/0 0}
 .owner-save-state{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;line-height:1.25;text-wrap:balance}
 .owner-reload{flex:none;width:48px;padding:0}
 .owner-save .owner-primary{flex:none}
@@ -190,8 +162,6 @@ html:has(.owner-review[open]){overflow:hidden}
 
 @media(prefers-reduced-motion:no-preference){.owner-toggle-track,.owner-toggle-track::after{transition:background-color .16s ease,transform .16s ease}.owner-primary:not(:disabled):active{transform:scale(.98)}}
 @media(forced-colors:active){
-  .oi{forced-color-adjust:none;background:ButtonText!important;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-  :disabled .oi{background:GrayText!important}
   .owner-page button{border:1px solid ButtonText}
   .owner-page button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
   .owner-page .owner-list-toggle input{position:static;width:24px;height:24px;opacity:1}

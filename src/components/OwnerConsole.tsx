@@ -14,7 +14,7 @@ import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-r
 import {clearCampaignRecovery,hasCampaignRecovery} from '../lib/catalogue/campaign-recovery';
 import OwnerCampaigns,{type CampaignActivity} from './OwnerCampaigns';
 import OwnerReview from './OwnerReview';
-import {Icon,SaveBar} from './OwnerParts';
+import {Icon,SaveBar,type IconName} from './OwnerParts';
 
 type AuthState = {kind:'loading'}|{kind:'unconfigured'}|{kind:'error'}|{kind:'ready';services:FirebaseServices;user:User|null};
 function messageForAuth(error:unknown):string{
@@ -44,9 +44,9 @@ export default function OwnerConsole(){
     finally{signLock.current=false;setSigning(false);}
   }
   if(auth.kind==='loading')return <p role="status">Checking your session…</p>;
-  if(auth.kind==='unconfigured')return <section className="owner-panel"><Icon name="shield"/><h2>Owner access is not connected</h2><p>This build has no approved Firebase configuration. No catalogue changes can be made here.</p></section>;
+  if(auth.kind==='unconfigured')return <section className="owner-panel"><Icon name="shield" size={32}/><h2>Owner access is not connected</h2><p>This build has no approved Firebase configuration. No catalogue changes can be made here.</p></section>;
   if(auth.kind==='error')return <section className="owner-panel"><h2>Could not start secure access</h2><p>Refresh the page or contact the site administrator.</p><button className="owner-secondary" onClick={()=>window.location.reload()}>Refresh page</button></section>;
-  if(!auth.user)return <section className="owner-panel owner-login"><Icon name="shield"/><h2>Sign in to manage the shop</h2><p>Use your authorised Google account. Signing in alone does not grant editing access.</p><button className="owner-primary" disabled={signing} onClick={()=>void login(auth.services)}>{signing?'Opening Google…':'Continue with Google'}</button>{authError&&<p role="alert" className="owner-error">{authError}</p>}<p className="owner-muted">Your session is kept for this browser tab. Sign out when using a shared device.</p></section>;
+  if(!auth.user)return <section className="owner-panel owner-login"><Icon name="shield" size={32}/><h2>Sign in to manage the shop</h2><p>Use your authorised Google account. Signing in alone does not grant editing access.</p><button className="owner-primary" disabled={signing} onClick={()=>void login(auth.services)}>{signing?'Opening Google…':'Continue with Google'}</button>{authError&&<p role="alert" className="owner-error">{authError}</p>}<p className="owner-muted">Your session is kept for this browser tab. Sign out when using a shared device.</p></section>;
   return <OwnerEditor key={auth.user.uid} services={auth.services} user={auth.user}/>;
 }
 type LoadState='loading'|'ready'|'denied'|'error'|'refresh-required';
@@ -101,7 +101,7 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     matches.has(p.id)&&(!changedOnly||changedIds.has(p.id)));
   const unresolved=saveState==='uncertain';
   const changeCount=changedIds.size+(form&&savedForm?Number(form.acceptingRequests!==savedForm.acceptingRequests)+Number(form.showPrices!==savedForm.showPrices):0);
-  const [saveIcon,saveText]=saveState==='saving'?['edit','Saving…']:unresolved?['warning',online?'Save not verified':'Offline. Not verified']:saveState==='conflict'?['warning','Not saved: conflict']
+  const [saveIcon,saveText]:[IconName,string]=saveState==='saving'?['edit','Saving…']:unresolved?['warning',online?'Save not verified':'Offline. Not verified']:saveState==='conflict'?['warning','Not saved: conflict']
     :!online?['offline',dirty?'Offline. Not saved yet':'Offline']:load!=='ready'?['warning','Editing paused']:recoveryWarning?['warning','Check the previous save']:error&&dirty?['error','Not saved: see message']
     :dirty?['edit',changeCount===1?'1 unsaved change':changeCount+' unsaved changes']:['success','Saved · revision '+base?.revision];
   const missingBasis=products.filter(p=>!p.pricingBasis&&!requiresUnconfirmedAsk(p));
