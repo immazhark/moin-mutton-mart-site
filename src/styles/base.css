@@ -26,7 +26,8 @@
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-block: 1rem calc(8rem + var(--safe-bottom)); }
+/* The header stays on screen, so every jump and focus stops 16px below it. counter.ts measures --header-h. */
+html { scroll-padding-block: calc(var(--header-h, 72px) + 16px) calc(8rem + var(--safe-bottom)); }
 body { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
 h1, h2, h3, p { margin-top: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -42,6 +43,7 @@ svg { flex-shrink: 0; }
 
 /* Header */
 .site-header {
+  position: sticky; top: 0; z-index: 10;
   background: var(--charcoal); color: var(--gold);
   min-height: 68px; flex-wrap: wrap; padding: var(--s2) max(var(--s4), calc((100vw - 1120px) / 2));
   display: flex; align-items: center; justify-content: space-between; gap: var(--s3);

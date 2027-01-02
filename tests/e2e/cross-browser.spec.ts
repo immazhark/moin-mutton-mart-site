@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {cutNote} from '../support/cut-note';
+import {iconShown} from '../support/icon';
 import {consolidatedCssValues} from '../support/consolidated-css-values';
 
 test('mobile customer native review, keyboard focus, fresh unpriced handoff and saved draft',async({page})=>{
@@ -9,15 +10,9 @@ test('mobile customer native review, keyboard focus, fresh unpriced handoff and 
   await page.goto('/');
   await expect(page.getByText('Live rates unavailable · ask the shop')).toBeVisible();
   const add=page.getByRole('button',{name:'Add Mutton with bone',exact:true});
-  const glyph=add.locator('svg');
+  const glyph=add.locator('.moin-icon');
   await expect(glyph).toHaveAttribute('aria-hidden','true');
-  const visibleGlyph=async()=>glyph.evaluate(el=>{
-    const use=el.querySelector('use');
-    const target=use?.getAttribute('href');
-    const bounds=use?.getBBox();
-    return !!target&&!!document.getElementById(target.slice(1))&&!!bounds&&bounds.width>0&&bounds.height>0;
-  });
-  expect(await visibleGlyph()).toBe(true);
+  expect(await iconShown(glyph)).toBe(true);
   await add.focus();await page.keyboard.press('Enter');
   await expect(page.getByRole('button',{name:'Increase Mutton with bone',exact:true})).toBeFocused();
   const opener=page.getByRole('button',{name:'Review request'});

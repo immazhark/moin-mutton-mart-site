@@ -694,7 +694,11 @@ export function mountCounter(root:HTMLElement){
   // rendering that same initial snapshot a second time before it is published.
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
-  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
+  if('ResizeObserver' in window){
+    const header=document.querySelector('.site-header'),height=(el:Element)=>Math.ceil(el.getBoundingClientRect().height)+'px',style=document.documentElement.style;
+    const observer=new ResizeObserver(()=>{style.setProperty('--app-bottom-height',height(appBottom));if(header)style.setProperty('--header-h',height(header));});
+    observer.observe(appBottom);if(header)observer.observe(header);
+    window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
   if('IntersectionObserver' in window){
     // Only a section that enters or leaves the upper part of the screen can change the active item.
     const places=new IntersectionObserver(syncDock,{rootMargin:`0px 0px -${(1-DOCK_LINE)*100}% 0px`});

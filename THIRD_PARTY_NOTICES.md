@@ -2,31 +2,9 @@
 
 Icons, fonts and letter shapes in this repository that other people made. Product code dependencies keep their own licences in `package.json` and `node_modules`.
 
-## Phosphor Icons 2.1.1 (MIT)
+## Signature Hardware icons 1.0.0
 
-Source: `@phosphor-icons/core` 2.1.1 on npm, regular and fill weights. Only the icons that the site uses are in `src/assets/icons/`, unchanged, with the licence in `src/assets/icons/LICENSE`. They are drawn into the page at build time; there is no icon package at run time.
-
-    MIT License
-
-    Copyright (c) 2023 Phosphor Icons
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE.
+Supplied by the shop owner for this site. The files that the site uses are in `src/assets/signature-hardware/`, unchanged, with their checksums. They contain no WhatsApp or Instagram mark; those links use words.
 
 ## Fonts (SIL Open Font License 1.1)
 

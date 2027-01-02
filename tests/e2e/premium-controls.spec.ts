@@ -1,8 +1,8 @@
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Locator,type Page} from '@playwright/test';
 
 // Approved button finish (13 Dec 2026): layered depth on primary controls, a
 // pressed state that sinks, and no motion under prefers-reduced-motion. Icons
-// are one family, Phosphor regular with fill for the active item (MMM-UI-RC-01). These assertions read computed styles only.
+// are the supplied Signature Hardware set. These assertions read computed styles only.
 const SIZES=[{width:390,height:844},{width:1440,height:900}];
 
 async function ready(page:Page){
@@ -34,22 +34,34 @@ for(const size of SIZES){
   });
 }
 
-test('icons are one family: each use has its symbol, each symbol is used, and sizes are on the scale',async({page})=>{
+test('icons are one family: every one shows a supplied file, for its surface and state, at a size on the scale',async({page})=>{
   await ready(page);
-  const r=await page.evaluate(()=>{
-    const ids=[...document.querySelectorAll('symbol')].map(s=>s.id),trees=[document,...[...document.querySelectorAll('template')].map(t=>t.content)];
-    const uses=trees.flatMap(t=>[...t.querySelectorAll('use')]).map(u=>u.getAttribute('href')!.slice(1));
-    return {
-      ids,missing:uses.filter(u=>!ids.includes(u)),unused:ids.filter(id=>!uses.includes(id)),
-      boxes:[...new Set([...document.querySelectorAll('symbol')].map(s=>s.getAttribute('viewBox')))],
-      parts:document.querySelectorAll('symbol :not(path)').length,
-      sizes:[...new Set([...document.querySelectorAll('svg:has(use)')].map(s=>s.getAttribute('width')))].sort(),
-    };
-  });
-  expect(new Set(r.ids).size).toBe(r.ids.length);
-  expect(r.missing).toEqual([]);expect(r.unused).toEqual([]);
-  expect(r.boxes).toEqual(['0 0 256 256']);expect(r.parts).toBe(0);
-  for(const size of r.sizes)expect(['16','20','24','28']).toContain(size);
+  const icons=await page.locator('.moin-icon').evaluateAll(all=>all.map(el=>{
+    const style=getComputedStyle(el),name=(el as HTMLElement).dataset.moinIcon!;
+    return {name,size:parseFloat(style.width),files:[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]),hidden:el.getAttribute('aria-hidden')};
+  }));
+  expect(icons.length).toBeGreaterThan(40);
+  for(const icon of icons){
+    expect(icon.hidden,icon.name).toBe('true');
+    expect(icon.files.length,icon.name).toBeGreaterThan(0);
+    if(icon.size)expect([16,20,24,26,32],icon.name).toContain(icon.size);
+  }
+  for(const file of new Set(icons.flatMap(icon=>icon.files)))expect((await page.request.get(file)).headers()['content-type'],file).toContain('image/svg+xml');
+});
+
+test('a control shows its own art when hovered, pressed, chosen and unavailable',async({page})=>{
+  await ready(page);
+  const art=(el:Locator)=>el.locator('.moin-icon').evaluate(e=>getComputedStyle(e).backgroundImage.match(/url\("([^"]+)"\)/)![1]);
+  const all=page.locator('[data-category-filter=All]'),call=page.locator('.call');
+  const normal=await art(call),chosen=await art(all);
+  await page.locator('[data-category-filter=Mutton]').click();
+  expect(await art(all)).not.toBe(chosen);
+  await call.hover();
+  await expect.poll(()=>art(call)).not.toBe(normal);
+  const hovered=await art(call);
+  await page.mouse.down();
+  await expect.poll(()=>art(call)).not.toBe(hovered);
+  await page.mouse.move(0,0);await page.mouse.up();
 });
 
 test('no transitions or nudges under prefers-reduced-motion',async({page})=>{

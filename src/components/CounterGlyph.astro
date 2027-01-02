@@ -1,7 +1,8 @@
 ---
-import type {IconName} from '../data/icons';
-/** `on` is the filled form that replaces the outline while the control is the current one. */
-interface Props {name:IconName;on?:IconName;class?:string;size?:16|20|24|28}
-const {name,on,size=20,class:cls}=Astro.props;
+/** One Signature Hardware icon (src/styles/icons.css). A control names its surface with .moin-control and data-moin-theme;
+ * an icon outside a control names it here. */
+interface Props {name:string;theme?:'dark';class?:string;size?:16|20|24|26|32}
+const {name,theme,size=20,class:cls}=Astro.props;
+const scale={16:'small',20:'utility',24:'',26:'nav',32:'trust'}[size];
 ---
-<svg class={cls} width={size} height={size} aria-hidden="true"><use class={on&&'icon-off'} href={'#moin-g-'+name}/>{on&&<use class="icon-on" href={'#moin-g-'+on}/>}</svg>
+<span class:list={['moin-icon',scale&&'moin-icon--'+scale,cls]} data-moin-icon={name} data-moin-theme={theme} aria-hidden="true"></span>

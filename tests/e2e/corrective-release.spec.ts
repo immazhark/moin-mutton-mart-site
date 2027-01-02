@@ -12,7 +12,7 @@ async function open(page:Page,width:number,height=844){
 for(const width of [320,390,768,1280])test(`every Add button is a centred 48 px target with its own name at ${width}px`,async({page})=>{
   await open(page,width);
   const buttons=await page.locator('.product-body .add').evaluateAll(all=>all.map(b=>{
-    const box=b.getBoundingClientRect(),icon=b.querySelector('svg')!.getBoundingClientRect(),label=b.querySelector('.add-label')!.getBoundingClientRect();
+    const box=b.getBoundingClientRect(),icon=b.querySelector('.moin-icon')!.getBoundingClientRect(),label=b.querySelector('.add-label')!.getBoundingClientRect();
     // On wide cards the icon and its visible label are centred together.
     const left=icon.left,right=label.width?label.right:icon.right;
     return {w:box.width,h:box.height,dx:(left+right)/2-(box.left+box.right)/2,dy:(icon.top+icon.bottom)/2-(box.top+box.bottom)/2};

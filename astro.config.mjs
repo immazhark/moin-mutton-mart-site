@@ -32,4 +32,6 @@ const storefrontPreload={
     }
   }
 };
-export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'}});
+export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'},
+  // The CSP allows no data: images, so small icon files stay files.
+  vite:{build:{assetsInlineLimit:file=>file.endsWith('.svg')?false:undefined}}});
