@@ -20,7 +20,7 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | DONE 2 January 2027: domain attached 1 January; Cloudflare analytics script off and `www` redirects to the apex since 2 January |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | DONE 2 January 2027: one temporary administrator (the developer); every control passed. The owner's own account follows at handover |
 | H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | DONE 2 January 2027: revision 2, one save by the temporary administrator |
-| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | IN PROGRESS, 2 January 2027: automated checks done, `/admin/` policy decided. M1 to M3 are open: "H08: what is left" below |
+| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | IN PROGRESS, 2 January 2027: automated checks done, `/admin/` policy decided. M1 and M2 passed on the earlier version. Left: the new candidate on both phones, and sign-in for M3: "H08: what is left" below |
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
 | H11 | Indexing and Google Business Profile approval, then remove noindex. Separate approval. | Owner | H09, H10 | Gates that stay closed | ACCEPTANCE-RUNBOOK §7 | Written approval | BLOCKED |
 
@@ -242,7 +242,14 @@ Work for PL-CSP: allow these three by hash, or remove the need for them; generat
 
 ## H08: what is left
 
-H08 stays open until M1, M2 and M3 are recorded. E1 to E5 and M4 are done: see the section above.
+E1 to E5 and M4 are done: see the section above.
+
+**Reported by the owner on 2 January 2027, for the version before #155:** M1 (iPhone, Safari, VoiceOver) PASS and M2 (Android, Chrome, TalkBack) PASS, all 11 rows, with no message sent; production shows no rates and is closed for requests. Signing out of the console on a phone: PASS. Device models and system versions were not recorded.
+
+H08 stays open for two things only:
+
+1. **M1 and M2 again on candidate `3190aee`**, because #155 changed the cards, the bottom bar, the basket and the cut guide. Use https://main.moin-mutton-mart-site.pages.dev.
+2. **M3, sign-in only:** nobody recorded a successful sign-in on the phone that will be used for the daily rates.
 
 | # | Check | Who |
 |---|---|---|
@@ -250,7 +257,7 @@ H08 stays open until M1, M2 and M3 are recorded. E1 to E5 and M4 are done: see t
 | M2 | Android, Chrome: the same 11 rows on mobile data, with TalkBack in row 10 | A person with the phone |
 | M3 | On the phone that will be used for the rates: sign in at `https://moinmuttonmart.in/admin/`, look, sign out. **No save** | Temporary administrator |
 
-- **Address for M1 and M2:** `https://moin-mutton-mart-site.pages.dev/`. It is the same deployment, and the basket and the WhatsApp step work there without rates. On the domain they are closed until H09. Look at the domain once on each phone: no rates, requests closed.
+- **Address for the first M1 and M2:** `https://moin-mutton-mart-site.pages.dev/`. It was the same deployment as production, and the basket and the WhatsApp step work there without rates. On the domain they are closed until H09. Look at the domain once on each phone: no rates, requests closed.
 - **Never send the WhatsApp message.**
 - **Field speed data (INP, Core Web Vitals):** UNVERIFIED. It needs real visitors, so it cannot be finished before the launch.
 - **Advised before H09, not an H08 gate:** the butcher check of the cut guide (same document).

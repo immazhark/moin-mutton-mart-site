@@ -174,3 +174,7 @@ Colours, type, layout, frames and controls stay as approved. Changed: the guide 
 ## 2 January 2027: corrective UI release (preview proposal)
 
 Colours, crest, hero photograph, product photographs, serif and sans type, dark and ivory surfaces and full-width panels stay as approved. Changed by directive MMM-UI-RC-01: the bar has four items without a raised centre; one outline icon family replaces the drawn and duotone icons; headings use upright letters only; the halal mark is new; gold is the main action on dark surfaces and green on light ones. Register: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md). Awaiting owner approval; not checked on real devices.
+
+## 2 January 2027: one candidate on main (#155, #156)
+
+The corrective release and the owner console are on `main` at `3190aee`. Also changed: privacy and 404 pages in the shop's design, WhatsApp and Instagram marks in plain black or white. Details: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md), "Integration". Real devices on this candidate, field metrics and the butcher's check are still open.
