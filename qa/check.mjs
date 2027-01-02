@@ -42,6 +42,14 @@ try{
   await review.getByRole('checkbox').check();await now.click();
   await saved(3);await page.getByText('Live now: open',{exact:true}).waitFor();
 
+  await page.getByRole('button',{name:'Campaigns',exact:true}).click();
+  await page.getByRole('button',{name:'Add special'}).click();
+  await page.getByRole('textbox',{name:'Special 1 headline'}).fill('Made-up headline');
+  await page.getByRole('button',{name:'Publish specials'}).click();
+  await bar.getByText('Saved · revision 1').waitFor();
+  assert.equal(await page.getByRole('textbox',{name:'Special 1 headline'}).inputValue(),'Made-up headline');
+  await page.getByRole('button',{name:'Inventory',exact:true}).click();
+
   await page.reload();await saved(3);
   assert.equal(await rate(1).inputValue(),'51.00');
   await page.goto(base+'/admin/?reset');

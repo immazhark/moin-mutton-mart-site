@@ -1,5 +1,5 @@
 import {
-  doc, getDocFromServer, runTransaction, serverTimestamp, Timestamp,
+  disableNetwork, doc, enableNetwork, getDocFromServer, runTransaction, serverTimestamp, Timestamp,
   type Firestore, type FieldValue,
 } from 'firebase/firestore';
 import { parseCatalogue, type Catalogue } from './contract';
@@ -84,16 +84,34 @@ function active(value: unknown): boolean {
 function requireServer(snapshot: { metadata: { fromCache: boolean; hasPendingWrites: boolean } }): void {
   if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) throw Error('Fresh server data unavailable');
 }
+const READ_LIMIT_MS = 8000;
+/** A connection that went stale while the page was idle can hold an SDK read far longer than a person will wait.
+ * Stop at the limit and reconnect, so that the retry does not join the same stuck connection. Reads only, never a save. */
+async function readFromServer(db: Firestore, collection: string, id: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined, reconnected: Promise<void> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reconnected = disableNetwork(db).then(() => enableNetwork(db)).catch(() => {/* The retry reports the connection. */});
+      reject(Error('The server did not answer in time'));
+    }, READ_LIMIT_MS);
+  });
+  try {
+    const snapshot = await Promise.race([getDocFromServer(doc(db, collection, id)), limit]);
+    requireServer(snapshot);
+    return snapshot;
+  } finally {
+    clearTimeout(timer);
+    await reconnected; // Otherwise an immediate retry finds the network still off.
+  }
+}
 export async function getCatalogueFromServer(db: Firestore, products: readonly Product[]): Promise<Catalogue> {
-  const snapshot = await getDocFromServer(doc(db, 'public', 'catalogue'));
-  requireServer(snapshot);
+  const snapshot = await readFromServer(db, 'public', 'catalogue');
   if (!snapshot.exists()) throw Error('Catalogue has not been provisioned');
   return decodeFirestoreCatalogue(snapshot.data(), products).catalogue;
 }
 export async function getActiveMembership(db: Firestore, uid: string): Promise<boolean> {
   checkUid(uid);
-  const snapshot = await getDocFromServer(doc(db, 'admins', uid));
-  requireServer(snapshot);
+  const snapshot = await readFromServer(db, 'admins', uid);
   return snapshot.exists() && active(snapshot.data());
 }
 

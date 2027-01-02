@@ -39,6 +39,7 @@ const app={name:'',options:{} as Data};
 export const getApps=()=>[];
 export const initializeApp=(options:Data,name:string)=>({...app,options,name});
 export const getFirestore=(owner:typeof app)=>({app:owner});
+export const disableNetwork=async()=>{},enableNetwork=async()=>{};
 export const doc=(_db:unknown,...path:string[])=>path.join('/');
 export async function getDocFromServer(ref:string){await server();return snapshot(read()[ref]);}
 export async function runTransaction<T>(_db:unknown,run:(t:{get:(ref:string)=>Promise<ReturnType<typeof snapshot>>;set:(ref:string,data:Data)=>void})=>Promise<T>):Promise<T>{
@@ -59,3 +60,18 @@ export class GoogleAuthProvider{setCustomParameters(){}}
 export function onAuthStateChanged(_auth:unknown,next:(user:User|null)=>void){notify=next;queueMicrotask(()=>next(auth.currentUser));return()=>{notify=()=>{};};}
 export const signInWithPopup=async()=>become({uid:'qa-owner'});
 export const signOut=async()=>become(null);
+
+// The console reads specials with the customer page's REST read. Answer it from this tab's store, in Firestore's wire format.
+if(inTab){
+  const real=window.fetch.bind(window);
+  window.fetch=async(input,init)=>{
+    const url=new URL(String(input instanceof Request?input.url:input),location.href);
+    if(url.hostname!=='firestore.googleapis.com')return real(input,init);
+    await server();
+    const saved=read()['public/campaigns'] as {schemaVersion:number;revision:number;operationId:string;updatedAt:Timestamp;specials:{productId:string;headline:string;enabled:boolean}[]}|undefined;
+    if(!saved)return new Response('{}',{status:404});
+    return Response.json({name:url.pathname.replace('/v1/',''),fields:{schemaVersion:{integerValue:String(saved.schemaVersion)},revision:{integerValue:String(saved.revision)},
+      operationId:{stringValue:saved.operationId},updatedAt:{timestampValue:new Date(saved.updatedAt.toMillis()).toISOString()},
+      specials:{arrayValue:{values:saved.specials.map(s=>({mapValue:{fields:{productId:{stringValue:s.productId},headline:{stringValue:s.headline},enabled:{booleanValue:s.enabled}}}}))}}}});
+  };
+}

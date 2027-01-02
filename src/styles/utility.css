@@ -4,9 +4,9 @@
 @font-face{font-family:Hanken;src:url(/fonts/hanken.woff2) format("woff2");font-weight:400 750;font-display:swap}
 
 /* Simple pages (privacy and recovery), in the colours, type and buttons of the storefront. */
-:root:has(.simple-page){--ink:#1a1413;--muted:#62534a;--line:#e5dcc9;--control-line:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--charcoal:#171614;--green:#14532f;--r-sm:999px;--font:Hanken,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root:has(.simple-page){--ink:#1a1413;--muted:#5c5652;--line:#e6e1d8;--control-line:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--charcoal:#171614;--green:#14532f;--r-sm:999px;--font:Hanken,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .simple-page :is(h1,h2),.brand-text strong{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
-.site-header{border-bottom:1px solid #c6a65b33}.site-header .brand{gap:8px;min-height:48px}.brand-text strong{color:#fbf3e0}.brand-text small{font-size:.75rem;color:#cdbf9f}
+.site-header{border-bottom:4px solid #8e1b2a;box-shadow:0 1px #8d7747}.site-header .brand{gap:8px;min-height:48px}.brand-text strong{color:#fbf3e0}.brand-text small{font-size:.75rem;color:#cdbf9f}
 .simple-page .btn-primary{background:#193d30 linear-gradient(#245440,#193d30);box-shadow:inset 0 1px #fff3,0 1px 3px #0e241a66}
 .simple-page :is(.btn-primary,.btn-secondary){min-height:48px;font-weight:600}
 .simple-page { max-width: 720px; margin: var(--s5) auto; padding: var(--s4); line-height: 1.65; }

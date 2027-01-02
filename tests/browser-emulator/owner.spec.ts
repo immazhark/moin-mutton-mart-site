@@ -595,6 +595,28 @@ test.describe('rates, review and customer access',()=>{
     await expect(rate).toHaveValue('800.00');
   });
 
+  test('a stuck specials read leaves the rates usable, ends with a clear message, and the retry works',async({page})=>{
+    let stuck=true;
+    await page.route(/documents\/public\/campaigns/,route=>stuck?undefined:route.continue());
+    await page.reload();
+    await expect(page.getByRole('heading',{name:"Today's rates"})).toBeVisible({timeout:15000});
+    const campaigns=page.getByRole('button',{name:'Campaigns',exact:true}),inventory=page.getByRole('button',{name:'Inventory',exact:true});
+    await campaigns.click();
+    await expect(page.getByText('Loading the latest specials…')).toBeVisible();
+    // The wait locks nothing outside Campaigns.
+    await expect(page.getByRole('button',{name:'Sign out'})).toBeEnabled();
+    await inventory.click();
+    await rateOf(page,'Mutton with bone ₹ per kg').fill('820');
+    await rateOf(page,'Mutton with bone ₹ per kg').fill('800.00');
+    await campaigns.click();
+    await expect(page.getByRole('alert')).toContainText('The specials did not load.',{timeout:12000});
+    await expect(page.getByRole('button',{name:'Publish specials'})).toBeDisabled();
+    stuck=false;
+    await page.getByRole('button',{name:'Retry',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Add special'})).toBeEnabled();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('the save bar is one line on phones, covers no focused field, and no text is under 12 px',async({page})=>{
     await rateOf(page,'Mutton with bone ₹ per kg').fill('820');
     for(const width of [320,360,390,430]){

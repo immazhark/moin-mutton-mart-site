@@ -2,15 +2,16 @@ import {useEffect,useRef,useState} from 'react';
 import {Icon,SaveBar,type IconName} from './OwnerParts';
 import {products} from '../data/products';
 import {MAX_SPECIALS,MAX_HEADLINE,normalizeSpecials,sameSpecials,type Campaigns,type Special} from '../lib/catalogue/campaigns';
-import {getCampaignsFromServer,saveCampaigns,type CampaignIntent} from '../lib/catalogue/campaigns-firestore';
+import {saveCampaigns,type CampaignIntent} from '../lib/catalogue/campaigns-firestore';
 import {getActiveMembership} from '../lib/catalogue/firestore';
-import {clearCampaignRecovery,readCampaignRecovery,storeCampaignRecovery} from '../lib/catalogue/campaign-recovery';
+import {loadPublicCampaigns} from '../lib/catalogue/public-read';
+import {clearCampaignRecovery,hasCampaignRecovery,readCampaignRecovery,storeCampaignRecovery} from '../lib/catalogue/campaign-recovery';
 import type {FirebaseServices} from '../lib/catalogue/firebase-browser';
 
 export type CampaignActivity='clean'|'dirty'|'busy'|'uncertain';
-type Props={services:FirebaseServices;uid:string;blocked:boolean;onDenied:()=>void;onActivity:(state:CampaignActivity)=>void};
+type Props={services:FirebaseServices;uid:string;blocked:boolean;takePreloaded:()=>Promise<Campaigns>|null;onDenied:()=>void;onActivity:(state:CampaignActivity)=>void};
 type Status='loading'|'ready'|'error'|'saving'|'uncertain'|'conflict';
-export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity}:Props){
+export default function OwnerCampaigns({services,uid,blocked,takePreloaded,onDenied,onActivity}:Props){
   const [base,setBase]=useState<Campaigns|null>(null);
   // Row identity is local UI state, never part of a published special.
   const [rows,setRows]=useState<{id:number;special:Special}[]>([]);
@@ -33,7 +34,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
   const scope={projectId:services.db.app.options.projectId??'',uid};
   const current=()=>alive.current&&services.auth.currentUser?.uid===uid;
   const dirty=!!base&&!sameSpecials(base.specials,draft);
-  const activity:CampaignActivity=status==='loading'||status==='saving'?'busy':status==='uncertain'||warning?'uncertain':dirty?'dirty':'clean';
+  const activity:CampaignActivity=status==='saving'||status==='loading'&&!checked.current&&hasCampaignRecovery()?'busy':status==='uncertain'||warning?'uncertain':dirty&&status!=='loading'?'dirty':'clean';
   useEffect(()=>{onActivity(activity);},[activity,onActivity]);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
   useEffect(()=>{
@@ -42,13 +43,13 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     window.addEventListener('beforeunload',protect);
     return()=>window.removeEventListener('beforeunload',protect);
   },[activity]);
+  // Specials are public, so this is the customer page's own quick read, with its eight-second limit.
+  // It gives no access: the save checks membership, and so do the Rules.
   async function refresh(){
     if(busy.current||pending.current)return;
     busy.current=true;setStatus('loading');setError('');
     try{
-      if(!await getActiveMembership(services.db,uid)){if(current())onDenied();return;}
-      if(!current())return;
-      const latest=await getCampaignsFromServer(services.db,products);
+      const latest=await (takePreloaded()?.catch(()=>loadPublicCampaigns(products))??loadPublicCampaigns(products));
       if(!current())return;
       setBase(latest);replaceDraft(latest.specials);setStatus('ready');
       if(!checked.current){
@@ -61,7 +62,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
           setWarning(true);setError('A previous campaign save could not be restored. Check its audit before publishing again.');
         }
       }
-    }catch{if(current()){setStatus('error');setError('Could not verify access or load the latest specials. Reconnect and retry.');}}
+    }catch{if(current()){setStatus('error');setError('The specials did not load. Check your connection, then retry.');}}
     finally{busy.current=false;}
   }
   useEffect(()=>{
@@ -127,7 +128,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     setNotice(result.kind==='unchanged'?'No changes to publish.':'Campaign saved. Revision '+result.revision+'.');
     await refresh();
   }
-  const [barIcon,barText]:[IconName,string]=status==='saving'?['edit','Publishing…']:status==='loading'?['edit','Loading…']:status==='uncertain'?['warning','Save not verified']
+  const [barIcon,barText]:[IconName,string]=status==='saving'?['edit','Publishing…']:status==='loading'?['edit','Loading…']:status==='error'?['warning','Specials not loaded']:status==='uncertain'?['warning','Save not verified']
     :status==='conflict'?['warning','Not saved: conflict']:warning?['warning','Check the previous save']:error?['error','Not saved: see message']
     :dirty?['edit','Unsaved specials']:['success',base?.revision?'Saved · revision '+base.revision:'No changes'];
   return <section ref={sectionRef} className="owner-campaigns" aria-labelledby="campaign-title">
@@ -137,6 +138,7 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     <div role="status">{notice&&<p className="owner-success"><Icon name="success"/>{notice}</p>}</div>
     {error&&<p className="owner-error" role="alert" ref={errorRef} tabIndex={-1}><Icon name="error"/>{error}</p>}
     {warning&&<section className="owner-panel"><h3>Check the previous campaign save</h3><p>Have the previous audit verified before publishing again.</p><button className="owner-secondary" disabled={blocked||busy.current} onClick={()=>{clearCampaignRecovery();setWarning(false);setError('');}}>I have checked the campaign audit</button></section>}
+    {status==='error'&&<button type="button" className="owner-secondary" disabled={blocked} onClick={()=>void refresh()}><Icon name="refresh"/>Retry</button>}
     {status==='loading'&&<p role="status">Loading the latest specials…</p>}
     {base&&<>
       <p className="owner-muted">Customers see enabled specials only when the cut is available for requests. Specials are separate from stock and rates.</p>
