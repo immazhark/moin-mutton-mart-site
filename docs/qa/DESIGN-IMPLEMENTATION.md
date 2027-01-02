@@ -497,6 +497,6 @@ Findings NAV, ADD, ICO, HAL, SPC and CLM with status and tests: [MOBILE-PREMIUM-
 
 The corrective release and the owner console are on `main` at `3190aee`. Also changed: privacy and 404 pages in the shop's design, WhatsApp and Instagram marks in plain black or white. Details: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md), "Integration". Real devices on this candidate, field metrics and the butcher's check are still open.
 
-## 2 January 2027 - mutton red accents and console refresh (#159, preview proposal)
+## 2 January 2027 - mutton red accents and console refresh (#159, released)
 
-Brings the burgundy of the approved app board back as an accent: header and footer edges, headings, current category, rates and the hero label. Brown greys are now neutral. Details: [HANDOFF.md](../HANDOFF.md), last entry. No row above is newly marked complete: the owner has not yet approved the look.
+Brings the burgundy of the approved app board back as an accent: header and footer edges, headings, current category, rates and the hero label. Brown greys are now neutral. Details: [HANDOFF.md](../HANDOFF.md), last entry. The owner approved the look on 2 January 2027; it is live as `2997550`. No row above is newly marked complete: real devices on this version, screen readers and field metrics are still open.
