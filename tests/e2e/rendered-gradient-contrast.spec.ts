@@ -90,6 +90,6 @@ test('hero and disconnected owner gradient text remain readable on actual render
     await page.goto('/admin/');
     await expect(page.getByRole('heading',{name:'Owner access is not connected'})).toBeVisible();
     await page.evaluate(()=>document.fonts.ready);
-    for(const selector of ['.owner-kicker','.owner-welcome h1','.owner-intro'])await measureBackdrop(page,page.locator(selector));
+    for(const selector of ['.owner-welcome h1','.owner-back'])await measureBackdrop(page,page.locator(selector));
   }
 });

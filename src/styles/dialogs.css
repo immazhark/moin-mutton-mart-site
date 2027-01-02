@@ -110,7 +110,7 @@ body.sheet-open{overflow:hidden}
 .empty{display:grid;justify-items:center;gap:8px;padding:48px 0;text-align:center}
 .empty .btn-primary{margin-top:8px;padding-inline:24px}
 .receipt-intro{display:flex;gap:12px;margin-block:8px 0;padding-block:8px;border-bottom:1px solid #e0c9a6}
-.receipt-intro>span{flex:0 0 2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:#f3dfb9;color:var(--ox);font:600 var(--t2) var(--display)}
+.receipt-intro>span{flex:0 0 2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:#f3dfb9;color:var(--maroon);font:600 var(--t2) var(--display)}
 .receipt-intro :is(strong,small){display:block;font-size:var(--t2)}
 /* The heading stands level with its number, however many lines the text below it takes. */
 .receipt-intro strong{line-height:2rem}
@@ -182,7 +182,7 @@ body.sheet-open{overflow:hidden}
 .detail-art img[data-product-photo]{inset:0 auto;width:auto;aspect-ratio:1;mask-image:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000)}
 .detail-image-note{margin-block:8px 0;font-size:var(--t1);color:var(--muted)}
 .sheet>.detail-content{margin-bottom:0;padding-top:16px}
-.detail-rate{margin:0 0 4px;font:600 var(--t5)/1.2 var(--display);color:var(--ox)}
+.detail-rate{margin:0 0 4px;font:600 var(--t5)/1.2 var(--display);color:var(--maroon)}
 :is(.detail-availability,.detail-current){margin:0;font-size:var(--t2);color:var(--muted)}
 .detail-current:empty{display:none}
 .detail-facts{display:flex;align-items:center;gap:12px;margin-block:12px;padding-block:12px;border-block:1px solid #d8c9af;color:var(--fo)}
@@ -211,7 +211,7 @@ body.sheet-open{overflow:hidden}
 .product-card:hover{box-shadow:var(--lift)}
 .cut-visual:not(:disabled):hover{filter:brightness(1.045)}
 .product-heading:hover h3{color:var(--fo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.storefront :is(.approved-categories button,.fulfil-cards button)[aria-pressed=true]:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--fo)}
+.storefront :is(.approved-categories button,.fulfil-cards button)[aria-pressed=true]:hover:not(:disabled){box-shadow:inset 0 0 0 2px}
 .storefront .chip[aria-pressed=true]:hover:not(:disabled){filter:brightness(1.12)}
 .search:hover:not(:focus-within){border-color:var(--gold3)}
 .product-card[data-selected=true]:hover{box-shadow:0 0 0 1px var(--fo),var(--lift)}
