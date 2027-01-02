@@ -20,7 +20,7 @@ Candidate: freeze the exact SHA of main at release time. [RC-PACKET-2.md](RC-PAC
 | H10 | Attach `moinmuttonmart.in` to Pages: certificate active, `www` redirects to the apex, mail and other DNS records kept, noindex kept, requests closed. | Owner (DNS), developer | H05 | A3a, B3a | Checkpoint 002 §10 (M01 registrar items) | Exact host serves the deployed SHA; valid certificate; `X-Robots-Tag` and meta noindex present; DNS record set before and after (private) | DONE 2 January 2027: domain attached 1 January; Cloudflare analytics script off and `www` redirects to the apex since 2 January |
 | H06 | First owner sign-in at `https://moinmuttonmart.in/admin/`, membership creation, negative controls (second account, signed-out, wrong project denied). | Owner, developer | H05, H10 | A4, B4 | Checkpoint 002 §4, §8 step 6 | Pass or fail per control | DONE 2 January 2027: one temporary administrator (the developer); every control passed. The owner's own account follows at handover |
 | H07 | Owner enters rates, availability and stock from the owner's own record. Repair forward only after any save. | Owner | H06 | A5, B5 | Checkpoint 002 §8 step 7 | Revision and audit advance by one per save | DONE 2 January 2027: revision 2, one save by the temporary administrator |
-| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | NEXT: "H08: what is left" below |
+| H08 | Acceptance: device checks, real TalkBack and VoiceOver, field metrics, and the admin CSP enforcement decision (HIGH risk, needs its own plan and rollback). | Owner, developer | H07 | A6, B6 | ACCEPTANCE-RUNBOOK §3 | Recorded PASS, FAIL or UNVERIFIED | IN PROGRESS, 2 January 2027: automated checks done, `/admin/` policy decided. M1 to M3 are open: "H08: what is left" below |
 | H09 | Open requests: owner switches `acceptingRequests` on, and `showPrices` if wanted. Last step before indexing. | Owner | H08 | A7, B7 | none | Storefront shows rates and the request flow | BLOCKED |
 | H11 | Indexing and Google Business Profile approval, then remove noindex. Separate approval. | Owner | H09, H10 | Gates that stay closed | ACCEPTANCE-RUNBOOK §7 | Written approval | BLOCKED |
 
@@ -207,32 +207,51 @@ The engineer read the live public record one time at 01:51, without signing in, 
 - **Saved rates are public data** from now on, although the site hides them.
 - **The console of the browser shows one 404** on the home page, for the campaigns that do not exist. This is by design.
 
+## Observations, 2 January 2027 (H08, automated checks)
+
+H08 and decision M4 were approved in writing on 2 January. The engineer ran E1 to E4 and the forced-colours check at 02:06 IST on `https://moinmuttonmart.in`, in Chromium 159, at 390 px and 1440 px: 77 checks, 77 passed. The test browser blocked every request that is not a read, and every WhatsApp address. None of either was attempted.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| E1 | 404 page | PASS | Unknown address: status 404, noindex header and meta tag, no analytics script, no request to another host, link back to the shop |
+| E2 | Live shop, closed | PASS | All 18 products with the right name, "Requests paused" and a disabled Add button. 18 detail sheets without a rate. No rupee amount anywhere in the document. Search: "raan", "gurda", "gizzard" and a word without a match. Focus returns after the details close. The console shows only the expected 404 for the campaigns |
+| E3 | Rehearsal of H09 | PASS | The real record, with the two settings switched on only inside the test browser. All 18 rates and units are right on cards, details and basket lines. First amounts are right; kidney starts at 2 and is never 1. Totals are right; with live chicken there is no total. WhatsApp text: right number, names, amounts, pickup and estimate; with live chicken no amount of money. The link was read and never opened |
+| E4 | `/admin/`, signed out | PASS | No violation of the enforced policy. The report-only policy gives three messages: see the post-launch task below |
+| E5 | Forced colours | PASS, emulated | Viewed in screenshots at both widths: cards, details, basket and the ready state are readable, and the selected state is clear |
+| E5 | Laboratory speed | PASS, laboratory only | Lighthouse 13.6.0 on the live home page, on the same kind of GitHub runner as the release gate (run 53196865441). Mobile, 3 runs: LCP 1360, 1002 and 1130 ms (limit 1800), TBT 22, 36 and 15 ms (limit 150), CLS 0.006 or less (limit 0.02). Desktop, 1 run: LCP 406 ms, TBT 0 ms, CLS 0.002. Accessibility 100. SEO 69 because noindex is on, as intended. Best practices 96 because of the expected 404 for the campaigns. `pages.dev`, the same files without the catalogue reads, gives similar values: LCP 1172, 1169 and 1088 ms |
+
+- **Nothing changed in production.** The live record has the same server time before and after the run (revision 2, requests closed, prices hidden), and noindex is on.
+- **Finding H08-F1, small, not blocking:** on wide screens (measured at 1024, 1280 and 1440 px; the style rule starts at 900 px), "Representative image" sits too close under the availability line on the cards of Boti set, Brain and Boneless chicken. The two text boxes overlap by 4.5 px; both lines stay readable. Phones and tablets are right (gap 5.6 px). Cause: the negative margin of `.image-note` in `src/styles/global.css`, added with #147. The correction changes the release, so it waits for the next one.
+- **Seen in forced colours, small:** the Add button has no border there. Its plus sign and its text are readable.
+- **Limits:** one browser engine, and not a real phone. E3 does not prove the owner's two switches; H09 does.
+- **Limit, speed:** these are laboratory values and not the speed for real visitors. Real-user speed is UNVERIFIED until the site has visitors.
+- **Slow computer:** on the engineer's PC the same test was over the limits: LCP 2613 to 3169 ms and TBT 614 to 1438 ms in the 3 runs that were recorded. `pages.dev` was over them there too (one recorded run: LCP 1930 ms, TBT 886 ms), and Lighthouse warned that the PC is too slow for its model. This is not a failure of the gate, but it shows that a weak phone can be slower than the runner. Watch the loading in M2.
+
+### Post-launch task: enforce the `/admin/` policy (PL-CSP)
+
+**Decision, 2 January 2027 (M4):** the stricter policy of `/admin/` stays report-only for the launch. The enforced headers stay as they are. The release `015de9f` does not change for this decision. PL-CSP is a separate hardening task after the launch, with its own approval, rollback and deployment. It does not block H08, H09 or H11.
+
+**Do not enforce the present text.** It would stop the owner console from starting. The three messages of E4 are all from code that Astro puts into the page to start the console:
+
+| Blocked now | Directive | Content |
+|---|---|---|
+| 1 inline style | `style-src 'self'` | The display rule for `astro-island` |
+| 2 inline scripts | `script-src` | The `client:load` starter and the island loader |
+
+Work for PL-CSP: allow these three by hash, or remove the need for them; generate the hashes in the build, because an Astro update changes them. Then record one real sign-in and one save on a test project with the browser console open. Enforce only after zero messages. Sign-in was not part of E4, so its messages are still unknown.
+
 ## H08: what is left
 
-Status 2 January 2027: nothing in this section has been done. Evidence that already exists is not repeated: routes, headers, certificate and redirect (H05, H10), sign-in and refused accounts (H06), one real save (H07), and conflict, interrupted save, revoked member and offline save (emulator).
-
-**Engineering, automated, read only**
-
-| # | Check | Why it is still open |
-|---|---|---|
-| E1 | The 404 page on the domain: no analytics script, noindex present | Not opened again after the script was turned off (H10 limit) |
-| E2 | Live domain with the 18 listed products at phone and desktop width: search, details, closed requests, no rate | Only the home page at 390 px was opened after H07 |
-| E3 | Rehearsal of H09: the live page with the real record, and the two settings switched on **only inside the test browser**. All 18 rates and units, kidney from 2, no total for live chicken, the WhatsApp text not sent | The tests use made-up rates. This writes nothing |
-| E4 | `/admin/`, signed out: messages of the report-only policy | Never recorded on the live host |
-| E5 | Laboratory speed of the live domain; forced colours in an emulated browser | Measured only on test builds. It stays laboratory evidence |
-
-**Manual, necessary**
+H08 stays open until M1, M2 and M3 are recorded. E1 to E5 and M4 are done: see the section above.
 
 | # | Check | Who |
 |---|---|---|
 | M1 | iPhone, Safari: the 11 rows of "Real phone check" in [LAUNCH-READINESS-2026-12-29.md](LAUNCH-READINESS-2026-12-29.md), with VoiceOver in row 10 | A person with the phone |
 | M2 | Android, Chrome: the same 11 rows on mobile data, with TalkBack in row 10 | A person with the phone |
 | M3 | On the phone that will be used for the rates: sign in at `https://moinmuttonmart.in/admin/`, look, sign out. **No save** | Temporary administrator |
-| M4 | Decision on `/admin/` policy enforcement. Recommendation: keep report-only for the launch and decide later. Then no more work is needed for H08 | Owner |
 
 - **Address for M1 and M2:** `https://moin-mutton-mart-site.pages.dev/`. It is the same deployment, and the basket and the WhatsApp step work there without rates. On the domain they are closed until H09. Look at the domain once on each phone: no rates, requests closed.
 - **Never send the WhatsApp message.**
-- **Only if M4 is "enforce":** one sign-in on a computer with the browser console open and no policy message, then a separate plan with a rollback and a new deployment.
 - **Field speed data (INP, Core Web Vitals):** UNVERIFIED. It needs real visitors, so it cannot be finished before the launch.
 - **Advised before H09, not an H08 gate:** the butcher check of the cut guide (same document).
 - **On the day of H09:** the owner confirms the three chicken rates again, because they change daily.

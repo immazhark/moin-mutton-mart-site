@@ -1060,3 +1060,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Never write the live rates into this repository.** The December figures in OWNER-PRICE-SHEET stay history, also where they are equal to the live rates.
 - **Gates:** closed. Requests closed, prices hidden, noindex on, campaigns absent, production at `015de9f` (deployment `8c89f131`). No Rules, DNS, billing, membership, indexing or deployment change.
 - **Next:** H08, the list "H08: what is left" in [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md): five automated read-only checks (E1 to E5) and four manual ones (M1 to M4). H09 needs its own approval.
+
+## 2027-01-02 H08 in progress: automated checks done; the phones are next
+
+- **Done:** E1 to E5 and decision M4. Evidence, limits and one small finding (H08-F1): [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md), observations of 2 January (H08).
+- **Policy of `/admin/`:** report-only for the launch. Do not enforce the present text: it blocks the three inline parts that start the owner console. Task PL-CSP in the ledger.
+- **Speed:** measure on a GitHub runner, not on this PC. The PC is too slow for Lighthouse and gives values over the limits, also for `pages.dev`. The temporary branch for the measurement is deleted; its run is 53196865441.
+- **Do not repeat E1 to E5** unless the release or the catalogue changes.
+- **Gates:** closed. Catalogue revision 2 unchanged, requests closed, prices hidden, noindex on, production at `015de9f` (deployment `8c89f131`). No DNS, Rules, membership, billing, indexing or deployment change. No WhatsApp message.
+- **Next:** M1, M2 and M3 in the ledger, by a person with the phones. Then close H08. H09 needs its own approval.
