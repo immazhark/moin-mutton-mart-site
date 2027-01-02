@@ -1,17 +1,20 @@
 import {useEffect,useRef,useState,type ChangeEvent} from 'react';
 import {GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,type User} from 'firebase/auth';
-import {LogOut,RefreshCw,Download,Upload,ShieldCheck,Save,Store,AlertCircle,ChevronDown} from 'lucide-react';
 import {getFirebaseServices,type FirebaseServices} from '../lib/catalogue/firebase-browser';
 import {getActiveMembership,getCatalogueFromServer,saveCatalogue} from '../lib/catalogue/firestore';
 import {buildDraft,decodeBackup,encodeBackup,formFromCatalogue,formFromDraft,MAX_BACKUP_BYTES,visibilityOptions,availabilityOptions,type OwnerForm,type OfferForm} from '../lib/catalogue/owner-form';
 import {planPublication,type SaveIntent} from '../lib/catalogue/publication';
+import {customersSee,typedCustomersSee,rateUnit,reviewDraft,rupees,stockUnit,type DraftReview} from '../lib/catalogue/owner-review';
 import {requiresUnconfirmedAsk,type Catalogue} from '../lib/catalogue/contract';
+import type {Product} from '../lib/order/order';
 import {products,categories,productSearch} from '../data/products';
 import {cutMarkPaths} from '../data/cut-marks';
 import {cataloguePhoto,photoPath} from '../data/product-photos';
 import {clearRecovery,readRecovery,storeRecovery} from '../lib/catalogue/owner-recovery';
 import {clearCampaignRecovery,hasCampaignRecovery} from '../lib/catalogue/campaign-recovery';
 import OwnerCampaigns,{type CampaignActivity} from './OwnerCampaigns';
+import OwnerReview from './OwnerReview';
+import {Icon,SaveBar} from './OwnerParts';
 
 type AuthState = {kind:'loading'}|{kind:'unconfigured'}|{kind:'error'}|{kind:'ready';services:FirebaseServices;user:User|null};
 function messageForAuth(error:unknown):string{
@@ -41,12 +44,19 @@ export default function OwnerConsole(){
     finally{signLock.current=false;setSigning(false);}
   }
   if(auth.kind==='loading')return <p role="status">Checking your session…</p>;
-  if(auth.kind==='unconfigured')return <section className="owner-panel"><ShieldCheck size={30}/><h2>Owner access is not connected</h2><p>This build has no approved Firebase configuration. No catalogue changes can be made here.</p></section>;
+  if(auth.kind==='unconfigured')return <section className="owner-panel"><Icon name="shield"/><h2>Owner access is not connected</h2><p>This build has no approved Firebase configuration. No catalogue changes can be made here.</p></section>;
   if(auth.kind==='error')return <section className="owner-panel"><h2>Could not start secure access</h2><p>Refresh the page or contact the site administrator.</p><button className="owner-secondary" onClick={()=>window.location.reload()}>Refresh page</button></section>;
-  if(!auth.user)return <section className="owner-panel owner-login"><ShieldCheck size={32}/><h2>Sign in to manage the shop</h2><p>Use your authorised Google account. Signing in alone does not grant editing access.</p><button className="owner-primary" disabled={signing} onClick={()=>void login(auth.services)}>{signing?'Opening Google…':'Continue with Google'}</button>{authError&&<p role="alert" className="owner-error">{authError}</p>}<p className="owner-muted">Your session is kept for this browser tab. Sign out when using a shared device.</p></section>;
+  if(!auth.user)return <section className="owner-panel owner-login"><Icon name="shield"/><h2>Sign in to manage the shop</h2><p>Use your authorised Google account. Signing in alone does not grant editing access.</p><button className="owner-primary" disabled={signing} onClick={()=>void login(auth.services)}>{signing?'Opening Google…':'Continue with Google'}</button>{authError&&<p role="alert" className="owner-error">{authError}</p>}<p className="owner-muted">Your session is kept for this browser tab. Sign out when using a shared device.</p></section>;
   return <OwnerEditor key={auth.user.uid} services={auth.services} user={auth.user}/>;
 }
 type LoadState='loading'|'ready'|'denied'|'error'|'refresh-required';
+/** Typed rate against the live one, in the words of the customer's card. */
+function RateNote({id,product,form,base}:{id:string;product:Product;form:OwnerForm;base:Catalogue}){
+  const sees=typedCustomersSee(form,product),saved=base.offers[product.id].pricePaise;
+  if(sees===null)return <small id={id} className="owner-sees" data-invalid="true">Not a valid rate. Type for example 850 or 850.50.</small>;
+  const edited=form.offers[product.id].price!==formFromCatalogue(base).offers[product.id].price;
+  return <small id={id} className="owner-sees">{edited&&<>Saved rate: {rupees(saved)}. </>}Customers {sees===customersSee(base,product)?'see':'will see'}: <b>{sees}</b></small>;
+}
 type SaveState='idle'|'saving'|'uncertain'|'conflict';
 function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const [load,setLoad]=useState<LoadState>('loading');
@@ -57,6 +67,9 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const [error,setError]=useState('');
   const [checking,setChecking]=useState(false);
   const pending=useRef<SaveIntent|null>(null);
+  const [review,setReview]=useState<{form:OwnerForm;intent:SaveIntent;changes:DraftReview}|null>(null);
+  const [online,setOnline]=useState(()=>navigator.onLine);
+  const saveBarRef=useRef<HTMLDivElement>(null);
   const recoveryChecked=useRef(false),pendingSince=useRef(0),recoveryStored=useRef(false);
   const [category,setCategory]=useState<(typeof categories)[number]>('All');
   const [search,setSearch]=useState('');
@@ -72,6 +85,13 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const searchRef=useRef<HTMLInputElement>(null);
   const errorRef=useRef<HTMLParagraphElement>(null);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
+  useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine);
+    window.addEventListener('online',update);window.addEventListener('offline',update);
+    return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};
+  },[]);
+  // A review is valid only for the exact draft it lists. Lost access or another save state closes it.
+  useEffect(()=>{if(load!=='ready'||saveState!=='idle')setReview(null);},[load,saveState]);
   const operationBusy=saveState==='saving'||checking||load==='loading'||campaignActivity==='busy';
   const savedForm=base?formFromCatalogue(base):null;
   const dirty=!!(form&&savedForm&&JSON.stringify(form)!==JSON.stringify(savedForm));
@@ -80,6 +100,10 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
   const visibleProducts=products.filter(p=>(category==='All'||p.category===category)&&
     matches.has(p.id)&&(!changedOnly||changedIds.has(p.id)));
   const unresolved=saveState==='uncertain';
+  const changeCount=changedIds.size+(form&&savedForm?Number(form.acceptingRequests!==savedForm.acceptingRequests)+Number(form.showPrices!==savedForm.showPrices):0);
+  const [saveIcon,saveText]=saveState==='saving'?['edit','Saving…']:unresolved?['warning',online?'Save not verified':'Offline. Not verified']:saveState==='conflict'?['warning','Not saved: conflict']
+    :!online?['offline',dirty?'Offline. Not saved yet':'Offline']:load!=='ready'?['warning','Editing paused']:recoveryWarning?['warning','Check the previous save']:error&&dirty?['error','Not saved: see message']
+    :dirty?['edit',changeCount===1?'1 unsaved change':changeCount+' unsaved changes']:['success','Saved · revision '+base?.revision];
   const missingBasis=products.filter(p=>!p.pricingBasis&&!requiresUnconfirmedAsk(p));
   const isCurrent=()=>alive.current&&services.auth.currentUser?.uid===user.uid;
   function deny(){
@@ -179,18 +203,27 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     }
     setForm(previous=>previous?{...previous,offers:{...previous.offers,[id]:{...previous.offers[id],...change}}}:previous);setError('');setNotice('');
   }
+  function startReview(){
+    if(busy.current||memberCheck.current||!base||!form||load!=='ready'||saveState!=='idle'||pending.current||recoveryWarning)return;
+    try{
+      const draft=buildDraft(form,products);
+      const intent={expectedRevision:base.revision,operationId:crypto.randomUUID(),draft};
+      const decision=planPublication(base,intent,user.uid,null,products);
+      if(decision.kind==='unchanged'){setForm(formFromCatalogue(base));setNotice('No changes to save.');return;}
+      setError('');setNotice('');setReview({form,intent,changes:reviewDraft(base,draft,products)});
+    }catch(e){
+      setError(e instanceof Error?e.message:'Check the catalogue fields.');
+      errorRef.current?.focus(); // The same message again is no state change, so the effect does not move focus.
+    }
+  }
   async function save(retry=false){
     if(busy.current||memberCheck.current||!base||!form||load!=='ready'&&!retry)return;
     let intent=pending.current;
     if(!retry){
-      if(saveState!=='idle'||intent||recoveryWarning)return;
-      try{
-        const draft=buildDraft(form,products);
-        intent={expectedRevision:base.revision,operationId:crypto.randomUUID(),draft};
-        const decision=planPublication(base,intent,user.uid,null,products);
-        if(decision.kind==='unchanged'){setForm(formFromCatalogue(base));setNotice('No changes to save.');return;}
-      }catch(e){setError(e instanceof Error?e.message:'Check the catalogue fields.');return;}
+      if(saveState!=='idle'||intent||recoveryWarning||review?.form!==form)return;
+      intent=review.intent;
       pending.current=intent;pendingSince.current=Date.now();
+      setReview(null);saveBarRef.current?.focus({preventScroll:true});
     }
     if(!intent)return;
     // Record before starting any asynchronous save; never extend the original TTL.
@@ -241,30 +274,30 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
     finally{busy.current=false;if(isCurrent())setChecking(false);}
   }
   const controlsDisabled=operationBusy||saveState!=='idle'||load!=='ready';
+  // The list and the card edit the same draft field. Without a label of its own, the input takes the row's visible text as its name.
+  const rateInput=(product:Product,note:string,label?:string)=>form&&<input aria-label={label} aria-describedby={note} aria-invalid={typedCustomersSee(form,product)===null||undefined} disabled={product.pricingBasis===null} inputMode="decimal" maxLength={10} value={form.offers[product.id].price} onFocus={e=>e.target.select()} onChange={e=>patch(product.id,{price:e.target.value})} placeholder="No rate"/>;
+  const accessSwitch=(key:'acceptingRequests'|'showPrices',label:string,on:string,off:string,impact:string)=>form&&base&&<div className="owner-switch">
+    <label className="owner-toggle owner-list-toggle"><input type="checkbox" aria-describedby={'owner-'+key} checked={form[key]} onChange={e=>{setForm({...form,[key]:e.target.checked});setNotice('');setError('');}}/><span>{label}</span><span className="owner-toggle-track" aria-hidden="true"></span></label>
+    <div id={'owner-'+key}><p><span className="owner-state" data-state={base[key]?'listed':'unlisted'}>Live now: {base[key]?on:off}</span>{form[key]!==base[key]&&<span className="owner-state" data-state="draft">Draft: {form[key]?on:off}. Not saved.</span>}</p><p className="owner-muted">{form[key]!==base[key]&&'After the save: '}{impact}</p></div>
+  </div>;
   return <section className="owner-console">
-    <div className="owner-session"><div><strong>Owner session</strong><small>Signed in with Google</small></div><button className="owner-secondary" disabled={operationBusy} onClick={()=>void leave()}><LogOut size={17}/> Sign out</button></div>
-    {notice&&<p className="owner-success" role="status">{notice}</p>}
-    {error&&<p ref={errorRef} tabIndex={-1} className="owner-error" role="alert"><AlertCircle size={18}/>{error}</p>}
+    <div className="owner-session"><div><strong>Owner session</strong><small>Signed in with Google</small></div><button className="owner-secondary" disabled={operationBusy} onClick={()=>void leave()}><Icon name="sign-out"/>Sign out</button></div>
+    <div role="status">{notice&&<p className="owner-success"><Icon name="success"/>{notice}</p>}</div>
+    {error&&<p ref={errorRef} tabIndex={-1} className="owner-error" role="alert"><Icon name="error"/>{error}</p>}
     {load==='loading'&&<p role="status">Checking administrator access…</p>}
     {load==='denied'&&<section className="owner-panel"><h2>Access not authorised</h2><p>This account is not an active shop administrator. Sign out and use the authorised account.</p></section>}
     {load==='error'&&<section className="owner-panel"><h2>Catalogue unavailable</h2><button className="owner-secondary" disabled={checking} onClick={()=>void refresh()}>Retry connection</button></section>}
     {form&&base&&load!=='denied'&&<div className="owner-workspace-switch" role="group" aria-label="Owner workspace">
-      <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');if(inventoryNeedsRecheck.current){setLoad('refresh-required');setNotice('');setError('Verify access and the current inventory revision before resuming inventory editing.');}}}>Inventory</button>
-      <button type="button" aria-pressed={workspace==='campaigns'} disabled={operationBusy||saveState!=='idle'||recoveryWarning||load!=='ready'||campaignActivity==='uncertain'} onClick={()=>setWorkspace('campaigns')}>Campaigns</button>
+      <button type="button" aria-pressed={workspace==='inventory'} disabled={operationBusy||campaignActivity==='uncertain'} onClick={()=>{if(workspace==='inventory')return;if(campaignActivity==='dirty'&&!window.confirm('Discard unsaved specials and return to inventory?'))return;setCampaignActivity('clean');setWorkspace('inventory');if(inventoryNeedsRecheck.current){setLoad('refresh-required');setNotice('');setError('Verify access and the current inventory revision before resuming inventory editing.');}}}><Icon name="inventory"/>Inventory</button>
+      <button type="button" aria-pressed={workspace==='campaigns'} disabled={operationBusy||saveState!=='idle'||recoveryWarning||load!=='ready'||campaignActivity==='uncertain'} onClick={()=>setWorkspace('campaigns')}><Icon name="campaign"/>Campaigns</button>
     </div>}
     {workspace==='campaigns'&&load==='refresh-required'&&<section className="owner-panel"><p>Campaign editing is paused until administrator access is verified again. Your current draft is preserved.</p><button className="owner-secondary" disabled={checking} onClick={()=>void reverifyCampaignAccess()}>Retry access check</button></section>}
     {form&&base&&load!=='denied'&&workspace==='campaigns'&&<OwnerCampaigns services={services} uid={user.uid} blocked={checking||load!=='ready'} onDenied={deny} onActivity={setCampaignActivity}/>}
     {form&&base&&load!=='denied'&&workspace==='inventory'&&<>
-      <button type="button" className="owner-secondary owner-product-shortcut" onClick={()=>{const search=searchRef.current;if(search){search.focus({preventScroll:true});search.scrollIntoView({block:'center',inline:'nearest'});}}}>Find a product <ChevronDown size={18} aria-hidden="true"/></button>
-      <div className="owner-summary"><div><small>Catalogue revision</small><strong>{base.revision}</strong></div><div><small>Products</small><strong>{products.length}</strong></div><div><small>Draft</small><strong>{dirty?'Unsaved':'Up to date'}</strong></div></div>
-      <section className="owner-counter-status" aria-label="Draft inventory overview"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2>Inventory at a glance</h2><p>Current draft, not published stock.</p></div><div className="owner-counter-metrics"><div><small>Listed</small><strong>{products.filter(p=>form.offers[p.id].enabled).length}</strong></div><div><small>Sold out</small><strong>{products.filter(p=>form.offers[p.id].enabled&&(form.offers[p.id].availability==='sold_out'||form.offers[p.id].stock.trim()==='0')).length}</strong></div><div><small>Edited</small><strong>{changedIds.size}</strong></div></div></section>
+      <button type="button" className="owner-secondary owner-product-shortcut" onClick={()=>{const search=searchRef.current;if(search){search.focus({preventScroll:true});search.scrollIntoView({block:'center',inline:'nearest'});}}}><Icon name="search"/>Find a product</button>
+      <section className="owner-counter-status" aria-label="Draft inventory overview"><h2>Inventory at a glance</h2><p>Live now: revision {base.revision}, requests {base.acceptingRequests?'open':'closed'}, rates {base.showPrices?'shown':'hidden'}.</p><dl><div><dt>Listed</dt><dd>{products.filter(p=>form.offers[p.id].enabled).length}</dd></div><div><dt>Sold out</dt><dd>{products.filter(p=>form.offers[p.id].enabled&&(form.offers[p.id].availability==='sold_out'||form.offers[p.id].stock.trim()==='0')).length}</dd></div><div><dt>Edited</dt><dd>{changedIds.size}</dd></div></dl></section>
       {missingBasis.length>0&&<p className="owner-warning">Publication is locked until the charging units are approved for {missingBasis.length} products. You can prepare and export a draft; no unconfirmed rates will be published.</p>}
       {load==='refresh-required'&&!unresolved&&<section className="owner-panel" aria-label="Inventory access paused"><p className="owner-warning">Editing is paused until access and current data are verified. Your draft is preserved. If the catalogue changed, export your draft before reloading.</p>{saveState==='idle'&&<button type="button" className="owner-secondary" disabled={operationBusy} onClick={()=>void reverifyInventoryAccess()}>Retry inventory access</button>}</section>}
-      <fieldset className="owner-panel owner-settings" disabled={controlsDisabled}><legend><Store size={18}/> Shop settings</legend>
-        <label className="owner-toggle"><input type="checkbox" checked={form.acceptingRequests} onChange={e=>{setForm({...form,acceptingRequests:e.target.checked});setNotice('');}}/> Accept customer requests</label>
-        <label className="owner-toggle"><input type="checkbox" checked={form.showPrices} onChange={e=>{setForm({...form,showPrices:e.target.checked});setNotice('');}}/> Show saved rates by default</label>
-        <p className="owner-muted">Hiding rates changes their display, not the public data. Stock is manual, never reserved or deducted automatically.</p>
-      </fieldset>
       {recoveryWarning&&<section className="owner-panel" aria-label="Previous save needs review"><h2>Check the previous save</h2><p>Review the latest rates and ask the site administrator to verify the prior audit before enabling publication.</p><button className="owner-secondary" disabled={operationBusy||load!=='ready'} onClick={()=>{clearRecovery();setRecoveryWarning(false);setNotice('Previous save review acknowledged.');}}>I have checked the previous save</button></section>}
       <div className="owner-section-title"><h2>Today's counter</h2><span>{changedIds.size} of {products.length} items changed</span></div>
       <div className="owner-tools">
@@ -274,28 +307,43 @@ function OwnerEditor({services,user}:{services:FirebaseServices;user:User}){
         <p className="owner-muted" role="status">{visibleProducts.length} of {products.length} shown. Your draft is preserved.</p>
       </div>
       {!visibleProducts.length&&<section className="owner-panel"><p>No matching products. Reset filters to see the range. Your draft is preserved.</p><button type="button" className="owner-secondary" onClick={()=>{setSearch('');setCategory('All');setChangedOnly(false);searchRef.current?.focus();}}>Reset filters</button></section>}
+      <fieldset className="owner-rates" disabled={controlsDisabled} hidden={!visibleProducts.length}><legend><h3>Today's rates</h3></legend><p className="owner-muted">Type the new rates. You check all changes before they are saved.</p>
+        <ul>{products.map(product=><li key={product.id} data-owner-product={product.id} hidden={!visibleProducts.includes(product)}>
+          <label><span>{product.name}<small>{rateUnit(product)}</small></span>{rateInput(product,'rate-'+product.id)}</label>
+          <RateNote id={'rate-'+product.id} product={product} form={form} base={base}/>
+        </li>)}</ul>
+      </fieldset>
+      <h3 className="owner-cards-title" hidden={!visibleProducts.length}>Stock and availability</h3>
       <div className="owner-grid">{products.map(product=>{
-        const o=form.offers[product.id];const unit=product.unit==='g'?'grams':product.unit==='piece'?'pieces':'sets';
+        const o=form.offers[product.id];const unit=stockUnit(product);
         return <fieldset className="owner-product" data-owner-product={product.id} data-owner-theme={product.category} data-owner-listed={String(o.enabled)} key={product.id} hidden={!visibleProducts.includes(product)} disabled={controlsDisabled}>
-          <legend className="owner-cut-legend">{(()=>{const photo=cataloguePhoto(product.id);return photo?<img className="owner-cut-mark owner-cut-photo" src={photoPath(photo,320)} width={40} height={30} alt="" loading="lazy" decoding="async"/>:<svg className="owner-cut-mark" viewBox="0 0 64 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{cutMarkPaths(product.id).map((d,i)=><path key={i} d={d}/>)}</svg>;})()}<span>{product.name}{product.localName&&<small className="owner-local-cut">{product.localName}</small>}</span></legend>{(()=>{const sold=o.availability==='sold_out'||o.stock.trim()==='0';const st=!o.enabled?'unlisted':sold?'sold':'listed';return <span className="owner-state" data-state={st}>{st==='unlisted'?'Not listed':st==='sold'?'Sold out':'Listed'}</span>;})()}{changedIds.has(product.id)&&<span className="owner-changed">Edited</span>}<p className="owner-muted">{product.category} · Rate basis: {product.pricingBasis??'unconfirmed'}</p>
+          <legend className="owner-cut-legend">{(()=>{const photo=cataloguePhoto(product.id);return photo?<img className="owner-cut-mark owner-cut-photo" src={photoPath(photo,320)} width={64} height={48} alt="" loading="lazy" decoding="async"/>:<svg className="owner-cut-mark" viewBox="0 0 64 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{cutMarkPaths(product.id).map((d,i)=><path key={i} d={d}/>)}</svg>;})()}<span>{product.name}{product.localName&&<small className="owner-local-cut">{product.localName}</small>}</span></legend>{(()=>{const sold=o.availability==='sold_out'||o.stock.trim()==='0';const st=!o.enabled?'unlisted':sold?'sold':'listed';return <span className="owner-state" data-state={st}>{st==='unlisted'?'Not listed':st==='sold'?'Sold out':'Listed'}</span>;})()}{changedIds.has(product.id)&&<span className="owner-changed">Edited</span>}
           <label className="owner-toggle owner-list-toggle"><input type="checkbox" checked={o.enabled} onChange={e=>patch(product.id,{enabled:e.target.checked})}/><span>Listed in shop</span><span className="owner-toggle-track" aria-hidden="true"></span></label>
           <details className="owner-edit">
-            <summary><span className="owner-edit-values"><span className="owner-edit-rate"><small>Draft rate</small><strong>{o.price?'₹'+o.price:'No rate'}</strong></span><span className="owner-edit-stock"><small>Draft stock</small><strong>{o.stock.trim()?o.stock+' '+unit:'Stock unknown'}</strong></span></span><span className="owner-edit-action"><span className="owner-edit-open">Edit</span><span className="owner-edit-close">Close</span><ChevronDown size={18} aria-hidden="true"/></span></summary>
-            <div className="owner-fields"><label>Rate (₹)<input aria-label={product.name+' rate in rupees'} disabled={product.pricingBasis===null} inputMode="decimal" maxLength={10} value={o.price} onChange={e=>patch(product.id,{price:e.target.value})} placeholder="No rate"/></label>
-          <label>Availability<select aria-label={product.name+' availability'} value={o.availability} onChange={e=>patch(product.id,{availability:e.target.value as OfferForm['availability']})}>{availabilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label></div>
-          <label>Stock ({unit})<input aria-label={product.name+' stock in '+unit} inputMode="numeric" maxLength={10} value={o.stock} onChange={e=>patch(product.id,{stock:e.target.value})} placeholder="Unknown"/></label><small className="owner-muted">Blank = unknown. Zero = none available.</small>
+            <summary><span className="owner-edit-values"><span className="owner-edit-rate"><small>Draft rate</small><strong>{o.price?'₹'+o.price+(product.pricingBasis?' / '+product.pricingBasis:''):'No rate'}</strong></span><span className="owner-edit-stock"><small>Draft stock</small><strong>{o.stock.trim()?o.stock+' '+unit:'Stock unknown'}</strong></span></span><span className="owner-edit-action"><span className="owner-edit-open">Edit</span><span className="owner-edit-close">Close</span><Icon name="chevron-down"/></span></summary>
+            <div className="owner-fields"><div><label>Rate ({rateUnit(product)}){rateInput(product,'card-rate-'+product.id,'Rate ('+rateUnit(product)+'), '+product.name)}</label><RateNote id={'card-rate-'+product.id} product={product} form={form} base={base}/></div>
+          <label>Availability<select aria-label={'Availability, '+product.name} value={o.availability} onChange={e=>patch(product.id,{availability:e.target.value as OfferForm['availability']})}>{availabilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label></div>
+          <label>Stock ({unit})<input aria-label={'Stock ('+unit+'), '+product.name} inputMode="numeric" maxLength={10} value={o.stock} onChange={e=>patch(product.id,{stock:e.target.value})} placeholder="Unknown"/></label><small className="owner-muted">Blank = unknown. Zero = none available.</small>
           {product.pricingBasis===null&&<p className="owner-muted">{product.category==='Chicken'?'Daily rate · confirm with the shop':'Charging unit unconfirmed · no numeric rate'}{(o.price!==''||o.priceVisibility!=='ask')&&<><br/><button type="button" className="owner-secondary" onClick={()=>patch(product.id,{price:'',priceVisibility:'ask'})}>{product.category==='Chicken'?'Use daily ask rate':'Clear unconfirmed rate'}</button></>}</p>}
           <details><summary>Rate visibility</summary>
-            <label>Rate display<select aria-label={product.name+' rate display'} disabled={product.pricingBasis===null} value={o.priceVisibility} onChange={e=>patch(product.id,{priceVisibility:e.target.value as OfferForm['priceVisibility']})}>{visibilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+            <label>Rate display<select aria-label={'Rate display, '+product.name} disabled={product.pricingBasis===null} value={o.priceVisibility} onChange={e=>patch(product.id,{priceVisibility:e.target.value as OfferForm['priceVisibility']})}>{visibilityOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
           </details>
           </details>
         </fieldset>;
       })}</div>
-      <section className="owner-panel owner-backup"><h2>Private backup</h2><p>Export a validated draft to your device or load a backup for review. Restoring never bypasses the normal audited save.</p><div className="owner-actions"><button className="owner-secondary" disabled={operationBusy} onClick={exportDraft}><Download size={17}/> Export draft</button><button className="owner-secondary" disabled={controlsDisabled} onClick={()=>fileRef.current?.click()}><Upload size={17}/> Load backup</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void importDraft(e)}/></div></section>
-      <div className="owner-save"><div><strong>{unresolved?'Save needs verification':saveState==='conflict'?'Revision conflict':dirty?'Unsaved changes':'All changes saved'}</strong><small>{missingBasis.length?'Charging units need approval':unresolved?'Check the same operation, never a duplicate':'Changes publish together'}</small></div><div className="owner-actions">
-        {!unresolved&&<button className="owner-secondary" disabled={operationBusy} onClick={()=>{if(!dirty||window.confirm('Discard this draft and load the current catalogue?'))void refresh(true);}}><RefreshCw size={17}/> Reload</button>}
-        <button className="owner-primary" disabled={operationBusy||saveState==='conflict'||(!unresolved&&(!dirty||missingBasis.length>0||load!=='ready'||recoveryWarning))} onClick={()=>void save(unresolved)}><Save size={17}/>{saveState==='saving'?'Saving…':unresolved?'Verify / retry':'Save changes'}</button>
-      </div></div>
+      <section className="owner-access" aria-labelledby="owner-access-title"><h2 id="owner-access-title">Customer access</h2>
+        <p className="owner-muted">These two switches change what customers can do and see. A switch changes only your draft. You confirm it in the check before the save.</p>
+        <fieldset disabled={controlsDisabled} aria-labelledby="owner-access-title">
+          {accessSwitch('acceptingRequests','Accept customer requests','open','closed',form.acceptingRequests?'Customers can add cuts to a basket and send you a request.':'Customers can look at the range, but they cannot send a request.')}
+          {accessSwitch('showPrices','Show saved rates by default','rates shown','rates hidden',(form.showPrices?'Customers see the saved rate of each cut, except cuts set to “Ask for rate”.':'Customers are told to ask for the rate, except for cuts set to “Show rate”.')+' This changes the display only: saved rates are public data.')}
+        </fieldset>
+      </section>
+      <section className="owner-panel owner-backup"><h2>Private backup</h2><p>Export a validated draft to your device or load a backup for review. Restoring never bypasses the normal audited save.</p><div className="owner-actions"><button className="owner-secondary" disabled={operationBusy} onClick={exportDraft}><Icon name="export"/>Export draft</button><button className="owner-secondary" disabled={controlsDisabled} onClick={()=>fileRef.current?.click()}><Icon name="upload"/>Load backup</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void importDraft(e)}/></div></section>
+      <SaveBar ref={saveBarRef} icon={saveIcon} text={saveText}>
+        {!unresolved&&<button type="button" className="owner-secondary owner-reload" aria-label="Reload" disabled={operationBusy} onClick={()=>{if(!dirty||window.confirm('Discard this draft and load the current catalogue?'))void refresh(true);}}><Icon name="refresh"/></button>}
+        <button type="button" className="owner-primary" disabled={operationBusy||saveState==='conflict'||(!unresolved&&(!dirty||missingBasis.length>0||load!=='ready'||recoveryWarning))} onClick={()=>unresolved?void save(true):startReview()}><Icon name="save"/>{unresolved?'Verify / retry':<span>Save<span className="sr-only"> changes</span></span>}</button>
+      </SaveBar>
+      {review?.form===form&&<OwnerReview key={review.intent.operationId} review={review.changes} busy={controlsDisabled} onSave={()=>void save()} onClose={()=>setReview(null)}/>}
     </>}
   </section>;
 }

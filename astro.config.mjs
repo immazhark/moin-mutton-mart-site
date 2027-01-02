@@ -32,4 +32,6 @@ const storefrontPreload={
     }
   }
 };
-export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'}});
+export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'},
+  // The CSP allows pictures from 'self' only, so an SVG must stay a file and never become a data: address.
+  vite:{build:{assetsInlineLimit:(file)=>file.endsWith('.svg')?false:undefined}}});

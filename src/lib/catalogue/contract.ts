@@ -100,7 +100,8 @@ export function parseCatalogue(value: unknown, products: readonly Product[]): Ca
 }
 
 export type DisplayedRate = { kind: 'missing' } | { kind: 'ask' } | { kind: 'visible'; pricePaise: number };
-export function displayedRate(catalogue: Catalogue, id: string): DisplayedRate {
+/** A saved catalogue, or an unsaved owner draft: both answer with the same rule. */
+export function displayedRate(catalogue: Pick<Catalogue, 'showPrices'> & { offers: Record<string, Pick<Offer, 'pricePaise' | 'priceVisibility'>> }, id: string): DisplayedRate {
   const offer = Object.hasOwn(catalogue.offers, id) ? catalogue.offers[id] : undefined;
   if (!offer) return { kind: 'missing' };
   // Hiding rates is presentation, not confidentiality: public document readers can see saved rates.

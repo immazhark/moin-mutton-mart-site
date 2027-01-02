@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {Plus,RefreshCw,Save,Trash2} from 'lucide-react';
+import {Icon,SaveBar} from './OwnerParts';
 import {products} from '../data/products';
 import {MAX_SPECIALS,MAX_HEADLINE,normalizeSpecials,sameSpecials,type Campaigns,type Special} from '../lib/catalogue/campaigns';
 import {getCampaignsFromServer,saveCampaigns,type CampaignIntent} from '../lib/catalogue/campaigns-firestore';
@@ -127,12 +127,15 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
     setNotice(result.kind==='unchanged'?'No changes to publish.':'Campaign saved. Revision '+result.revision+'.');
     await refresh();
   }
+  const [barIcon,barText]=status==='saving'?['edit','Publishing…']:status==='loading'?['edit','Loading…']:status==='uncertain'?['warning','Save not verified']
+    :status==='conflict'?['warning','Not saved: conflict']:warning?['warning','Check the previous save']:error?['error','Not saved: see message']
+    :dirty?['edit','Unsaved specials']:['success',base?.revision?'Saved · revision '+base.revision:'No changes'];
   return <section ref={sectionRef} className="owner-campaigns" aria-labelledby="campaign-title">
-    <div className="owner-counter-status"><div className="owner-counter-heading"><span>THE DAILY COUNTER</span><h2 id="campaign-title">Daily specials</h2><p>Feature up to three cuts from the existing range. No discounts, unverified claims or rates.</p></div>
-      <div className="owner-counter-metrics"><div><small>Revision</small><strong>{base?.revision??'—'}</strong></div><div><small>Enabled draft</small><strong>{draft.filter(s=>s.enabled).length}</strong></div><div><small>Slots</small><strong>{draft.length}/{MAX_SPECIALS}</strong></div></div>
+    <div className="owner-counter-status"><h2 id="campaign-title">Daily specials</h2><p>Feature up to three cuts from the existing range. No discounts, unverified claims or rates.</p>
+      <dl><div><dt>Revision</dt><dd>{base?.revision??'—'}</dd></div><div><dt>Enabled</dt><dd>{draft.filter(s=>s.enabled).length}</dd></div><div><dt>Slots</dt><dd>{draft.length}/{MAX_SPECIALS}</dd></div></dl>
     </div>
-    {notice&&<p className="owner-success" role="status">{notice}</p>}
-    {error&&<p className="owner-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}
+    <div role="status">{notice&&<p className="owner-success"><Icon name="success"/>{notice}</p>}</div>
+    {error&&<p className="owner-error" role="alert" ref={errorRef} tabIndex={-1}><Icon name="error"/>{error}</p>}
     {warning&&<section className="owner-panel"><h3>Check the previous campaign save</h3><p>Have the previous audit verified before publishing again.</p><button className="owner-secondary" disabled={blocked||busy.current} onClick={()=>{clearCampaignRecovery();setWarning(false);setError('');}}>I have checked the campaign audit</button></section>}
     {status==='loading'&&<p role="status">Loading the latest specials…</p>}
     {base&&<>
@@ -140,17 +143,17 @@ export default function OwnerCampaigns({services,uid,blocked,onDenied,onActivity
       {!draft.length&&<p className="owner-panel">No specials in this draft. Add a cut when you have a genuine feature to share.</p>}
       <div className="owner-grid">{rows.map(({id,special:item},index)=><fieldset className="owner-product" key={id} data-campaign-row={id} disabled={!editable}>
         <legend>Special {index+1}</legend>
-        <label>Cut<select aria-label={'Special '+(index+1)+' product'} value={item.productId} onChange={event=>patch(index,{productId:event.target.value})}>{products.filter(p=>p.id===item.productId||!draft.some(s=>s.productId===p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
+        <label>Cut<select aria-label={'Cut, special '+(index+1)} value={item.productId} onChange={event=>patch(index,{productId:event.target.value})}>{products.filter(p=>p.id===item.productId||!draft.some(s=>s.productId===p.id)).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
         <label>Headline<input aria-label={'Special '+(index+1)+' headline'} value={item.headline} maxLength={MAX_HEADLINE} onChange={event=>patch(index,{headline:event.target.value})} placeholder="Write a factual headline"/></label>
         <small className="owner-muted">{item.headline.length}/{MAX_HEADLINE} characters · plain text</small>
         <label className="owner-toggle"><input type="checkbox" aria-label={'Special '+(index+1)+' enabled'} checked={item.enabled} onChange={event=>patch(index,{enabled:event.target.checked})}/> Enabled</label>
-        <button className="owner-secondary" type="button" onClick={()=>remove(index)} aria-label={'Remove special '+(index+1)}><Trash2 size={17} aria-hidden="true"/> Remove</button>
+        <button className="owner-secondary" type="button" onClick={()=>remove(index)} aria-label={'Remove special '+(index+1)}><Icon name="trash"/>Remove</button>
       </fieldset>)}</div>
-      <button ref={addRef} className="owner-secondary owner-add-special" disabled={!editable||draft.length>=MAX_SPECIALS} onClick={add}><Plus size={17} aria-hidden="true"/> Add special</button>
+      <button ref={addRef} className="owner-secondary owner-add-special" disabled={!editable||draft.length>=MAX_SPECIALS} onClick={add}><Icon name="plus"/>Add special</button>
     </>}
-    <div className="owner-save"><div><strong>{status==='uncertain'?'Campaign save needs verification':status==='conflict'?'Campaign revision conflict':dirty?'Unsaved specials':'Daily specials'}</strong><small>Separate audited publication</small></div><div className="owner-actions">
-      {status!=='uncertain'&&<button className="owner-secondary" disabled={blocked||status==='loading'||status==='saving'||warning} onClick={()=>{if(!dirty||window.confirm('Discard the draft and reload the latest specials?'))void refresh();}}><RefreshCw size={17} aria-hidden="true"/> Reload specials</button>}
-      <button className="owner-primary" disabled={blocked||status==='loading'||status==='saving'||warning||(status!=='uncertain'&&(!editable||!dirty))} onClick={()=>void save(status==='uncertain')}><Save size={17} aria-hidden="true"/>{status==='saving'?'Publishing…':status==='uncertain'?'Verify campaign save':'Publish specials'}</button>
-    </div></div>
+    <SaveBar icon={barIcon} text={barText}>
+      {status!=='uncertain'&&<button type="button" className="owner-secondary owner-reload" aria-label="Reload specials" disabled={blocked||status==='loading'||status==='saving'||warning} onClick={()=>{if(!dirty||window.confirm('Discard the draft and reload the latest specials?'))void refresh();}}><Icon name="refresh"/></button>}
+      <button type="button" className="owner-primary" disabled={blocked||status==='loading'||status==='saving'||warning||(status!=='uncertain'&&(!editable||!dirty))} onClick={()=>void save(status==='uncertain')}><Icon name="save"/><span>{status==='uncertain'?<>Verify<span className="sr-only"> campaign save</span></>:<>Publish<span className="sr-only"> specials</span></>}</span></button>
+    </SaveBar>
   </section>;
 }
