@@ -370,6 +370,8 @@ export function mountCounter(root:HTMLElement){
     button(line,'increase').setAttribute('aria-label','Increase '+p.name);
     button(line,'decrease').setAttribute('aria-label','Reduce '+p.name);
     node(line,'output').setAttribute('aria-label',p.name+' quantity');
+    const note=getCard(p.id).querySelector('.image-note');
+    if(note)node(line,'h3').after(note.cloneNode(true));
     const cuts=role(line,'cuts');
     if(p.cuts?.length){
       cuts.setAttribute('aria-label','Cut for '+p.name);

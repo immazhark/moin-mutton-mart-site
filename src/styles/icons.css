@@ -1,7 +1,7 @@
 /* Moin Signature Hardware 1.0.0: the supplied SVG files, never edited or inlined (they share gradient ids).
    tests/icons-and-halal.test.ts checks each file. Put .moin-control and data-moin-theme on the control; "dark" means
    art for a dark surface. The other states load with the controls: icon-states.css. */
-.moin-icon,.storefront summary::after,a[target=_blank]::after{display:inline-block;flex:none;width:var(--moin-size,24px);height:var(--moin-size,24px);background:var(--moin-normal-light) center/contain no-repeat;pointer-events:none}
+.moin-icon,.storefront summary::after,a[target=_blank]::after{display:inline-block;flex:none;width:var(--moin-size,24px);height:var(--moin-size,24px);background:var(--moin-normal-light,none) center/contain no-repeat;pointer-events:none}
 summary::after{--moin-size:20px;content:""}
 .moin-icon--small{--moin-size:16px}
 .moin-icon--utility{--moin-size:20px}

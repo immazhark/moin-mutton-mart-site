@@ -6,7 +6,9 @@
 /* Quantity control. The label owns the space between the buttons and wraps inside it. */
 .stepper{display:flex;align-items:center;border:1px solid var(--fo);border-radius:var(--pill);background:var(--surface);color:var(--fo)}
 .stepper button{flex:0 0 48px;height:48px;margin:-1px;padding:0;border:0;border-radius:50%;display:grid;place-items:center}
-.stepper button:disabled{background:none;box-shadow:none}
+/* Not available: an open outline in place of the solid action, with the kit's own grey glyph at full strength. */
+.stepper button:disabled{background:none;box-shadow:none;opacity:1}
+.storefront .add:disabled{background:none;box-shadow:inset 0 0 0 1px var(--control-line);color:var(--muted)}
 :is(.add,.stepper button):disabled .moin-icon{background-image:var(--moin-disabled-light)!important}
 .stepper output{flex:1;min-width:0;padding-inline:2px;font-weight:600;font-size:var(--t2);line-height:1.2;text-align:center;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .stepper output:has(small){padding-inline:1px}
@@ -20,7 +22,7 @@
 [data-selected=true] .product-heading{grid-area:1/1/2/-1}
 [data-selected=true] .unit-hint{grid-area:2/1/4/2;padding:0;background:none}
 /* A price and its note never share a row with the control: they need the width. */
-[data-selected=true] .rate{grid-area:4/1/5/-1}
+[data-selected=true] .rate{grid-area:4/1/5/-1;margin-top:4px}
 [data-selected=true] .availability{grid-area:5/1/6/-1}
 [data-selected=true] .rate[data-kind=ask]{display:none}
 .product-body>.stepper{grid-area:2/2/4/3;width:160px;margin:4px 0 0}
@@ -105,11 +107,12 @@ body.sheet-open{overflow:hidden}
 .icon-btn{flex:0 0 48px;height:48px;display:grid;place-items:center;border:1px solid var(--gold3);border-radius:50%;background:none;color:var(--gold2)}
 .receipt-label{font-size:var(--t1);letter-spacing:.06em;color:var(--gold2)}
 .empty{display:grid;justify-items:center;gap:8px;padding:48px 0;text-align:center}
-.empty p{max-width:32ch;margin:0;color:var(--muted)}
 .empty .btn-primary{margin-top:8px;padding-inline:24px}
-.receipt-intro{display:flex;align-items:center;gap:12px;margin-block:8px 0;padding-block:8px;border-bottom:1px solid #e0c9a6}
+.receipt-intro{display:flex;gap:12px;margin-block:8px 0;padding-block:8px;border-bottom:1px solid #e0c9a6}
 .receipt-intro>span{flex:0 0 2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:#f3dfb9;color:var(--ox);font:600 var(--t2) var(--display)}
 .receipt-intro :is(strong,small){display:block;font-size:var(--t2)}
+/* The heading stands level with its number, however many lines the text below it takes. */
+.receipt-intro strong{line-height:2rem}
 .receipt-intro small{color:var(--muted)}
 .receipt-next{margin-top:16px}
 
@@ -117,9 +120,11 @@ body.sheet-open{overflow:hidden}
 .lines{container-type:inline-size;margin-block:0;padding:0;list-style:none}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:12px 0 4px;border-bottom:1px solid var(--line)}
 .line-top{display:contents}
-.line-product{display:flex;align-items:center;gap:8px;min-width:0}
-.line h3{min-width:0;font-size:1rem;overflow-wrap:anywhere}
-.line-art{flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:#efdec2;color:var(--ox)}
+.line-product{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;column-gap:8px;min-width:0}
+.line h3{align-self:end;font-size:1rem;overflow-wrap:anywhere}
+.line h3:last-child{grid-row:1/3;align-self:center}
+.line .image-note{align-self:start;margin:0}
+.line-art{grid-row:1/3;height:52px;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:#efdec2;color:var(--ox)}
 .line-art img{width:100%;height:100%;object-fit:cover}
 .line-art .cut-art{width:80%}
 .line .stepper{grid-area:1/2;width:max(160px,96px + 4rem)}
@@ -211,6 +216,7 @@ body.sheet-open{overflow:hidden}
 .visit-more a:hover{text-decoration-thickness:2px}
 }
 .app-dock :is(a,button):active{background:#0b2c20}
+.storefront :is(.approved-categories button,.fulfil-cards button):active{background-color:#e6e0c9}
 @media(prefers-reduced-motion:no-preference){
 .storefront :is(.btn-primary,.btn-secondary,.add,.hero-cta,.call,.hdr-order,.hdr-search,.icon-btn,.chip,.link-btn,.basket-bar button):active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .sheet[open]{animation:sheet-in .2s cubic-bezier(.2,.75,.25,1)}
@@ -219,5 +225,5 @@ body.sheet-open{overflow:hidden}
 
 @media(forced-colors:active){
 :is(.stepper,.basket-bar,.app-bottom,.icon-btn,.detail-art,.line-art,.receipt-intro,.review-stage,.detail-note,.stepper button,.app-dock :is(a,button),.basket-bar button){border:1px solid ButtonText}
-:is([data-selected=true],.chip[aria-pressed=true],.fulfil-cards [aria-pressed=true],.app-dock [aria-current]){outline:3px solid Highlight;outline-offset:-3px}
+:is([data-selected=true],.chip[aria-pressed=true],.fulfil-cards [aria-pressed=true],.app-dock [aria-current]):not(:focus-visible){outline:3px solid Highlight;outline-offset:-3px}
 }
