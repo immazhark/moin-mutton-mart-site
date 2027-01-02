@@ -130,6 +130,8 @@ Method: source code, and the synthetic pictures of the signed-in console at 390 
 
 Good and to be kept: number keyboards, one clear name for each field, a warning before unsaved work is lost, clear conflict and uncertain-save states, a checked backup and restore, and focus that moves to the error.
 
+Update, 2 January 2027: ADM-01 to ADM-08 are corrected on the branch `impl/admin-operations`. The rules are in [OWNER_CONSOLE.md](../OWNER_CONSOLE.md). The tests are `tests/owner-review.test.ts` and `tests/browser-emulator/owner.spec.ts`. The correction is not live before its pull request is merged and deployed.
+
 Recommended follow-up: one separate pull request for ADM-01 to ADM-05. It needs its own approval, because it changes the daily work of the owner. It does not block this release. ADM-02 and ADM-03 are worth doing before H09.
 
 ## H08 after this release
