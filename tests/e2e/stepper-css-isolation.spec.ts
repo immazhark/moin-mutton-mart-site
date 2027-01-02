@@ -25,5 +25,5 @@ test('runtime quantity controls do not add stepper layout to initial blocking CS
   expect(rect?.height).toBeGreaterThanOrEqual(44);
   await page.getByRole('button',{name:'Review request'}).click();
   await expect(page.getByRole('dialog').locator('.stepper')).toHaveCSS('display','flex');
-  await expect(page.getByRole('dialog').locator('.stepper output')).toHaveCSS('font-weight','700');
+  await expect(page.getByRole('dialog').locator('.stepper output')).toHaveCSS('font-weight','600');
 });

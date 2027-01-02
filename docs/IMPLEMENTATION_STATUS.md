@@ -10,6 +10,8 @@ Current state only. Updated 2 January 2027. History is in [HANDOFF.md](HANDOFF.m
 
 ## Open for owner review
 
+**Priority: MMM-UI-RC-01, the corrective UI release (pull request from `impl/mobile-premium-ui`, preview only).** New bottom bar, one icon family, the halal mark, one style system, and the audit findings of 2 January. Register with results, decisions and open checks: [qa/MOBILE-PREMIUM-UI-RC-01.md](qa/MOBILE-PREMIUM-UI-RC-01.md). It is not merged and not live. H09 and H11 wait for it.
+
 The storefront refinement (#138), the bone-in photo (#139) and the cut guide with the premium storefront work (#141) are merged to `main`, preview only. Audit fixes (#142) and final quality fixes (#144) are merged too. The owner decisions of 30 December (sheep guide, Boti set contents, three temporary representative images) are merged in #146. #147 corrects two findings of the independent audit of 30 December: the liver set names its four parts (NFA-01), and the three temporary pictures have a visible label (NFA-02). The verification results, the 59-item register, and the owner and butcher checks: [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 
 ## Where `main` stands

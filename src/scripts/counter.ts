@@ -95,6 +95,17 @@ export function mountCounter(root:HTMLElement){
   let overHero=hero?hero.getBoundingClientRect().bottom>0:false;
   const syncTray=()=>appBottom.toggleAttribute('data-hero',overHero&&!!basket.hidden);
   const dockBasket=button(root,'basket-nav');
+  const shopTitle=node<HTMLElement>(root,'#shop-title');
+  // The bar and the desktop header mark one place: the last section whose top has passed a line in the upper part of the screen.
+  const dockItems=Array.from(document.querySelectorAll<HTMLElement>('[data-dock]'));
+  const sections=([['shop','.shop-head'],['guide','#atlas'],['contact','.visit-band']] as const).flatMap(([name,selector])=>Array.from(document.querySelectorAll(selector),el=>({name,el})));
+  const DOCK_LINE=.3;
+  function syncDock(){
+    const passed=sections.filter(({el})=>el.getBoundingClientRect().top<innerHeight*DOCK_LINE);
+    const place=dialog.open?'basket':passed.at(-1)?.name??'home';
+    // The bar has no item of its own for the cut guide, so there it stays on Cuts.
+    for(const el of dockItems){if(el.dataset.dock===(place==='guide'&&root.contains(el)?'shop':place))el.setAttribute('aria-current',place==='basket'?'true':'location');else el.removeAttribute('aria-current');}
+  }
   const detail=node<HTMLDialogElement>(root,'.cut-detail');
   let detailId:string|undefined;
   let detailSteps=1;
@@ -264,7 +275,7 @@ export function mountCounter(root:HTMLElement){
     show(basket,items.length>0);
     syncTray();
     text(count,items.length+' selected '+(items.length===1?'cut':'cuts'));
-    text(dockCount,String(items.length));show(dockCount,items.length>0);dockBasket.disabled=!items.length;dockBasket.setAttribute('aria-label','Basket, '+items.length+' '+(items.length===1?'item':'items'));
+    text(dockCount,String(items.length));show(dockCount,items.length>0);dockBasket.setAttribute('aria-label','Basket, '+items.length+' '+(items.length===1?'item':'items'));
     if(detail.open)renderDetail();
   }
   function renderDetail(){
@@ -317,7 +328,7 @@ export function mountCounter(root:HTMLElement){
     const visual=node(getCard(id),'.cut-visual');
     const art=role(detail,'detail-art');
     // Clone the local, static decorative artwork, never arbitrary HTML or product claims.
-    const artwork=Array.from(visual.children).filter(el=>!el.classList.contains('cut-visual-arrow')).map(el=>{
+    const artwork=Array.from(visual.children).map(el=>{
       if(el instanceof HTMLImageElement&&el.hasAttribute('data-product-photo')){
         const path=el.getAttribute('src')??'';
         if(/^\/art\/products\/batch-01\/[a-z-]+-320\.webp$/.test(path)){
@@ -359,6 +370,8 @@ export function mountCounter(root:HTMLElement){
     button(line,'increase').setAttribute('aria-label','Increase '+p.name);
     button(line,'decrease').setAttribute('aria-label','Reduce '+p.name);
     node(line,'output').setAttribute('aria-label',p.name+' quantity');
+    const note=getCard(p.id).querySelector('.image-note');
+    if(note)node(line,'h3').after(note.cloneNode(true));
     const cuts=role(line,'cuts');
     if(p.cuts?.length){
       cuts.setAttribute('aria-label','Cut for '+p.name);
@@ -400,7 +413,7 @@ export function mountCounter(root:HTMLElement){
       text(role(line,'cut-summary'),s.note?'Edit note: '+s.note:'Add cut/preparation note');
       for(const chip of line.querySelectorAll<HTMLButtonElement>('[data-cut]'))chip.setAttribute('aria-pressed',String(chip.dataset.action==='other'?showOther:s.note===chip.dataset.cut));
     }
-    if(lostFocus&&dialog.open)(items.length?button(list,'remove'):button(empty,'close')).focus();
+    if(lostFocus&&dialog.open)(items.length?button(list,'remove'):button(empty,'browse')).focus();
     for(const el of dialog.querySelectorAll<HTMLButtonElement>('[data-fulfil]'))el.setAttribute('aria-pressed',String(el.dataset.fulfil===fulfilment));
   }
   function renderCopy(){
@@ -496,7 +509,7 @@ export function mountCounter(root:HTMLElement){
     savedDraftPresent=false;
     if(!items.length)return;
     items=[];startedAt=0;window.clearTimeout(draftExpiry);forgetOrderDetails();edited();render();
-    if(dialog.open)button(empty,'close').focus();
+    if(dialog.open)button(empty,'browse').focus();
   }
   function change(id:string,delta:-1|1){
     const p=indexed.get(id);if(!p)return;
@@ -513,11 +526,12 @@ export function mountCounter(root:HTMLElement){
     items=items.filter(s=>s.productId!==id);if(!items.length)forgetOrderDetails();persist();edited();render();
   }
   function begin(trigger:HTMLElement){
-    if(dialog.open||detail.open||closing||!items.length)return;
+    if(dialog.open||detail.open||closing)return;
     reviewTrigger=trigger;
     revoke();notice='';
     render();dialog.showModal();close.focus();document.body.classList.add('sheet-open');openEpoch++;
     try{if(!history.state?.moinReview)history.pushState({...history.state,moinReview:true},'');}catch{/* Native close remains usable. */}
+    syncDock();
   }
   function requestClose(){
     if(!dialog.open||closing)return;
@@ -561,7 +575,13 @@ export function mountCounter(root:HTMLElement){
 
   root.addEventListener('click',event=>{
     const el=event.target instanceof Element?event.target.closest<HTMLElement>('button,a[data-action]'):null;
-    if(!el||!root.contains(el))return;
+    if(!el){
+      // A tap on the name opens the details, as the photo button does.
+      const card=event.target instanceof Element?event.target.closest('.product-heading')?.closest('.product-card'):null;
+      if(card)button(card,'detail').click();
+      return;
+    }
+    if(!root.contains(el))return;
     if(expireDraft()){event.preventDefault();return;}
     const filterValue=el.dataset.categoryFilter;
     if(filterValue&&categories.includes(filterValue as typeof category)){const changed=category!==filterValue;category=filterValue as typeof category;filter();if(changed)motion.categories();
@@ -575,8 +595,9 @@ export function mountCounter(root:HTMLElement){
       case 'increase':if(id)change(id,1);break;
       case 'decrease':if(id)change(id,-1);break;
       case 'remove':if(id)remove(id);break;
-      case 'open':case 'basket-nav':begin(el);break;
-      case 'quick':event.preventDefault();category='All';search.value='';filter();search.focus();search.scrollIntoView({block:'center'});break;
+      // relatedTarget names the real opener (the header basket), so focus returns there.
+      case 'open':case 'basket-nav':begin(event.relatedTarget instanceof HTMLElement?event.relatedTarget:el);break;
+      case 'browse':reviewTrigger=shopTitle;requestClose();break;
       case 'detail':if(id)openDetail(id,event.relatedTarget instanceof HTMLElement?event.relatedTarget:el);break;
       case 'detail-close':detail.close();break;
       case 'detail-steps':{const n=Number(el.dataset.steps);if(n>=1&&n<=4){detailSteps=n;renderDetail();detail.querySelector<HTMLElement>('[data-steps="'+n+'"]')?.focus();}break;}
@@ -619,8 +640,11 @@ export function mountCounter(root:HTMLElement){
     document.body.classList.remove('sheet-open');openEpoch++;revoke();notice='';renderAction();
     const trigger=reviewTrigger;
     reviewTrigger=null;
-    const usable=trigger?.isConnected&&!trigger.matches(':disabled')&&trigger.getClientRects().length>0;
-    (items.length?(usable?trigger:opener):search).focus();
+    const usable=(el:HTMLElement|null)=>!!el?.isConnected&&!el.matches(':disabled')&&el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible';
+    syncDock();
+    (usable(trigger)?trigger:usable(opener)?opener:usable(dockBasket)?dockBasket:shopTitle)?.focus({preventScroll:true});
+    // Browser history restores the old scroll position on close, so the jump to the cuts waits for it.
+    if(trigger===shopTitle)requestAnimationFrame(()=>root.querySelector('#cut-range')?.scrollIntoView());
   });
   window.addEventListener('popstate',syncHistory);
   window.addEventListener('storage',event=>{if((event.key===STORAGE_KEY||event.key===null)&&event.newValue===null){try{if(event.storageArea===localStorage)clearBasketFromStorage();}catch{/* Storage disabled. */}}});
@@ -672,6 +696,17 @@ export function mountCounter(root:HTMLElement){
   // rendering that same initial snapshot a second time before it is published.
   scheduleDraftExpiry();filter();void session.refresh();syncHistory();refreshCampaigns();
   window.addEventListener('online',()=>{if(session.needsRefresh())void session.refresh();refreshCampaigns();});
-  if('ResizeObserver' in window){const observer=new ResizeObserver(()=>{document.documentElement.style.setProperty('--app-bottom-height',Math.ceil(appBottom.getBoundingClientRect().height)+'px');});observer.observe(appBottom);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
+  if('ResizeObserver' in window){
+    const header=document.querySelector('.site-header'),height=(el:Element)=>Math.ceil(el.getBoundingClientRect().height)+'px',style=document.documentElement.style;
+    const observer=new ResizeObserver(()=>{style.setProperty('--app-bottom-height',height(appBottom));if(header)style.setProperty('--header-h',height(header));});
+    observer.observe(appBottom);if(header)observer.observe(header);
+    window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
+  if('IntersectionObserver' in window){
+    // Only a section that enters or leaves the upper part of the screen can change the active item.
+    const places=new IntersectionObserver(syncDock,{rootMargin:`0px 0px -${(1-DOCK_LINE)*100}% 0px`});
+    for(const el of document.querySelectorAll('.market-hero,.shop-promises,.shop-head,#atlas,.visit-band,.order-guide,.site-footer'))places.observe(el);
+  }
+  // The header link names a search, so it goes to the field itself.
+  document.querySelector('.hdr-search')?.addEventListener('click',event=>{event.preventDefault();search.focus();});
   if(hero&&'IntersectionObserver' in window){const seen=new IntersectionObserver(entries=>{overHero=entries.at(-1)!.isIntersecting;syncTray();});seen.observe(hero);window.addEventListener('pagehide',event=>{if(!event.persisted)seen.disconnect();});}
 }

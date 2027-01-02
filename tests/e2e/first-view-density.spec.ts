@@ -56,14 +56,16 @@ test('wide counter keeps the full first merchandise row and primary action clear
   await expect(cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeEnabled();
   await expect.poll(()=>page.evaluate(()=>{
     document.querySelector('.counter-group[data-group="Mutton"] .product-card')!.scrollIntoView({block:'center'});
-    const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
+    const dock=document.querySelector('.app-bottom')!;
+    const bottom=dock.getClientRects().length?dock.getBoundingClientRect().top:innerHeight;
+    const top=document.querySelector('.site-header')!.getBoundingClientRect().bottom;
     const cards=[...document.querySelectorAll('.counter-group[data-group="Mutton"] .product-card')].slice(0,3);
     return cards.every(card=>{
       const bounds=card.getBoundingClientRect();
       const name=card.querySelector('.product-heading')!.getBoundingClientRect();
       const action=card.querySelector('.add')!.getBoundingClientRect();
       const rate=card.querySelector('.rate')!.getBoundingClientRect();
-      return bounds.bottom<=dock.top-4&&name.bottom<=action.top&&rate.bottom<=action.top&&action.width>=44&&action.height>=44;
+      return bounds.top>=top&&bounds.bottom<=bottom-4&&name.bottom<=action.top&&rate.bottom<=action.top&&action.width>=44&&action.height>=44;
     });
   }),{message:'Wide merchandise names/rates and Add actions must fit and not overlap the dock'}).toBe(true);
   await cards.first().getByRole('button',{name:'Add Mutton with bone',exact:true}).click();
@@ -97,9 +99,11 @@ test('a first-row Add stays reachable above the dock on a very short laptop wind
   await expect(add).toBeEnabled();
   await add.focus();
   await expect.poll(()=>add.evaluate(el=>{
-    const dock=document.querySelector('.app-bottom')!.getBoundingClientRect();
+    const dock=document.querySelector('.app-bottom')!;
+    const bottom=dock.getClientRects().length?dock.getBoundingClientRect().top:innerHeight;
+    const top=document.querySelector('.site-header')!.getBoundingClientRect().bottom;
     const box=el.getBoundingClientRect();
-    return box.bottom<=dock.top&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+    return box.top>=top&&box.bottom<=bottom&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
   })).toBe(true);
 });
 

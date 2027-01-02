@@ -30,7 +30,9 @@ describe('cut guide data',()=>{
       for(const id of dish.cuts)expect(cutDishes(regions.find(r=>r.id===id)!)).toContain(dish.name);
       for(const id of dish.counter??[])expect(ids).toContain(id);
     }
-    expect(dishCuts(dishes[0])).toBe('Hind leg (Raan), Shoulder (Dasti), Mutton with bone');
+    expect(dishCuts(dishes[0])).toEqual([{name:'Hind leg (Raan)'},{name:'Shoulder (Dasti)'},{name:'Mutton with bone',productId:'mutton-bone'}]);
+    // Only a product that is not a region is linked directly.
+    for(const dish of dishes)expect(dishCuts(dish).flatMap(c=>c.productId??[])).toEqual(dish.counter??[]);
   });
   it('makes no price, stock or cooking-time statement and invents no photo',()=>{
     expect(JSON.stringify(all)).not.toMatch(/₹|rupee|\d|in stock|available|minutes|hours|healthy/i);

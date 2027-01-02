@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {measureCounter} from '../support/payload';
+import {iconShown} from '../support/icon';
 test('cold public preview meets static payload budget without loading owner SDK',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
@@ -44,6 +45,29 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
     await expect(photo).toHaveAttribute('loading','lazy');
     await expect(photo).toHaveAttribute('fetchpriority','low');
   }
+});
+
+// An icon is a CSS background, which loads at High unless index.astro hints it. Each one at High delays the hero photo.
+test('before the controls load, the hero is the only high-priority picture',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const cdp=await page.context().newCDPSession(page);
+  const images=new Map<string,{path:string;priority:string}>();
+  let controls=false;
+  cdp.on('Network.requestWillBeSent',({requestId,type,request})=>{
+    const path=new URL(request.url).pathname;
+    if(/\/counter\.[^/]+\.js$/.test(path))controls=true;
+    if(type==='Image'&&!controls)images.set(requestId,{path,priority:request.initialPriority});
+  });
+  cdp.on('Network.resourceChangedPriority',({requestId,newPriority})=>{const image=images.get(requestId);if(image)image.priority=newPriority;});
+  await cdp.send('Network.enable');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(controls).toBe(true);
+  const early=[...images.values()],icons=early.filter(({path})=>/\/_astro\/normal\..+\.svg$/.test(path)).map(({path})=>path);
+  expect(early.filter(({priority})=>/High$/.test(priority)).map(({path})=>path)).toEqual([expect.stringMatching(/^\/art\/hero-chops/)]);
+  // Every hint is used, and no icon loads twice.
+  const hints=await page.locator('head link[rel="preload"][as="image"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+  expect([...icons].sort()).toEqual([...hints].sort());
 });
 
 // Before the first paint these photos would delay the headline font and the hero.
@@ -131,7 +155,7 @@ test('failed shopping module leaves truthful static availability and direct What
   expect(blocked.length).toBeGreaterThan(0);
   await expect(page.locator('[data-role="status"]')).toHaveText('Live rates not checked · ask the shop');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();
-  const direct=page.getByRole('link',{name:'Message the shop on WhatsApp',exact:true});
+  const direct=page.getByRole('link',{name:/^Message the shop on WhatsApp/});
   await expect(direct).toBeVisible();
   await expect(direct).toHaveAttribute('href',/wa\.me\/918143730054$/);
   await expect(page.getByRole('link',{name:'Call',exact:true})).toBeVisible();
@@ -234,26 +258,16 @@ test('unselected products share inert quantity markup and retain selected contro
   await expect(page.locator('.product-card .stepper')).toHaveCount(0);
 });
 
-test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
+test('storefront icons are local files, never repeated in the page, with and without scripts',async({page,browser})=>{
   const response=await page.goto('/');
   const html=await response!.text();
   expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62800);
-  const names=['message','phone','pin','truck','scale','basket','store','arrow'];
+  // The supplied files share gradient ids, so the page must not contain their drawings.
+  expect(html).not.toMatch(/<symbol|<linearGradient/);
   const inspect=async(p:typeof page)=>{
-    for(const name of names){
-      const definition=p.locator('symbol[id="moin-g-'+name+'"]');
-      await expect(definition).toHaveCount(1);
-      const uses=p.locator('use[href="#moin-g-'+name+'"]');
-      expect(await uses.count()).toBeGreaterThanOrEqual(2);
-    }
     const call=p.getByRole('link',{name:'Call',exact:true});
     await expect(call).toBeVisible();
-    const geometry=await call.locator('svg use').evaluate(el=>{
-      const box=(el as SVGGraphicsElement).getBBox();
-      return {width:box.width,height:box.height};
-    });
-    expect(geometry.width).toBeGreaterThan(0);
-    expect(geometry.height).toBeGreaterThan(0);
+    for(const icon of [call.locator('.moin-icon'),p.locator('.shop-promises .moin-icon').first()])expect(await iconShown(icon)).toBe(true);
   };
   await inspect(page);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();

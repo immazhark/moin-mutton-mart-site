@@ -1,0 +1,28 @@
+/* Moin Precision semantic states. Pointer feedback does not swap files. */
+[data-moin-icon=all]{--moin-selected-light:url(../assets/precision-icons/light/all/selected.svg);}
+[data-moin-icon=basket]{--moin-selected-dark:url(../assets/precision-icons/dark/basket/selected.svg);}
+[data-moin-icon=check]{--moin-disabled-dark:url(../assets/precision-icons/dark/check/disabled.svg)}
+[data-moin-icon=contact]{--moin-selected-light:url(../assets/precision-icons/light/contact/selected.svg);--moin-selected-dark:url(../assets/precision-icons/dark/contact/selected.svg);}
+[data-moin-icon=copy]{--moin-disabled-light:url(../assets/precision-icons/light/copy/disabled.svg)}
+[data-moin-icon=cuts]{--moin-selected-dark:url(../assets/precision-icons/dark/cuts/selected.svg);}
+[data-moin-icon=delivery]{--moin-selected-light:url(../assets/precision-icons/light/delivery/selected.svg);}
+[data-moin-icon=home]{--moin-selected-dark:url(../assets/precision-icons/dark/home/selected.svg);}
+[data-moin-icon=minus]{--moin-disabled-light:url(../assets/precision-icons/light/minus/disabled.svg)}
+[data-moin-icon=plus]{--moin-disabled-light:url(../assets/precision-icons/light/plus/disabled.svg)}
+[data-moin-icon=store]{--moin-selected-light:url(../assets/precision-icons/light/store/selected.svg);}
+.moin-control:is([aria-current],[aria-pressed=true]) .moin-icon{background-image:var(--moin-selected-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
+.moin-control[data-moin-theme=dark]:is([aria-current],[aria-pressed=true]) .moin-icon{background-image:var(--moin-selected-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
+/* Never replace the image URL on pointer entry/exit or press. The normal or
+   selected vector stays painted; color feedback is compositor-only. The
+   separate design-kit hover/press drawings remain archived, not loaded. */
+@media(hover:hover) and (pointer:fine){
+.moin-control:not(:disabled,[aria-disabled=true]):hover .moin-icon{filter:brightness(.82)}
+.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):hover .moin-icon{filter:brightness(1.15)}
+}
+.moin-control:not(:disabled,[aria-disabled=true]):active .moin-icon{filter:brightness(.72)}
+.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):active .moin-icon{filter:brightness(.90)}
+@media(prefers-reduced-motion:no-preference){.moin-icon{transition:filter .12s ease}}
+@media(forced-colors:active){.moin-control .moin-icon{filter:none!important}}
+.moin-control:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
+.moin-control[data-moin-theme=dark]:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
+@media(forced-colors:active){.moin-control:is(:disabled,[aria-disabled=true]) .moin-icon{background:GrayText!important}}

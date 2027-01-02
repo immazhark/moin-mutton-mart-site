@@ -1,0 +1,41 @@
+/* Moin Precision: original, single-layer vector glyphs. A .moin-control names its surface with data-moin-theme; outside a control the icon names its own surface. State artwork is in icon-states.css. */
+.moin-icon,.storefront summary::after{display:inline-block;flex:none;width:var(--moin-size,24px);height:var(--moin-size,24px);background:var(--moin-normal-light,var(--moin-normal-dark,none)) center/contain no-repeat;pointer-events:none}
+summary::after{--moin-size:20px;content:""}
+.moin-icon--small{--moin-size:16px}
+.moin-icon--utility{--moin-size:20px}
+.moin-icon--nav{--moin-size:26px}
+.moin-icon--dock{--moin-size:28px}
+.moin-icon--trust{--moin-size:32px}
+.moin-icon--large{--moin-size:36px}
+:is([data-moin-theme=dark] .moin-icon,.moin-icon[data-moin-theme=dark]){background-image:var(--moin-normal-dark,var(--moin-normal-light,none))}
+[data-moin-icon=all]{--moin-normal-light:url(../assets/precision-icons/light/all/normal.svg);--moin-mono:url(../assets/precision-icons/mono/all.svg)}
+[data-moin-icon=arrow-right]{--moin-normal-light:url(../assets/precision-icons/light/arrow-right/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/arrow-right/normal.svg);--moin-mono:url(../assets/precision-icons/mono/arrow-right.svg)}
+[data-moin-icon=basket]{--moin-normal-light:url(../assets/precision-icons/light/basket/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/basket/normal.svg);--moin-mono:url(../assets/precision-icons/mono/basket.svg)}
+[data-moin-icon=check]{--moin-normal-light:url(../assets/precision-icons/light/check/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/check/normal.svg);--moin-mono:url(../assets/precision-icons/mono/check.svg)}
+.storefront summary::after{--moin-normal-light:url(../assets/precision-icons/light/chevron-down/normal.svg);--moin-mono:url(../assets/precision-icons/mono/chevron-down.svg)}
+[data-moin-icon=chevron-right]{--moin-normal-light:url(../assets/precision-icons/light/chevron-right/normal.svg);--moin-mono:url(../assets/precision-icons/mono/chevron-right.svg)}
+.storefront [open]>summary::after{--moin-normal-light:url(../assets/precision-icons/light/chevron-up/normal.svg);--moin-mono:url(../assets/precision-icons/mono/chevron-up.svg)}
+[data-moin-icon=close]{--moin-normal-dark:url(../assets/precision-icons/dark/close/normal.svg);--moin-mono:url(../assets/precision-icons/mono/close.svg)}
+[data-moin-icon=contact]{--moin-normal-light:url(../assets/precision-icons/light/contact/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/contact/normal.svg);--moin-mono:url(../assets/precision-icons/mono/contact.svg)}
+/* The official WhatsApp and Instagram shapes (Simple Icons 15, CC0 files) in the shop's green and gold, as the owner asked. */
+[data-moin-icon=whatsapp]{--moin-normal-light:url(../assets/brand-marks/light/whatsapp.svg);--moin-normal-dark:url(../assets/brand-marks/dark/whatsapp.svg);--moin-mono:url(../assets/brand-marks/light/whatsapp.svg)}
+[data-moin-icon=instagram]{--moin-normal-light:url(../assets/brand-marks/light/instagram.svg);--moin-normal-dark:url(../assets/brand-marks/dark/instagram.svg);--moin-mono:url(../assets/brand-marks/light/instagram.svg)}
+[data-moin-icon=copy]{--moin-normal-light:url(../assets/precision-icons/light/copy/normal.svg);--moin-mono:url(../assets/precision-icons/mono/copy.svg)}
+[data-moin-icon=cuts]{--moin-normal-dark:url(../assets/precision-icons/dark/cuts/normal.svg);--moin-mono:url(../assets/precision-icons/mono/cuts.svg)}
+[data-moin-icon=delivery]{--moin-normal-light:url(../assets/precision-icons/light/delivery/normal.svg);--moin-mono:url(../assets/precision-icons/mono/delivery.svg)}
+[data-moin-icon=directions]{--moin-normal-light:url(../assets/precision-icons/light/directions/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/directions/normal.svg);--moin-mono:url(../assets/precision-icons/mono/directions.svg)}
+[data-moin-icon=fresh]{--moin-normal-light:url(../assets/precision-icons/light/fresh/normal.svg);--moin-mono:url(../assets/precision-icons/mono/fresh.svg)}
+[data-moin-icon=home]{--moin-normal-dark:url(../assets/precision-icons/dark/home/normal.svg);--moin-mono:url(../assets/precision-icons/mono/home.svg)}
+[data-moin-icon=hours]{--moin-normal-light:url(../assets/precision-icons/light/hours/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/hours/normal.svg);--moin-mono:url(../assets/precision-icons/mono/hours.svg)}
+[data-moin-icon=hygiene]{--moin-normal-light:url(../assets/precision-icons/light/hygiene/normal.svg);--moin-mono:url(../assets/precision-icons/mono/hygiene.svg)}
+[data-moin-icon=minus]{--moin-normal-dark:url(../assets/precision-icons/dark/minus/normal.svg);--moin-mono:url(../assets/precision-icons/mono/minus.svg)}
+[data-moin-icon=payment]{--moin-normal-light:url(../assets/precision-icons/light/payment/normal.svg);--moin-mono:url(../assets/precision-icons/mono/payment.svg)}
+[data-moin-icon=phone]{--moin-normal-light:url(../assets/precision-icons/light/phone/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/phone/normal.svg);--moin-mono:url(../assets/precision-icons/mono/phone.svg)}
+[data-moin-icon=pin]{--moin-normal-light:url(../assets/precision-icons/light/pin/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/pin/normal.svg);--moin-mono:url(../assets/precision-icons/mono/pin.svg)}
+[data-moin-icon=plus]{--moin-normal-dark:url(../assets/precision-icons/dark/plus/normal.svg);--moin-mono:url(../assets/precision-icons/mono/plus.svg)}
+[data-moin-icon=review]{--moin-normal-light:url(../assets/precision-icons/light/review/normal.svg);--moin-mono:url(../assets/precision-icons/mono/review.svg)}
+[data-moin-icon=scale]{--moin-normal-light:url(../assets/precision-icons/light/scale/normal.svg);--moin-mono:url(../assets/precision-icons/mono/scale.svg)}
+[data-moin-icon=search]{--moin-normal-light:url(../assets/precision-icons/light/search/normal.svg);--moin-normal-dark:url(../assets/precision-icons/dark/search/normal.svg);--moin-mono:url(../assets/precision-icons/mono/search.svg)}
+[data-moin-icon=store]{--moin-normal-light:url(../assets/precision-icons/light/store/normal.svg);--moin-mono:url(../assets/precision-icons/mono/store.svg)}
+[data-moin-icon=trash]{--moin-normal-light:url(../assets/precision-icons/light/trash/normal.svg);--moin-mono:url(../assets/precision-icons/mono/trash.svg)}
+@media(forced-colors:active){.moin-icon,.storefront summary::after{forced-color-adjust:none;background:ButtonText!important;-webkit-mask:var(--moin-mono) center/contain no-repeat;mask:var(--moin-mono) center/contain no-repeat}}

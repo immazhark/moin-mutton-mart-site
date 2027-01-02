@@ -1,6 +1,8 @@
 ---
 import BrandIcon from '../components/BrandIcon.astro';
 import SheepDrawing from '../components/SheepDrawing.astro';
+import arrow from '../assets/precision-icons/dark/arrow-left/normal.svg';
+import dish from '../assets/precision-icons/dark/dish/normal.svg';
 import '../styles/utility.css';
 import atlasStyles from '../styles/atlas.css?url';
 import {canonicalUrl,shop,whatsappUrl} from '../data/shop';
@@ -18,7 +20,7 @@ const all=[...regions,...specialities];
 </head>
 <body>
   <main class="atlas atlas-page">
-    <a class="atlas-link" href="/">← Back to the counter</a>
+    <a class="atlas-link" href="/"><img src={arrow.src} width="20" height="20" alt=""/>Back to the counter</a>
     <h1>Know your cuts</h1>
     <p>Where each cut comes from, how to cook it and dish ideas.</p>
     <h2 class="sr-only">Cut guide</h2>
@@ -31,17 +33,30 @@ const all=[...regions,...specialities];
         <p>Illustrative guide. Actual cuts can vary.</p>
       </div>
       <div class="dishes">
-        <h3>Cooking a dish?</h3>
-        <ul>{dishes.map(d=><li data-dish={d.name} data-cuts={d.cuts.join(' ')}><strong>{d.name}:</strong> <span>{dishCuts(d)}</span></li>)}</ul>
+        <h3><img src={dish.src} width="28" height="28" alt=""/>Cooking a dish?</h3>
+        <ul>{dishes.map(d=><li data-dish={d.name} data-cuts={d.cuts.join(' ')}><strong>{d.name}:</strong> <span>{dishCuts(d).map((c,i)=><>{i>0&&', '}{c.productId?<a href={'/#p-'+c.productId} data-view={c.productId}>{c.name}</a>:c.name}</>)}</span></li>)}</ul>
         <p>Our suggestions, not fixed rules.</p>
       </div>
       <div class="cuts">{all.map(c=>{const photo=cutPhoto(c),local=localName(c),made=cutDishes(c);return <article class="cut" id={'cut-'+c.id}>
         {photo&&<img src={photo.src} alt={photo.alt} width="320" height="320" loading="lazy" decoding="async"/>}
         <h3>{c.name}{local&&<> <span>{local}</span></>}</h3>
         <dl><dt>Where</dt><dd>{c.where}</dd><dt>The meat</dt><dd>{c.meat}</dd><dt>Cook it by</dt><dd>{c.cook}</dd>{made.length>0&&<><dt>Dish ideas</dt><dd>{made.join(', ')}</dd></>}</dl>
-        {c.productId?<a class="cut-action" href={'/#p-'+c.productId} data-view={c.productId}>{viewLabel(c)}</a>:<p class="cut-note">Shown for learning. It is not on our list, so <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">ask the shop</a>.</p>}
+        {c.productId?<a class="cut-action" href={'/#p-'+c.productId} data-view={c.productId}>{viewLabel(c)}</a>:<p class="cut-ask">Shown for learning. It is not on our list, so <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">ask the shop</a>.</p>}
       </article>;})}</div>
     </div>
   </main>
 </body>
 </html>
+<style is:global>
+/* Only for this page: the home page has these from the storefront, and lists no dishes. */
+@font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
+@font-face{font-family:Hanken;src:url(/fonts/hanken.woff2) format("woff2");font-weight:400 750;font-display:swap}
+.atlas-page{--obs:#171614;--paper:#f8f5ef;--gold2:#e3cd8f;--gold3:#8d7747;--display:Fraunces,Georgia,serif;max-width:none;min-height:100vh;margin:0;padding-block:16px 48px;font-family:Hanken,system-ui,sans-serif}
+.atlas-page h1{font-size:2.25rem;line-height:1.2}
+.dishes ul{margin:8px 0 0;padding:0;list-style:none}
+.dishes li{padding:12px 0;border-top:1px solid #c6a65b33}
+.dishes strong{display:block;color:var(--gold2)}
+/* Padding on a link in a sentence enlarges its target and does not move the line. */
+.dishes li a{padding-block:12px}
+.cuts{display:grid;grid-column:1/-1;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+</style>

@@ -1,15 +1,6 @@
-.catalogue .search,.catalogue .categories,.catalogue .add,.catalogue .stepper,.catalogue .status { display:none; }
-.catalogue .app-dock,.catalogue .cut-visual { display:none!important; }
-.catalogue .all-filter { display:none!important; }
-.storefront .catalogue .app-search{display:none}
-.storefront .catalogue .product-card{grid-template-columns:minmax(0,1fr)}
-.storefront .catalogue .product-body{grid-template-columns:minmax(0,1fr);padding:4px 8px}
-/* Contact and footer keep their layout: their main styles load with the scripts. */
-.visit-more{margin:0;padding:0;list-style:none}
-:is(.visit-more,.site-footer) a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
-.site-footer{padding:24px max(16px,calc(50vw - 544px));background:#171614;color:#cdbf9f}
-.site-footer a{color:#fbf3e0}
-.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:24px}
-.foot-grid :is(nav,.foot-links){display:grid;justify-items:start}
-.visit-photo{margin:0}.visit-photo img{width:100%;max-width:520px;height:auto}
-@media(min-width:640px){.visit-actions{grid-template-columns:1fr 1fr}.visit-message{grid-column:1/-1}}
+.catalogue :is(.search,.categories,.add,.stepper,.status){display:none}
+.catalogue :is(.app-dock,.cut-visual){display:none!important}
+.storefront .catalogue .app-search,.product-heading h3::after{display:none}
+.storefront .catalogue .product-card{grid-template-columns:minmax(0,1fr);padding:0}
+.storefront .catalogue .product-body{padding:12px}
+.storefront .catalogue .image-note{position:static}

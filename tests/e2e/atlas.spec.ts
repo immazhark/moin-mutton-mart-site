@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import {dishCuts,dishes,regions} from '../../src/data/cuts';
 
 const open=async(page:Page,width:number)=>{
   await page.setViewportSize({width,height:844});
@@ -127,11 +128,110 @@ test('hover previews a cut without losing the pinned one or moving the page',asy
 test('choosing a dish marks the suggested cuts',async({page})=>{
   await open(page,390);
   await page.getByLabel('Cooking a dish?').selectOption('Nihari');
-  await expect(page.locator('.dishes [role=status]')).toHaveText('Suggested: Shanks, Trotters, Neck (Gardan), Head (Siri).');
-  await expect(page.locator('#atlas button.rec')).toHaveText([/Head/,/Neck/,/Shanks/,/Trotters/]);
+  await expect(page.locator('#atlas [role=status]')).toHaveText('Suggested: Shanks, Trotters, Neck (Gardan), Head (Siri).');
+  await expect(page.locator('#atlas .cut-list button.rec')).toHaveText([/Head/,/Neck/,/Shanks/,/Trotters/]);
   await expect(page.locator('.zone.rec')).toHaveCount(4);
   await page.getByLabel('Cooking a dish?').selectOption('');
   await expect(page.locator('#atlas .rec')).toHaveCount(0);
+});
+
+test('every dish offers exactly its mapped cuts and products, and says them once',async({page})=>{
+  await open(page,1280);
+  const select=page.getByLabel('Cooking a dish?'),picks=page.locator('#atlas .picks');
+  await expect(select.locator('option')).toHaveText(['Choose a dish',...dishes.map(d=>d.name)]);
+  for(const dish of dishes){
+    await select.selectOption(dish.name);
+    await expect(select).toHaveValue(dish.name);
+    expect(await picks.locator('button').evaluateAll(all=>all.map(e=>(e as HTMLElement).dataset.cut))).toEqual(dish.cuts);
+    expect(await picks.locator('a').evaluateAll(all=>all.map(e=>(e as HTMLElement).dataset.view))).toEqual(dish.counter??[]);
+    await expect(page.locator('#atlas [role=status]')).toHaveText('Suggested: '+dishCuts(dish).map(c=>c.name).join(', ')+'.');
+    expect(await page.locator('.zone.rec').evaluateAll(all=>all.map(e=>(e as SVGElement).dataset.cut).sort())).toEqual([...dish.cuts].sort());
+  }
+  // One live region, so a suggestion is announced once.
+  await expect(page.locator('#atlas :is([role=status],[aria-live])')).toHaveCount(1);
+  await select.selectOption('');
+  await expect(picks.locator('*')).toHaveCount(0);
+  await expect(page.locator('#atlas [role=status]')).toHaveText('');
+});
+
+for(const width of [390,1280])test(`a suggestion selects its cut or opens its product at ${width}px`,async({page})=>{
+  await open(page,width);
+  const select=page.getByLabel('Cooking a dish?'),picks=page.locator('#atlas .picks');
+  for(const dish of dishes){
+    await select.selectOption(dish.name);
+    for(const id of dish.cuts){
+      await picks.locator(`[data-cut=${id}]`).click();
+      await expect(page.locator('.cut.on')).toHaveId('cut-'+id);
+      await expect(title(page)).toBeInViewport({ratio:1});
+      await expect(page.locator(`.cut-list [data-cut=${id}]`)).toHaveAttribute('aria-pressed','true');
+      // A cut without a product stays selectable and says so.
+      if(!regions.find(r=>r.id===id)!.productId)await expect(page.locator('.cut.on')).toContainText('It is not on our list');
+    }
+    for(const id of dish.counter??[]){
+      const view=picks.locator(`[data-view=${id}]`),name=await page.locator(`#p-${id} h3`).innerText();
+      await view.focus();await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog',{name})).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(view).toBeFocused();
+    }
+  }
+});
+
+for(const [width,size] of [[320,'100%'],[320,'200%'],[390,'100%'],[390,'200%'],[1280,'100%'],[1280,'200%']] as const)test(`the dish list shows its longest choice at ${width}px and ${size} text`,async({page})=>{
+  await open(page,width);
+  await page.evaluate(size=>document.documentElement.style.setProperty('font-size',size,'important'),size);
+  const select=page.getByLabel('Cooking a dish?');
+  const longest=dishes.map(d=>d.name).sort((a,b)=>b.length-a.length)[0];
+  for(const value of ['',longest]){
+    await select.selectOption(value);
+    const fit=await select.evaluate((el:HTMLSelectElement)=>{
+      const style=getComputedStyle(el),context=document.createElement('canvas').getContext('2d')!;context.font=style.font;
+      return {text:context.measureText(el.selectedOptions[0].text).width,room:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)};
+    });
+    expect(fit.room).toBeGreaterThanOrEqual(fit.text);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('the dish list keeps its border, text and an arrow in forced colours',async({page})=>{
+  await page.emulateMedia({forcedColors:'active'});
+  await open(page,390);
+  const look=await page.getByLabel('Cooking a dish?').evaluate(el=>{const s=getComputedStyle(el);return {arrow:s.appearance,image:s.backgroundImage,border:s.borderTopWidth,same:s.color===s.backgroundColor};});
+  expect(look).toEqual({arrow:'auto',image:'none',border:'1px',same:false});
+});
+
+test('suggested, selected and previewed cuts differ by more than colour',async({page})=>{
+  await open(page,1280);
+  await page.getByLabel('Cooking a dish?').selectOption('Nihari');
+  await cut(page,/Neck/).click();
+  const mark=(id:string)=>page.locator(`.cut-list [data-cut=${id}]`).evaluate(el=>({
+    star:getComputedStyle(el,'::after').content.includes('★'),tick:getComputedStyle(el,'::before').backgroundImage.includes('.svg'),ring:getComputedStyle(el).outlineStyle==='solid'}));
+  expect(await mark('head')).toEqual({star:true,tick:false,ring:false});
+  expect(await mark('neck')).toEqual({star:true,tick:true,ring:true});
+  expect(await mark('loin')).toEqual({star:false,tick:false,ring:false});
+  const star=page.locator('.marks text'),tick=page.locator('.marks image');
+  expect(await star.evaluateAll(all=>all.filter(e=>getComputedStyle(e).display!=='none').map(e=>(e as SVGElement).dataset.cut).sort())).toEqual(['head','neck','shanks','trotters']);
+  expect(await tick.evaluateAll(all=>all.filter(e=>getComputedStyle(e).display!=='none').map(e=>(e as SVGElement).dataset.cut))).toEqual(['neck']);
+  await page.locator('.zone[data-cut=ribs]').hover();
+  await expect(page.locator('.names [data-cut=ribs]')).toHaveCSS('text-decoration-line','underline');
+  await expect(page.locator('.names [data-cut=loin]')).toHaveCSS('text-decoration-line','none');
+});
+
+for(const [width,height] of [[390,844],[1280,800]] as const)for(const [id,product] of [['kidney','Kidney'],['boti-set','Boti set']] as const)test(`${id} shows its panel and returns to the same place at ${width}px`,async({page})=>{
+  await open(page,width);await page.setViewportSize({width,height});
+  await page.locator(`.special [data-cut=${id}]`).click();
+  await expect(page.locator('.cut.on')).toHaveId('cut-'+id);
+  await expect(title(page)).toBeInViewport({ratio:1});
+  const view=page.locator('.cut.on .cut-action');
+  await expect(view).toBeInViewport({ratio:1});
+  // At the very bottom of the screen the returning focus would scroll the page.
+  await view.evaluate(el=>scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+70,behavior:'instant'}));
+  const top=()=>view.evaluate(el=>Math.round(el.getBoundingClientRect().top)),before=await top();
+  await view.evaluate((el:HTMLElement)=>el.click());
+  await expect(page.getByRole('dialog',{name:product})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(view).toBeFocused();
+  await expect.poll(top).toBe(before);
 });
 
 for(const width of [320,360,390,430,768,1280])test(`cut atlas fits ${width}px with full-size controls and its reserved height`,async({page})=>{

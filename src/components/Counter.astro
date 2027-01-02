@@ -17,7 +17,7 @@ import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
-import {shop,callUrl,whatsappUrl,deliveryLimit,deliveryFarther,openingHoursNote} from '../data/shop';
+import {shop,callUrl,whatsappUrl,deliveryLimit,deliveryFarther,halalLabel,openingHoursNote} from '../data/shop';
 const weekly=shop.hours?.weekly;
 const uniform=weekly&&Object.values(weekly).every(w=>JSON.stringify(w)===JSON.stringify(weekly.mon));
 const one=uniform&&weekly.mon.length===1&&!Object.keys(shop.hours!.exceptions).length;
@@ -33,16 +33,11 @@ const smallThumbs=new Map(await Promise.all(Object.entries(thumbSources).map(asy
 )));
 const photoOf=(n:string)=>['/art/products/batch-01/'+n+'-320.webp','/art/products/batch-01/'+n+'-800.webp'];
 const catPhoto:Record<string,string[]>={Mutton:photoOf('boneless-mutton'),Chicken:photoOf('skinless-chicken'),'Speciality cuts':photoOf('mutton-kidney')};
-const catSub:Record<string,string>={Mutton:'Bone-in, boneless & leg cuts',Chicken:'Live, skinless & boneless','Speciality cuts':'Kaleji, gurda, bheja, paya & more'};
+const catSub:Record<string,string>={All:products.length+' cuts',Mutton:'Bone-in, boneless & leg cuts',Chicken:'Live, skinless & boneless','Speciality cuts':'Kaleji, gurda, bheja, paya & more'};
 const groups=[...new Set(products.map(p=>p.category))].map((name,i)=>({name,id:'cut-group-'+i,products:products.filter(p=>p.category===name)}));
 // Only the first two cards can be in the first phone view. Hidden lazy photos are not requested, so these two start
 // with the shop controls (see start below) and later thumbnails after the first frame (see counter.ts).
 const firstViewCards=new Set(groups.flatMap(g=>g.products).slice(0,2).map(p=>p.id));
-const themes:Record<string,{key:string;chapter:string;subtitle:string;mark:string}>={
-  Mutton:{key:'mutton',chapter:'01 / THE MUTTON COUNTER',subtitle:'Bone-in, boneless and leg cuts',mark:'mutton-bone'},
-  'Speciality cuts':{key:'speciality',chapter:'02 / THE SPECIALITY COUNTER',subtitle:'Paya, boti and traditional cuts',mark:'paya'},
-  Chicken:{key:'chicken',chapter:'03 / THE CHICKEN COUNTER',subtitle:'Live, skinless and boneless chicken',mark:'live-chicken'}
-};
 function unitHint(p:Product){
   if(p.minimum!==undefined)return 'From '+formatQuantity(p,minimumQuantity(p));
   if(p.unit==='g')return 'From';
@@ -51,36 +46,6 @@ function unitHint(p:Product){
 }
 ---
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
-  <svg class="counter-glyph-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="moin-g-plus" viewBox="0 0 18 18" class="s2"><path d="M9 3.5v11M3.5 9h11"/></symbol>
-      <symbol id="moin-g-minus" viewBox="0 0 18 18" class="s2"><path d="M3.5 9h11"/></symbol>
-      <symbol id="moin-g-chevron" viewBox="0 0 18 18" class="s2"><path d="M6.5 3.5 12 9l-5.5 5.5"/></symbol>
-      <symbol id="moin-g-message" viewBox="0 0 24 24"><path class="gd" d="M4.2 19.6 5.4 15.8A8.2 8.2 0 1 1 8.9 18.8l-4.7.8Z"/><path d="M4.2 19.6 5.4 15.8A8.2 8.2 0 1 1 8.9 18.8l-4.7.8Z"/><path d="M9 10.2h6M9 13.4h3.6"/></symbol>
-      <symbol id="moin-g-phone" viewBox="0 0 24 24"><path class="gd" d="M6.6 3.6h2.4l1.3 3.5-1.8 1.4a10.6 10.6 0 0 0 5.4 5.4l1.4-1.8 3.5 1.3v2.4a2.1 2.1 0 0 1-2.3 2.1A15 15 0 0 1 4.5 5.9a2.1 2.1 0 0 1 2.1-2.3Z"/><path d="M6.6 3.6h2.4l1.3 3.5-1.8 1.4a10.6 10.6 0 0 0 5.4 5.4l1.4-1.8 3.5 1.3v2.4a2.1 2.1 0 0 1-2.3 2.1A15 15 0 0 1 4.5 5.9a2.1 2.1 0 0 1 2.1-2.3Z"/></symbol>
-      <symbol id="moin-g-pin" viewBox="0 0 24 24"><path class="gd" d="M12 21.2s6.6-5.5 6.6-11.2a6.6 6.6 0 1 0-13.2 0c0 5.7 6.6 11.2 6.6 11.2Z"/><path d="M12 21.2s6.6-5.5 6.6-11.2a6.6 6.6 0 1 0-13.2 0c0 5.7 6.6 11.2 6.6 11.2Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
-      <symbol id="moin-g-scale" viewBox="0 0 24 24"><path class="gd" d="M5 8 2.6 13.6a2.9 2.9 0 0 0 4.9 0Zm14 0-2.4 5.6a2.9 2.9 0 0 0 4.9 0Z"/><path d="M12 4v16M7.5 20h9M5 8h14M5 8 2.6 13.6a2.9 2.9 0 0 0 4.8 0L5 8Zm14 0-2.4 5.6a2.9 2.9 0 0 0 4.8 0L19 8Z"/></symbol>
-      <symbol id="moin-g-basket" viewBox="0 0 24 24"><path class="gd" d="M3.4 10h17.2l-1.7 9a1.6 1.6 0 0 1-1.6 1.3H6.7A1.6 1.6 0 0 1 5.1 19L3.4 10Z"/><path d="M3.4 10h17.2l-1.7 9a1.6 1.6 0 0 1-1.6 1.3H6.7A1.6 1.6 0 0 1 5.1 19L3.4 10ZM8 10l3-5.6M16 10l-3-5.6M9 13.6v3.6M12 13.6v3.6M15 13.6v3.6"/></symbol>
-      <symbol id="moin-g-store" viewBox="0 0 24 24"><path class="gd" d="M4 9.6 5.6 4.4h12.8L20 9.6a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.6Z"/><path d="M4 9.6 5.6 4.4h12.8L20 9.6a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.6ZM5.6 12.6V20h12.8v-7.4M10 20v-4.4h4V20"/></symbol>
-      <symbol id="moin-g-arrow" viewBox="0 0 24 24" class="s2"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
-      <symbol id="moin-g-close" viewBox="0 0 24 24" class="s2"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-      <symbol id="moin-g-search" viewBox="0 0 24 24"><circle class="gd" cx="10.6" cy="10.6" r="6.3"/><circle cx="10.6" cy="10.6" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></symbol>
-      <symbol id="moin-g-check" viewBox="0 0 24 24" class="s2"><path d="m5 12.8 4.9 4.7L19 7.2"/></symbol>
-      <symbol id="moin-g-copy" viewBox="0 0 24 24"><rect class="gd" x="8.6" y="8.6" width="11" height="11" rx="2.3"/><rect x="8.6" y="8.6" width="11" height="11" rx="2.3"/><path d="M15.4 8.6V6.8a2.3 2.3 0 0 0-2.3-2.3H6.8a2.3 2.3 0 0 0-2.3 2.3v6.3a2.3 2.3 0 0 0 2.3 2.3h1.8"/></symbol>
-      <symbol id="moin-g-trash" viewBox="0 0 24 24"><path class="gd" d="M7 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L17 7Z"/><path d="M5 7h14M9.6 7V4.8h4.8V7M7 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L17 7M10.5 11v5.5M13.5 11v5.5"/></symbol>
-      <symbol id="moin-g-home" viewBox="0 0 24 24"><path class="gd" d="M6.2 9.6V20h11.6V9.6L12 4.6Z"/><path d="M3.8 11.4 12 4.2l8.2 7.2M6.2 9.4V20h11.6V9.4M10 20v-5.4h4V20"/></symbol>
-      <symbol id="moin-g-cleaver" viewBox="0 0 24 24"><g transform="rotate(-40 12 12)"><rect class="gd" x="8" y="7.5" width="13" height="9.5" rx="1.8"/><rect x="8" y="7.5" width="13" height="9.5" rx="1.8"/><circle cx="17.6" cy="10.6" r=".9"/><path d="M8 12.2H3.2"/></g></symbol>
-      <symbol id="moin-g-insta" viewBox="0 0 24 24"><rect class="gd" x="3.5" y="3.5" width="17" height="17" rx="5"/><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r=".6"/></symbol>
-      <symbol id="moin-g-bolt" viewBox="0 0 24 24"><path class="gd" d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/><path d="M13.3 3 5.6 13.2h5.3L9.9 21l7.7-10.4h-5.3L13.3 3Z"/></symbol>
-      <symbol id="moin-g-halal" viewBox="0 0 32 32"><path class="gd" d="M17.6 11.6C14.8 8.6 9.2 8.7 6 12c-3.4 3.5-3.6 9.4-.4 12.6 2.9 2.9 7.1 2.7 10.2.6 2-1.4 2.2-3.2 3.4-5.2 1.5-2.5 1.4-5.3-1.6-8.4Z"/><path d="M17.6 11.6C14.8 8.6 9.2 8.7 6 12c-3.4 3.5-3.6 9.4-.4 12.6 2.9 2.9 7.1 2.7 10.2.6 2-1.4 2.2-3.2 3.4-5.2 1.5-2.5 1.4-5.3-1.6-8.4Z"/><path d="M15.5 15.2c-1.8-2-5-1.8-6.8.2-1.7 2-1.7 5 0 6.5 1.7 1.4 3.7.6 4.7-1 .8-1.3 1.9-1.5 2.5-2.7.5-1 .4-2.1-.4-3Z"/><path d="M17.6 11.6l5.6-5.7a2.3 2.3 0 1 1 3.4-1.2 2.3 2.3 0 1 1-.9 3.6l-6.3 6"/><path class="bk" d="M23.8 17.5l5 1.9v3.4c0 2.7-2 4.5-5 5.7-3-1.2-5-3-5-5.7v-3.4Z"/><path d="m21.6 22.9 1.7 1.7 2.8-3.2"/></symbol>
-      <symbol id="moin-g-farm" viewBox="0 0 32 32"><circle class="gd" cx="22.5" cy="9.5" r="4"/><path d="M18.9 11.2a4 4 0 1 1 7.4.2M22.5 2.4v1M28 4.6l-.8.8M30 10h-1.2M17 4.6l.8.8"/><path class="bk" d="M4 25V15.6L7 11l6-2.8 6 2.8 3 4.6V25Z"/><path d="M4 25V15.6L7 11l6-2.8 6 2.8 3 4.6V25M2.5 25h27M9.5 25v-6.5h7V25M9.5 18.5l7 6.5M16.5 18.5l-7 6.5M11.6 14h2.8M5 29h9M18 29h9"/></symbol>
-      <symbol id="moin-g-glove" viewBox="0 0 32 32"><path class="gd" d="M10.6 24.5h12.8V29H10.6Z"/><path d="M11 24.5c-1.5-2.2-3.4-4-4.9-6.4-.7-1.1-.5-2.3.4-2.9 1-.7 2.2-.3 2.9.6l1.6 2V9a1.7 1.7 0 0 1 3.4 0v5.5V6.2a1.7 1.7 0 0 1 3.4 0v8.3V7.7a1.7 1.7 0 0 1 3.4 0v7.3-3.5a1.6 1.6 0 0 1 3.2 0V19c0 2.3-.6 3.8-1.4 5.5M10.6 24.5h12.8V29H10.6Z"/><path d="M27.8 3l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/><path d="M5.5 6.5v3M4 8h3"/></symbol>
-      <symbol id="moin-g-truck" viewBox="0 0 32 32"><rect class="gd" x="3.5" y="5.5" width="10" height="8" rx="1.2"/><rect x="3.5" y="5.5" width="10" height="8" rx="1.2"/><path d="M8.5 5.5v3M4 16.5h11.5l1.8 5.3c.3 1 1 1.7 2 1.7h1.8c.4-3 1.7-5 4.2-6L22.5 7H19M3 23.5c0-3.8 1.8-7 5-7M10.5 23.5h9M25.5 11.5h2.5"/><circle cx="7" cy="24.5" r="3.2"/><circle cx="25.5" cy="24.5" r="3.2"/></symbol>
-      <symbol id="moin-g-clock" viewBox="0 0 24 24"><circle class="gd" cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></symbol>
-      <symbol id="moin-g-cash" viewBox="0 0 24 24"><rect class="gd" x="3" y="6.5" width="18" height="11" rx="2"/><rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M9.8 9.3h4.4M9.8 11.3h4.4M10 9.3c3.4 0 3.4 3.3 0 3.3l3 2.8M6 12h.01M18 12h.01"/></symbol>
-      <symbol id="moin-g-star" viewBox="0 0 24 24"><path class="gd" d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/><path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></symbol>
-      </defs>
-  </svg>
   <section class="market-hero hero" aria-label="Welcome">
     <img class="hero-photo" src="/art/hero-chops.webp" srcset="/art/hero-chops-360.webp 360w, /art/hero-chops.webp 480w" sizes="(min-width:640px) 56vw, 52vw" width="480" height="480" alt="" fetchpriority="high" decoding="async"/>
     <div class="market-hero-copy">
@@ -88,38 +53,34 @@ function unitHint(p:Product){
       <h2 class="hero-title">Fresh Halal Cuts <span>for Your Kitchen</span></h2>
       <p class="hero-lede">Fresh halal mutton, chicken and speciality cuts, carefully cut and ready for your meals.</p>
       <div class="hero-actions">
-        <a class="hero-cta" href="#cut-range">Explore Our Cuts <CounterGlyph name="arrow" size={16}/></a>
-        <p class="status-pill" data-hours={hoursData}><span>{hoursLabel}</span></p>
+        <a class="hero-cta moin-control" href="#cut-range">Explore Our Cuts <CounterGlyph name="arrow-right" size={24}/></a>
+        <p class="status-pill" data-hours={hoursData}><CounterGlyph name="hours" theme="dark" size={24}/><span><strong>Shop hours</strong> <small>{hoursLabel}</small></span></p>
       </div>
     </div>
+    <p class="hero-halal"><img src="/art/halal-mark.svg" width="96" height="96" alt="" fetchpriority="low" decoding="async"/><span>{halalLabel}</span></p>
   </section>
-  <div class="shop-promises" role="group" aria-label="Shop highlights"><p><CounterGlyph name="halal" size={28}/><strong>Halal cuts</strong><span>Fresh cuts</span></p><p><CounterGlyph name="farm" size={28}/><strong>Farm fresh daily</strong></p><p><CounterGlyph name="glove" size={28}/><strong>Hygienic handling</strong></p><p class="delivery-promise"><CounterGlyph name="truck" size={28}/><strong>Free home delivery</strong><span>{deliveryLimit} <span>{deliveryFarther}</span></span></p></div>
-  <div class="shop-head">
-    <div class="counter-intro">
-      <p class="shop-eyebrow">Shop by category</p>
-      <div class="app-range-heading"><h1 id="shop-title">Choose your cuts</h1><button disabled data-style-gated type="button" class="all-filter" data-category-filter="All" aria-pressed="true">All</button></div>
-      <p class="counter-instruction">Add cuts. Review, then send on WhatsApp.</p>
-    </div>
-    <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
-    <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message" size={18}/> Ask on WhatsApp</a>
+  <div class="shop-promises" role="group" aria-label="Shop highlights">
+    <p><CounterGlyph name="fresh" size={32}/><strong>Farm fresh daily</strong></p>
+    <p><CounterGlyph name="hygiene" size={32}/><strong>Hygienic handling</strong></p>
+    <p><CounterGlyph name="delivery" size={32}/><strong>Free home delivery</strong></p>
+    <p class="delivery-promise"><span>Free delivery {deliveryLimit} <span>{deliveryFarther}</span></span></p>
   </div>
+  <div class="shop-head" id="cut-range">
+    <h1 id="shop-title" tabindex="-1">Choose your cuts</h1>
+    <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
+    <a class="btn-secondary moin-control" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> Ask on WhatsApp</a>
+  </div>
+  <div class="app-search"><label class="search"><CounterGlyph name="search" size={24}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" enterkeyhint="search" placeholder="Search cuts, e.g. Raan or Keema"/></label></div>
   <div class="categories approved-categories" role="group" aria-label="Categories">
-    {categories.filter(category=>category!=='All').map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-pressed="false">
-      <img class="cat-photo" src={catPhoto[category]?.[0]} srcset={catPhoto[category]?.[0].replace('-320','-160')+' 160w, '+catPhoto[category]?.[0]+' 320w, '+catPhoto[category]?.[1]+' 800w'} sizes="(min-width:900px) 380px, 72px" width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>
+    {categories.map(category=><button disabled data-style-gated type="button" class="moin-control" data-category-filter={category} aria-pressed={category==='All'?'true':'false'}>
+      {catPhoto[category]?<img class="cat-photo" src={catPhoto[category][0]} srcset={catPhoto[category][0].replace('-320','-160')+' 160w, '+catPhoto[category][0]+' 320w'} sizes="80px" width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:<span class="cat-all"><CounterGlyph name="all" size={36}/></span>}
       <span class="category-label">{category}</span><span class="category-sub">{catSub[category]}</span>
-      <span class="category-visual" aria-hidden="true"><CounterGlyph name="arrow" size={18}/></span>
     </button>)}
   </div>
-  <div id="cut-range"><div class="app-search"><label class="search"><CounterGlyph name="search" size={18}/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" enterkeyhint="search" placeholder="Search cuts, e.g. Raan or Keema"/></label></div></div>
   <section class="today-specials" data-role="specials" aria-labelledby="specials-title" hidden><h2 id="specials-title">Today’s special</h2><ul data-role="specials-list"></ul></section>
-  
-
   <div class="counter-groups" data-role="grid">
-    {groups.map(group=><section class="counter-group" data-group={group.name} data-theme={themes[group.name]?.key} data-motion-target="category" aria-labelledby={group.id}>
-      <div class="counter-chapter" data-motion-reveal>
-        <div class="chapter-copy"><p>{themes[group.name]?.chapter}</p><h2 class="group-title" id={group.id}>{group.name}</h2><span class="chapter-subtitle">{themes[group.name]?.subtitle}</span></div>
-        <div class="chapter-mark" aria-hidden="true"><CutMark product={themes[group.name]?.mark??'mutton-bone'}/></div>
-      </div>
+    {groups.map(group=><section class="counter-group" data-group={group.name} data-motion-target="category" aria-labelledby={group.id}>
+      <h2 class="group-title" id={group.id}>{group.name}</h2>
       <div class="product-grid">
     {group.products.map(p=>{
       const photo=cataloguePhoto(p.id);
@@ -129,15 +90,13 @@ function unitHint(p:Product){
         <button disabled data-style-gated type="button" class="cut-visual" data-action="detail" aria-label={'View '+p.name+' — '+visualLabel}>
           {photo?<img data-product-photo data-alt={photo.alt} {...(firstViewCards.has(p.id)?{hidden:true,src:photoPath(photo,320),srcset:smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined,sizes:smallThumb?'auto, 104px':undefined}:{'data-src':photoPath(photo,320),'data-srcset':smallThumb?smallThumb+' 192w, '+photoPath(photo,320)+' 320w':undefined})} width="320" height="320" alt="" loading="lazy" fetchpriority="low" decoding="async"/>:<span class="cut-art" aria-hidden="true"><CutMark product={p.id}/></span>}
           {!photo&&<span class="cut-visual-label" aria-hidden="true">{visualLabel}</span>}
-          <span class="cut-visual-arrow" aria-hidden="true"><CounterGlyph name="chevron" size={16}/></span>
         </button>
         <div class="product-body">
           <div class="product-heading"><h3>{p.name}</h3>{p.localName&&<span class="local-cut-name">{p.localName}</span>}</div>
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate" data-kind="ask">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
           {photo?.representative&&<p class="image-note">{visualLabel}</p>}
-          <button disabled data-style-gated type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/> Add</button>
-
+          <button disabled data-style-gated type="button" class="add moin-control" data-moin-theme="dark" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/><span class="add-label">Add</span></button>
         </div>
       </article>;
     })}
@@ -150,7 +109,7 @@ function unitHint(p:Product){
     <summary><h2>More cuts to enquire about</h2></summary>
     <p>Ask the shop to confirm availability, quantity and today’s rate. Full photos open in a new tab.</p>
     <ul>{enquiryPhotos.map(photo=><li data-photo-category={photo.category}><a href={photoPath(photo,800)} target="_blank" rel="noopener noreferrer"><strong>{photo.name}</strong><span>{photo.localName}</span></a></li>)}</ul>
-    <a class="btn-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message" size={18}/> Ask about additional cuts</a>
+    <a class="btn-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask about additional cuts</a>
   </details>
   <section id="atlas" class="atlas" aria-labelledby="atlas-title">
     <h2 id="atlas-title">Know your cuts</h2>
@@ -158,73 +117,72 @@ function unitHint(p:Product){
     <a class="atlas-link" href="/cuts/">See all cuts on one page</a>
   </section>
   <details class="quantity-guide">
-    <summary><CounterGlyph name="scale" size={18}/><span>Choosing quantities &amp; cuts</span><CounterGlyph name="chevron" size={18} class="guide-chevron"/></summary>
+    <summary><CounterGlyph name="scale" size={24}/><span>Choosing quantities &amp; cuts</span></summary>
     <div class="guide-copy"><p>Choose by weight, piece or set as shown. These are requested quantities; the shop confirms the actual weight and charging unit.</p><p>Add your preparation preference in the review. The shop confirms whether it can provide the cut.</p></div>
   </details>
   <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
-    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={23}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong></span><button type="button" data-action="open">Review request <CounterGlyph name="chevron" size={16}/></button>
+    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" theme="dark" size={24}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong></span><button type="button" class="moin-control" data-action="open">Review request <CounterGlyph name="chevron-right" size={16}/></button>
   </div>
   <nav class="app-dock" aria-label="Shop navigation">
-    <a href="#catalogue" data-dock="home" aria-current="page"><CounterGlyph name="home" size={22}/><span>Home</span></a>
-    <a href="#cut-range" data-dock="shop"><CounterGlyph name="cleaver" size={22}/><span>Shop</span></a>
-    <a href="#cut-range" data-dock="quick" data-action="quick"><CounterGlyph name="bolt" size={22}/><span>Quick order</span></a>
-    <button type="button" data-action="basket-nav" aria-label="Basket, 0 items" disabled><span>Basket</span> <span class="dock-cart"><CounterGlyph name="basket" size={23}/><span data-role="dock-count" class="dock-count" hidden>0</span></span></button>
-    <a href="#visit-title" data-dock="contact"><CounterGlyph name="store" size={22}/><span>Contact</span></a>
+    <a class="moin-control" data-moin-theme="dark" href="#top" data-dock="home" aria-current="location"><CounterGlyph name="home" size={28}/><span class="dock-label">Home</span></a>
+    <a class="moin-control" data-moin-theme="dark" href="#cut-range" data-dock="shop"><CounterGlyph name="cuts" size={28}/><span class="dock-label">Cuts</span></a>
+    <button type="button" class="moin-control" data-moin-theme="dark" data-dock="basket" data-action="basket-nav" aria-label="Basket, 0 items"><CounterGlyph name="basket" size={28}/><span class="dock-label">Basket</span> <span data-role="dock-count" class="dock-count" hidden>0</span></button>
+    <a class="moin-control" data-moin-theme="dark" href="#visit-title" data-dock="contact"><CounterGlyph name="contact" size={28}/><span class="dock-label">Contact</span></a>
   </nav>
   </div>
   <dialog class="sheet" aria-labelledby="sheet-title">
-    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn" aria-label="Close" data-action="close"><CounterGlyph name="close" size={22}/></button></div>
-    <div class="empty" data-role="empty"><p>Nothing selected yet.</p><button type="button" class="btn-primary" data-action="close">Back to the counter</button></div>
+    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn moin-control" data-moin-theme="dark" aria-label="Close" data-action="close"><CounterGlyph name="close" size={24}/></button></div>
+    <div class="empty" data-role="empty"><CounterGlyph name="basket" size={32}/><h3>Your basket is empty</h3><button type="button" class="btn-primary moin-control" data-moin-theme="dark" data-action="browse">Browse cuts <CounterGlyph name="arrow-right"/></button></div>
     <div class="review-content" data-role="review" hidden>
       <div class="receipt-intro"><span aria-hidden="true">01</span><div><strong>Your selection</strong><small>Check cuts and quantities before sending.</small></div></div>
       <ul class="lines" data-role="lines"></ul>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Pickup or delivery</strong><small>The shop confirms delivery and timing.</small></div></div>
       <fieldset class="fulfil"><legend class="sr-only">Pickup or delivery</legend><div class="segmented fulfil-cards">
-        <button type="button" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={22}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
-        <button type="button" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="truck" size={22}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
-        <button type="button" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="message" size={22}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={24}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="delivery" size={24}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="whatsapp" size={24}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="rate" data-role="estimate" hidden></p>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with the shop</strong><small>The shop confirms rates, availability and final weight. No payment here.</small></div></div>
-      <div class="review-stage" data-stage="review"><CounterGlyph name="check" size={18} class="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
+      <div class="review-stage" data-stage="review"><CounterGlyph name="check" class="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
       <p class="qualify" role="status" data-role="review-notice" hidden></p>
-      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message" size={20}/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
+      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp moin-control" data-moin-theme="dark" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
       <p data-role="long-link" tabindex="-1" class="qualify" role="alert" hidden>This request is too long for a WhatsApp link. Copy the unpriced request or call the shop.</p>
-      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><CounterGlyph name="check" size={20}/> <span data-role="check-label">Check rates and availability</span></button>
-      <p class="destination">WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
-      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary"><CounterGlyph name="copy" size={18}/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary" href={callUrl}><CounterGlyph name="phone" size={18}/> Call instead</a></div>
+      <button data-action="check" type="button" class="btn-primary whatsapp moin-control" data-moin-theme="dark" aria-disabled="false"><CounterGlyph name="check"/> <span data-role="check-label">Check rates and availability</span></button>
+      <p class="destination"><CounterGlyph name="whatsapp" size={16}/> WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
+      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary moin-control"><CounterGlyph name="copy"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone"/> Call instead</a></div>
       <p class="destination">A copied request never includes an estimate.</p>
       <p role="status" aria-label="Clipboard status" class="copy-status"></p>
       <textarea class="copy-fallback" dir="auto" aria-label="Request text" readonly hidden></textarea>
     </div>
   </dialog>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
-    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={22}/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn moin-control" data-moin-theme="dark" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={24}/></button></div>
     <div class="detail-art" data-role="detail-art"></div>
     <p class="detail-image-note">Representative image. Appearance and proportions may vary. Ask the shop to confirm availability.</p>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
-      <div class="detail-facts"><CounterGlyph name="scale" size={22}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
-      <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
+      <div class="detail-facts"><CounterGlyph name="scale" size={24}/><div><strong>Request quantity</strong><p data-role="detail-unit"></p></div></div>
       <div class="detail-qty" data-role="detail-quantity-group"><strong id="detail-qty-label">Choose quantity</strong><div class="chips" role="group" aria-labelledby="detail-qty-label" data-role="detail-pills"></div></div>
       <p data-role="detail-current" class="detail-current"></p>
       <p class="detail-constraint" data-role="detail-constraint" hidden></p>
-      <button type="button" class="btn-primary" data-action="detail-add"><CounterGlyph name="plus" size={20}/><span data-role="detail-add-label">Add to basket</span></button>
+      <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
+      <div class="detail-add"><button type="button" class="btn-primary moin-control" data-moin-theme="dark" data-action="detail-add"><CounterGlyph name="plus"/><span data-role="detail-add-label">Add to basket</span></button></div>
     </div>
   </dialog>
   <template data-role="card-stepper-template">
     <div class="stepper">
-      <button type="button" data-action="decrease"><CounterGlyph name="minus"/></button>
+      <button type="button" class="moin-control" data-moin-theme="dark" data-action="decrease"><CounterGlyph name="minus"/></button>
       <output aria-live="polite"></output>
-      <button type="button" data-action="increase"><CounterGlyph name="plus"/></button>
+      <button type="button" class="moin-control" data-moin-theme="dark" data-action="increase"><CounterGlyph name="plus"/></button>
     </div>
   </template>
   <template data-role="line-template">
     <li class="line">
       <div class="line-top"><div class="line-product"><span class="line-art" data-role="line-art" aria-hidden="true"></span><h3></h3></div></div>
-      <div class="stepper"><button type="button" data-action="decrease"><CounterGlyph name="minus" size={18}/></button><output aria-live="polite"></output><button type="button" data-action="increase"><CounterGlyph name="plus" size={18}/></button></div>
-      <button type="button" class="link-btn" data-action="remove"><CounterGlyph name="trash" size={18}/> Remove</button>
+      <div class="stepper"><button type="button" class="moin-control" data-moin-theme="dark" data-action="decrease"><CounterGlyph name="minus"/></button><output aria-live="polite"></output><button type="button" class="moin-control" data-moin-theme="dark" data-action="increase"><CounterGlyph name="plus"/></button></div>
+      <button type="button" class="link-btn moin-control" data-action="remove"><CounterGlyph name="trash"/> Remove</button>
       <p class="unit-hint" data-role="line-rate" hidden></p><p class="qualify" role="alert" data-role="line-restriction" hidden></p>
       <div class="chips" role="group" data-role="cuts" hidden></div>
       <details class="note cut-note" data-role="cut-field"><summary><span data-role="cut-summary"></span></summary><label class="field"><span data-role="cut-label">Cut or preparation (optional)</span><input data-role="cut-input" dir="auto" maxlength={MAX_LINE_NOTE}/></label></details>

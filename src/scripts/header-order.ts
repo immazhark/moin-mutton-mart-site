@@ -11,5 +11,9 @@ if(link&&badge&&source&&dock){
   };
   new MutationObserver(sync).observe(source,{childList:true,characterData:true,subtree:true,attributes:true});
   sync();
-  link.addEventListener('click',e=>{if(!dock.disabled){e.preventDefault();dock.click();}});
+  link.addEventListener('click',e=>{
+    // Before the counter is ready the link still leads to the cuts.
+    if(!document.querySelector('#catalogue[data-mounted]'))return;
+    e.preventDefault();dock.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,relatedTarget:link}));
+  });
 }

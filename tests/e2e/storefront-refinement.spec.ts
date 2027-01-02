@@ -62,7 +62,7 @@ for(const width of [320,344,360,390,430,650,900])test(`a set quantity takes at m
   await add(page,'paya');
   for(const label of ['1 set (4 pieces)','2 sets (4 pieces each)','3 sets (4 pieces each)']){
     if(!label.startsWith('1'))await card.getByRole('button',{name:'Increase Paya'}).click();
-    expect(await lines('.product-card[data-product=paya]')).toEqual({label,lines:2,buttons:['45x45','45x45']});
+    expect(await lines('.product-card[data-product=paya]')).toEqual({label,lines:2,buttons:['48x48','48x48']});
   }
   // The unit stays readable beside the name or the control, never under either.
   const [name,unit,control,body]=await Promise.all(['h3','.unit-hint','.stepper','.product-body'].map(async s=>(await card.locator(s).boundingBox())!));
@@ -73,7 +73,7 @@ for(const width of [320,344,360,390,430,650,900])test(`a set quantity takes at m
   expect(unit.y+unit.height<=control.y+2||unit.x+unit.width<=control.x).toBe(true);
   expect(control.x+control.width).toBeLessThanOrEqual(body.x+body.width+.5);
   await page.getByRole('button',{name:'Review request'}).click();
-  expect(await lines('.line')).toEqual({label:'3 sets (4 pieces each)',lines:2,buttons:['45x45','45x45']});
+  expect(await lines('.line')).toEqual({label:'3 sets (4 pieces each)',lines:2,buttons:['48x48','48x48']});
 });
 
 for(const width of [320,390])test(`all 18 cuts stay separate and reachable at 200% text on ${width}px`,async({page})=>{
@@ -148,11 +148,11 @@ test('cut notes stay collapsed, summarise what was saved and reach the draft int
   await expect(line.locator('summary')).toHaveText('Edit note: '+note);
 
   const check=sheet.getByRole('button',{name:'Check rates and availability'});
-  await expect(check.locator('use')).toHaveAttribute('href','#moin-g-check');
+  await expect(check.locator('.moin-icon')).toHaveAttribute('data-moin-icon','check');
   await expect(sheet.getByText('You send it.')).toHaveCount(1);
   await check.click();
   const link=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
-  await expect(link.locator('use')).toHaveAttribute('href','#moin-g-message');
+  await expect(link.locator('.moin-icon')).toHaveAttribute('data-moin-icon','whatsapp');
   const url=new URL((await link.getAttribute('href'))!);
   expect(url.origin+url.pathname).toBe('https://wa.me/918143730054');
   const text=url.searchParams.get('text')!;
@@ -180,7 +180,7 @@ for(const [width,height] of [[320,568],[390,844],[768,1024]] as const)test(`matc
   expect(await top('.hero')).toBeGreaterThan(await top('.categories'));
   await page.locator('.categories [data-category-filter=Mutton]').click();
   await expect(page.locator('[data-role=no-results]')).toBeInViewport({ratio:1});
-  await page.locator('.shop-head [data-category-filter=All]').click();
+  await page.locator('.categories [data-category-filter=All]').click();
   await expect(page.locator('.photo-range li:not([hidden])')).toBeInViewport();
   // Without a query the approved order returns.
   await search.fill('');
