@@ -44,10 +44,11 @@ const withLocal=(name:string,local?:string)=>local?name+' ('+local+')':name;
 const catalogueName=(cut:Cut)=>{const p=product(cut.productId);return p?.unit==='set'?undefined:p?.localName;};
 export const localName=(cut:Cut)=>catalogueName(cut)??cut.local;
 export const cutDishes=(cut:Cut)=>[...dishes.filter(d=>d.cuts.includes(cut.id)).map(d=>d.name),...(cut.also??[])];
-export const dishCuts=(dish:typeof dishes[number])=>[
-  ...dish.cuts.map(id=>{const cut=regions.find(r=>r.id===id)!;return withLocal(cut.name,localName(cut));}),
-  ...(dish.counter??[]).map(id=>{const p=product(id)!;return withLocal(p.name,p.localName);}),
-].join(', ');
+/** A product that is not a region carries its id, so the guide can link to it. */
+export const dishCuts=(dish:typeof dishes[number]):{name:string;productId?:string}[]=>[
+  ...dish.cuts.map(id=>{const cut=regions.find(r=>r.id===id)!;return {name:withLocal(cut.name,localName(cut))};}),
+  ...(dish.counter??[]).map(id=>{const p=product(id)!;return {name:withLocal(p.name,p.localName),productId:id};}),
+];
 export const cutPhoto=(cut:Cut)=>{
   const photo=cut.productId?cataloguePhoto(cut.productId):undefined;
   return photo&&{src:photoPath(photo,320),alt:photo.alt??photo.name+', product photo'};
