@@ -163,6 +163,7 @@ body.sheet-open{overflow:hidden}
 /* An attempted chat handoff is informational, not an order confirmation. */
 .qualify[data-kind=handoff]{padding:12px;border:1px solid var(--gold);border-radius:8px;background:#fff8ec;color:#493620}
 .sheet .whatsapp{width:calc(100% - 2*var(--side))}
+.destination .moin-icon{vertical-align:-3px}
 .destination{margin-block:8px 12px;font-size:var(--t2);color:var(--muted);text-align:center;text-wrap:balance}
 .fallbacks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:8px}
 .sheet .fallbacks>*{padding-inline:8px;font-size:var(--t2)}

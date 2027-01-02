@@ -59,7 +59,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
     <main>
       <noscript>
         <link rel="stylesheet" href="/no-js.css" />
-        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></section>
+        <section class="no-script-contact" aria-labelledby="direct-contact"><h2 id="direct-contact">Contact the counter</h2><p>JavaScript is off. Browse the range below and ask the shop directly about cuts, rates and availability.</p><a class="btn-primary moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp"/> Ask on WhatsApp</a></section>
       </noscript>
       <Counter />
       <section class="halal-note" aria-labelledby="halal-title">
@@ -78,13 +78,13 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
           <span><CounterGlyph name="delivery" size={24}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
         </address>
         <div class="visit-actions">
-          <a class="btn-primary visit-message" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Message the shop on WhatsApp</a>
+          <a class="btn-primary visit-message moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp"/> Message the shop on WhatsApp</a>
           <a class="btn-secondary moin-control" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions"/> Get directions</a>
           <a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone"/> Call {shop.phoneDisplay}</a>
         </div>
         <ul class="visit-more">
           <li><a class="moin-control" href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a></li>
-          <li><a class="moin-control" href={shop.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a class="moin-control" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram"/> Instagram</a></li>
           <li><a class="moin-control" href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store"/> Google profile</a></li>
           <li><a class="moin-control" href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="review"/> Leave a review</a></li>
         </ul>
@@ -102,7 +102,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         </div>
         <nav aria-label="Explore the shop"><h2>Explore</h2><a href="#cut-group-0">Mutton</a><a href="#cut-group-1">Speciality cuts</a><a href="#cut-group-2">Chicken</a><a href="#atlas">Know your cuts</a></nav>
         <div><h2>Visit</h2><p>{shop.streetAddress??locality}, {shop.city} {shop.postalCode}</p><p>{hoursLabel}</p><a class="moin-control" data-moin-theme="dark" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions"/> Get directions</a></div>
-        <div class="foot-links"><h2>Contact</h2><a class="moin-control" data-moin-theme="dark" href={callUrl}><CounterGlyph name="phone"/> {shop.phoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={shop.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></div>
+        <div class="foot-links"><h2>Contact</h2><a class="moin-control" data-moin-theme="dark" href={callUrl}><CounterGlyph name="phone"/> {shop.phoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp"/> WhatsApp</a><a class="moin-control" data-moin-theme="dark" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram"/> Instagram</a></div>
       </div>
       <p class="foot-base">© 2026 {shop.name} <a href="/privacy/">Privacy</a></p>
       <p>Rates and availability are confirmed by the shop. Requested quantity options await shop approval. Product images are representative and drawings are illustrative. They do not show actual stock.</p>

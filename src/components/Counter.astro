@@ -68,7 +68,7 @@ function unitHint(p:Product){
   <div class="shop-head" id="cut-range">
     <h1 id="shop-title" tabindex="-1">Choose your cuts</h1>
     <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
-    <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden>Ask on WhatsApp</a>
+    <a class="btn-secondary moin-control" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> Ask on WhatsApp</a>
   </div>
   <div class="app-search"><label class="search"><CounterGlyph name="search"/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" enterkeyhint="search" placeholder="Search cuts, e.g. Raan or Keema"/></label></div>
   <div class="categories approved-categories" role="group" aria-label="Categories">
@@ -141,17 +141,17 @@ function unitHint(p:Product){
       <fieldset class="fulfil"><legend class="sr-only">Pickup or delivery</legend><div class="segmented fulfil-cards">
         <button type="button" class="moin-control" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={24}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
         <button type="button" class="moin-control" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="delivery" size={24}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
-        <button type="button" class="moin-control" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="contact" size={24}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="whatsapp" size={24}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="rate" data-role="estimate" hidden></p>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with the shop</strong><small>The shop confirms rates, availability and final weight. No payment here.</small></div></div>
       <div class="review-stage" data-stage="review"><CounterGlyph name="check" class="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
       <p class="qualify" role="status" data-role="review-notice" hidden></p>
-      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><span data-role="handoff-label">Open WhatsApp to send request</span></a>
+      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp moin-control" data-moin-theme="dark" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
       <p data-role="long-link" tabindex="-1" class="qualify" role="alert" hidden>This request is too long for a WhatsApp link. Copy the unpriced request or call the shop.</p>
       <button data-action="check" type="button" class="btn-primary whatsapp moin-control" data-moin-theme="dark" aria-disabled="false"><CounterGlyph name="check"/> <span data-role="check-label">Check rates and availability</span></button>
-      <p class="destination">WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
+      <p class="destination"><CounterGlyph name="whatsapp" size={16}/> WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
       <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary moin-control"><CounterGlyph name="copy"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone"/> Call instead</a></div>
       <p class="destination">A copied request never includes an estimate.</p>
       <p role="status" aria-label="Clipboard status" class="copy-status"></p>

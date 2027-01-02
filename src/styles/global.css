@@ -7,7 +7,8 @@
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
 @font-face{font-family:"Fraunces Fit";src:local(Georgia);size-adjust:98%;ascent-override:92%;descent-override:24%;line-gap-override:0%}
 @font-face{font-family:Hanken;src:url(/fonts/hanken.woff2) format("woff2");font-weight:400 750;font-display:swap}
-@font-face{font-family:"Hanken Fit";src:local(Arial);size-adjust:102%;ascent-override:94%;descent-override:24%;line-gap-override:0%}
+/* Android has Roboto and Linux has Liberation Sans, not Arial. Without one the hours box wraps, then jumps when Hanken loads. */
+@font-face{font-family:"Hanken Fit";src:local(Arial),local(Roboto),local("Liberation Sans");size-adjust:102%;ascent-override:94%;descent-override:24%;line-gap-override:0%}
 .storefront{
   --obs:#171614;--ox:#541923;--fo:#193d30;--gold:#c6a65b;--gold2:#e3cd8f;--gold3:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--tint:#f1ebde;--line:#e5dcc9;--ink:#1a1413;--muted:#62534a;--maroon:#4d1520;--green:#14532f;
   --t1:.75rem;--t2:.875rem;--t4:1.125rem;--t5:1.375rem;--t6:1.75rem;--t7:2.25rem;--pill:999px;
@@ -167,9 +168,8 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .foot-links h2{grid-column:1/-1}
 .site-footer p{margin:0;line-height:1.5}
 .site-footer a{display:flex;align-items:center;gap:8px;width:fit-content;min-width:44px;min-height:48px;color:#fbf3e0;text-decoration-color:#c6a65b80;text-underline-offset:4px}
-/* Every row of a column has the height of a link, and links without an icon keep the text edge of the others. */
+/* Every row of a column has the height of a link. */
 .foot-grid p:not(.foot-tag){display:flex;align-items:center;min-height:48px}
-:is(.visit-more,.foot-links) a:not(:has(.moin-icon)){padding-left:28px}
 .site-footer .foot-mark{gap:12px;text-decoration:none}
 .foot-mark img{border-radius:8px}
 .site-footer .foot-tag{margin-top:16px;font:600 var(--t6)/1.2 var(--display);color:var(--gold2);text-wrap:balance}

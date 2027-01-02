@@ -152,8 +152,7 @@ test('cut notes stay collapsed, summarise what was saved and reach the draft int
   await expect(sheet.getByText('You send it.')).toHaveCount(1);
   await check.click();
   const link=sheet.getByRole('link',{name:'Continue with unpriced enquiry'});
-  // No official WhatsApp art is supplied, so the action is words only.
-  await expect(link.locator('.moin-icon')).toHaveCount(0);
+  await expect(link.locator('.moin-icon')).toHaveAttribute('data-moin-icon','whatsapp');
   const url=new URL((await link.getAttribute('href'))!);
   expect(url.origin+url.pathname).toBe('https://wa.me/918143730054');
   const text=url.searchParams.get('text')!;

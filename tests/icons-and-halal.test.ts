@@ -16,6 +16,14 @@ test('every icon file is the supplied one, and every file is used',()=>{
   expect(named.filter(name=>!styled.has(name))).toEqual([]);
 });
 
+test('WhatsApp and Instagram keep one official shape in the shop’s two colours',()=>{
+  for(const name of ['whatsapp','instagram']){
+    const [light,dark]=['light','dark'].map(theme=>readFileSync(`src/assets/brand-marks/${theme}/${name}.svg`,'utf8'));
+    const shape=(svg:string)=>svg.match(/ d="([^"]+)"/)?.[1];
+    expect(shape(light)).toBeTruthy();expect(shape(dark)).toBe(shape(light));expect(dark).not.toBe(light);
+  }
+});
+
 test('the halal mark is the shop’s own: no certifier, number or approval claim',()=>{
   for(const name of ['halal-seal','halal-mark']){
     const svg=readFileSync('public/art/'+name+'.svg','utf8');

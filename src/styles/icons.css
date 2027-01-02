@@ -17,6 +17,9 @@ summary::after{--moin-size:20px;content:""}
 .storefront [open]>summary::after{--moin-normal-light:url(../assets/signature-hardware/light/chevron-up/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/chevron-up.svg)}
 [data-moin-icon=close]{--moin-normal-dark:url(../assets/signature-hardware/dark/close/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/close.svg)}
 [data-moin-icon=contact]{--moin-normal-light:url(../assets/signature-hardware/light/contact/normal.svg);--moin-normal-dark:url(../assets/signature-hardware/dark/contact/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/contact.svg)}
+/* The official WhatsApp and Instagram shapes (Simple Icons 15, CC0 files) in the shop's green and gold, as the owner asked. */
+[data-moin-icon=whatsapp]{--moin-normal-light:url(../assets/brand-marks/light/whatsapp.svg);--moin-normal-dark:url(../assets/brand-marks/dark/whatsapp.svg);--moin-mono:url(../assets/brand-marks/light/whatsapp.svg)}
+[data-moin-icon=instagram]{--moin-normal-light:url(../assets/brand-marks/light/instagram.svg);--moin-normal-dark:url(../assets/brand-marks/dark/instagram.svg);--moin-mono:url(../assets/brand-marks/light/instagram.svg)}
 [data-moin-icon=copy]{--moin-normal-light:url(../assets/signature-hardware/light/copy/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/copy.svg)}
 [data-moin-icon=cuts]{--moin-normal-dark:url(../assets/signature-hardware/dark/cuts/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/cuts.svg)}
 [data-moin-icon=delivery]{--moin-normal-light:url(../assets/signature-hardware/light/delivery/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/delivery.svg)}

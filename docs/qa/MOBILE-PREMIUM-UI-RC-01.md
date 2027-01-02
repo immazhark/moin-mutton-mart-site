@@ -23,6 +23,8 @@ Status words: PASS, FAIL, BLOCKED, NOT RUN, DEFERRED WITH APPROVAL. "PASS" means
 | ICO-01, ICO-02, ICO-05 | Three drawing styles and several colours | One family, Phosphor 2.1.1 (MIT), in one component. Only the 30 files in use are stored | `icons-and-halal.test.ts`, `premium-controls.spec.ts`, [contact sheet](mobile-premium-ui/icons-and-seal.webp) | PASS |
 | ICO-03 | Cooking pan as the halal icon | The halal mark | same | PASS |
 | ICO-04 | Arrow without a function on each photo | Removed. A small arrow after the product name shows that the name and the photo open the details | `corrective-release.spec.ts` | PASS |
+| ICO-06 | WhatsApp and Instagram links had words but no icon | The two brand shapes (Simple Icons 15, see `THIRD_PARTY_NOTICES.md`) in the green and gold of the shop, in the same icon component | `icons-and-halal.test.ts`, `storefront-refinement.spec.ts` | PASS; the brand owners' colour rules were not checked |
+| FNT-01 | The fallback for the body font named only Arial, which Android and Linux do not have | Roboto and Liberation Sans added as local fallbacks | No test on an Android phone | NOT RUN |
 | HAL-01, HAL-02 | No halal mark | Original seal of the shop: حلال and HALAL, green, cream and gold. No certifier, number, tick or approval claim. Used in the fact strip and once above "Visit the shop" | `corrective-release.spec.ts`, `icons-and-halal.test.ts` | PASS; wording and mark need the owner's approval |
 | HAL-03 | Italic letters made "Halal" hard to read | Upright letters for all headings. The italic font file (49 KB) is removed | screens | PASS |
 | SPC-01 | No spacing scale; rules repeated in two style files | One definition for each component, one scale: 4, 8, 12, 16, 24, 32, 48 | `spacing-scale.test.ts` | PASS |
