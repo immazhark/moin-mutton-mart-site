@@ -1,7 +1,7 @@
 /* Moin Signature Hardware 1.0.0: the supplied SVG files, never edited or inlined (they share gradient ids).
    tests/icons-and-halal.test.ts checks each file. Put .moin-control and data-moin-theme on the control; "dark" means
    art for a dark surface. The other states load with the controls: icon-states.css. */
-.moin-icon,.storefront summary::after,a[target=_blank]::after{display:inline-block;flex:none;width:var(--moin-size,24px);height:var(--moin-size,24px);background:var(--moin-normal-light) center/contain no-repeat;pointer-events:none}
+.moin-icon,.storefront summary::after,a[target=_blank]::after{display:inline-block;flex:none;width:var(--moin-size,24px);height:var(--moin-size,24px);background:var(--moin-normal-light,none) center/contain no-repeat;pointer-events:none}
 summary::after{--moin-size:20px;content:""}
 .moin-icon--small{--moin-size:16px}
 .moin-icon--utility{--moin-size:20px}
@@ -24,7 +24,7 @@ summary::after{--moin-size:20px;content:""}
 :is(.visit-band,.site-footer) a[target=_blank]::after{--moin-normal-light:url(../assets/signature-hardware/light/external/normal.svg);--moin-normal-dark:url(../assets/signature-hardware/dark/external/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/external.svg)}
 [data-moin-icon=fresh]{--moin-normal-light:url(../assets/signature-hardware/light/fresh/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/fresh.svg)}
 [data-moin-icon=home]{--moin-normal-dark:url(../assets/signature-hardware/dark/home/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/home.svg)}
-[data-moin-icon=hours]{--moin-normal-light:url(../assets/signature-hardware/light/hours/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/hours.svg)}
+[data-moin-icon=hours]{--moin-normal-light:url(../assets/signature-hardware/light/hours/normal.svg);--moin-normal-dark:url(../assets/signature-hardware/dark/hours/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/hours.svg)}
 [data-moin-icon=hygiene]{--moin-normal-light:url(../assets/signature-hardware/light/hygiene/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/hygiene.svg)}
 [data-moin-icon=minus]{--moin-normal-dark:url(../assets/signature-hardware/dark/minus/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/minus.svg)}
 [data-moin-icon=payment]{--moin-normal-light:url(../assets/signature-hardware/light/payment/normal.svg);--moin-mono:url(../assets/signature-hardware/mono/payment.svg)}

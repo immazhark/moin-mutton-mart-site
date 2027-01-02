@@ -59,7 +59,10 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(va
 .status-pill[data-state=open]{border-color:var(--gold);background:#1d4a37;color:#fff7e3;box-shadow:inset 0 1px #fff3,0 0 24px -4px #e3cd8f66}
 .status-pill[data-state=soon]{border-color:#e0a458;background:#4a3414;color:#fff1d6}
 .status-pill[data-state=closed]{border-color:#8a5a55;background:#35161b;color:#f0ddd0}
-.hero-halal{position:absolute;right:var(--gutter);top:24px;width:56px;height:56px;border-radius:50%;box-shadow:0 4px 16px #0009}
+/* The halal mark stands on the photo, under the header buttons. Small screens show the mark; its words stay for screen readers. */
+.hero-halal{position:absolute;right:var(--gutter);top:16px;margin:0}
+.hero-halal img{display:block;width:56px;height:56px;border-radius:50%;box-shadow:0 4px 16px #0009}
+@media(max-width:639px){.hero-halal span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:639px){.hero .hero-lede{display:none}}
 
 /* Shop facts: three equal columns, and one footnote that qualifies delivery. */
@@ -125,7 +128,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(va
 .photo-range,.quantity-guide{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 :is(.photo-range,.quantity-guide,.order-guide) summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 16px;cursor:pointer;font-weight:600;list-style:none}
 :is(.photo-range,.quantity-guide,.order-guide) summary::-webkit-details-marker{display:none}
-:is(.photo-range,.quantity-guide,.order-guide) summary>:is(span,h2){flex:1;min-width:0;font-size:1rem}
+:is(.photo-range,.quantity-guide,.order-guide) summary>:is(span:not(.moin-icon),h2){flex:1;min-width:0;font-size:1rem}
 .guide-copy,.photo-range>:not(summary){margin:0 16px 16px;font-size:var(--t2);color:var(--muted)}
 .guide-copy p{max-width:62ch;margin:0 0 8px}
 /* The cut atlas brings its own styles near the viewport. Its space is reserved until then. */
@@ -164,6 +167,9 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(va
 .foot-links h2{grid-column:1/-1}
 .site-footer p{margin:0;line-height:1.5}
 .site-footer a{display:flex;align-items:center;gap:8px;width:fit-content;min-width:44px;min-height:48px;color:#fbf3e0;text-decoration-color:#c6a65b80;text-underline-offset:4px}
+/* Every row of a column has the height of a link, and links without an icon keep the text edge of the others. */
+.foot-grid p:not(.foot-tag){display:flex;align-items:center;min-height:48px}
+:is(.visit-more,.foot-links) a:not(:has(.moin-icon)){padding-left:28px}
 .site-footer .foot-mark{gap:12px;text-decoration:none}
 .foot-mark img{border-radius:8px}
 .site-footer .foot-tag{margin-top:16px;font:600 var(--t6)/1.2 var(--display);color:var(--gold2);text-wrap:balance}
@@ -183,7 +189,8 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(va
 
 @media(min-width:640px){
 .hero{min-height:400px;padding-block:48px}
-.hero-halal{top:32px;width:96px;height:96px}
+.hero-halal{display:grid;justify-items:center;gap:8px;top:32px;font-size:var(--t2);font-weight:600;color:#fff7e3;text-shadow:0 1px 4px #000}
+.hero-halal img{width:96px;height:96px}
 .hero-photo{width:56%;object-position:50% 42%;filter:brightness(.72) contrast(1.08) saturate(1.1)}
 .storefront .hero-title{font-size:clamp(2.75rem,5.6vw,4rem)}
 .hero-actions{margin-top:24px}

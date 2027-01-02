@@ -57,22 +57,22 @@ test('the halal mark is shown twice, named once, and claims no certificate',asyn
   const seal=page.getByRole('img',{name:'Halal, Moin Mutton Mart'});
   await expect(seal).toHaveCount(1);
   await seal.scrollIntoViewIfNeeded();
-  for(const mark of [seal,page.locator('.shop-promises img')])await expect.poll(()=>mark.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
-  await expect(page.locator('.shop-promises')).toContainText('Halal, hand-slaughtered');
+  for(const mark of [seal,page.locator('.hero-halal img')])await expect.poll(()=>mark.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
+  await expect(page.locator('.market-hero')).toContainText('Halal, hand-slaughtered');
   await expect(page.getByRole('region',{name:'Halal, hand-slaughtered'})).toContainText('in front of our owner');
   expect(await page.locator('body').innerText()).not.toMatch(/certif(ied|icate)/i);
 });
 
-test('the four shop facts share one line for icons and one for text, each in two lines at most',async({page})=>{
+test('the three shop facts share one line for icons and one for text, each in two lines at most',async({page})=>{
   for(const width of [320,360,390,430,768,1280]){
     await open(page,width);
     const facts=await page.locator('.shop-promises p:not(.delivery-promise)').evaluateAll(all=>all.map(p=>{
-      const icon=p.querySelector('img,.promise-icon')!.getBoundingClientRect(),text=p.querySelector('strong')!,r=text.getBoundingClientRect();
+      const icon=p.querySelector('.moin-icon')!.getBoundingClientRect(),text=p.querySelector('strong')!,r=text.getBoundingClientRect();
       return {icon:Math.round(icon.top),size:Math.round(icon.width),text:Math.round(r.top),lines:Math.round(r.height/parseFloat(getComputedStyle(text).lineHeight)),spill:text.scrollWidth-text.clientWidth};
     }));
-    expect(facts).toHaveLength(4);
+    expect(facts).toHaveLength(3);
     for(const fact of facts){
-      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(44);expect(fact.lines).toBeLessThanOrEqual(2);
+      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(32);expect(fact.lines).toBeLessThanOrEqual(2);
       if(width<900)expect(fact.text,width+'').toBe(facts[0].text);
     }
   }

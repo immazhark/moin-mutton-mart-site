@@ -77,7 +77,7 @@ test('the active item follows manual scrolling through to the last section',asyn
   await jump(page,1e6);
   await expect.poll(()=>active(page)).toEqual(['Contact']);
   // The active item is shown by more than colour: its own art, an edge and a heavier label.
-  const look=(name:string)=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor}));
+  const look=(name:Parameters<typeof item>[1])=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor}));
   const [on,off]=[await look('Contact'),await look('Home')];
   expect(on.art).toContain('/selected.');expect(off.art).not.toContain('/selected.');
   expect(on.weight).toBeGreaterThan(off.weight);expect(on.edge).not.toBe(off.edge);

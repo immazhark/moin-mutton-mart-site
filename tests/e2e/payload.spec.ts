@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {measureCounter} from '../support/payload';
+import {iconShown} from '../support/icon';
 test('cold public preview meets static payload budget without loading owner SDK',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
@@ -234,26 +235,16 @@ test('unselected products share inert quantity markup and retain selected contro
   await expect(page.locator('.product-card .stepper')).toHaveCount(0);
 });
 
-test('repeated storefront icons share valid local symbols and reduce initial markup',async({page,browser})=>{
+test('storefront icons are local files, never repeated in the page, with and without scripts',async({page,browser})=>{
   const response=await page.goto('/');
   const html=await response!.text();
   expect(Buffer.byteLength(html)).toBeLessThanOrEqual(62800);
-  const names=['message','phone','pin','truck','scale','basket','store','arrow'];
+  // The supplied files share gradient ids, so the page must not contain their drawings.
+  expect(html).not.toMatch(/<symbol|<linearGradient/);
   const inspect=async(p:typeof page)=>{
-    for(const name of names){
-      const definition=p.locator('symbol[id="moin-g-'+name+'"]');
-      await expect(definition).toHaveCount(1);
-      const uses=p.locator('use[href="#moin-g-'+name+'"]');
-      expect(await uses.count()).toBeGreaterThanOrEqual(2);
-    }
     const call=p.getByRole('link',{name:'Call',exact:true});
     await expect(call).toBeVisible();
-    const geometry=await call.locator('svg use').evaluate(el=>{
-      const box=(el as SVGGraphicsElement).getBBox();
-      return {width:box.width,height:box.height};
-    });
-    expect(geometry.width).toBeGreaterThan(0);
-    expect(geometry.height).toBeGreaterThan(0);
+    for(const icon of [call.locator('.moin-icon'),p.locator('.shop-promises .moin-icon').first()])expect(await iconShown(icon)).toBe(true);
   };
   await inspect(page);
   await page.getByRole('button',{name:'Add Mutton with bone',exact:true}).click();

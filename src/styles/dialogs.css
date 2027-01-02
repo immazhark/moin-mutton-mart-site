@@ -70,7 +70,7 @@
 .counter-token{position:fixed;top:0;left:0;z-index:20;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold2);color:var(--obs);pointer-events:none}
 
 /* Bottom navigation: 57 px plus the safe area; four equal items, icon above label. */
-.catalogue[data-mounted=true] .app-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:content-box;gap:4px;height:56px;padding:0 max(4px,calc(50% - 320px)) var(--safe-bottom);border-top:1px solid var(--gold3);background:var(--fo);pointer-events:auto}
+.catalogue[data-mounted=true] .app-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:content-box;gap:4px;height:55px;padding:0 max(4px,calc(50% - 320px)) var(--safe-bottom);border-top:1px solid var(--gold3);background:var(--fo);pointer-events:auto}
 .app-dock :is(a,button){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:48px;margin-block:2px;padding:0;border:1px solid transparent;border-radius:10px;background:none;color:#eee8d6;font-size:min(.8125rem,4vw);font-weight:500;line-height:16px;text-decoration:none;white-space:nowrap}
 .app-dock [aria-current]{border-color:#bfa467;background:#244c38;color:#f3d696;font-weight:700}
 .app-dock :focus-visible{outline-offset:-3px}

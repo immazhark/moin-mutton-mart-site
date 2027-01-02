@@ -24,10 +24,9 @@ test('local discovery is static and factual without making previews indexable',a
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',store.description);
     const highlights=page.locator('.shop-promises');
     await expect(highlights).toBeVisible();
-    await expect(highlights).toContainText('Halal');
     await expect(highlights).toContainText('Farm fresh daily');
     await expect(highlights).toContainText('Hygienic');
-    await expect(highlights).toContainText('hand-slaughtered');
+    await expect(page.locator('.market-hero')).toContainText('Halal, hand-slaughtered');
     await expect(highlights).toContainText('Free home delivery');
     await expect(highlights).toContainText('4–5 km');
     await expect(highlights).toContainText('Rapido');
@@ -90,6 +89,19 @@ test('hero states halal and stays inside the viewport at every width',async({pag
   }
 });
 
+for(const [time,state,title,detail] of [['10:00','open','Open now','Until 9 PM'],['20:30','soon','Closing in 30 min','Until 9 PM'],['22:00','closed','Closed now','Opens at 9 AM']] as const)test('the door sign says what the shop is at '+time,async({page})=>{
+  await page.clock.setFixedTime(new Date('2027-01-04T'+time+':00+05:30'));
+  for(const width of [390,1280]){
+    await page.setViewportSize({width,height:844});
+    await page.goto('/');
+    const sign=page.locator('.status-pill');
+    await expect(sign).toHaveAttribute('data-state',state);
+    await expect(sign).toBeVisible();
+    await expect(sign.locator('strong')).toHaveText(title);
+    await expect(sign.locator('small')).toHaveText(detail);
+  }
+});
+
 test('visit actions and native ordering guide stay usable without scripts at narrow and wide widths',async({browser,browserName})=>{
   const context=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce'});
   try{
@@ -124,7 +136,8 @@ test('visit actions and native ordering guide stay usable without scripts at nar
       await page.keyboard.press('Enter');
       await expect(answer).toBeVisible();
       await expect(question).toBeFocused();
-      expect(await question.evaluate(el=>getComputedStyle(el,'::after').transform)).not.toBe('none');
+      // Open shows the up chevron, closed the down chevron.
+      expect(await question.evaluate(el=>getComputedStyle(el,'::after').backgroundImage)).not.toBe(await visit.page().locator('.order-guide details:not([open]) summary').last().evaluate(el=>getComputedStyle(el,'::after').backgroundImage));
       await page.keyboard.press('Space');
       await expect(answer).not.toBeVisible();
       await expect(question).toBeFocused();

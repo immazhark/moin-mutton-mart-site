@@ -57,7 +57,7 @@ function unitHint(p:Product){
         <p class="status-pill" data-hours={hoursData}><CounterGlyph name="hours" theme="dark" size={24}/><span><strong>Shop hours</strong> <small>{hoursLabel}</small></span></p>
       </div>
     </div>
-    <img class="hero-halal" src="/art/halal-mark.svg" width="96" height="96" alt={halalLabel} fetchpriority="low" decoding="async"/>
+    <p class="hero-halal"><img src="/art/halal-mark.svg" width="96" height="96" alt="" fetchpriority="low" decoding="async"/><span>{halalLabel}</span></p>
   </section>
   <div class="shop-promises" role="group" aria-label="Shop highlights">
     <p><CounterGlyph name="fresh" size={32}/><strong>Farm fresh daily</strong></p>

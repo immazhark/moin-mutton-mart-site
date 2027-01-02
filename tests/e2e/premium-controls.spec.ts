@@ -38,12 +38,13 @@ test('icons are one family: every one shows a supplied file, for its surface and
   await ready(page);
   const icons=await page.locator('.moin-icon').evaluateAll(all=>all.map(el=>{
     const style=getComputedStyle(el),name=(el as HTMLElement).dataset.moinIcon!;
-    return {name,size:parseFloat(style.width),files:[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]),hidden:el.getAttribute('aria-hidden')};
+    return {name,size:parseFloat(style.width),fit:style.backgroundSize+' '+style.backgroundRepeat,files:[...style.backgroundImage.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]),hidden:el.getAttribute('aria-hidden')};
   }));
   expect(icons.length).toBeGreaterThan(40);
   for(const icon of icons){
     expect(icon.hidden,icon.name).toBe('true');
     expect(icon.files.length,icon.name).toBeGreaterThan(0);
+    expect(icon.fit,icon.name).toBe('contain no-repeat'); // else the 64 px art is cut off
     if(icon.size)expect([16,20,24,26,32],icon.name).toContain(icon.size);
   }
   for(const file of new Set(icons.flatMap(icon=>icon.files)))expect((await page.request.get(file)).headers()['content-type'],file).toContain('image/svg+xml');
