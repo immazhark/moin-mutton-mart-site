@@ -1085,3 +1085,12 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Never swap an icon file on hover or press.** The first swap has to load a file, and the icon blinks. Change colour or brightness.
 - **Gates:** closed. Production at `015de9f`, and no catalogue, Rules, DNS, membership, billing or indexing change.
 - **Next:** the owner decides on the production release of the candidate. Left in H08: both phones on this candidate, and sign-in on the daily rates phone. Then H09 and H11, each with its own approval.
+
+## 2027-01-02 Mutton red, a brighter console and the Campaigns wait (#159, not released)
+
+- **Owner feedback:** the site looks dull and brown; the console should be fresher for daily use; Campaigns took about a minute, twice, and locked the console.
+- **Cause, measured on the live project (anonymous, read-only):** with one stuck request, a Firestore SDK read was still waiting after 65 s, and the next read joined the same wait. What made the owner's connection stick is not known.
+- **Fix:** owner reads stop at 8 s and reconnect (`readFromServer` in `firestore.ts`); the retry then loaded in about 0.15 s. Specials use the public REST read, and waiting for them locks nothing else. The save transaction has no time limit of its own, as before.
+- **Colour:** `--maroon` (`#8e1b2a`) is the brand red in the shop, `--red` in the console. On charcoal use it as a solid shape only: its contrast there is 2.0. Green stays for actions, halal and open.
+- **Gates:** closed. No production, catalogue, Rules, DNS, membership, billing or indexing change.
+- **Next:** the owner approves the shop preview and the console test copy; then merge; then a production release with its own approval.
