@@ -250,7 +250,7 @@ E1 to E5 and M4 are done: see the section above.
 
 H08 stays open for two things only:
 
-1. **Owner console on a real phone (ADM-01 to ADM-08): PENDING.** The preview of `main` has no Firebase configuration, and the console in production is the older one. Use the isolated test copy, branch `qa/admin-acceptance` (never merge it): https://qa-admin-acceptance.moin-mutton-mart-site.pages.dev/admin/. Same console and save logic, made-up rates in the browser tab, no Firebase SDK. It does not test Google sign-in or the Firestore Rules; the emulator suites and H06 cover those.
+1. **Owner console on a real phone (ADM-01 to ADM-08): PENDING.** The preview of `main` has no Firebase configuration, and a save in production changes the real shop. Use the isolated test copy, branch `qa/admin-acceptance` (never merge it): https://qa-admin-acceptance.moin-mutton-mart-site.pages.dev/admin/. Same console and save logic, made-up rates in the browser tab, no Firebase SDK. It does not test Google sign-in or the Firestore Rules; the emulator suites and H06 cover those.
 2. **M3, sign-in only:** nobody recorded a successful sign-in on the phone that will be used for the daily rates.
 
 | # | Check | Who |

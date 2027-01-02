@@ -1092,3 +1092,11 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **PENDING:** the owner console on a real phone. Test copy with made-up data: https://qa-admin-acceptance.moin-mutton-mart-site.pages.dev/admin/, branch `qa/admin-acceptance`. **Never merge that branch:** it replaces Firebase with test data. Delete it after the acceptance.
 - **Gates:** closed. No production, catalogue, Rules, membership, DNS, billing or indexing change.
 - **Next:** the owner's result for the console, sign-in on the daily rates phone (M3), then the decision on the production release.
+
+## 2027-01-02 Released: `5657da2` is live
+
+- **Approved in writing by the owner and released:** `feat/modern-market-storefront` moved from `015de9f` to `5657da2` (fast-forward), deployment `14180085-b2c7-479b-8b5e-637edc51a51b`. This replaces "no production change" in the entry above.
+- **Checked on `https://moinmuttonmart.in`, read only:** same stylesheet as the preview of `main`, five routes with the right status and noindex, no rate shown, requests closed, Google sign-in button on `/admin/`, no script error. Catalogue unchanged: revision 2, same update time.
+- **Not checked:** sign-in to the new console in production, and a real save with it.
+- **Rollback:** deployment `8c89f131` (`015de9f`); LAUNCH-SEQUENCE, "Rollback by layer".
+- **Next:** the owner's result for the console test copy, M3, then H09 with its own approval. H11 stays closed.
