@@ -80,7 +80,8 @@ test('the active item follows manual scrolling through to the last section',asyn
   const look=(name:Parameters<typeof item>[1])=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor}));
   const [on,off]=[await look('Contact'),await look('Home')];
   expect(on.art).toContain('/selected.');expect(off.art).not.toContain('/selected.');
-  expect(on.weight).toBeGreaterThan(off.weight);expect(on.edge).not.toBe(off.edge);
+  expect(on.weight).toBeGreaterThan(off.weight);
+  await expect.poll(async()=>(await look('Contact')).edge).not.toBe(off.edge); // the edge fades in
 });
 
 test('an empty basket opens, explains itself, and Browse cuts leads to the cuts',async({page})=>{
