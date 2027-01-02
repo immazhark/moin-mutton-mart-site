@@ -198,19 +198,19 @@ body.sheet-open{overflow:hidden}
 @media(min-width:640px){.sheet{margin:auto;max-height:90dvh;--side:24px}.sheet:not(.cut-detail){max-width:640px}}
 @media(max-height:30rem){.sheet{scroll-padding-block:1rem}:is(.sheet-head,.detail-add){position:static}}
 
-/* One interaction system. Pointer: light and depth. Press: sinks 2 px. Keyboard: a ring. Nothing changes size. */
-.storefront :is(a,button,summary,.product-card){transition:color var(--quick),background-color var(--quick),border-color var(--quick),box-shadow var(--quick),filter var(--quick),transform var(--quick)}
+/* One interaction system. Pointer: light and depth. Press: recessed shadow without moving hit area. Keyboard: a ring. Nothing changes size. */
+.storefront :is(a,button,summary,.product-card){transition:color var(--quick),background-color var(--quick),border-color var(--quick),box-shadow var(--quick),filter var(--quick)}
 .storefront :is(.site-header,.hero,.app-bottom,.sheet-head,.site-footer) :focus-visible{outline-color:var(--gold2)}
 .storefront .add:focus-visible{outline:2px solid var(--focus)}
 [data-action=check][aria-disabled=true]{filter:saturate(.6) brightness(1.1);cursor:progress}
 @media(hover:hover) and (pointer:fine){
-.storefront :is(.btn-primary,.add,.stepper button):hover:not(:disabled){filter:brightness(1.18);box-shadow:var(--green-e),var(--lift)}
+.storefront :is(.btn-primary,.add,.stepper button):hover:not(:disabled,[aria-disabled=true]){filter:brightness(1.18);box-shadow:var(--green-e),var(--lift)}
 :is(.hero-cta,.basket-bar button):hover{filter:brightness(1.08);box-shadow:var(--gold-e),var(--lift)}
-.storefront :is(.call,.hdr-order,.hdr-search,.icon-btn):hover{border-color:var(--gold2);background:#c6a65b40;color:#fff6dd}
-.storefront .btn-secondary:hover{border-color:var(--gold3);background-color:#fff;box-shadow:var(--lift)}
+.storefront :is(.call,.hdr-order,.hdr-search,.icon-btn):hover:not(:disabled,[aria-disabled=true]){border-color:var(--gold2);background:#c6a65b40;color:#fff6dd}
+.storefront .btn-secondary:hover:not(:disabled,[aria-disabled=true]){border-color:var(--gold3);background-color:#fff;box-shadow:var(--lift)}
 .product-card:hover{box-shadow:var(--lift)}
 .product-card[data-selected=true]:hover{box-shadow:0 0 0 1px var(--fo),var(--lift)}
-.storefront :is(.chip,.fulfil-cards button,.approved-categories button,.today-specials button,.photo-range li a):hover:not([aria-pressed=true]){border-color:var(--gold3);background-color:#f6ecd8}
+.storefront :is(.chip,.fulfil-cards button,.approved-categories button,.today-specials button,.photo-range li a):hover:not([aria-pressed=true],:disabled,[aria-disabled=true]){border-color:var(--gold3);background-color:#f6ecd8}
 .storefront summary:hover,.link-btn:hover{background-color:#f6ecd8}
 .app-dock :is(a,button):hover{color:var(--gold2)}
 @media(min-width:1024px){.app-dock button:hover{background:#294b3b}}
@@ -221,7 +221,7 @@ body.sheet-open{overflow:hidden}
 @media(min-width:1024px){.app-dock button:active{background:#0b2c20}}
 .storefront :is(.approved-categories button,.fulfil-cards button):active{background-color:#e6e0c9}
 @media(prefers-reduced-motion:no-preference){
-.storefront :is(.btn-primary,.btn-secondary,.add,.hero-cta,.call,.hdr-order,.hdr-search,.icon-btn,.chip,.link-btn,.basket-bar button):active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.storefront :is(.btn-primary,.btn-secondary,.add,.hero-cta,.call,.hdr-order,.hdr-search,.icon-btn,.chip,.link-btn,.basket-bar button):active:not(:disabled,[aria-disabled=true]){box-shadow:inset 0 1px 4px #0003}
 .sheet[open]{animation:sheet-in .2s cubic-bezier(.2,.75,.25,1)}
 }
 @keyframes sheet-in{from{opacity:.7;transform:translateY(16px)}}

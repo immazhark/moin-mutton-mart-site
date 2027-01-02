@@ -211,7 +211,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .storefront .call{padding:0 24px}
 .call-t{display:inline}
 .storefront .site-nav{display:flex;gap:4px;margin-right:12px}
-.site-nav a{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:#efe6d2;text-decoration:none;font-size:1rem;font-weight:600;background:none}
+.site-nav a{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:#efe6d2;text-decoration:none;font-size:1rem;font-weight:500;background:none}
 .site-nav a::after{content:"";position:absolute;inset-inline:12px;bottom:4px;height:3px;background:var(--gold2);transform:scaleX(0);transform-origin:center}
 .site-nav [aria-current]{color:var(--gold2)}
 .site-nav [aria-current]::after,.site-nav a:focus-visible::after{transform:scaleX(1)}

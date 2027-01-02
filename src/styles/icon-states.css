@@ -1,35 +1,28 @@
-/* Signature Hardware states. Each state stands over the normal art, so nothing blinks while its file loads. */
-[data-moin-icon=all]{--moin-hover-light:url(../assets/precision-icons/light/all/hover.svg);--moin-selected-light:url(../assets/precision-icons/light/all/selected.svg);--moin-selected-hover-light:url(../assets/precision-icons/light/all/selected-hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/all/pressed.svg);--moin-selected-pressed-light:url(../assets/precision-icons/light/all/selected-pressed.svg)}
-[data-moin-icon=arrow-right]{--moin-hover-light:url(../assets/precision-icons/light/arrow-right/hover.svg);--moin-hover-dark:url(../assets/precision-icons/dark/arrow-right/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/arrow-right/pressed.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/arrow-right/pressed.svg)}
-[data-moin-icon=basket]{--moin-hover-dark:url(../assets/precision-icons/dark/basket/hover.svg);--moin-selected-dark:url(../assets/precision-icons/dark/basket/selected.svg);--moin-selected-hover-dark:url(../assets/precision-icons/dark/basket/selected-hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/basket/pressed.svg);--moin-selected-pressed-dark:url(../assets/precision-icons/dark/basket/selected-pressed.svg)}
-[data-moin-icon=check]{--moin-hover-dark:url(../assets/precision-icons/dark/check/hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/check/pressed.svg);--moin-disabled-dark:url(../assets/precision-icons/dark/check/disabled.svg)}
-[data-moin-icon=chevron-right]{--moin-hover-light:url(../assets/precision-icons/light/chevron-right/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/chevron-right/pressed.svg)}
-[data-moin-icon=close]{--moin-hover-dark:url(../assets/precision-icons/dark/close/hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/close/pressed.svg)}
-[data-moin-icon=contact]{--moin-hover-light:url(../assets/precision-icons/light/contact/hover.svg);--moin-hover-dark:url(../assets/precision-icons/dark/contact/hover.svg);--moin-selected-light:url(../assets/precision-icons/light/contact/selected.svg);--moin-selected-dark:url(../assets/precision-icons/dark/contact/selected.svg);--moin-selected-hover-light:url(../assets/precision-icons/light/contact/selected-hover.svg);--moin-selected-hover-dark:url(../assets/precision-icons/dark/contact/selected-hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/contact/pressed.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/contact/pressed.svg);--moin-selected-pressed-light:url(../assets/precision-icons/light/contact/selected-pressed.svg);--moin-selected-pressed-dark:url(../assets/precision-icons/dark/contact/selected-pressed.svg)}
-[data-moin-icon=copy]{--moin-hover-light:url(../assets/precision-icons/light/copy/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/copy/pressed.svg);--moin-disabled-light:url(../assets/precision-icons/light/copy/disabled.svg)}
-[data-moin-icon=cuts]{--moin-hover-dark:url(../assets/precision-icons/dark/cuts/hover.svg);--moin-selected-dark:url(../assets/precision-icons/dark/cuts/selected.svg);--moin-selected-hover-dark:url(../assets/precision-icons/dark/cuts/selected-hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/cuts/pressed.svg);--moin-selected-pressed-dark:url(../assets/precision-icons/dark/cuts/selected-pressed.svg)}
-[data-moin-icon=delivery]{--moin-hover-light:url(../assets/precision-icons/light/delivery/hover.svg);--moin-selected-light:url(../assets/precision-icons/light/delivery/selected.svg);--moin-selected-hover-light:url(../assets/precision-icons/light/delivery/selected-hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/delivery/pressed.svg);--moin-selected-pressed-light:url(../assets/precision-icons/light/delivery/selected-pressed.svg)}
-[data-moin-icon=directions]{--moin-hover-light:url(../assets/precision-icons/light/directions/hover.svg);--moin-hover-dark:url(../assets/precision-icons/dark/directions/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/directions/pressed.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/directions/pressed.svg)}
-[data-moin-icon=home]{--moin-hover-dark:url(../assets/precision-icons/dark/home/hover.svg);--moin-selected-dark:url(../assets/precision-icons/dark/home/selected.svg);--moin-selected-hover-dark:url(../assets/precision-icons/dark/home/selected-hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/home/pressed.svg);--moin-selected-pressed-dark:url(../assets/precision-icons/dark/home/selected-pressed.svg)}
-[data-moin-icon=minus]{--moin-hover-dark:url(../assets/precision-icons/dark/minus/hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/minus/pressed.svg);--moin-disabled-light:url(../assets/precision-icons/light/minus/disabled.svg)}
-[data-moin-icon=phone]{--moin-hover-light:url(../assets/precision-icons/light/phone/hover.svg);--moin-hover-dark:url(../assets/precision-icons/dark/phone/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/phone/pressed.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/phone/pressed.svg)}
-[data-moin-icon=plus]{--moin-hover-dark:url(../assets/precision-icons/dark/plus/hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/plus/pressed.svg);--moin-disabled-light:url(../assets/precision-icons/light/plus/disabled.svg)}
-[data-moin-icon=review]{--moin-hover-light:url(../assets/precision-icons/light/review/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/review/pressed.svg)}
-[data-moin-icon=search]{--moin-hover-dark:url(../assets/precision-icons/dark/search/hover.svg);--moin-pressed-dark:url(../assets/precision-icons/dark/search/pressed.svg)}
-[data-moin-icon=store]{--moin-hover-light:url(../assets/precision-icons/light/store/hover.svg);--moin-selected-light:url(../assets/precision-icons/light/store/selected.svg);--moin-selected-hover-light:url(../assets/precision-icons/light/store/selected-hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/store/pressed.svg);--moin-selected-pressed-light:url(../assets/precision-icons/light/store/selected-pressed.svg)}
-[data-moin-icon=trash]{--moin-hover-light:url(../assets/precision-icons/light/trash/hover.svg);--moin-pressed-light:url(../assets/precision-icons/light/trash/pressed.svg)}
+/* Moin Precision semantic states. Pointer feedback does not swap files. */
+[data-moin-icon=all]{--moin-selected-light:url(../assets/precision-icons/light/all/selected.svg);}
+[data-moin-icon=basket]{--moin-selected-dark:url(../assets/precision-icons/dark/basket/selected.svg);}
+[data-moin-icon=check]{--moin-disabled-dark:url(../assets/precision-icons/dark/check/disabled.svg)}
+[data-moin-icon=contact]{--moin-selected-light:url(../assets/precision-icons/light/contact/selected.svg);--moin-selected-dark:url(../assets/precision-icons/dark/contact/selected.svg);}
+[data-moin-icon=copy]{--moin-disabled-light:url(../assets/precision-icons/light/copy/disabled.svg)}
+[data-moin-icon=cuts]{--moin-selected-dark:url(../assets/precision-icons/dark/cuts/selected.svg);}
+[data-moin-icon=delivery]{--moin-selected-light:url(../assets/precision-icons/light/delivery/selected.svg);}
+[data-moin-icon=home]{--moin-selected-dark:url(../assets/precision-icons/dark/home/selected.svg);}
+[data-moin-icon=minus]{--moin-disabled-light:url(../assets/precision-icons/light/minus/disabled.svg)}
+[data-moin-icon=plus]{--moin-disabled-light:url(../assets/precision-icons/light/plus/disabled.svg)}
+[data-moin-icon=store]{--moin-selected-light:url(../assets/precision-icons/light/store/selected.svg);}
 .moin-control:is([aria-current],[aria-pressed=true]) .moin-icon{background-image:var(--moin-selected-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
 .moin-control[data-moin-theme=dark]:is([aria-current],[aria-pressed=true]) .moin-icon{background-image:var(--moin-selected-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
+/* Never replace the image URL on pointer entry/exit or press. The normal or
+   selected vector stays painted; color feedback is compositor-only. The
+   separate design-kit hover/press drawings remain archived, not loaded. */
 @media(hover:hover) and (pointer:fine){
-.moin-control:not(:disabled,[aria-disabled=true]):hover .moin-icon{background-image:var(--moin-hover-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
-.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):hover .moin-icon{background-image:var(--moin-hover-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
-.moin-control:is([aria-current],[aria-pressed=true]):not(:disabled,[aria-disabled=true]):hover .moin-icon{background-image:var(--moin-selected-hover-light,var(--moin-selected-light,var(--moin-normal-light,var(--moin-normal-dark,none))))}
-.moin-control[data-moin-theme=dark]:is([aria-current],[aria-pressed=true]):not(:disabled,[aria-disabled=true]):hover .moin-icon{background-image:var(--moin-selected-hover-dark,var(--moin-selected-dark,var(--moin-normal-dark,var(--moin-normal-light,none))))}
+.moin-control:not(:disabled,[aria-disabled=true]):hover .moin-icon{filter:brightness(.82)}
+.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):hover .moin-icon{filter:brightness(1.15)}
 }
-.moin-control:not(:disabled,[aria-disabled=true]):active .moin-icon{background-image:var(--moin-pressed-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
-.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):active .moin-icon{background-image:var(--moin-pressed-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
-.moin-control:is([aria-current],[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active .moin-icon{background-image:var(--moin-selected-pressed-light,var(--moin-selected-light,var(--moin-normal-light,var(--moin-normal-dark,none))))}
-.moin-control[data-moin-theme=dark]:is([aria-current],[aria-pressed=true]):not(:disabled,[aria-disabled=true]):active .moin-icon{background-image:var(--moin-selected-pressed-dark,var(--moin-selected-dark,var(--moin-normal-dark,var(--moin-normal-light,none))))}
-.moin-control:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-light,var(--moin-normal-light))}
-.moin-control[data-moin-theme=dark]:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-dark,var(--moin-normal-dark))}
+.moin-control:not(:disabled,[aria-disabled=true]):active .moin-icon{filter:brightness(.72)}
+.moin-control[data-moin-theme=dark]:not(:disabled,[aria-disabled=true]):active .moin-icon{filter:brightness(.90)}
+@media(prefers-reduced-motion:no-preference){.moin-icon{transition:filter .12s ease}}
+@media(forced-colors:active){.moin-control .moin-icon{filter:none!important}}
+.moin-control:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-light,var(--moin-normal-light,var(--moin-normal-dark,none)))}
+.moin-control[data-moin-theme=dark]:is(:disabled,[aria-disabled=true]) .moin-icon{background-image:var(--moin-disabled-dark,var(--moin-normal-dark,var(--moin-normal-light,none)))}
 @media(forced-colors:active){.moin-control:is(:disabled,[aria-disabled=true]) .moin-icon{background:GrayText!important}}

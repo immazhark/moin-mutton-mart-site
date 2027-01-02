@@ -10,9 +10,9 @@ async function open(page:Page,width:number,height=900){
 test('desktop navigation is sticky, active and hover underlines do not use a pill',async({page})=>{
   await open(page,1920,1080);
   const header=page.locator('.site-header'),home=page.locator('.site-nav a').first(),cuts=page.locator('.site-nav a').nth(1);
-  const look=(el:typeof home)=>el.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,underline:getComputedStyle(e,'::after').transform,height:getComputedStyle(e,'::after').height}));
+  const look=(el:typeof home)=>el.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,underline:getComputedStyle(e,'::after').transform,height:getComputedStyle(e,'::after').height,weight:getComputedStyle(e).fontWeight}));
   const initial=await look(home);
-  expect(initial.bg).toBe('rgba(0, 0, 0, 0)');expect(initial.height).toBe('3px');
+  expect(initial.bg).toBe('rgba(0, 0, 0, 0)');expect(initial.height).toBe('3px');expect(initial.weight).toBe('500');
   expect(initial.underline).not.toBe((await look(cuts)).underline);
   await cuts.hover();
   await expect.poll(async()=>(await look(cuts)).underline).toBe(initial.underline);
