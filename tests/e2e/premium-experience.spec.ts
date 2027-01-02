@@ -118,7 +118,7 @@ for(const width of [320,360,390,430,768,1024,1280,1440,1920])test(`contact and f
     expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
     expect(box.x+box.width).toBeLessThanOrEqual(width);
   }
-  for(const icon of await page.locator('.shop-promises svg').all()){
+  for(const icon of await page.locator('.shop-promises .moin-icon').all()){
     const size=(await icon.boundingBox())!.width;
     expect(size).toBeGreaterThanOrEqual(26);expect(size).toBeLessThanOrEqual(40);
   }

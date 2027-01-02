@@ -2,7 +2,8 @@
 import BrandIcon from '../components/BrandIcon.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
-import {iconPath} from '../data/icons';
+import backIcon from '../assets/signature-hardware/dark/arrow-left/normal.svg?url';
+import phoneIcon from '../assets/signature-hardware/light/phone/normal.svg?url';
 import {shop,callUrl} from '../data/shop';
 import '../styles/utility.css';
 ---
@@ -26,8 +27,8 @@ import '../styles/utility.css';
     <h1>This page is not on the counter</h1>
     <p>The link may have changed. Browse the range or call the shop for help.</p>
     <div class="missing-actions">
-      <a class="btn-primary" href="/"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d={iconPath('arrow-left')}/></svg> Back to the counter</a>
-      <a class="btn-secondary" href={callUrl}><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d={iconPath('phone')}/></svg> Call the shop</a>
+      <a class="btn-primary" href="/"><img src={backIcon} width="20" height="20" alt=""/> Back to the counter</a>
+      <a class="btn-secondary" href={callUrl}><img src={phoneIcon} width="20" height="20" alt=""/> Call the shop</a>
     </div>
   </main>
 </body>

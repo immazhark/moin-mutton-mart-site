@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {iconShown} from '../support/icon';
 
 test('both storefront entry URLs receive identical bounded early resource hints',async({page,request})=>{
   const home=await request.get('/');
@@ -37,19 +38,19 @@ test('review and cut detail reuse existing local glyphs without changing accessi
   await page.getByRole('button',{name:'View Mutton with bone — Product photo',exact:true}).click();
   const detail=page.getByRole('dialog',{name:'Mutton with bone'});
   const add=detail.getByRole('button',{name:'Add 500 g to basket'});
-  await expect(add.locator('svg use')).toHaveAttribute('href','#moin-g-plus');
-  expect(await add.locator('svg use').evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(0);
+  await expect(add.locator('.moin-icon')).toHaveAttribute('data-moin-icon','plus');
+  expect(await iconShown(add.locator('.moin-icon'))).toBe(true);
   await add.click();
   const review=page.getByRole('button',{name:'Review request'});
-  await expect(review.locator('svg use')).toHaveAttribute('href','#moin-g-chevron');
+  await expect(review.locator('.moin-icon')).toHaveAttribute('data-moin-icon','chevron-right');
   await review.click();
   const sheet=page.getByRole('dialog',{name:'Your request'});
   const increase=sheet.getByRole('button',{name:'Increase Mutton with bone',exact:true});
   const decrease=sheet.getByRole('button',{name:'Reduce Mutton with bone',exact:true});
-  await expect(increase.locator('svg use')).toHaveAttribute('href','#moin-g-plus');
-  await expect(decrease.locator('svg use')).toHaveAttribute('href','#moin-g-minus');
+  await expect(increase.locator('.moin-icon')).toHaveAttribute('data-moin-icon','plus');
+  await expect(decrease.locator('.moin-icon')).toHaveAttribute('data-moin-icon','minus');
   for(const control of [increase,decrease]){
-    expect(await control.locator('svg use').evaluate((el:SVGGraphicsElement)=>el.getBBox().width)).toBeGreaterThan(0);
+    expect(await iconShown(control.locator('.moin-icon'))).toBe(true);
   }
   await increase.click();
   await expect(sheet.getByText('1 kg',{exact:true})).toBeVisible();

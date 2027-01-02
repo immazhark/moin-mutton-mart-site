@@ -12,7 +12,7 @@ async function open(page:Page,width:number,height=844){
 for(const width of [320,390,768,1280])test(`every Add button is a centred 48 px target with its own name at ${width}px`,async({page})=>{
   await open(page,width);
   const buttons=await page.locator('.product-body .add').evaluateAll(all=>all.map(b=>{
-    const box=b.getBoundingClientRect(),icon=b.querySelector('svg')!.getBoundingClientRect(),label=b.querySelector('.add-label')!.getBoundingClientRect();
+    const box=b.getBoundingClientRect(),icon=b.querySelector('.moin-icon')!.getBoundingClientRect(),label=b.querySelector('.add-label')!.getBoundingClientRect();
     // On wide cards the icon and its visible label are centred together.
     const left=icon.left,right=label.width?label.right:icon.right;
     return {w:box.width,h:box.height,dx:(left+right)/2-(box.left+box.right)/2,dy:(icon.top+icon.bottom)/2-(box.top+box.bottom)/2};
@@ -57,22 +57,22 @@ test('the halal mark is shown twice, named once, and claims no certificate',asyn
   const seal=page.getByRole('img',{name:'Halal, Moin Mutton Mart'});
   await expect(seal).toHaveCount(1);
   await seal.scrollIntoViewIfNeeded();
-  for(const mark of [seal,page.locator('.shop-promises img')])await expect.poll(()=>mark.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
-  await expect(page.locator('.shop-promises')).toContainText('Halal, hand-slaughtered');
+  for(const mark of [seal,page.locator('.hero-halal img')])await expect.poll(()=>mark.evaluate((i:HTMLImageElement)=>i.complete&&i.naturalWidth>0)).toBe(true);
+  await expect(page.locator('.market-hero')).toContainText('Halal, hand-slaughtered');
   await expect(page.getByRole('region',{name:'Halal, hand-slaughtered'})).toContainText('in front of our owner');
   expect(await page.locator('body').innerText()).not.toMatch(/certif(ied|icate)/i);
 });
 
-test('the four shop facts share one line for icons and one for text, each in two lines at most',async({page})=>{
+test('the three shop facts share one line for icons and one for text, each in two lines at most',async({page})=>{
   for(const width of [320,360,390,430,768,1280]){
     await open(page,width);
     const facts=await page.locator('.shop-promises p:not(.delivery-promise)').evaluateAll(all=>all.map(p=>{
-      const icon=p.querySelector('img,.promise-icon')!.getBoundingClientRect(),text=p.querySelector('strong')!,r=text.getBoundingClientRect();
+      const icon=p.querySelector('.moin-icon')!.getBoundingClientRect(),text=p.querySelector('strong')!,r=text.getBoundingClientRect();
       return {icon:Math.round(icon.top),size:Math.round(icon.width),text:Math.round(r.top),lines:Math.round(r.height/parseFloat(getComputedStyle(text).lineHeight)),spill:text.scrollWidth-text.clientWidth};
     }));
-    expect(facts).toHaveLength(4);
+    expect(facts).toHaveLength(3);
     for(const fact of facts){
-      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(44);expect(fact.lines).toBeLessThanOrEqual(2);
+      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(32);expect(fact.lines).toBeLessThanOrEqual(2);
       if(width<900)expect(fact.text,width+'').toBe(facts[0].text);
     }
   }

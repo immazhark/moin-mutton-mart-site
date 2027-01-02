@@ -15,7 +15,6 @@ import brain from '../assets/product-sources/mutton-brain-representative.webp';
 import bonelessChicken from '../assets/product-sources/boneless-chicken-representative.webp';
 import CutMark from './CutMark.astro';
 import CounterGlyph from './CounterGlyph.astro';
-import {icons,iconPath} from '../data/icons';
 import {products,categories} from '../data/products';
 import {cataloguePhoto,enquiryPhotos,photoPath} from '../data/product-photos';
 import {shop,callUrl,whatsappUrl,deliveryLimit,deliveryFarther,halalLabel,openingHoursNote} from '../data/shop';
@@ -47,11 +46,6 @@ function unitHint(p:Product){
 }
 ---
 <section id="catalogue" tabindex="-1" class="catalogue" aria-labelledby="shop-title">
-  <svg class="counter-glyph-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      {Object.entries(icons).map(([name,file])=><symbol id={'moin-g-'+name} viewBox="0 0 256 256"><path d={iconPath(file)}/></symbol>)}
-      </defs>
-  </svg>
   <section class="market-hero hero" aria-label="Welcome">
     <img class="hero-photo" src="/art/hero-chops.webp" srcset="/art/hero-chops-360.webp 360w, /art/hero-chops.webp 480w" sizes="(min-width:640px) 56vw, 52vw" width="480" height="480" alt="" fetchpriority="high" decoding="async"/>
     <div class="market-hero-copy">
@@ -59,27 +53,27 @@ function unitHint(p:Product){
       <h2 class="hero-title">Fresh Halal Cuts <span>for Your Kitchen</span></h2>
       <p class="hero-lede">Fresh halal mutton, chicken and speciality cuts, carefully cut and ready for your meals.</p>
       <div class="hero-actions">
-        <a class="hero-cta" href="#cut-range">Explore Our Cuts <CounterGlyph name="arrow" size={16}/></a>
-        <p class="status-pill" data-hours={hoursData}><span>{hoursLabel}</span></p>
+        <a class="hero-cta moin-control" href="#cut-range">Explore Our Cuts <CounterGlyph name="arrow-right"/></a>
+        <p class="status-pill" data-hours={hoursData}><CounterGlyph name="hours" theme="dark" size={24}/><span><strong>Shop hours</strong> <small>{hoursLabel}</small></span></p>
       </div>
     </div>
+    <p class="hero-halal"><img src="/art/halal-mark.svg" width="96" height="96" alt="" fetchpriority="low" decoding="async"/><span>{halalLabel}</span></p>
   </section>
   <div class="shop-promises" role="group" aria-label="Shop highlights">
-    <p><img src="/art/halal-mark.svg" width="44" height="44" alt="" fetchpriority="low" decoding="async"/><strong>{halalLabel}</strong></p>
-    <p><span class="promise-icon"><CounterGlyph name="farm" size={28}/></span><strong>Farm fresh daily</strong></p>
-    <p><span class="promise-icon"><CounterGlyph name="clean" size={28}/></span><strong>Hygienic handling</strong></p>
-    <p><span class="promise-icon"><CounterGlyph name="truck" size={28}/></span><strong>Free home delivery</strong></p>
+    <p><CounterGlyph name="fresh" size={32}/><strong>Farm fresh daily</strong></p>
+    <p><CounterGlyph name="hygiene" size={32}/><strong>Hygienic handling</strong></p>
+    <p><CounterGlyph name="delivery" size={32}/><strong>Free home delivery</strong></p>
     <p class="delivery-promise"><span>Free delivery {deliveryLimit} <span>{deliveryFarther}</span></span></p>
   </div>
   <div class="shop-head" id="cut-range">
     <h1 id="shop-title" tabindex="-1">Choose your cuts</h1>
     <p class="status" role="status" data-role="status">Live rates not checked · ask the shop</p>
-    <a class="btn-secondary" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message"/> Ask on WhatsApp</a>
+    <a class="btn-secondary moin-control" data-role="style-fallback" href={whatsappUrl} target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> Ask on WhatsApp</a>
   </div>
   <div class="app-search"><label class="search"><CounterGlyph name="search"/><span class="sr-only">Search the range</span><input disabled data-style-gated data-role="search" type="search" dir="auto" maxlength="80" enterkeyhint="search" placeholder="Search cuts, e.g. Raan or Keema"/></label></div>
   <div class="categories approved-categories" role="group" aria-label="Categories">
-    {categories.map(category=><button disabled data-style-gated type="button" data-category-filter={category} aria-pressed={category==='All'?'true':'false'}>
-      {catPhoto[category]?<img class="cat-photo" src={catPhoto[category][0]} srcset={catPhoto[category][0].replace('-320','-160')+' 160w, '+catPhoto[category][0]+' 320w'} sizes="80px" width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:<span class="cat-all"><CounterGlyph name="cuts" size={24}/></span>}
+    {categories.map(category=><button disabled data-style-gated type="button" class="moin-control" data-category-filter={category} aria-pressed={category==='All'?'true':'false'}>
+      {catPhoto[category]?<img class="cat-photo" src={catPhoto[category][0]} srcset={catPhoto[category][0].replace('-320','-160')+' 160w, '+catPhoto[category][0]+' 320w'} sizes="80px" width="320" height="320" alt="" loading="lazy" fetchpriority="low"/>:<span class="cat-all"><CounterGlyph name="all" size={32}/></span>}
       <span class="category-label">{category}</span><span class="category-sub">{catSub[category]}</span>
     </button>)}
   </div>
@@ -102,7 +96,7 @@ function unitHint(p:Product){
           <p class="unit-hint">{unitHint(p)}{p.unit==='g'&&<> <span class="unit-amount">{formatQuantity(p,p.step)}</span></>}{p.unit==='set'&&p.setContents&&<> <span class="unit-amount">{p.setContents}</span></>}</p>
           <p class="rate" data-role="rate" data-kind="ask">Ask for today’s rate</p><p class="availability" data-role="availability" hidden>Confirm with shop</p>
           {photo?.representative&&<p class="image-note">{visualLabel}</p>}
-          <button disabled data-style-gated type="button" class="add" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/><span class="add-label">Add</span></button>
+          <button disabled data-style-gated type="button" class="add moin-control" data-moin-theme="dark" data-action="increase" aria-label={'Add '+p.name}><CounterGlyph name="plus"/><span class="add-label">Add</span></button>
         </div>
       </article>;
     })}
@@ -115,7 +109,7 @@ function unitHint(p:Product){
     <summary><h2>More cuts to enquire about</h2></summary>
     <p>Ask the shop to confirm availability, quantity and today’s rate. Full photos open in a new tab.</p>
     <ul>{enquiryPhotos.map(photo=><li data-photo-category={photo.category}><a href={photoPath(photo,800)} target="_blank" rel="noopener noreferrer"><strong>{photo.name}</strong><span>{photo.localName}</span></a></li>)}</ul>
-    <a class="btn-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="message"/> Ask about additional cuts</a>
+    <a class="btn-secondary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask about additional cuts</a>
   </details>
   <section id="atlas" class="atlas" aria-labelledby="atlas-title">
     <h2 id="atlas-title">Know your cuts</h2>
@@ -123,49 +117,49 @@ function unitHint(p:Product){
     <a class="atlas-link" href="/cuts/">See all cuts on one page</a>
   </section>
   <details class="quantity-guide">
-    <summary><CounterGlyph name="scale"/><span>Choosing quantities &amp; cuts</span><CounterGlyph name="chevron" class="guide-chevron"/></summary>
+    <summary><CounterGlyph name="scale" size={24}/><span>Choosing quantities &amp; cuts</span></summary>
     <div class="guide-copy"><p>Choose by weight, piece or set as shown. These are requested quantities; the shop confirms the actual weight and charging unit.</p><p>Add your preparation preference in the review. The shop confirms whether it can provide the cut.</p></div>
   </details>
   <div class="app-bottom" data-role="app-bottom">
   <div class="basket-bar" data-role="basket" hidden>
-    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" size={24}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong></span><button type="button" data-action="open">Review request <CounterGlyph name="chevron" size={16}/></button>
+    <span class="basket-icon" data-motion-target="basket"><CounterGlyph name="basket" theme="dark" size={24}/></span><span class="basket-text"><strong role="status" aria-live="polite" data-role="count"></strong></span><button type="button" class="moin-control" data-action="open">Review request <CounterGlyph name="chevron-right" size={16}/></button>
   </div>
   <nav class="app-dock" aria-label="Shop navigation">
-    <a href="#top" data-dock="home" aria-current="location"><CounterGlyph name="home" on="home-on" size={24}/><span class="dock-label">Home</span></a>
-    <a href="#cut-range" data-dock="shop"><CounterGlyph name="cuts" on="cuts-on" size={24}/><span class="dock-label">Cuts</span></a>
-    <button type="button" data-dock="basket" data-action="basket-nav" aria-label="Basket, 0 items"><CounterGlyph name="basket" on="basket-on" size={24}/><span class="dock-label">Basket</span> <span data-role="dock-count" class="dock-count" hidden>0</span></button>
-    <a href="#visit-title" data-dock="contact"><CounterGlyph name="chat" on="chat-on" size={24}/><span class="dock-label">Contact</span></a>
+    <a class="moin-control" data-moin-theme="dark" href="#top" data-dock="home" aria-current="location"><CounterGlyph name="home" size={26}/><span class="dock-label">Home</span></a>
+    <a class="moin-control" data-moin-theme="dark" href="#cut-range" data-dock="shop"><CounterGlyph name="cuts" size={26}/><span class="dock-label">Cuts</span></a>
+    <button type="button" class="moin-control" data-moin-theme="dark" data-dock="basket" data-action="basket-nav" aria-label="Basket, 0 items"><CounterGlyph name="basket" size={26}/><span class="dock-label">Basket</span> <span data-role="dock-count" class="dock-count" hidden>0</span></button>
+    <a class="moin-control" data-moin-theme="dark" href="#visit-title" data-dock="contact"><CounterGlyph name="contact" size={26}/><span class="dock-label">Contact</span></a>
   </nav>
   </div>
   <dialog class="sheet" aria-labelledby="sheet-title">
-    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn" aria-label="Close" data-action="close"><CounterGlyph name="close" size={24}/></button></div>
-    <div class="empty" data-role="empty"><CounterGlyph name="basket" size={24}/><h3>Your basket is empty</h3><p>Add a cut, then review your request and send it on WhatsApp.</p><button type="button" class="btn-primary" data-action="browse">Browse cuts <CounterGlyph name="arrow"/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">MOIN / ORDER COUNTER</span><h2 id="sheet-title">Your request</h2></div><button type="button" class="icon-btn moin-control" data-moin-theme="dark" aria-label="Close" data-action="close"><CounterGlyph name="close" size={24}/></button></div>
+    <div class="empty" data-role="empty"><CounterGlyph name="basket" size={32}/><h3>Your basket is empty</h3><button type="button" class="btn-primary moin-control" data-moin-theme="dark" data-action="browse">Browse cuts <CounterGlyph name="arrow-right"/></button></div>
     <div class="review-content" data-role="review" hidden>
       <div class="receipt-intro"><span aria-hidden="true">01</span><div><strong>Your selection</strong><small>Check cuts and quantities before sending.</small></div></div>
       <ul class="lines" data-role="lines"></ul>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">02</span><div><strong>Pickup or delivery</strong><small>The shop confirms delivery and timing.</small></div></div>
       <fieldset class="fulfil"><legend class="sr-only">Pickup or delivery</legend><div class="segmented fulfil-cards">
-        <button type="button" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={24}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
-        <button type="button" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="truck" size={24}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
-        <button type="button" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="message" size={24}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="pickup" aria-pressed="false"><CounterGlyph name="store" size={24}/><span class="fulfil-text"><strong>Pickup</strong> <small>Collect at the Mallepally counter</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="delivery" aria-pressed="false"><CounterGlyph name="delivery" size={24}/><span class="fulfil-text"><strong>Delivery</strong> <small>Ask the shop if it can deliver to you</small></span></button>
+        <button type="button" class="moin-control" data-fulfil="discuss" aria-pressed="true"><CounterGlyph name="whatsapp" size={24}/><span class="fulfil-text"><strong>Not sure yet</strong> <small>Decide with the shop on WhatsApp</small></span></button>
       </div></fieldset>
       <details class="note"><summary>Add a note (optional)</summary><label class="field"><span class="sr-only">Order note</span><textarea data-role="order-note" dir="auto" maxlength={MAX_ORDER_NOTE}></textarea></label></details>
       <p class="rate" data-role="estimate" hidden></p>
       <div class="receipt-intro receipt-next"><span aria-hidden="true">03</span><div><strong>Confirm with the shop</strong><small>The shop confirms rates, availability and final weight. No payment here.</small></div></div>
       <div class="review-stage" data-stage="review"><CounterGlyph name="check" class="ready-check"/><strong data-role="review-state">Review your selection</strong></div>
       <p class="qualify" role="status" data-role="review-notice" hidden></p>
-      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="message"/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
+      <a id="review-handoff" data-action="handoff" class="btn-primary whatsapp moin-control" data-moin-theme="dark" target="_blank" rel="noopener noreferrer" hidden><CounterGlyph name="whatsapp"/> <span data-role="handoff-label">Open WhatsApp to send request</span></a>
       <p data-role="long-link" tabindex="-1" class="qualify" role="alert" hidden>This request is too long for a WhatsApp link. Copy the unpriced request or call the shop.</p>
-      <button data-action="check" type="button" class="btn-primary whatsapp" aria-disabled="false"><CounterGlyph name="check"/> <span data-role="check-label">Check rates and availability</span></button>
-      <p class="destination">WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
-      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary"><CounterGlyph name="copy"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary" href={callUrl}><CounterGlyph name="phone"/> Call instead</a></div>
+      <button data-action="check" type="button" class="btn-primary whatsapp moin-control" data-moin-theme="dark" aria-disabled="false"><CounterGlyph name="check"/> <span data-role="check-label">Check rates and availability</span></button>
+      <p class="destination"><CounterGlyph name="whatsapp" size={16}/> WhatsApp opens a draft to {shop.phoneDisplay}. You send it.</p>
+      <div class="fallbacks"><button data-action="copy" type="button" class="btn-secondary moin-control"><CounterGlyph name="copy"/> <span data-role="copy-label">Copy request</span></button><a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone"/> Call instead</a></div>
       <p class="destination">A copied request never includes an estimate.</p>
       <p role="status" aria-label="Clipboard status" class="copy-status"></p>
       <textarea class="copy-fallback" dir="auto" aria-label="Request text" readonly hidden></textarea>
     </div>
   </dialog>
   <dialog class="cut-detail sheet" aria-labelledby="cut-detail-title">
-    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={24}/></button></div>
+    <div class="sheet-head"><div><span class="receipt-label">THE MOIN COUNTER</span><h2 id="cut-detail-title" data-role="detail-title">Cut details</h2><span class="local-cut-name" data-role="detail-local" hidden></span></div><button type="button" class="icon-btn moin-control" data-moin-theme="dark" data-action="detail-close" aria-label="Close cut details"><CounterGlyph name="close" size={24}/></button></div>
     <div class="detail-art" data-role="detail-art"></div>
     <p class="detail-image-note">Representative image. Appearance and proportions may vary. Ask the shop to confirm availability.</p>
     <div class="detail-content"><p class="detail-rate" data-role="detail-rate"></p><p class="detail-availability" role="status" aria-atomic="true" data-role="detail-availability"></p>
@@ -174,21 +168,21 @@ function unitHint(p:Product){
       <p data-role="detail-current" class="detail-current"></p>
       <p class="detail-constraint" data-role="detail-constraint" hidden></p>
       <div class="detail-note"><strong>Preparation preference</strong><p>Tell us how you would like your cut in your basket. The shop confirms the actual weight, charging unit and availability.</p></div>
-      <div class="detail-add"><button type="button" class="btn-primary" data-action="detail-add"><CounterGlyph name="plus"/><span data-role="detail-add-label">Add to basket</span></button></div>
+      <div class="detail-add"><button type="button" class="btn-primary moin-control" data-moin-theme="dark" data-action="detail-add"><CounterGlyph name="plus"/><span data-role="detail-add-label">Add to basket</span></button></div>
     </div>
   </dialog>
   <template data-role="card-stepper-template">
     <div class="stepper">
-      <button type="button" data-action="decrease"><CounterGlyph name="minus"/></button>
+      <button type="button" class="moin-control" data-moin-theme="dark" data-action="decrease"><CounterGlyph name="minus"/></button>
       <output aria-live="polite"></output>
-      <button type="button" data-action="increase"><CounterGlyph name="plus"/></button>
+      <button type="button" class="moin-control" data-moin-theme="dark" data-action="increase"><CounterGlyph name="plus"/></button>
     </div>
   </template>
   <template data-role="line-template">
     <li class="line">
       <div class="line-top"><div class="line-product"><span class="line-art" data-role="line-art" aria-hidden="true"></span><h3></h3></div></div>
-      <div class="stepper"><button type="button" data-action="decrease"><CounterGlyph name="minus"/></button><output aria-live="polite"></output><button type="button" data-action="increase"><CounterGlyph name="plus"/></button></div>
-      <button type="button" class="link-btn" data-action="remove"><CounterGlyph name="trash"/> Remove</button>
+      <div class="stepper"><button type="button" class="moin-control" data-moin-theme="dark" data-action="decrease"><CounterGlyph name="minus"/></button><output aria-live="polite"></output><button type="button" class="moin-control" data-moin-theme="dark" data-action="increase"><CounterGlyph name="plus"/></button></div>
+      <button type="button" class="link-btn moin-control" data-action="remove"><CounterGlyph name="trash"/> Remove</button>
       <p class="unit-hint" data-role="line-rate" hidden></p><p class="qualify" role="alert" data-role="line-restriction" hidden></p>
       <div class="chips" role="group" data-role="cuts" hidden></div>
       <details class="note cut-note" data-role="cut-field"><summary><span data-role="cut-summary"></span></summary><label class="field"><span data-role="cut-label">Cut or preparation (optional)</span><input data-role="cut-input" dir="auto" maxlength={MAX_LINE_NOTE}/></label></details>

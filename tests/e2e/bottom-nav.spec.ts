@@ -51,14 +51,14 @@ test('targets are large enough, never disabled, and share one icon line and one 
     await expect(nav(page).locator('a,button')).toHaveCount(4);
     await expect(nav(page).locator(':disabled')).toHaveCount(0);
     const boxes=await nav(page).locator('a,button').evaluateAll(all=>all.map(el=>{
-      const rect=(e:Element)=>e.getBoundingClientRect(),icon=rect(el.querySelector('svg')!),label=rect(el.querySelector('.dock-label')!);
-      return {name:el.querySelector('.dock-label')!.textContent,w:rect(el).width,h:rect(el).height,iconTop:icon.top,iconW:parseFloat(getComputedStyle(el.querySelector('svg')!).width),labelBottom:label.bottom,dx:(icon.left+icon.right-label.left-label.right)/2};
+      const rect=(e:Element)=>e.getBoundingClientRect(),icon=rect(el.querySelector('.moin-icon')!),label=rect(el.querySelector('.dock-label')!);
+      return {name:el.querySelector('.dock-label')!.textContent,w:rect(el).width,h:rect(el).height,iconTop:icon.top,iconW:parseFloat(getComputedStyle(el.querySelector('.moin-icon')!).width),labelBottom:label.bottom,dx:(icon.left+icon.right-label.left-label.right)/2};
     }));
     expect(boxes.map(b=>b.name)).toEqual([...names]);
     for(const box of boxes){
       expect(box.w,box.name!).toBeGreaterThanOrEqual(48);
       expect(box.h,box.name!).toBeGreaterThanOrEqual(48);
-      expect(box.iconW,box.name!).toBe(24);
+      expect(box.iconW,box.name!).toBe(26);
       expect(Math.abs(box.dx),box.name+' icon over label').toBeLessThanOrEqual(1);
       expect(Math.abs(box.iconTop-boxes[0].iconTop),box.name!).toBeLessThanOrEqual(1);
       expect(Math.abs(box.labelBottom-boxes[0].labelBottom),box.name!).toBeLessThanOrEqual(1);
@@ -76,10 +76,12 @@ test('the active item follows manual scrolling through to the last section',asyn
   // The last section is short, so its top never reaches the top of the screen.
   await jump(page,1e6);
   await expect.poll(()=>active(page)).toEqual(['Contact']);
-  // The active item is shown by more than colour: a filled icon replaces the outline.
-  await expect(item(page,'Contact').locator('.icon-on')).toBeVisible();
-  await expect(item(page,'Contact').locator('.icon-off')).toBeHidden();
-  await expect(item(page,'Home').locator('.icon-on')).toBeHidden();
+  // The active item is shown by more than colour: its own art, an edge and a heavier label.
+  const look=(name:Parameters<typeof item>[1])=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor}));
+  const [on,off]=[await look('Contact'),await look('Home')];
+  expect(on.art).toContain('/selected.');expect(off.art).not.toContain('/selected.');
+  expect(on.weight).toBeGreaterThan(off.weight);
+  await expect.poll(async()=>(await look('Contact')).edge).not.toBe(off.edge); // the edge fades in
 });
 
 test('an empty basket opens, explains itself, and Browse cuts leads to the cuts',async({page})=>{

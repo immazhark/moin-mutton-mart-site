@@ -33,38 +33,52 @@ const setup=(root:HTMLElement,guide:HTMLElement)=>{
   let last='',tapped='';
   const position=(e:Event)=>(e as PointerEvent).clientX+','+(e as PointerEvent).clientY;
   addEventListener('pointermove',e=>{last=position(e);},{passive:true});
-  for(const area of all('.sheep,.cut-list')){
+  const picks=document.createElement('div');picks.className='picks';
+  for(const area of [...all('.sheep,.cut-list'),picks]){
     area.addEventListener('click',e=>{
       const id=cutAt(e);if(!id)return;
       tapped=position(e);
       const name=guide.querySelector('#cut-'+id+' h3')!;
       pin(id);status.textContent=name.textContent+' selected';
       // The panel can be off screen: above the speciality cuts, or below the drawing on a phone.
+      // A phone shows as much of the panel as fits. The name comes last, so it is always in view.
+      if(innerWidth<900)name.parentElement!.scrollIntoView({block:'nearest'});
       name.scrollIntoView({block:'nearest'});
     });
     // Hover previews a cut. Leaving returns to the pinned one.
     area.addEventListener('pointerover',e=>{const id=cutAt(e);if(id&&(e as PointerEvent).pointerType==='mouse'&&![last,tapped].includes(position(e)))show(id);});
     area.addEventListener('pointerleave',()=>show(pinned));
   }
-  const select=document.createElement('select'),label=document.createElement('label'),result=document.createElement('p');
-  label.textContent='Cooking a dish?';select.add(new Option('Choose a dish',''));result.setAttribute('role','status');
+  const select=document.createElement('select'),label=document.createElement('label'),hint=document.createElement('p'),title=document.createElement('span');
+  title.append(...guide.querySelector('.dishes h3')!.childNodes);select.add(new Option('Choose a dish',''));
   const dishes=all('[data-dish]');
   for(const dish of dishes)select.add(new Option(dish.dataset.dish!));
   const suggest=()=>{
     const dish=dishes.find(d=>d.dataset.dish===select.value),cuts=dish?.dataset.cuts!.split(' ')??[];
+    picks.replaceChildren();
     for(const el of all('[data-cut]'))el.classList.toggle('rec',cuts.includes(el.dataset.cut!));
-    result.textContent=dish?'Suggested: '+dish.querySelector('span')!.textContent+'.':'We’ll mark our suggested cuts.';
+    // Copies of the cut buttons, then the products that are not a cut on the drawing.
+    picks.append(...cuts.map(id=>guide.querySelector('.cut-list [data-cut='+id+']')!.cloneNode(true)),...[...dish?.querySelectorAll('a')??[]].map(link=>{
+      const view=link.cloneNode(true) as HTMLElement;view.prepend('View ');return view;
+    }));
+    hint.textContent=dish?'★ Suggested for '+select.value+'. Our ideas, not fixed rules.':'We’ll mark our suggested cuts.';
+    status.textContent=dish?'Suggested: '+dish.querySelector('span')!.textContent+'.':'';
   };
-  select.addEventListener('change',suggest);label.append(select);
-  guide.querySelector('.dishes')!.replaceChildren(label,result);
+  select.addEventListener('change',suggest);label.append(title,select);
+  guide.querySelector('.dishes')!.replaceChildren(label,hint,picks);
   guide.addEventListener('click',e=>{
     const view=(e.target as Element).closest<HTMLElement>('[data-view]');
     const detail=view&&document.querySelector<HTMLButtonElement>('#p-'+view.dataset.view+' [data-action=detail]');
     // relatedTarget names the real opener, so closing the details returns focus here.
-    if(detail&&!detail.disabled){e.preventDefault();detail.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,relatedTarget:view}));}
+    if(!detail||detail.disabled)return;
+    const top=view.getBoundingClientRect().top;
+    e.preventDefault();detail.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,relatedTarget:view}));
+    // Returning focus can scroll the page, so the opener goes back to its exact place.
+    const dialog=document.querySelector<HTMLDialogElement>('.cut-detail');
+    if(dialog?.open)dialog.addEventListener('close',()=>scrollBy({top:view.getBoundingClientRect().top-top,behavior:'instant'}),{once:true});
   });
-  // The panel follows the cut buttons, so a tap on the drawing shows its result nearby.
-  guide.querySelector('.cut-list')!.after(guide.querySelector('.cuts')!);
+  // The panel follows the cut buttons, so a tap on the drawing shows its result nearby. The dishes follow the panel they lead to.
+  guide.querySelector('.cut-list')!.after(guide.querySelector('.cuts')!,guide.querySelector('.dishes')!);
   guide.classList.add('live');guide.append(status);
   pin('leg');suggest();
   // The link stays, so keyboard focus on it is never lost.

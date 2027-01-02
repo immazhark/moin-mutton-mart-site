@@ -9,3 +9,4 @@
 
 /* Native not-found recovery, no hydration or extra assets. */
 .missing-page{max-width:36rem;margin-block:clamp(2rem,8vw,5rem)}.missing-page h1{text-wrap:balance;margin-block:var(--s3)}.missing-label{font-size:.875rem;font-weight:650;color:var(--muted);margin:0}.missing-actions{display:grid;gap:var(--s2);margin-top:var(--s5)}.missing-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px}
+@media(forced-colors:active){.missing-actions img{display:none}}

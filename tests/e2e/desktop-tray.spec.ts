@@ -107,7 +107,7 @@ for(const width of [651,720,900,1024,1180,1348,1440,1600,1815,1816,1920]){
     await page.locator('#atlas').scrollIntoViewIfNeeded();
     await expect(page.locator('.guide.live')).toBeVisible();
     const blocked=await page.evaluate(async()=>{
-      const tray=document.querySelector('.app-bottom')!,problems:string[]=[];
+      const tray=document.querySelector('.app-bottom')!,header=document.querySelector('.site-header')!,problems:string[]=[];
       const controls=[...document.querySelectorAll<HTMLElement>('.product-card .add,.photo-range a,.photo-range summary,#atlas :is(button,select,a),.quantity-guide summary')];
       const last=document.querySelector('.quantity-guide')!.getBoundingClientRect().bottom+scrollY;
       for(let top=document.querySelector('.categories')!.getBoundingClientRect().top+scrollY;top<last;top+=130){
@@ -116,7 +116,7 @@ for(const width of [651,720,900,1024,1180,1348,1440,1600,1815,1816,1920]){
         const bar=tray.getBoundingClientRect(),full=bar.left<=0&&bar.right>=document.documentElement.clientWidth;
         for(const control of controls){
           const box=control.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
-          if(!box.width||getComputedStyle(control).visibility==='hidden'||box.top<0||box.bottom>innerHeight)continue;
+          if(!box.width||getComputedStyle(control).visibility==='hidden'||box.top<header.getBoundingClientRect().bottom||box.bottom>innerHeight)continue; // the header stays on screen
           const overlaps=box.right>bar.left&&box.left<bar.right&&box.bottom>bar.top&&box.top<bar.bottom;
           // Above the bar, or beside the floating tray, a pointer must reach the control.
           if(overlaps?!full:!control.contains(document.elementFromPoint(x,y)))problems.push(Math.round(top)+': '+(control.textContent||control.getAttribute('aria-label'))!.trim());
