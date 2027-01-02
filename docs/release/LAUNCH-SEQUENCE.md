@@ -88,9 +88,9 @@ The console already has the path. **Load backup** puts a file into the draft onl
 
 1. The owner gives the 18 rates of the day in rupees, and the exceptions: not sold, sold out, or a known stock quantity.
 2. Engineering writes one private file in the console's own backup format, outside the repository, and checks it with `decodeBackup` of the live commit. In the file `acceptingRequests` and `showPrices` are false. Each confirmed rate has `priceVisibility` "inherit", so it stays hidden while the shop setting is off. A rate that the owner did not confirm stays empty with "ask".
-3. An active administrator opens `https://moinmuttonmart.in/admin/`, checks "Catalogue revision 1" and "Up to date", and selects **Load backup**.
-4. Before the save, compare the draft rate on every card with the owner's list. **Accept customer requests** and **Show saved rates by default** must be off.
-5. Select **Save changes** one time. Expected: "Saved successfully. Revision 2."
+3. An active administrator opens `https://moinmuttonmart.in/admin/`, checks "Live now: revision 1" and "Saved · revision 1" in the bar at the bottom, and selects **Load backup**.
+4. Select **Save changes**. Nothing is saved yet: **Check before you save** lists each old and new rate. Compare each line with the owner's list. The list must not show "Customer requests" or "Saved rates": both switches stay off.
+5. Tick the box for the marked rates and select **Save now** one time. Expected: "Saved successfully. Revision 2."
 6. Engineering reads the public document one time: revision 2, the 18 rates of the file, requests closed, prices hidden. The Rules refuse a save without its audit record.
 
 - **Uncertain save:** keep the tab open and select **Verify / retry**. Do not load the file again. **Conflict:** stop.

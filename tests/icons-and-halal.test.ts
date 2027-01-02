@@ -23,11 +23,13 @@ test('every Precision icon is pinned, valid standalone artwork and used or archi
   expect(named.filter(name=>!styled.has(name))).toEqual([]);
 });
 
-test('WhatsApp and Instagram keep one official shape in the shop’s two colours',()=>{
+test('WhatsApp and Instagram keep one official shape, in plain black or white only',()=>{
   for(const name of ['whatsapp','instagram']){
     const [light,dark]=['light','dark'].map(theme=>readFileSync(`src/assets/brand-marks/${theme}/${name}.svg`,'utf8'));
     const shape=(svg:string)=>svg.match(/ d="([^"]+)"/)?.[1];
-    expect(shape(light)).toBeTruthy();expect(shape(dark)).toBe(shape(light));expect(dark).not.toBe(light);
+    expect(shape(light)).toBeTruthy();expect(shape(dark)).toBe(shape(light));
+    // WhatsApp: "You shouldn't modify any colors in our logos." No shop green, gold or gradient.
+    expect(light.match(/#[0-9a-f]+|url/gi)).toEqual(['#000']);expect(dark.match(/#[0-9a-f]+|url/gi)).toEqual(['#fff']);
   }
 });
 

@@ -1,11 +1,20 @@
 @import './base.css';
 
-/* Simple pages (privacy and recovery) */
-.simple-page { max-width: 720px; margin: var(--s5) auto; padding: var(--s4); line-height: 1.65; }
-.simple-page h1 { font-size: 1.875rem; line-height: 1.2; }
-.simple-page a { display: inline-block; min-height: 44px; }
+@font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
+@font-face{font-family:Hanken;src:url(/fonts/hanken.woff2) format("woff2");font-weight:400 750;font-display:swap}
 
-.privacy-page{max-width:640px}.privacy-page h1{max-width:22ch;text-wrap:balance}.privacy-page section{margin-block:var(--s5)}.privacy-page h2{font-size:1.25rem;line-height:1.3;margin:0 0 var(--s2)}.privacy-page p{margin:0 0 var(--s3)}.privacy-choice{padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}.privacy-choice button{width:100%;padding:8px 12px}.privacy-choice button:disabled{cursor:default;opacity:.7}.privacy-choice [role=status]:empty{margin:0}.privacy-choice a{display:flex;align-items:center;color:var(--green);font-weight:650;margin-top:var(--s2)}
+/* Simple pages (privacy and recovery), in the colours, type and buttons of the storefront. */
+:root:has(.simple-page){--ink:#1a1413;--muted:#62534a;--line:#e5dcc9;--control-line:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--charcoal:#171614;--green:#14532f;--r-sm:999px;--font:Hanken,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.simple-page :is(h1,h2),.brand-text strong{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.site-header{border-bottom:1px solid #c6a65b33}.site-header .brand{gap:8px;min-height:48px}.brand-text strong{color:#fbf3e0}.brand-text small{font-size:.75rem;color:#cdbf9f}
+.simple-page .btn-primary{background:#193d30 linear-gradient(#245440,#193d30);box-shadow:inset 0 1px #fff3,0 1px 3px #0e241a66}
+.simple-page :is(.btn-primary,.btn-secondary){min-height:48px;font-weight:600}
+.simple-page { max-width: 720px; margin: var(--s5) auto; padding: var(--s4); line-height: 1.65; }
+.simple-page h1 { font-size: 2.25rem; line-height: 1.2; }
+.simple-page a { display: inline-block; min-height: 44px; }
+.simple-page .privacy-back{display:inline-flex;align-items:center;gap:8px}
+
+.privacy-page{max-width:640px}.privacy-page h1{max-width:22ch;text-wrap:balance}.privacy-page section{margin-block:var(--s5)}.privacy-page h2{font-size:1.25rem;line-height:1.3;margin:0 0 var(--s2)}.privacy-page p{margin:0 0 var(--s3)}.privacy-choice{padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}.privacy-choice button{width:100%;padding:8px 12px}.privacy-choice button:disabled{cursor:default;opacity:.7}.privacy-choice [role=status]{margin:8px 0}.privacy-choice a{display:flex;align-items:center;color:var(--green);font-weight:650;margin-top:var(--s2)}
 
 /* Native not-found recovery, no hydration or extra assets. */
 .missing-page{max-width:36rem;margin-block:clamp(2rem,8vw,5rem)}.missing-page h1{text-wrap:balance;margin-block:var(--s3)}.missing-label{font-size:.875rem;font-weight:650;color:var(--muted);margin:0}.missing-actions{display:grid;gap:var(--s2);margin-top:var(--s5)}.missing-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px}
