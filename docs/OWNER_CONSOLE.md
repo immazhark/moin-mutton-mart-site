@@ -36,3 +36,10 @@ These rules correct findings ADM-01 to ADM-08 of [MMM-UI-RC-01](qa/MOBILE-PREMIU
 5. **Customer access** holds the two switches that open the shop: "Accept customer requests" and "Show saved rates by default". "Live now" is the saved state, "Draft" is the change that is not saved. Each switch that you turn on needs its own tick in the check. To turn a switch off needs no tick.
 6. A changed draft needs a new check. Earlier ticks do not count.
 7. The bar at the bottom repeats the state and the last result: saved with its revision, not saved, not verified, offline, or conflict.
+
+## Live status, edited rows and waiting (2 January 2027)
+
+1. The tiles at the top show the saved, live state: requests, rates and sold out cuts. They never show the draft.
+2. A tinted rate row has a change that is not saved.
+3. If the server does not answer in eight seconds, the console stops waiting, says so and offers a retry. Nothing is sent again automatically.
+4. Campaigns reads the public specials, as the shop page does. That read gives no access: each save still checks the membership, and so do the Rules.

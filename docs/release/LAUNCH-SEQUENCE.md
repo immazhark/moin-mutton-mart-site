@@ -124,7 +124,7 @@ Sources: Cloudflare Pages documentation for [rollbacks](https://developers.cloud
 ## Rollback by layer (app layer corrected 28 December 2026)
 
 - App, first choice: the owner switches `acceptingRequests` off. No deployment is needed.
-- App, broken build: roll back to an earlier **production** deployment of the candidate. The first one is `8c89f131-3a01-415b-9f5e-8b6391d36699` (1 January 2027), so a rollback within the candidate needs a second one.
+- App, broken build: roll back to an earlier **production** deployment of the candidate. The first one is `8c89f131-3a01-415b-9f5e-8b6391d36699` (1 January 2027), so a rollback within the candidate needs a second one. The list of released deployments is in [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md), row "Production".
 - App, `cad4cc3` (25 November): do not rely on its existing deployment. Cloudflare deletes deployments older than 30 days unless they are current production or among the 100 newest, so it can disappear as soon as A3 replaces it. It can be rebuilt from branch `backup/production-cad4cc3`; keep that branch. Since H05, `feat/modern-market-storefront` holds the candidate. It makes no Firebase calls, so it cannot conflict with Rules or data, but it is labelled "Design preview" and has old quantity units. Do not show it to customers.
 - An app rollback does not undo Rules or data.
 - Rules: republish the Rules text recorded in step 0. Use only a verified compatible app and Rules pair. Deny-all is always compatible with a storefront that falls back to static, but it stops the owner console.

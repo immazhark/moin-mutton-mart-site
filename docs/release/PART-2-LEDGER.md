@@ -248,6 +248,8 @@ E1 to E5 and M4 are done: see the section above.
 
 **Reported by the owner on 2 January 2027, for the storefront on the final preview (candidate `3190aee`):** iPhone PASS and Android PASS. Device models and system versions were not recorded. Do not repeat.
 
+**Reported by the owner on 2 January 2027, for release `2997550` in production:** the look is approved, and Campaigns opens fast. The device was not named, so this does not close item 1 or 2. The storefront passes above are for `3190aee`; #159 changed colours on the storefront, and nobody has reported it on the two phones.
+
 H08 stays open for two things only:
 
 1. **Owner console on a real phone (ADM-01 to ADM-08): PENDING.** The preview of `main` has no Firebase configuration, and a save in production changes the real shop. Use the isolated test copy, branch `qa/admin-acceptance` (never merge it): https://qa-admin-acceptance.moin-mutton-mart-site.pages.dev/admin/. Same console and save logic, made-up rates in the browser tab, no Firebase SDK. It does not test Google sign-in or the Firestore Rules; the emulator suites and H06 cover those.

@@ -5,7 +5,7 @@ test('dialog CSS loads while the customer controller dependency is still pending
   let dialogsRequested=false;
   let release:()=>void=()=>{};
   const gate=new Promise<void>(resolve=>{release=resolve;});
-  await page.route(/\/_astro\/campaigns\.[^/]+\.js$/,async route=>{
+  await page.route(/\/_astro\/public-read\.[^/]+\.js$/,async route=>{
     held=true;
     await gate;
     await route.continue();
@@ -32,7 +32,7 @@ test('dialog CSS loads while the customer controller dependency is still pending
 test('a failed controller dependency keeps the direct-contact fallback and controls disabled',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.route(/\/_astro\/campaigns\.[^/]+\.js$/,route=>route.abort());
+  await page.route(/\/_astro\/public-read\.[^/]+\.js$/,route=>route.abort());
   await page.goto('/');
   await expect(page.locator('[data-role="status"]')).toHaveText('Shopping controls unavailable · call or message the shop to enquire.');
   await expect(page.getByRole('button',{name:'Add Mutton with bone',exact:true})).toBeDisabled();

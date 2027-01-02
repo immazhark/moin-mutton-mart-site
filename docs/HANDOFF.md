@@ -1100,3 +1100,22 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Not checked:** sign-in to the new console in production, and a real save with it.
 - **Rollback:** deployment `8c89f131` (`015de9f`); LAUNCH-SEQUENCE, "Rollback by layer".
 - **Next:** the owner's result for the console test copy, M3, then H09 with its own approval. H11 stays closed.
+
+## 2027-01-02 Mutton red, a brighter console and the Campaigns wait (#159, not released)
+
+- **Owner feedback:** the site looks dull and brown; the console should be fresher for daily use; Campaigns took about a minute, twice, and locked the console.
+- **Cause, measured on the live project (anonymous, read-only):** with one stuck request, a Firestore SDK read was still waiting after 65 s, and the next read joined the same wait. What made the owner's connection stick is not known.
+- **Fix:** owner reads stop at 8 s and reconnect (`readFromServer` in `firestore.ts`); the retry then loaded in about 0.15 s. Specials use the public REST read, and waiting for them locks nothing else. The save transaction has no time limit of its own, as before.
+- **Colour:** `--maroon` (`#8e1b2a`) is the brand red in the shop, `--red` in the console. On charcoal use it as a solid shape only: its contrast there is 2.0. Green stays for actions, halal and open.
+- **Gates:** closed. No production, catalogue, Rules, DNS, membership, billing or indexing change.
+- **Next:** the owner approves the shop preview and the console test copy; then merge; then a production release with its own approval.
+
+## 2027-01-02 Released: `2997550` is live (#159)
+
+- **Approved in writing by the owner:** first the look ("this amount of red is right"), then the release. `feat/modern-market-storefront` moved from `5657da2` to `2997550` (fast-forward), 19:58 IST, deployment `54259ce9-5e5f-4979-8a03-b5d5c4a3f68a`. This replaces "not released" and "no production change" in the entry above.
+- **Checked on `https://moinmuttonmart.in`, read only:** new stylesheet, five routes with the right status and noindex, no rate shown, requests closed, Google sign-in button on `/admin/`, no script error. The only failed request is the expected 404 for the absent `public/campaigns`.
+- **Reported by the owner after the release:** Campaigns opens fast. The device was not named, nor whether the page had been idle first.
+- **Not checked:** a real save with this console, and the red version on the two phones of M1 and M2. A save has no time limit of its own.
+- **Rollback:** deployment `14180085` (`5657da2`); LAUNCH-SEQUENCE, "Rollback by layer".
+- **Gates:** requests closed, prices hidden, noindex on. No catalogue, Rules, DNS, membership or billing change.
+- **Next:** the owner confirms the console on the daily rates phone (M3 and ADM-01 to ADM-08). Then close H08 and delete `qa/admin-acceptance`. H09 and H11 each need their own approval.

@@ -3,14 +3,14 @@
 
 /* Storefront, first load. Each component has one definition: here, or in dialogs.css, which loads with the controls.
    Scale: spacing 4 8 12 16 24 32 48; type 12 14 16 18 22 28 36; corners 8 12 999. Dark surfaces use gold for the
-   main action, light surfaces forest green; oxblood marks heritage and status only. */
+   main action, light surfaces forest green. Mutton red (--maroon) is the brand: edges, headings, rates, the current choice. */
 @font-face{font-family:Fraunces;src:url(/fonts/fraunces.woff2) format("woff2");font-weight:400 750;font-display:swap}
 @font-face{font-family:"Fraunces Fit";src:local(Georgia);size-adjust:98%;ascent-override:92%;descent-override:24%;line-gap-override:0%}
 @font-face{font-family:Hanken;src:url(/fonts/hanken.woff2) format("woff2");font-weight:400 750;font-display:swap}
 /* Android has Roboto and Linux has Liberation Sans, not Arial. Without one the hours box wraps, then jumps when Hanken loads. */
 @font-face{font-family:"Hanken Fit";src:local(Arial),local(Roboto),local("Liberation Sans");size-adjust:102%;ascent-override:94%;descent-override:24%;line-gap-override:0%}
 .storefront{
-  --obs:#171614;--ox:#541923;--fo:#193d30;--gold:#c6a65b;--gold2:#e3cd8f;--gold3:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--tint:#f1ebde;--line:#e5dcc9;--ink:#1a1413;--muted:#62534a;--maroon:#4d1520;--green:#14532f;
+  --obs:#171614;--ox:#541923;--fo:#193d30;--gold:#c6a65b;--gold2:#e3cd8f;--gold3:#8d7747;--paper:#f8f5ef;--surface:#fffdf9;--tint:#f3efe7;--line:#e6e1d8;--ink:#1a1413;--muted:#5c5652;--maroon:#8e1b2a;--green:#14532f;
   --t1:.75rem;--t2:.875rem;--t4:1.125rem;--t5:1.375rem;--t6:1.75rem;--t7:2.25rem;--pill:999px;
   --green-bg:linear-gradient(#245440,#193d30);--gold-bg:linear-gradient(#e3cd8f,#c6a65b);
   --green-e:inset 0 1px #fff3,0 1px 3px #0e241a66;--gold-e:inset 0 1px #fff9,0 1px 3px #0006;--lift:0 6px 16px -8px #17161480;
@@ -22,14 +22,14 @@
 .storefront h2{font-size:var(--t5)}
 .storefront :is(.btn-primary,.btn-secondary){min-height:48px;border-radius:var(--pill);padding:8px 16px;font-weight:600}
 .storefront .btn-secondary{border-color:var(--gold3)}
-html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30vh),calc(var(--app-bottom-height,0px) + 16px))}
+html:has(.app-bottom){--header-h:68px;scroll-padding-block-end:max(min(12rem,30vh),calc(var(--app-bottom-height,0px) + 16px))}
 
 /* Green and gold actions share one finish: a light top edge and a soft shadow. */
 .storefront .btn-primary,.add,.stepper button{background:var(--fo) var(--green-bg);color:#fff;box-shadow:var(--green-e)}
 .hero-cta{background:var(--gold) var(--gold-bg);color:var(--obs);box-shadow:var(--gold-e)}
 
 /* Header */
-.storefront .site-header{min-height:64px;flex-wrap:nowrap;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--obs);border-bottom:1px solid #c6a65b33}
+.storefront .site-header{min-height:64px;flex-wrap:nowrap;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--obs);border-bottom:4px solid var(--maroon);box-shadow:0 1px var(--gold3)}
 .storefront .brand{flex:1 1 auto;gap:8px}
 .storefront .brand-text strong{font:600 var(--t4)/1.2 var(--display);letter-spacing:0;color:#fbf3e0}
 .storefront .brand-text small{font-size:var(--t1);line-height:1.35;color:#cdbf9f}
@@ -47,7 +47,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .hero{position:relative;isolation:isolate;overflow:hidden;margin:0 var(--bleed);padding:16px var(--gutter) 24px;background:var(--obs);color:#fbf3e0}
 .hero-photo{position:absolute;z-index:-1;right:0;top:0;width:52%;height:100%;object-fit:cover;object-position:35% 50%;filter:brightness(.8) saturate(1.1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 62%);mask-image:linear-gradient(90deg,transparent,#000 62%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#171614 0,#171614f2 52%,#171614aa 74%,#17161400 100%),linear-gradient(0deg,#171614aa,transparent 45%)}
-.hero-eyebrow{margin:0 0 8px;font-size:var(--t1);font-weight:600;letter-spacing:.06em;color:var(--gold2)}
+.hero-eyebrow{width:fit-content;margin:0 0 12px;padding:4px 12px;border-radius:var(--pill);background:var(--maroon);font-size:var(--t1);font-weight:600;letter-spacing:.06em;color:var(--gold2)}
 .storefront .hero-title{max-width:12ch;font-size:clamp(1.875rem,9vw,2.25rem);line-height:1.08;color:inherit}
 .hero-title span{display:block;white-space:nowrap}
 .hero-lede{max-width:27rem;margin:16px 0 0;font-size:var(--t4);line-height:1.5;color:#e9dfc9}
@@ -75,6 +75,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .delivery-promise span span{display:none}
 
 /* Choose your cuts: one heading, one status line, one category row. */
+:is(.shop-head h1,.group-title){padding-left:12px;border-left:4px solid var(--maroon)}
 .shop-head{margin:24px 0 16px;scroll-margin-top:16px}
 .shop-head h1{font-size:var(--t6)}
 .shop-head h1:focus-visible{outline-offset:4px}
@@ -87,8 +88,8 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .category-label{max-width:100%;font-weight:600;overflow-wrap:anywhere;hyphens:none;text-wrap:balance}
 .category-sub{display:none}
 /* The chosen category: tinted surface, double edge and a check that needs no colour. Nothing here takes space. */
-.approved-categories [aria-pressed=true]{border-color:var(--fo);background:#f0f5e9;color:var(--fo);box-shadow:inset 0 0 0 1px var(--fo)}
-.approved-categories [aria-pressed=true]::after{content:"";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--fo) url(../assets/precision-icons/dark/check/normal.svg) center/12px no-repeat;forced-color-adjust:none}
+.approved-categories [aria-pressed=true]{border-color:var(--maroon);background:#fbf1ee;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--maroon)}
+.approved-categories [aria-pressed=true]::after{content:"";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--maroon) url(../assets/precision-icons/dark/check/normal.svg) center/12px no-repeat;forced-color-adjust:none}
 
 /* Product groups and cards */
 .counter-groups{display:grid;gap:32px}
@@ -107,12 +108,12 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .product-heading{min-width:0;cursor:pointer}
 .storefront .product-heading h3{padding-right:16px;font-size:var(--t4)}
 /* The small arrow after a name says that the name and photo open the cut details. Its net width is zero, so it never wraps to a line of its own. */
-.product-heading h3::after{content:"";display:inline-block;width:6px;height:6px;margin:0 -16px 2px 8px;border:solid var(--gold3);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.product-heading h3::after{content:"";display:inline-block;width:6px;height:6px;margin:0 -16px 2px 8px;border:solid var(--maroon);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .local-cut-name{display:block;font-size:var(--t2);line-height:1.3;color:var(--muted)}
-.unit-hint{justify-self:start;margin-block:4px;padding:2px 8px;border-radius:8px;background:var(--tint);font-size:var(--t1);line-height:1.35;color:#55463d}
+.unit-hint{justify-self:start;margin-block:4px;padding:2px 8px;border-radius:8px;background:var(--tint);font-size:var(--t1);line-height:1.35;color:var(--muted)}
 .unit-amount{white-space:nowrap;font-variant-numeric:tabular-nums}
-.rate{overflow-wrap:normal;font:750 var(--t4)/1.3 var(--display);font-variant-numeric:tabular-nums;color:var(--ox)}
-.rate[data-kind=ask]{font:500 var(--t2)/1.3 var(--body);color:var(--muted)}
+.rate{overflow-wrap:normal;font:750 var(--t4)/1.3 var(--display);font-variant-numeric:tabular-nums;color:var(--maroon)}
+.rate[data-kind=ask]{font:500 var(--t2)/1.3 var(--body)}
 .availability{font-size:var(--t1);line-height:1.35;color:var(--muted)}
 .image-note{font-size:var(--t1);line-height:1rem;color:var(--muted)}
 .add{display:flex;align-items:center;justify-content:center;gap:8px;width:48px;height:48px;padding:0;border:0;border-radius:var(--pill);font-weight:600;font-size:var(--t2)}
@@ -146,7 +147,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .visit-band{display:grid;align-content:start;gap:16px}
 .visit-band :is(p,figure){margin:0;color:var(--muted)}
 .visit-photo img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
-.visit-address{display:grid;gap:8px;font-style:normal;color:#3d2a1e}
+.visit-address{display:grid;gap:8px;font-style:normal}
 .visit-address>*{display:flex;align-items:flex-start;gap:12px;line-height:1.5}
 .visit-address .visit-city{margin:-8px 0 0 calc(26px + 12px)}
 .visit-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:8px}
@@ -162,7 +163,7 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30v
 .order-guide summary::after{flex:none}
 .order-guide details p{margin:0;padding-bottom:16px;line-height:1.6;color:var(--muted)}
 .site-footer{padding:0 var(--gutter) calc(var(--app-bottom-height,0px) + 24px);background:var(--obs);color:#cdbf9f;border-top:1px solid var(--gold3);font-size:var(--t2)}
-.site-footer::before{content:"";display:block;height:32px;margin:0 calc(-1*var(--gutter)) 32px;background:url(/art/lattice.svg) center/32px;border-bottom:1px solid #c6a65b33;opacity:.6}
+.site-footer::before{content:"";display:block;height:32px;margin:0 calc(-1*var(--gutter)) 32px;background:var(--maroon) url(/art/lattice.svg) center/32px;border-bottom:1px solid #c6a65b33}
 .foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;padding-bottom:24px;border-bottom:1px solid #c6a65b33}
 .foot-brand,.foot-links{grid-column:1/-1}
 .foot-links{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
