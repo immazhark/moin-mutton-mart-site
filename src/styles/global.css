@@ -21,7 +21,7 @@
 .storefront h2{font-size:var(--t5)}
 .storefront :is(.btn-primary,.btn-secondary){min-height:48px;border-radius:var(--pill);padding:8px 16px;font-weight:600}
 .storefront .btn-secondary{border-color:var(--gold3)}
-html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(var(--app-bottom-height,0px) + 16px))}
+html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(min(12rem,30vh),calc(var(--app-bottom-height,0px) + 16px))}
 
 /* Green and gold actions share one finish: a light top edge and a soft shadow. */
 .storefront .btn-primary,.add,.stepper button{background:var(--fo) var(--green-bg);color:#fff;box-shadow:var(--green-e)}
@@ -255,4 +255,10 @@ html:has(.app-bottom){--header-h:65px;scroll-padding-block-end:max(12rem,calc(va
 .search:focus-within{outline-color:Highlight}
 :is(.add,.hero-cta,.search,.product-card,.cut-visual,.approved-categories button,.visit-band){border:1px solid ButtonText}
 .categories [aria-pressed=true]:not(:focus-visible){outline:3px solid Highlight;outline-offset:-3px}
+}
+/* Each icon is a file. Those outside the header and hero wait for the controls, which wait for the first paint, so they
+   never compete with the hero photo. Without scripts, or when the controls fail, they show at once. */
+@media(scripting:enabled){
+.storefront:not(:has(#catalogue[data-mounted],[data-role=style-fallback]:not([hidden]))) .moin-icon:not(.site-header *,.market-hero *){background-image:none!important}
+.storefront:not(:has(#catalogue[data-mounted],[data-role=style-fallback]:not([hidden]))) :is(a[target=_blank],summary)::after{background-image:none!important}
 }
