@@ -132,13 +132,11 @@ Method: source code, and the synthetic pictures of the signed-in console at 390 
 
 Good and to be kept: number keyboards, one clear name for each field, a warning before unsaved work is lost, clear conflict and uncertain-save states, a checked backup and restore, and focus that moves to the error.
 
-Update, 2 January 2027: ADM-01 to ADM-08 are corrected on the branch `impl/admin-operations`. The rules are in [OWNER_CONSOLE.md](../OWNER_CONSOLE.md). The tests are `tests/owner-review.test.ts` and `tests/browser-emulator/owner.spec.ts`. The correction is not live before its pull request is merged and deployed.
-
-Recommended follow-up: one separate pull request for ADM-01 to ADM-05. It needs its own approval, because it changes the daily work of the owner. It does not block this release. ADM-02 and ADM-03 are worth doing before H09.
+Update, 2 January 2027: ADM-01 to ADM-08 are corrected and merged to `main` in #156. The rules are in [OWNER_CONSOLE.md](../OWNER_CONSOLE.md). The tests are `tests/owner-review.test.ts` and `tests/browser-emulator/owner.spec.ts`. The console icons are inline Moin Precision glyphs in `src/components/OwnerParts.tsx`. Not live before a production release.
 
 ## H08 after this release
 
-H08 is **open**. E1 to E5 and M4 are done and stay valid for `015de9f` (#154). M1, M2 and M3 were never recorded.
+H08 is **open**. E1 to E5 and M4 are done and stay valid for `015de9f` (#154). The owner reported M1 and M2 as PASS on 2 January 2027 for the version before #155; both must be repeated on the new candidate, and M3 still needs a sign-in on the daily rates phone.
 
 If this release is approved for production, these parts of H08 need a new, targeted check. All other H08 evidence stays valid, because the catalogue, rates, order text, Rules and console do not change.
 
@@ -155,7 +153,7 @@ H09 and H11 stay blocked.
 
 ## Owner review correction — 2 January 2027
 
-**Status: implementation submitted for review; new-head CI and visual acceptance are required. Do not merge or deploy without approval.**
+**Status: merged to `main` on 2 January 2027 (#155); see "Integration" below. Do not deploy without approval.**
 
 - Replaced functional storefront artwork with the original Moin Precision 32-unit vector family, including complete normal/hover/press/selected assets and forced-colour masks. Existing WhatsApp and Instagram assets are unchanged. No stacked state artwork. Neutral Google directions/profile/review symbols do not imply a Google endorsement or rating. The Signature Hardware kit is preserved in Git history at 86420f7.
 - Fixed desktop current/hover underline, maintained fixed header, increased functional icon scale, removed mobile dock active pill and desktop Basket radius mismatch, aligned FAQ chevrons, removed redundant external-link marks (accessible new-tab announcements retained), improved visit/contact icon spacing. Category selection uses filled shape and existing border/check, not underline.
@@ -169,7 +167,7 @@ Direct Chromium inspection at approximately 1363px width: home/hero, catalogue, 
 - At 1024–1815px the empty bottom strip is removed; the header still opens the empty basket. A nonempty review strip remains, including on the hero. At 1816px and above the original floating pill remains; the phone dock remains available at all times. Desktop tray tests protect both arrangements.
 - Suggested, unselected atlas buttons now have a warm-gold tint and a larger star; the selected cut remains oxblood with its tick and outline. The selector maintains a stable, legible label and value, and forced colours distinguish suggestions by border style. No recommendation mappings or cut facts changed.
 - Added an actual-pixel review journey in Chromium at 390×844 and 1440×900, covering home, catalogue/search, detail, basket/request (no WhatsApp send), atlas suggestions, contact/FAQ/footer, standalone guide, privacy, 404 and the disconnected owner route. CI and resulting screenshots require review before approval. No real-device or authenticated-owner acceptance is implied.
-- Repository access is via exact-head authenticated GitHub API rather than a local checkout; CI runs its normal clean checkout. Admin operations branch has not been published; no duplicate implementation or live access change. Production remains frozen and all launch gates remain in place.
+- Repository access is via exact-head authenticated GitHub API rather than a local checkout; CI runs its normal clean checkout. The admin operations branch was not published at that time (since published and merged in #156); no duplicate implementation or live access change. Production remains frozen and all launch gates remain in place.
 
 ## Third owner correction — 2 January 2027 (preview only)
 - Owner approved #155 for development integration, with final hover and header-weight corrections. Separate production deployment approval remains mandatory.
@@ -178,3 +176,21 @@ Direct Chromium inspection at approximately 1363px width: home/hero, catalogue, 
 - Audit priorities: navigation stability and light weight, card/action legibility, FAQ alignment, basket and request actions, checkout notes, atlas selected versus suggested, contact/link feedback; the existing 36-state screenshot suite remains enabled. New sweep tests exercise enabled icon controls, menu links and summaries at desktop/mobile widths including both dialogs. Exact-head results pending CI.
 - ADM-01–08 remain independent on the unpublished admin-operations branch. Do not recreate or overwrite unpublished owner work. Requested branch publication for isolated integration.
 - Added restrained hover feedback for product photos and detail titles, selected category/fulfilment and quantity chips, search border, and unselected/selected/suggested atlas controls. Kept hit geometry stable; pressed feedback also works with reduced motion.
+
+## Integration, 2 January 2027
+
+- The hover sweep failed once at `d3370b7`: it compared 48.0000038 px with 48 px exactly. Only width and height now have a 0.005 px tolerance. Artwork, corner radius and font weight stay exact. At `adf3228` all checks passed, and #155 was merged to `main` as `61d8152` with the same tree.
+- `main` at `3190aee` is the one candidate. Moin Precision is the only functional icon family; Signature Hardware and Phosphor are history.
+
+### Line-by-line check of directive V4
+
+The owner decided on 2 January 2027 that every item of the directive must be done before production. The check found these items, all corrected in #156:
+
+| Item | Correction |
+| --- | --- |
+| Brand marks (section 08) | WhatsApp's rules say not to modify the colours of its logo. The WhatsApp and Instagram marks are now plain black or plain white. Google: text links only, with neutral symbols. Sources: [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). |
+| Privacy and 404 (section 17) | They had the old grey style and system fonts. They now use the colours, type, header and buttons of the shop. |
+| Cards at 360 px (section 17) | The arrow after a cut name could stand alone on a line. It now stays with the last word. |
+| Small text (part III, 5) | The three shop promises are 14 px from 375 px width. Nothing is smaller than 12 px. |
+| Daily rates (ADM-01) | "Today's rates" at the top of the console goes to the first rate in one tap. |
+| Visual review (section 17) | 320 to 1920 px, with search, no result, hover, press, focus, notes, delivery, request and the console states sign-in, access refused, review, saved, invalid, offline, not verified and conflict. Browser emulation with test data, not real devices. |

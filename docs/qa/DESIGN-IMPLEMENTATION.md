@@ -492,3 +492,7 @@ After the independent audit of 30 December (#147, NFA-01 and NFA-02): the liver 
 ## 2 January 2027 - corrective UI release (preview proposal)
 
 Findings NAV, ADD, ICO, HAL, SPC and CLM with status and tests: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md). No row above is newly marked complete: real devices, screen readers and field metrics are still open, and the owner has not yet approved the look, the halal mark or its wording.
+
+## 2 January 2027 - one candidate on main (#155, #156)
+
+The corrective release and the owner console are on `main` at `3190aee`. Also changed: privacy and 404 pages in the shop's design, WhatsApp and Instagram marks in plain black or white. Details: [MOBILE-PREMIUM-UI-RC-01.md](MOBILE-PREMIUM-UI-RC-01.md), "Integration". Real devices on this candidate, field metrics and the butcher's check are still open.

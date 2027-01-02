@@ -1077,3 +1077,11 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Do not repeat E1 to E5** unless the release or the catalogue changes.
 - **Gates:** closed. Catalogue revision 2 unchanged, requests closed, prices hidden, noindex on, production at `015de9f` (deployment `8c89f131`). No DNS, Rules, membership, billing, indexing or deployment change. No WhatsApp message.
 - **Next:** M1, M2 and M3 in the ledger, by a person with the phones. Then close H08. H09 needs its own approval.
+
+## 2027-01-02 One candidate on `main`: storefront and owner console
+
+- **Candidate:** `3190aee7a14ed0a96fa1095bdfb49a0f3697dfde`, preview https://main.moin-mutton-mart-site.pages.dev. #155, #154 and #156 are merged; #145 is closed without a merge, because #146 replaced it.
+- **Icons now:** storefront in `src/assets/precision-icons` with `src/styles/icons.css`; console in `src/components/OwnerParts.tsx`. This replaces the icon paths in the entry "Corrective UI release" above.
+- **Never swap an icon file on hover or press.** The first swap has to load a file, and the icon blinks. Change colour or brightness.
+- **Gates:** closed. Production at `015de9f`, and no catalogue, Rules, DNS, membership, billing or indexing change.
+- **Next:** the owner decides on the production release of the candidate. Left in H08: both phones on this candidate, and sign-in on the daily rates phone. Then H09 and H11, each with its own approval.

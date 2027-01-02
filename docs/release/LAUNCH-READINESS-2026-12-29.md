@@ -256,7 +256,7 @@ General guidance, not shop practice: [1] [Canadian Food Inspection Agency, lamb 
 
 ## Real phone check
 
-One iPhone with Safari and one Android phone with Chrome. Use the preview below. Record device, versions, date, pass or fail for each phone. **Do not send the WhatsApp message.** Nothing here has been checked on a real phone yet.
+One iPhone with Safari and one Android phone with Chrome. Use the preview below. Record device, versions, date, pass or fail for each phone. **Do not send the WhatsApp message.** The owner reported PASS for all 11 rows on both phones on 2 January 2027, for the version before #155; models and versions were not recorded. Repeat on candidate `3190aee`.
 
 | # | Check | Pass when | iPhone | Android |
 |---|---|---|---|---|

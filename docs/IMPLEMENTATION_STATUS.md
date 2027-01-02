@@ -10,7 +10,7 @@ Current state only. Updated 2 January 2027. History is in [HANDOFF.md](HANDOFF.m
 
 ## Open for owner review
 
-**Priority: MMM-UI-RC-01, the corrective UI release (pull request from `impl/mobile-premium-ui`, preview only).** New bottom bar, one icon family, the halal mark, one style system, and the audit findings of 2 January. Register with results, decisions and open checks: [qa/MOBILE-PREMIUM-UI-RC-01.md](qa/MOBILE-PREMIUM-UI-RC-01.md). It is not merged and not live. H09 and H11 wait for it.
+**Candidate for the next production release: `3190aee7a14ed0a96fa1095bdfb49a0f3697dfde` on `main`** (https://main.moin-mutton-mart-site.pages.dev). It holds the corrective storefront release (#155) and the owner console correction ADM-01 to ADM-08 (#156). Production does not have it: that needs the owner's explicit approval. Findings and decisions: [qa/MOBILE-PREMIUM-UI-RC-01.md](qa/MOBILE-PREMIUM-UI-RC-01.md). H09 and H11 stay blocked.
 
 The storefront refinement (#138), the bone-in photo (#139) and the cut guide with the premium storefront work (#141) are merged to `main`, preview only. Audit fixes (#142) and final quality fixes (#144) are merged too. The owner decisions of 30 December (sheep guide, Boti set contents, three temporary representative images) are merged in #146. #147 corrects two findings of the independent audit of 30 December: the liver set names its four parts (NFA-01), and the three temporary pictures have a visible label (NFA-02). The verification results, the 59-item register, and the owner and butcher checks: [release/LAUNCH-READINESS-2026-12-29.md](release/LAUNCH-READINESS-2026-12-29.md).
 
@@ -18,7 +18,7 @@ The storefront refinement (#138), the bone-in photo (#139) and the cut guide wit
 
 | Item | Value |
 |---|---|
-| Release candidate | `015de9f3f7678a6e9929d8d80b770cd6b6078970` (#147), with the hashes in RC-PACKET-2, update of 31 December. Later commits on `main` change documentation only. Compare **subtree hashes**, not commit SHAs. |
+| Release candidate | `3190aee7a14ed0a96fa1095bdfb49a0f3697dfde` (#156). In production: `015de9f3f7678a6e9929d8d80b770cd6b6078970` (#147), with the hashes in RC-PACKET-2, update of 31 December. Compare **subtree hashes**, not commit SHAs. |
 | Runtime changes since the 15 December candidate `a80bcd1` | #126 desktop tray after the hero (UX-03), #132 atlas fetched after the load event, #133 LF line endings (blob bytes only), #134 COOP on storefront and privacy, #135 category accessible names, `domutils` override, overridden-declaration CSS removal. |
 | Production | Cloudflare Pages deploys `feat/modern-market-storefront`, now at `015de9f`: deployment `8c89f131-3a01-415b-9f5e-8b6391d36699`, 1 January 2027. **A push to that branch goes live.** Merges to `main` build previews only. The earlier production commit is kept on `backup/production-cad4cc3`; do not delete either branch. Rollback: LAUNCH-SEQUENCE, "Rollback by layer". The owner decides whether Pages should follow `main` (OWNER-DECISIONS B1). |
 
@@ -62,7 +62,7 @@ None that is independently executable. Items that need approval or an external s
 |---|---|
 | Price age (CONV-02) | Options A to D in [qa/DELTA-AUDIT-RESPONSE.md](qa/DELTA-AUDIT-RESPONSE.md); recommendation C (owner console only). Owner choice. |
 | `/admin` CSP enforcement (PL-CSP) | Decided on 2 January: report-only for the launch, enforcement as a separate task after it. The present text would stop the owner console from starting. Details: ledger, "Post-launch task". |
-| Desktop label spacing (H08-F1) | Small: on three cards at 900 px and wider, "Representative image" overlaps the availability line by 4.5 px. For the next release. |
+| Desktop label spacing (H08-F1) | Corrected in #155; live after the next production release. |
 | `firebase-tools` 16 | Separate PR once its emulator behaviour is verified against the Rules and SDK suites. |
 | Further mobile LCP margin | Hero re-encode or font trimming change files; needs approval. |
 
@@ -72,7 +72,7 @@ The three chicken rates again on the day when requests open (H09); the owner's o
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode on a real device (emulated on 2 January); a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); Google sign-in on a real phone. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect, a real Google sign-in and a real save on 2 January.
+Real phones on the new candidate (the owner reported PASS on the earlier version, 2 January); sign-in on the phone that will be used for the daily rates; real desktops; forced-colours mode on a real device (emulated on 2 January); a real back-forward-cache restore. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect, a real Google sign-in and a real save on 2 January.
 
 ## Closed gates (unchanged)
 
