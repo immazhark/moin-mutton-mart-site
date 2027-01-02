@@ -81,7 +81,7 @@ for(const width of [390,1440])test('hover sweep: stable artwork and stable hit b
   await page.setViewportSize({width,height:900});await ready(page);
   await page.evaluate(()=>document.fonts.ready);
   const sweep=async(scope:Locator)=>{
-    const controls=await scope.locator('a.moin-control:visible,button.moin-control:visible:not(:disabled):not([aria-disabled=true]),summary:visible,.site-nav a:visible').all();
+    const controls=await scope.locator('a.moin-control:visible,button.moin-control:visible:not(:disabled):not([aria-disabled=true]),summary:visible,.site-nav a:visible,.cut-visual:visible:not(:disabled),.chip:visible:not(:disabled),.cut-list button:visible,.picks button:visible,.dishes select:visible').all();
     let checked=0;
     for(const control of controls){
       if(!await control.isVisible())continue;

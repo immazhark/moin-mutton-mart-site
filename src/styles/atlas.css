@@ -79,7 +79,14 @@ button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;h
 .live .cut{grid-area:1/1;visibility:hidden}
 .live .cut.on{visibility:visible}
 .cut-action,.cut-list button{transition:filter .18s,border-color .18s,background-color .18s}
-@media(hover:hover){.cut-action:hover{filter:brightness(1.1)}:is(.dishes select,.picks>*):hover{border-color:var(--gold2)}.atlas a:hover{text-decoration-thickness:2px}}
+@media(hover:hover) and (pointer:fine){
+.cut-action:hover{filter:brightness(1.1)}
+.atlas :is(.cut-list :is(a,button),.dishes select,.picks>*):hover{border-color:var(--gold2)}
+.atlas .cut-list :is(a,button):not(.pin,.on,.rec):hover{background:#342b1b}
+.atlas .cut-list :is(.pin,.on,.rec):hover,.atlas .picks .rec:hover{filter:brightness(1.14)}
+.live .zone:not(.pin,.on,.rec):hover{fill:#e3cd8f}
+.atlas a:hover{text-decoration-thickness:2px}
+}
 .special p{margin:8px 0 0;font-size:.875rem;color:#cdbf9f}
 .cut-ask{margin:0;font-size:.875rem}
 @media(max-width:639px){.sheep :is(.names,.lead){display:none}.cut-list li{flex-basis:40%}.special li{flex-basis:28%}}
