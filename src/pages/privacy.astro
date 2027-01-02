@@ -1,5 +1,8 @@
 ---
 import BrandIcon from '../components/BrandIcon.astro';
+import {Image} from 'astro:assets';
+import logo from '../assets/logo.png';
+import arrow from '../assets/precision-icons/light/arrow-left/normal.svg';
 import '../styles/utility.css';
 import {canonicalUrl,callUrl,shop} from '../data/shop';
 ---
@@ -10,8 +13,9 @@ import {canonicalUrl,callUrl,shop} from '../data/shop';
   <meta name="description" content="How Moin Mutton Mart handles your browser draft and WhatsApp request."/><title>Privacy · Moin Mutton Mart</title>
 </head>
 <body>
+  <header class="site-header"><a class="brand" href="/"><Image src={logo} width={40} densities={[1,2,3]} format="webp" quality={90} loading="eager" decoding="async" alt=""/><span class="brand-text"><strong>{shop.name}</strong><small>{shop.neighbourhood}, {shop.city}</small></span></a></header>
   <main class="simple-page privacy-page">
-    <a class="privacy-back" href="/">← Back to the counter</a>
+    <a class="privacy-back" href="/"><img src={arrow.src} width="20" height="20" alt=""/> Back to the counter</a>
     <h1>Your request, your choice.</h1>
     <p>We use only the information needed to prepare your request and manage the shop. You choose when to send your message.</p>
     <section class="privacy-choice" aria-labelledby="choices">

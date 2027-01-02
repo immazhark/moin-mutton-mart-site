@@ -26,8 +26,10 @@ test('owner membership gates editing, session is separate from public, audited s
   await page.setViewportSize({width:390,height:844});
   await page.goto('/admin/');
   await expect(page.getByRole('button',{name:'Continue with Google'})).toBeVisible({timeout:15000});
+  await page.screenshot({path:testInfo.outputPath('qa-owner-signin.png'),animations:'disabled'});
   await page.evaluate(()=>window.dispatchEvent(new Event('qa-create-owner')));
   await expect(page.getByRole('heading',{name:'Access not authorised'})).toBeVisible({timeout:15000});
+  await page.screenshot({path:testInfo.outputPath('qa-owner-denied.png'),animations:'disabled'});
   const html=page.locator('html');
   await expect(html).not.toHaveAttribute('data-qa-owner-user','absent');
   const uid=await html.getAttribute('data-qa-owner-user');
@@ -40,6 +42,9 @@ test('owner membership gates editing, session is separate from public, audited s
   await expect(html).toHaveAttribute('data-qa-owner-user',uid!);
   await expect(html).toHaveAttribute('data-qa-public-user','absent');
   await page.screenshot({path:testInfo.outputPath('qa-owner-overview.png'),animations:'disabled'});
+  await page.setViewportSize({width:1280,height:900});
+  await page.screenshot({path:testInfo.outputPath('qa-owner-desktop.png'),fullPage:true,animations:'disabled'});
+  await page.setViewportSize({width:390,height:844});
   // A phone owner should reach the daily product controls directly, without
   // scrolling past two summary panels and shop-wide settings.
   const shortcut=page.getByRole('button',{name:'Find a product',exact:true});
@@ -490,12 +495,13 @@ test.describe('rates, review and customer access',()=>{
     await expect(page.getByText('Saved successfully. Revision 2.')).toBeVisible({timeout:15000});
     await expect(bar(page)).toContainText('Saved · revision 2');
     const saved=await live();
+    await page.screenshot({path:testInfo.outputPath('qa-owner-saved.png'),animations:'disabled'});
     expect(saved.revision).toBe(2);
     expect(['mutton-bone','boneless','leg','brain','liver'].map(id=>saved.offers[id].pricePaise)).toEqual([8000,85000,82000,3000,80000]);
     expect([saved.acceptingRequests,saved.showPrices]).toEqual([false,false]);
   });
 
-  test('an invalid rate is named at the field and in the bar, and nothing opens or saves',async({page})=>{
+  test('an invalid rate is named at the field and in the bar, and nothing opens or saves',async({page},testInfo)=>{
     const rate=rateOf(page,'Mutton with bone ₹ per kg');
     await rate.fill('85O');
     await expect(rate).toHaveAttribute('aria-invalid','true');
@@ -508,6 +514,7 @@ test.describe('rates, review and customer access',()=>{
       await expect(message).toBeFocused();
       await expect(bar(page)).toContainText('Not saved: see message');
     }
+    await page.screenshot({path:testInfo.outputPath('qa-owner-invalid.png'),animations:'disabled'});
     await expect(dialogOf(page)).toHaveCount(0);
     await rate.fill('850');
     await expect(message).toHaveCount(0);
@@ -548,7 +555,7 @@ test.describe('rates, review and customer access',()=>{
     expect(await live()).toMatchObject({revision:3,acceptingRequests:false,showPrices:true});
   });
 
-  test('offline save is not claimed and the same save is retried; a conflict keeps the draft and writes nothing',async({page,context})=>{
+  test('offline save is not claimed and the same save is retried; a conflict keeps the draft and writes nothing',async({page,context},testInfo)=>{
     const rate=rateOf(page,'Mutton with bone ₹ per kg'),dialog=dialogOf(page);
     // Icons of the offline states must be loaded before the connection is lost.
     const lost:string[]=[];
@@ -561,11 +568,13 @@ test.describe('rates, review and customer access',()=>{
     const retry=page.getByRole('button',{name:'Verify / retry'});
     await expect(retry).toBeVisible({timeout:20000});
     await expect(bar(page)).toContainText('Offline. Not verified');
+    await page.screenshot({path:testInfo.outputPath('qa-owner-offline.png'),animations:'disabled'});
     await expect(rate).toHaveValue('820');
     expect((await live()).revision).toBe(1);
     expect(lost).toEqual([]);
     await context.setOffline(false);
     await expect(bar(page)).toContainText('Save not verified');
+    await page.screenshot({path:testInfo.outputPath('qa-owner-uncertain.png'),animations:'disabled'});
     await retry.click();
     await expect(page.getByText('Saved successfully. Revision 2.')).toBeVisible({timeout:20000});
     expect((await live()).offers['mutton-bone'].pricePaise).toBe(82000);
@@ -576,6 +585,7 @@ test.describe('rates, review and customer access',()=>{
     await dialog.getByRole('button',{name:'Save now'}).click();
     await expect(page.getByText('Another editor updated the catalogue.')).toBeVisible({timeout:15000});
     await expect(bar(page)).toContainText('Not saved: conflict');
+    await page.screenshot({path:testInfo.outputPath('qa-owner-conflict.png'),animations:'disabled'});
     await expect(rate).toHaveValue('840');
     await expect(save(page)).toBeDisabled();
     expect(await live()).toMatchObject({revision:3,operationId:'qa-concurrent'});

@@ -4,7 +4,7 @@ Icons, fonts and letter shapes in this repository that other people made. Produc
 
 ## WhatsApp and Instagram marks
 
-The shapes in `src/assets/brand-marks/` come from Simple Icons 15 (CC0 1.0, https://simpleicons.org), recoloured in the green and gold of the shop. CC0 covers the files only: the marks are trademarks of their owners. They label links to the shop's own WhatsApp and Instagram, and do not mean endorsement.
+The shapes in `src/assets/brand-marks/` come from Simple Icons 15 (CC0 1.0, https://simpleicons.org), in plain black on light surfaces and plain white on dark surfaces. Meta's rules say not to modify the colours of the WhatsApp logo (https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/, read on 2 January 2027), so the marks never take the shop's green or gold. CC0 covers the files only: the marks are trademarks of their owners. They label links to the shop's own WhatsApp and Instagram, and do not mean endorsement. Google's rules allow a plain text or button link to Google Maps (https://about.google/brand-resource-center/products-and-services/geo-guidelines/, read on 2 January 2027); the site uses neutral symbols for directions, the profile and reviews, and no Google artwork.
 
 ## Fonts (SIL Open Font License 1.1)
 
