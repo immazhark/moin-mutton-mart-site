@@ -112,7 +112,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         <div><h2>Visit</h2><p>{shop.streetAddress??locality}, {shop.city} {shop.postalCode}</p><p>{hoursLabel}</p><a class="moin-control" data-moin-theme="dark" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions" size={24}/> Get directions<span class="sr-only"> (opens in a new tab)</span></a></div>
         <div class="foot-links"><h2>Contact</h2><a class="moin-control" data-moin-theme="dark" href={callUrl}><CounterGlyph name="phone" size={24}/> {shop.phoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={secondaryCallUrl}><CounterGlyph name="phone" size={24}/> {shop.secondaryPhoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp" size={24}/> WhatsApp<span class="sr-only"> (opens in a new tab)</span></a><a class="moin-control" data-moin-theme="dark" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram" size={24}/> Instagram<span class="sr-only"> (opens in a new tab)</span></a></div>
       </div>
-      <p class="foot-base">© 2026 {shop.name} <a href="/privacy/">Privacy</a></p>
+      <p class="foot-base">© {new Date().getFullYear()} {shop.name} <a href="/privacy/">Privacy</a></p>
       <p>Rates and availability are confirmed by the shop. Requested quantity options await shop approval. Product images are representative and drawings are illustrative. They do not show actual stock.</p>
     </footer>
   </body>
