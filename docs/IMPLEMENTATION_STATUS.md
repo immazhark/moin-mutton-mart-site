@@ -6,7 +6,7 @@ Current state only. Updated 2 January 2027. History is in [HANDOFF.md](HANDOFF.m
 
 ## Verdict
 
-**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 (1 January 2027), H10, H06 and H07 (2 January 2027) are done: the Firestore Rules are published, the catalogue holds the 18 approved rates at revision 2, the five Production variables are set, and `015de9f` is live with noindex. The domain passed the certificate, redirect, revision, noindex and closed-catalogue checks. Cloudflare's analytics script is off and `www` redirects to the apex. Requests are closed and prices hidden. One temporary administrator (the developer) can open the owner console; a signed-out visitor and a second Google account cannot. All 18 products are listed with "Confirm with shop" and unknown stock, and the site shows no rate. Indexing, notifications and spending are untouched. **Next: H08, acceptance.** The remaining automated and manual checks are in the ledger, "H08: what is left". Evidence and status: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
+**The release candidate is live on `https://moinmuttonmart.in`; not launched.** H01 to H05 (1 January 2027), H10, H06 and H07 (2 January 2027) are done: the Firestore Rules are published, the catalogue holds the 18 approved rates at revision 2, the five Production variables are set, and `015de9f` is live with noindex. The domain passed the certificate, redirect, revision, noindex and closed-catalogue checks. Cloudflare's analytics script is off and `www` redirects to the apex. Requests are closed and prices hidden. One temporary administrator (the developer) can open the owner console; a signed-out visitor and a second Google account cannot. All 18 products are listed with "Confirm with shop" and unknown stock, and the site shows no rate. Indexing, notifications and spending are untouched. **H08, acceptance, is in progress.** The automated checks passed on the live domain on 2 January, and the `/admin/` policy stays report-only for the launch. Left: two real phones and one sign-in on a phone, in the ledger, "H08: what is left". Evidence and status: [release/PART-2-LEDGER.md](release/PART-2-LEDGER.md).
 
 ## Open for owner review
 
@@ -61,7 +61,8 @@ None that is independently executable. Items that need approval or an external s
 | Item | Status |
 |---|---|
 | Price age (CONV-02) | Options A to D in [qa/DELTA-AUDIT-RESPONSE.md](qa/DELTA-AUDIT-RESPONSE.md); recommendation C (owner console only). Owner choice. |
-| `/admin` CSP enforcement | Real sign-ins and one real save worked on the production host on 2 January (H06, H07), but nobody recorded the browser console. Owner decision in H08; recommendation: keep report-only for the launch. Only for enforcement: one sign-in with the console open and zero report-only violations. |
+| `/admin` CSP enforcement (PL-CSP) | Decided on 2 January: report-only for the launch, enforcement as a separate task after it. The present text would stop the owner console from starting. Details: ledger, "Post-launch task". |
+| Desktop label spacing (H08-F1) | Small: on three cards at 900 px and wider, "Representative image" overlaps the availability line by 4.5 px. For the next release. |
 | `firebase-tools` 16 | Separate PR once its emulator behaviour is verified against the Rules and SDK suites. |
 | Further mobile LCP margin | Hero re-encode or font trimming change files; needs approval. |
 
@@ -71,7 +72,7 @@ The three chicken rates again on the day when requests open (H09); the owner's o
 
 ### Not verified by anyone yet
 
-Real phones and desktops; TalkBack and VoiceOver; forced-colours mode by eye; a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); Google sign-in on a real phone. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect, a real Google sign-in and a real save on 2 January.
+Real phones and desktops; TalkBack and VoiceOver; forced-colours mode on a real device (emulated on 2 January); a real back-forward-cache restore; a real Safari (the WebKit test browser is not an iPhone); Google sign-in on a real phone. Headers and fail-closed behaviour on `pages.dev`, and the real domain, were verified on 1 January; the `www` redirect, a real Google sign-in and a real save on 2 January.
 
 ## Closed gates (unchanged)
 
