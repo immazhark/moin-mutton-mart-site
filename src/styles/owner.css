@@ -45,8 +45,9 @@
 .owner-workspace-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:16px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
 .owner-workspace-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--fo);font-weight:600}
 .owner-workspace-switch button[aria-pressed=true]{background:var(--obs);color:var(--gold2)}
-.owner-product-shortcut{width:100%;margin-bottom:16px}
-@media(min-width:768px){.owner-product-shortcut{width:auto}}
+.owner-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.owner-shortcuts>*{flex:1 0 auto;padding-inline:12px;text-decoration:none}
+@media(min-width:768px){.owner-shortcuts>*{flex:none}}
 .owner-counter-status{margin-bottom:24px;padding:16px 0;border-block:1px solid var(--line)}
 .owner-counter-status p{margin:4px 0 12px;color:var(--muted);font-size:.875rem}
 .owner-counter-status dl{display:grid;grid-template-columns:repeat(3,1fr)}

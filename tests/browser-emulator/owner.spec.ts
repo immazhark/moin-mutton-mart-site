@@ -43,6 +43,11 @@ test('owner membership gates editing, session is separate from public, audited s
   // A phone owner should reach the daily product controls directly, without
   // scrolling past two summary panels and shop-wide settings.
   const shortcut=page.getByRole('button',{name:'Find a product',exact:true});
+  const ratesLink=page.getByRole('link',{name:"Today's rates",exact:true}),firstRate=page.getByRole('group',{name:"Today's rates"}).getByRole('textbox').first();
+  await expect(ratesLink).toBeInViewport();
+  await expect(firstRate).not.toBeInViewport();
+  await ratesLink.click();
+  await expect(firstRate).toBeInViewport({ratio:1});
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     await page.evaluate(()=>scrollTo(0,0));
