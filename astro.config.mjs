@@ -32,4 +32,4 @@ const storefrontPreload={
     }
   }
 };
-export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'}});
+export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'},vite:{build:{assetsInlineLimit:file=>file.endsWith('.svg')?false:undefined}}});

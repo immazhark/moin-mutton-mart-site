@@ -1,6 +1,7 @@
 ---
 // Original drawing for this shop. Zones overlap and are painted in order inside one silhouette, so shared edges cannot gap.
 // Sheep, not goat: fleece, no beard or horns, ears to the side, tail down. Cut lines and sources: docs/qa/BUTCHERS-ATLAS.md.
+import check from '../assets/signature-hardware/dark/check/normal.svg';
 import {regions} from '../data/cuts';
 const body='M172 72Q170 63 179 61Q184 47 198 51Q205 47 210 54Q219 53 223 62Q235 63 238 75Q247 75 249 84Q258 82 263 90Q273 88 281 95Q290 90 296 99Q304 95 311 101Q320 96 328 103Q336 98 344 104Q353 99 361 106Q368 99 374 107Q382 101 391 107Q399 102 409 106Q416 100 425 105Q430 99 437 104Q447 97 457 102Q464 96 472 101Q481 95 490 100Q498 93 506 99Q512 93 518 99Q528 94 536 101Q547 95 555 105Q564 102 568 110Q579 109 581 120Q591 121 591 132Q601 138 598 149Q605 155 600 165Q607 170 602 178Q609 185 603 193Q611 203 603 212Q609 219 603 226Q609 234 602 241Q606 250 600 258Q605 267 597 274Q602 283 594 289Q597 300 589 309Q593 317 586 322Q592 331 584 338C586 346 589 352 593 361C594 370 587 378 584 388L580 434C584 441 583 449 577 455C575 462 575 470 575 480H541C541 471 546 464 551 457C554 451 555 446 556 438L560 394C561 382 558 370 551 357C543 342 530 326 516 316Q508 311 505 303Q500 310 493 305Q484 313 473 310Q468 318 461 313Q453 321 442 316Q436 324 427 318Q420 326 411 320Q401 327 389 321Q383 328 377 321Q367 326 358 320Q351 324 345 319Q335 322 326 316C322 332 317 346 314 360C316 372 312 382 311 394L308 436C312 443 311 451 305 457C303 463 303 471 303 480H269C269 471 274 465 279 458C282 451 283 446 283 438L284 394C280 384 279 374 278 362C274 344 266 330 256 316Q247 317 244 310Q234 311 230 301Q218 299 217 287Q209 283 210 274Q200 268 202 257Q196 251 198 242Q189 236 194 226Q186 220 190 212Q181 205 184 193Q177 188 179 180C168 183 156 174 142 168C131 164 121 166 114 164C107 162 104 158 105 154C99 151 97 145 101 138C105 128 113 116 125 103C138 90 154 78 172 72Z';
 // [cut, zone, label x, label y, coin x, coin y]; painted first to last.
@@ -17,6 +18,8 @@ const zones:[string,string,number,number,number,number][]=[
   ['head','M60 30H206C212 62 197 122 172 192L60 200Z',146,134,142,130],
 ];
 const number=(id:string)=>regions.findIndex(r=>r.id===id)+1;
+// The breast is low and wide, so its mark stands beside the name, not under it.
+const mark=(id:string,x:number,y:number)=>id==='breast'?[x+42,y]:[x,y+24];
 const label=(id:string)=>id==='ribs'?'Ribs':id==='leg'?'Leg':regions.find(r=>r.id===id)!.name;
 ---
 <svg class="sheep" viewBox="72 14 546 486" role="img" aria-label="Side view of a sheep, divided into ten numbered cuts. Choose a cut from the list.">
@@ -31,4 +34,5 @@ const label=(id:string)=>id==='ribs'?'Ribs':id==='leg'?'Leg':regions.find(r=>r.i
   <path class="lead" d="M182 360H274M188 428H280"/>
   <g class="names">{zones.map(([id,,x,y])=><text data-cut={id} x={x} y={y}>{label(id)}</text>)}</g>
   <g class="coins">{zones.map(([id,,,,x,y])=><g data-cut={id}><circle cx={x} cy={y} r="14"/><text x={x} y={y+6}>{number(id)}</text></g>)}</g>
+  <g class="marks">{zones.map(([id,,,,cx,cy])=>{const [x,y]=mark(id,cx,cy);return <><text data-cut={id} x={x} y={y+6}>★</text><image data-cut={id} x={x-8} y={y-8} width="16" height="16" href={check.src}/></>;})}</g>
 </svg>

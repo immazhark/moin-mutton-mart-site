@@ -131,7 +131,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .guide-copy,.photo-range>:not(summary){margin:0 16px 16px;font-size:var(--t2);color:var(--muted)}
 .guide-copy p{max-width:62ch;margin:0 0 8px}
 /* The cut atlas brings its own styles near the viewport. Its space is reserved until then. */
-#atlas{min-height:90rem}
+#atlas{min-height:94.5rem}
 
 /* Halal practice: the shop's own mark with what the owner does. Not a certificate. */
 .halal-note{display:flex;align-items:center;gap:16px;margin:0 var(--bleed);padding:24px var(--gutter);border-block:1px solid var(--line);background:var(--surface)}
@@ -238,7 +238,7 @@ html:has(.app-bottom){scroll-padding-block-end:max(12rem,calc(var(--app-bottom-h
 .unit-hint{margin:0}
 .product-body>:is(.add,.stepper){grid-area:6/1;width:100%}
 .product-body>.stepper:has(small){width:auto;margin-inline:-4px}
-#atlas{min-height:57rem}
+#atlas{min-height:56rem}
 .visit-band{contain-intrinsic-block-size:auto 37rem}
 .foot-grid{grid-template-columns:1.7fr 1fr 1.2fr 1fr;gap:48px}
 .foot-brand,.foot-links{grid-column:auto}
