@@ -1085,3 +1085,10 @@ Evidence: axe-core 4 reports 0 WCAG 2.2 AA and best-practice violations at 390 a
 - **Never swap an icon file on hover or press.** The first swap has to load a file, and the icon blinks. Change colour or brightness.
 - **Gates:** closed. Production at `015de9f`, and no catalogue, Rules, DNS, membership, billing or indexing change.
 - **Next:** the owner decides on the production release of the candidate. Left in H08: both phones on this candidate, and sign-in on the daily rates phone. Then H09 and H11, each with its own approval.
+
+## 2027-01-02 Storefront passed on both phones; the owner console is next
+
+- **PASS, reported by the owner:** storefront of candidate `3190aee` on iPhone and Android. Do not repeat.
+- **PENDING:** the owner console on a real phone. Test copy with made-up data: https://qa-admin-acceptance.moin-mutton-mart-site.pages.dev/admin/, branch `qa/admin-acceptance`. **Never merge that branch:** it replaces Firebase with test data. Delete it after the acceptance.
+- **Gates:** closed. No production, catalogue, Rules, membership, DNS, billing or indexing change.
+- **Next:** the owner's result for the console, sign-in on the daily rates phone (M3), then the decision on the production release.
