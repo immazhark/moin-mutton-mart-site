@@ -47,6 +47,29 @@ test('cold storefront prioritizes the hero over secondary photography',async({pa
   }
 });
 
+// An icon is a CSS background, which loads at High unless index.astro hints it. Each one at High delays the hero photo.
+test('before the controls load, the hero is the only high-priority picture',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const cdp=await page.context().newCDPSession(page);
+  const images=new Map<string,{path:string;priority:string}>();
+  let controls=false;
+  cdp.on('Network.requestWillBeSent',({requestId,type,request})=>{
+    const path=new URL(request.url).pathname;
+    if(/\/counter\.[^/]+\.js$/.test(path))controls=true;
+    if(type==='Image'&&!controls)images.set(requestId,{path,priority:request.initialPriority});
+  });
+  cdp.on('Network.resourceChangedPriority',({requestId,newPriority})=>{const image=images.get(requestId);if(image)image.priority=newPriority;});
+  await cdp.send('Network.enable');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(controls).toBe(true);
+  const early=[...images.values()],icons=early.filter(({path})=>/\/_astro\/normal\..+\.svg$/.test(path)).map(({path})=>path);
+  expect(early.filter(({priority})=>/High$/.test(priority)).map(({path})=>path)).toEqual([expect.stringMatching(/^\/art\/hero-chops/)]);
+  // Every hint is used, and no icon loads twice.
+  const hints=await page.locator('head link[rel="preload"][as="image"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+  expect([...icons].sort()).toEqual([...hints].sort());
+});
+
 // Before the first paint these photos would delay the headline font and the hero.
 test('the first card photos start after the shop controls and need no scroll',async({page})=>{
   const requests:string[]=[];

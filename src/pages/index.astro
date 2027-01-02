@@ -5,9 +5,16 @@ import Counter from '../components/Counter.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import shopfront from '../assets/shopfront.webp';
+import pinIcon from '../assets/signature-hardware/dark/pin/normal.svg?url';
+import phoneIcon from '../assets/signature-hardware/dark/phone/normal.svg?url';
+import hoursIcon from '../assets/signature-hardware/dark/hours/normal.svg?url';
+import checkIcon from '../assets/signature-hardware/dark/check/normal.svg?url';
+import arrowIcon from '../assets/signature-hardware/light/arrow-right/normal.svg?url';
 import '../styles/global.css';
 import {shop,locality,deliveryFarther,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleProfileUrl,googleReviewUrl,paymentNote,deliveryLimit,halalLabel,halalNote} from '../data/shop';
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
+// Icons painted before the controls load. A CSS background cannot set its priority, and at High it delays the hero photo.
+const firstIcons=[pinIcon,phoneIcon,hoursIcon,checkIcon,arrowIcon];
 const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
 ---
 <!doctype html>
@@ -24,6 +31,7 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
     <meta name="apple-mobile-web-app-title" content="Moin Mutton" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces.woff2" crossorigin />
+    {firstIcons.map(href=><link rel="preload" as="image" type="image/svg+xml" href={href} fetchpriority="low" />)}
     <meta name="description" content={homeDescription} />
     <link rel="canonical" href={canonicalUrl('/')} />
     <meta property="og:type" content="website" />
