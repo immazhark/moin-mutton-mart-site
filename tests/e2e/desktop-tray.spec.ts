@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 const visible=(page:import('@playwright/test').Page)=>page.locator('.app-bottom').evaluate(el=>getComputedStyle(el).visibility==='visible');
 
 for(const [width,height] of [[1920,1080],[1440,900],[1280,800],[1024,768]]){
-  test(`desktop tray stays hidden over the hero, then appears below it at ${width}x${height}`,async({page})=>{
+  test(`desktop empty basket uses available space and remains reachable at ${width}x${height}`,async({page})=>{
     await page.setViewportSize({width,height});
     await page.goto('/');
     await expect(page.locator('.catalogue')).toHaveAttribute('data-mounted','true');
@@ -15,7 +15,15 @@ for(const [width,height] of [[1920,1080],[1440,900],[1280,800],[1024,768]]){
     expect(await basket.evaluate(el=>el===document.activeElement)).toBe(false);
     await page.locator('#cut-range').scrollIntoViewIfNeeded();
     await page.evaluate(()=>window.scrollTo(0,document.querySelector('.market-hero')!.getBoundingClientRect().bottom+scrollY+40));
-    await expect.poll(()=>visible(page)).toBe(true);
+    await expect.poll(()=>visible(page)).toBe(width>=1816);
+    // At ordinary desktop widths the sticky header replaces the redundant empty strip.
+    await expect(page.locator("[data-header-order]")).toBeVisible();
+    if(width<1816){
+      await expect(page.locator(".app-bottom")).toBeHidden();
+      await page.locator("[data-header-order]").click();
+      await expect(page.getByText("Your basket is empty")).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
     await page.evaluate(()=>window.scrollTo(0,0));
     await expect.poll(()=>visible(page)).toBe(false);
   });
@@ -43,7 +51,7 @@ test('resizing across the desktop breakpoint over the hero shows the phone dock,
 // Playwright's Chromium cannot restore from the back-forward cache (disabled by default,
 // and refused with a masked reason when re-enabled), so the restore event is dispatched directly.
 test('a back-forward cache restore re-syncs a stale tray to the scroll position',async({page})=>{
-  await page.setViewportSize({width:1440,height:900});
+  await page.setViewportSize({width:1920,height:1080});
   await page.goto('/');
   await expect(page.locator('.catalogue')).toHaveAttribute('data-mounted','true');
   await page.evaluate(()=>window.scrollTo(0,document.querySelector('.market-hero')!.getBoundingClientRect().bottom+scrollY+40));
@@ -65,7 +73,7 @@ test('a saved basket keeps the review bar reachable over the hero on desktop',as
 
 // A busy page can deliver "over the hero" and "past the hero" in one batch; the newest entry must win.
 test('hero changes delivered in one batch leave the tray visible below the hero',async({page})=>{
-  await page.setViewportSize({width:1440,height:900});
+  await page.setViewportSize({width:1920,height:1080});
   await page.addInitScript(()=>{
     const Native=IntersectionObserver;
     window.IntersectionObserver=class extends Native{
@@ -141,3 +149,4 @@ test('the end of the page clears the desktop bar',async({page})=>{
     return document.querySelector('.site-footer > p:last-child')!.getBoundingClientRect().bottom<=document.querySelector('.app-bottom')!.getBoundingClientRect().top;
   })).toBe(true);
 });
+

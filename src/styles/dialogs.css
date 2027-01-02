@@ -79,8 +79,8 @@
 .dock-count{position:absolute;top:1px;left:calc(50% + 8px);min-width:1.5em;padding:0 4px;border-radius:1em;background:var(--gold);color:var(--obs);font-size:var(--t1);font-weight:700;line-height:1.5em;text-align:center}
 .hdr-order b{position:absolute;top:4px;right:2px;min-width:1.5em;padding:0 4px;border-radius:1em;background:var(--gold);color:var(--obs);font-size:var(--t1);line-height:1.5em;text-align:center}
 @media(max-height:30rem){.catalogue[data-mounted=true] .app-bottom{position:static;margin:16px -16px 0}}
-/* Desktop: the header navigates, and one request bar appears after the hero. It is full width until the side margin
-   can hold it beside the 1088 px content (1816 px), so it never half-covers a control. */
+/* Desktop: the sticky header always gives access to an empty basket. Only a nonempty request needs
+   the full-width strip at ordinary desktop widths; the wide-screen floating basket fits beside the content. */
 @media(min-width:1024px){
 .app-dock a,.basket-bar:not([hidden])+.app-dock.app-dock.app-dock{display:none}
 .app-bottom[data-hero]{visibility:hidden}
@@ -89,7 +89,7 @@
 .app-dock button .moin-icon{--moin-size:26px}
 .dock-count{position:static}
 }
-@media(min-width:1024px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{align-items:flex-end;padding:4px var(--gutter);background:var(--fo);border-top:1px solid var(--gold3);pointer-events:auto}.basket-bar,.catalogue[data-mounted=true] .app-dock{width:auto;margin:0;box-shadow:none}.basket-bar{min-width:340px}}
+@media(min-width:1024px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{align-items:flex-end;padding:4px var(--gutter);background:var(--fo);border-top:1px solid var(--gold3);pointer-events:auto}.catalogue[data-mounted=true] .app-bottom:has(.basket-bar[hidden]){display:none;visibility:hidden}.basket-bar,.catalogue[data-mounted=true] .app-dock{width:auto;margin:0;box-shadow:none}.basket-bar{min-width:340px}}
 @media(min-width:1816px){.catalogue[data-mounted=true] .app-bottom{inset:auto 24px 24px auto;width:340px}.basket-bar{width:100%}.catalogue[data-mounted=true] .app-dock{border-radius:var(--pill)}
 /* The last lines sit beside the floating bar, not above an empty band. */
 .site-footer{padding-bottom:24px}.site-footer>p{max-width:calc(100vw - 400px - var(--gutter))!important}.site-footer>p:last-child{min-height:calc(var(--app-bottom-height,0px) - 20px)}}
