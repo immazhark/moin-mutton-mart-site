@@ -2,6 +2,12 @@ import {defineConfig} from 'astro/config';
 import react from '@astrojs/react';
 import {readFile,writeFile,stat} from 'node:fs/promises';
 
+// QA branch only, never merged. No Firebase SDK is bundled, and the console opens on this one preview address only.
+// "demo-" projects do not exist on Google's servers.
+const fake=new URL('./qa/fake-firebase.ts',import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/,'');
+Object.assign(process.env,{PUBLIC_FIREBASE_PROJECT_ID:'demo-moin-security',PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-moin-security.firebaseapp.com',PUBLIC_FIREBASE_APP_ID:'qa',PUBLIC_FIREBASE_API_KEY:'qa',
+  PUBLIC_FIREBASE_ALLOWED_HOST:process.env.QA_LOCAL_HOST??'qa-admin-acceptance.moin-mutton-mart-site.pages.dev'});
+
 // Build-time only: use the exact fingerprinted styles already required by
 // the static homepage. Never guess hashes, preload deferred dialogs, or
 // change the actual stylesheet links, module scheduling or CSP.
@@ -34,4 +40,4 @@ const storefrontPreload={
 };
 export default defineConfig({integrations:[react(),storefrontPreload],site:'https://moinmuttonmart.in',build:{inlineStylesheets:'never'},
   // The CSP allows no data: images, so small icon files stay files.
-  vite:{build:{assetsInlineLimit:file=>file.endsWith('.svg')?false:undefined}}});
+  vite:{resolve:{alias:[{find:/^firebase\/(app|auth|firestore)$/,replacement:fake}]},build:{assetsInlineLimit:file=>file.endsWith('.svg')?false:undefined}}});
