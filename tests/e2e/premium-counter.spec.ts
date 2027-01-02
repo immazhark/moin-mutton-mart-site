@@ -110,7 +110,7 @@ test('quantity guide is useful with native disclosure and reduced motion',async(
     await expect(guide.locator('.guide-copy')).not.toBeVisible();
     await guide.locator('summary').click();
     await expect(guide.locator('.guide-copy')).toBeVisible();
-    await expect(guide.locator('.guide-chevron')).toHaveCSS('transition-duration','0s');
+    await expect(guide.locator('summary')).toHaveCSS('transition-duration','0s');
     await guide.locator('summary').click();
     await expect(guide.locator('.guide-copy')).not.toBeVisible();
   }finally{await context.close();}
