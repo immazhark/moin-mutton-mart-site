@@ -47,16 +47,22 @@
 button.on{border-color:var(--gold2);background:#3b1119}
 button.pin{background:#6d1f2d;outline:2px solid var(--gold2)}
 /* The marks keep fixed corners, so a choice never moves a button. */
-.cut-list .rec:after{content:"★";content:"★" / "suggested";position:absolute;top:4px;right:4px;font-size:.75rem;line-height:1;color:var(--gold2)}
-button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;background:url(../assets/signature-hardware/dark/check/normal.svg) center/contain}
+.cut-list .rec:not(.pin),.picks .rec:not(.pin){border-color:var(--gold2);background:#41351e;color:#f6e5b6}
+.cut-list .rec:after{content:"★";content:"★" / "suggested";position:absolute;top:4px;right:4px;font-size:.875rem;line-height:1;color:var(--gold2)}
+.cut-list .rec{padding-inline:16px}
+button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;background:url(../assets/precision-icons/dark/check/normal.svg) center/contain}
 .atlas :focus-visible{outline:3px solid #fff}
-.dishes p{margin:8px 0;font-size:.875rem}
+.dishes p{margin:12px 0 8px;font-size:.875rem;line-height:1.5}
+.dishes:has(.picks:not(:empty)) p{color:var(--gold2);font-weight:600}
 .dishes label{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:600}
+.dishes label>span{display:flex;align-items:center;gap:8px;flex:none}
+.dishes label>span img{margin:0;flex:none}
 .dishes img{margin-right:8px;vertical-align:middle}
-.dishes select{flex:1 1 11rem;min-width:0;max-width:24rem;min-height:48px;padding:0 48px 0 16px;border:1px solid var(--gold3);border-radius:8px;appearance:none;background:#211c19 url(../assets/signature-hardware/dark/chevron-down/normal.svg) right 16px center/20px no-repeat;color:inherit;text-overflow:ellipsis}
+.dishes select{flex:1 1 12rem;min-width:0;max-width:24rem;min-height:48px;padding:0 48px 0 16px;border:1px solid var(--gold3);border-radius:8px;appearance:none;background:#211c19 url(../assets/precision-icons/dark/chevron-down/normal.svg) right 16px center/20px no-repeat;color:inherit;text-overflow:ellipsis;font-weight:600;line-height:1.4}
 .dishes option{background:#211c19;color:var(--paper)}
 /* A button selects a cut; a pill opens a product. */
 .picks>*{width:auto;padding-inline:16px}
+.picks .rec:not(.pin):hover{border-color:var(--gold2)}
 .picks>a{border-radius:999px;color:var(--gold2)}
 .cut{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:12px 16px;padding:16px;border:1px solid var(--gold3);border-radius:12px;background:#211c19}
 .cut>*{grid-column:1/-1}
@@ -73,11 +79,18 @@ button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;h
 .live .cut{grid-area:1/1;visibility:hidden}
 .live .cut.on{visibility:visible}
 .cut-action,.cut-list button{transition:filter .18s,border-color .18s,background-color .18s}
-@media(hover:hover){.cut-action:hover{filter:brightness(1.1)}:is(.dishes select,.picks>*):hover{border-color:var(--gold2)}.atlas a:hover{text-decoration-thickness:2px}}
+@media(hover:hover) and (pointer:fine){
+.cut-action:hover{filter:brightness(1.1)}
+.atlas :is(.cut-list :is(a,button),.dishes select,.picks>*):hover{border-color:var(--gold2)}
+.atlas .cut-list :is(a,button):not(.pin,.on,.rec):hover{background:#342b1b}
+.atlas .cut-list :is(.pin,.on,.rec):hover,.atlas .picks .rec:hover{filter:brightness(1.14)}
+.live .zone:not(.pin,.on,.rec):hover{fill:#e3cd8f}
+.atlas a:hover{text-decoration-thickness:2px}
+}
 .special p{margin:8px 0 0;font-size:.875rem;color:#cdbf9f}
 .cut-ask{margin:0;font-size:.875rem}
 @media(max-width:639px){.sheep :is(.names,.lead){display:none}.cut-list li{flex-basis:40%}.special li{flex-basis:28%}}
 @media(min-width:640px){.sheep .coins,.atlas b{display:none}}
 @media(min-width:900px){.guide{grid-template-columns:4fr 3fr}.guide>.dishes{grid-area:1/2/3}.live>.cuts{grid-area:1/2}.live>.dishes{grid-area:2/2}.guide>.special{grid-column:1/-1;display:grid;grid-template-columns:subgrid}.special>*{grid-column:1}.special p{grid-column:2;align-self:center}.live .cut img{width:128px;height:128px}}
 @media(prefers-reduced-motion:reduce){.sheep .zone{transition:none}}
-@media(forced-colors:active){.live .zone.on{fill:Highlight}.dishes select{appearance:auto;background-image:none}}
+@media(forced-colors:active){.cut-list .rec:not(.pin),.picks .rec:not(.pin){border-style:dashed}.live .zone.on{fill:Highlight}.dishes select{appearance:auto;background-image:none}}

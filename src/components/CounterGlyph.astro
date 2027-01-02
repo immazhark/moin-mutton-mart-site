@@ -1,8 +1,8 @@
 ---
-/** One Signature Hardware icon (src/styles/icons.css). A control names its surface with .moin-control and data-moin-theme;
+/** One Moin Precision icon (src/styles/icons.css). A control names its surface with .moin-control and data-moin-theme;
  * an icon outside a control names it here. */
-interface Props {name:string;theme?:'dark';class?:string;size?:16|20|24|26|32}
+interface Props {name:string;theme?:'dark';class?:string;size?:16|20|24|26|28|32|36}
 const {name,theme,size=20,class:cls}=Astro.props;
-const scale={16:'small',20:'utility',24:'',26:'nav',32:'trust'}[size];
+const scale={16:'small',20:'utility',24:'',26:'nav',28:'dock',32:'trust',36:'large'}[size];
 ---
 <span class:list={['moin-icon',scale&&'moin-icon--'+scale,cls]} data-moin-icon={name} data-moin-theme={theme} aria-hidden="true"></span>

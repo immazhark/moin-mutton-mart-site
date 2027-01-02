@@ -20,7 +20,7 @@ Status words: PASS, FAIL, BLOCKED, NOT RUN, DEFERRED WITH APPROVAL. "PASS" means
 | ADD-01 | Hidden text kept its flex gap | The text is out of the layout on phones. Plus centred within 0.5 px, 48 × 48 px | `corrective-release.spec.ts` | PASS |
 | ADD-02, ADD-03 | One weak brightness rule | One finish and one interaction block: rest, hover (precise pointers only), press, focus ring, disabled, forced colours | `premium-controls.spec.ts`, `corrective-release.spec.ts` | PASS |
 | ADD-04 | **Not reproduced.** Each button already had the name "Add" plus the product | Names kept; a test now protects them | `corrective-release.spec.ts` | PASS |
-| ICO-01, ICO-02, ICO-05 | Three drawing styles and several colours | One family, Phosphor 2.1.1 (MIT), in one component. Only the 30 files in use are stored | `icons-and-halal.test.ts`, `premium-controls.spec.ts`, [contact sheet](mobile-premium-ui/icons-and-seal.webp) | PASS |
+| ICO-01, ICO-02, ICO-05 | Three drawing styles and several colours | Initial icon evidence: Phosphor was superseded by Signature Hardware at 86420f7; the owner rejected its fine-detail rendering. See the Precision correction below. | `icons-and-halal.test.ts`, `premium-controls.spec.ts`, [contact sheet](mobile-premium-ui/icons-and-seal.webp) | PASS |
 | ICO-03 | Cooking pan as the halal icon | The halal mark | same | PASS |
 | ICO-04 | Arrow without a function on each photo | Removed. A small arrow after the product name shows that the name and the photo open the details | `corrective-release.spec.ts` | PASS |
 | ICO-06 | WhatsApp and Instagram links had words but no icon | The two brand shapes (Simple Icons 15, see `THIRD_PARTY_NOTICES.md`) in the green and gold of the shop, in the same icon component | `icons-and-halal.test.ts`, `storefront-refinement.spec.ts` | PASS; the brand owners' colour rules were not checked |
@@ -151,3 +151,30 @@ If this release is approved for production, these parts of H08 need a new, targe
 | E1, E4, M3, M4 | No |
 
 H09 and H11 stay blocked.
+
+
+## Owner review correction — 2 January 2027
+
+**Status: implementation submitted for review; new-head CI and visual acceptance are required. Do not merge or deploy without approval.**
+
+- Replaced functional storefront artwork with the original Moin Precision 32-unit vector family, including complete normal/hover/press/selected assets and forced-colour masks. Existing WhatsApp and Instagram assets are unchanged. No stacked state artwork. Neutral Google directions/profile/review symbols do not imply a Google endorsement or rating. The Signature Hardware kit is preserved in Git history at 86420f7.
+- Fixed desktop current/hover underline, maintained fixed header, increased functional icon scale, removed mobile dock active pill and desktop Basket radius mismatch, aligned FAQ chevrons, removed redundant external-link marks (accessible new-tab announcements retained), improved visit/contact icon spacing. Category selection uses filled shape and existing border/check, not underline.
+- Added targeted browser regression tests and refreshed icon asset checks. Old evidence above describes the earlier candidate, not this head. Physical-device results supplied by the operator for the earlier candidate: M1/M2 PASS; mobile sign-out PASS. Recheck affected journeys on the approved candidate. Farm fresh daily and Hygienic handling confirmed by owner; chicken rate confirmation and butcher review remain pending.
+- Production and catalogue unchanged; H09/H11 remain gated.
+
+## Second visual review — 2 January 2027 (preview only)
+
+Direct Chromium inspection at approximately 1363px width: home/hero, catalogue, selected category, interactive atlas with Biryani, detail modal, local basket and request, visit/contact, standalone guide, privacy and disconnected owner entry. Sticky menu and crisp functional glyphs retained. The normal desktop empty basket strip occupied a full row despite the header already offering Basket. The atlas recommendation star on an unselected button was too subtle compared to the map highlight.
+
+- At 1024–1815px the empty bottom strip is removed; the header still opens the empty basket. A nonempty review strip remains, including on the hero. At 1816px and above the original floating pill remains; the phone dock remains available at all times. Desktop tray tests protect both arrangements.
+- Suggested, unselected atlas buttons now have a warm-gold tint and a larger star; the selected cut remains oxblood with its tick and outline. The selector maintains a stable, legible label and value, and forced colours distinguish suggestions by border style. No recommendation mappings or cut facts changed.
+- Added an actual-pixel review journey in Chromium at 390×844 and 1440×900, covering home, catalogue/search, detail, basket/request (no WhatsApp send), atlas suggestions, contact/FAQ/footer, standalone guide, privacy, 404 and the disconnected owner route. CI and resulting screenshots require review before approval. No real-device or authenticated-owner acceptance is implied.
+- Repository access is via exact-head authenticated GitHub API rather than a local checkout; CI runs its normal clean checkout. Admin operations branch has not been published; no duplicate implementation or live access change. Production remains frozen and all launch gates remain in place.
+
+## Third owner correction — 2 January 2027 (preview only)
+- Owner approved #155 for development integration, with final hover and header-weight corrections. Separate production deployment approval remains mandatory.
+- Root cause identified in deployed browser: each first hover swapped a fingerprinted external SVG URL. The existing self-only image CSP intentionally prevents data-URI inlining. Do not relax CSP or preload dozens of speculative assets. Reuse the painted normal/selected vector for all transient pointer states; use filter/surface feedback, retain disabled artwork and forced-colour masks. Preserve distinct semantic selection. Archive transient artwork in the original kit.
+- Remove 2px press movement that could change edge hit testing; retain recessed shadow. Avoid hover styling disabled controls; keep focus and reduced motion. Desktop nav text weight 500, underline unchanged. 
+- Audit priorities: navigation stability and light weight, card/action legibility, FAQ alignment, basket and request actions, checkout notes, atlas selected versus suggested, contact/link feedback; the existing 36-state screenshot suite remains enabled. New sweep tests exercise enabled icon controls, menu links and summaries at desktop/mobile widths including both dialogs. Exact-head results pending CI.
+- ADM-01–08 remain independent on the unpublished admin-operations branch. Do not recreate or overwrite unpublished owner work. Requested branch publication for isolated integration.
+- Added restrained hover feedback for product photos and detail titles, selected category/fulfilment and quantity chips, search border, and unselected/selected/suggested atlas controls. Kept hit geometry stable; pressed feedback also works with reduced motion.

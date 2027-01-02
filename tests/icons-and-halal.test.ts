@@ -3,14 +3,21 @@ import {existsSync,globSync,readFileSync} from 'node:fs';
 import {expect,test} from 'vitest';
 import {halalLabel,halalNote} from '../src/data/shop';
 
-// checksums.sha256 is the part of the Signature Hardware checksum list that covers the files we use.
-test('every icon file is the supplied one, and every file is used',()=>{
-  const folder='src/assets/signature-hardware/',listed=readFileSync(folder+'checksums.sha256','utf8').trim().split('\n').map(line=>line.split('  '));
+// Each original Precision SVG is pinned by checksum and must be referenced by the storefront.
+test('every Precision icon is pinned, valid standalone artwork and used or archived as a design variant',()=>{
+  const folder='src/assets/precision-icons/',listed=readFileSync(folder+'checksums.sha256','utf8').trim().split('\n').map(line=>line.split('  '));
   const files=globSync(folder+'**/*.svg').map(f=>f.replaceAll('\\','/').slice(folder.length)).sort();
   expect(files).toEqual(listed.map(([,file])=>file).sort());
   for(const [sha,file] of listed)expect(createHash('sha256').update(readFileSync(folder+file)).digest('hex'),file).toBe(sha);
+  for(const file of files){
+    const svg=readFileSync(folder+file,'utf8');
+    expect(svg,file).toContain('viewBox="0 0 32 32"');
+    expect(svg,file).not.toMatch(/<(image|script|text|linearGradient|radialGradient|foreignObject)\b|href=|url\(/i);
+  }
   const source=globSync('src/**/*.{css,astro,ts,tsx}').map(f=>readFileSync(f,'utf8')).join('\n');
-  expect(files.filter(file=>!source.includes('signature-hardware/'+file))).toEqual([]);
+  // Transient pointer artwork is retained in the kit, not requested at runtime.
+  expect(files.filter(file=>!/(?:hover|pressed)\.svg$/.test(file)&&!source.includes('precision-icons/'+file))).toEqual([]);
+  expect(readFileSync('src/styles/icon-states.css','utf8')).not.toMatch(/background-image:[^}]*--moin-(?:hover|pressed|selected-hover|selected-pressed)/);
   const styled=new Set([...source.matchAll(/\[data-moin-icon=([a-z-]+)\]\{/g)].map(([,name])=>name));
   const named=[...source.matchAll(/<CounterGlyph name="([a-z-]+)"/g)].map(([,name])=>name);
   expect(named.filter(name=>!styled.has(name))).toEqual([]);

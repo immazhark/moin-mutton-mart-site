@@ -1,8 +1,8 @@
 import {test,expect,type Locator,type Page} from '@playwright/test';
 
 // Approved button finish (13 Dec 2026): layered depth on primary controls, a
-// pressed state that sinks, and no motion under prefers-reduced-motion. Icons
-// are the supplied Signature Hardware set. These assertions read computed styles only.
+// pressed state with stable hit geometry, and no motion under prefers-reduced-motion. Icons
+// are the Moin Precision vector family, with the existing social marks. These assertions read computed styles only.
 const SIZES=[{width:390,height:844},{width:1440,height:900}];
 
 async function ready(page:Page){
@@ -21,20 +21,21 @@ for(const size of SIZES){
     }
   });
 
-  test(`pressed add button sinks at ${size.width}px`,async({page})=>{
+  test(`pressed add button preserves the hit area at ${size.width}px`,async({page})=>{
     await page.setViewportSize(size);await ready(page);
     const add=page.locator('.storefront .product-body .add').first();
     await add.evaluate((el)=>el.scrollIntoView({block:'center'})); // keep it clear of the fixed dock
     const box=(await add.boundingBox())!;
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await page.mouse.down();
-    await expect.poll(async()=>(await style(page,'.storefront .product-body .add')).tf).not.toBe('none');
-    await expect.poll(()=>add.evaluate((el)=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeGreaterThanOrEqual(1.9); // settles at 2px after the .12s transition
+    await expect.poll(async()=>(await style(page,'.storefront .product-body .add')).tf).toBe('none');
+    await expect.poll(async()=>(await add.boundingBox())).toEqual(box);
+    await expect.poll(async()=>(await style(page,'.storefront .product-body .add')).shadow).toContain('inset');
     await page.mouse.move(0,0);await page.mouse.up(); // leave the control so no click fires
   });
 }
 
-test('icons are one family: every one shows a supplied file, for its surface and state, at a size on the scale',async({page})=>{
+test('icons are one family: every one shows a single local file, for its surface and state, at a size on the scale',async({page})=>{
   await ready(page);
   const icons=await page.locator('.moin-icon').evaluateAll(all=>all.map(el=>{
     const style=getComputedStyle(el),name=(el as HTMLElement).dataset.moinIcon!;
@@ -43,14 +44,14 @@ test('icons are one family: every one shows a supplied file, for its surface and
   expect(icons.length).toBeGreaterThan(40);
   for(const icon of icons){
     expect(icon.hidden,icon.name).toBe('true');
-    expect(icon.files.length,icon.name).toBeGreaterThan(0);
-    expect(icon.fit,icon.name).toBe('contain no-repeat'); // else the 64 px art is cut off
-    if(icon.size)expect([16,20,24,26,32],icon.name).toContain(icon.size);
+    expect(icon.files.length,icon.name).toBe(1);
+    expect(icon.fit,icon.name).toBe('contain no-repeat'); // no stacked artwork
+    if(icon.size)expect([16,20,24,26,28,32,36],icon.name).toContain(icon.size);
   }
   for(const file of new Set(icons.flatMap(icon=>icon.files)))expect((await page.request.get(file)).headers()['content-type'],file).toContain('image/svg+xml');
 });
 
-test('a control shows its own art when hovered, pressed, chosen and unavailable',async({page})=>{
+test('pointer feedback keeps the same asset; selection still changes art',async({page})=>{
   await ready(page);
   const art=(el:Locator)=>el.locator('.moin-icon').evaluate(e=>getComputedStyle(e).backgroundImage.match(/url\("([^"]+)"\)/)![1]);
   const all=page.locator('[data-category-filter=All]'),call=page.locator('.call');
@@ -58,10 +59,11 @@ test('a control shows its own art when hovered, pressed, chosen and unavailable'
   await page.locator('[data-category-filter=Mutton]').click();
   expect(await art(all)).not.toBe(chosen);
   await call.hover();
-  await expect.poll(()=>art(call)).not.toBe(normal);
-  const hovered=await art(call);
+  await expect.poll(()=>call.locator('.moin-icon').evaluate(e=>getComputedStyle(e).filter)).toBe('brightness(1.15)');
+  expect(await art(call)).toBe(normal);
   await page.mouse.down();
-  await expect.poll(()=>art(call)).not.toBe(hovered);
+  await expect.poll(()=>call.locator('.moin-icon').evaluate(e=>getComputedStyle(e).filter)).toBe('brightness(0.9)');
+  expect(await art(call)).toBe(normal);
   await page.mouse.move(0,0);await page.mouse.up();
 });
 
@@ -70,4 +72,42 @@ test('no transitions or nudges under prefers-reduced-motion',async({page})=>{
   for(const sel of ['.storefront .product-body .add','.basket-bar button','.btn-primary.whatsapp[data-action=check]']){
     expect((await style(page,sel)).td,sel).toMatch(/^(0s(, 0s)*)$/);
   }
+});
+
+// Exercise actual pointer entry/exit with cache-cold artwork, not just screenshots.
+// Every visible icon control in each opened surface must retain its painted URL.
+for(const width of [390,1440])test('hover sweep: stable artwork and stable hit boxes at '+width,async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width,height:900});await ready(page);
+  await page.evaluate(()=>document.fonts.ready);
+  const sweep=async(scope:Locator)=>{
+    const controls=await scope.locator('a.moin-control:visible,button.moin-control:visible:not(:disabled):not([aria-disabled=true]),summary:visible,.site-nav a:visible,.cut-visual:visible:not(:disabled),.chip:visible:not(:disabled),.cut-list button:visible,.picks button:visible,.dishes select:visible').all();
+    let checked=0;
+    for(const control of controls){
+      if(!await control.isVisible())continue;
+      await page.mouse.move(0,0);
+      await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      if(!await control.isVisible())continue;
+      const snapshot=()=>control.evaluate(el=>{
+        const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+        return {w:r.width,h:r.height,radius:s.borderRadius,weight:s.fontWeight,art:[...el.querySelectorAll('.moin-icon')].map(i=>getComputedStyle(i).backgroundImage),after:s.display==='flex'&&el.tagName==='SUMMARY'?getComputedStyle(el,'::after').backgroundImage:null};
+      });
+      const before=await snapshot();
+      await control.hover({timeout:2000});
+      expect(await snapshot()).toEqual(before);
+      await page.mouse.move(0,0);expect(await snapshot()).toEqual(before);
+      checked++;
+    }
+    return checked;
+  };
+  expect(await sweep(page.locator('body'))).toBeGreaterThan(30);
+  await page.locator('#p-leg .cut-visual').click();
+  const detail=page.getByRole('dialog',{name:'Mutton leg piece'});
+  expect(await sweep(detail)).toBeGreaterThan(1);
+  await page.getByRole('button',{name:'Close cut details'}).click();
+  await page.locator('#p-leg .add').click();
+  await page.getByRole('button',{name:'Review request'}).click();
+  const basket=page.getByRole('dialog',{name:'Your request'});
+  expect(await sweep(basket)).toBeGreaterThan(5);
 });

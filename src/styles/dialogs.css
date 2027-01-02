@@ -73,22 +73,23 @@
 
 /* Bottom navigation: 57 px plus the safe area; four equal items, icon above label. */
 .catalogue[data-mounted=true] .app-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:content-box;gap:4px;height:55px;padding:0 max(4px,calc(50% - 320px)) var(--safe-bottom);border-top:1px solid var(--gold3);background:var(--fo);pointer-events:auto}
-.app-dock :is(a,button){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:48px;margin-block:2px;padding:0;border:1px solid transparent;border-radius:10px;background:none;color:#eee8d6;font-size:min(.8125rem,4vw);font-weight:500;line-height:16px;text-decoration:none;white-space:nowrap}
-.app-dock [aria-current]{border-color:#bfa467;background:#244c38;color:#f3d696;font-weight:700}
+.app-dock :is(a,button){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:48px;margin-block:2px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:#eee8d6;font-size:min(.8125rem,4vw);font-weight:500;line-height:16px;text-decoration:none;white-space:nowrap}
+.app-dock [aria-current]{color:#f3d696;font-weight:700}
 .app-dock :focus-visible{outline-offset:-3px}
 .dock-count{position:absolute;top:1px;left:calc(50% + 8px);min-width:1.5em;padding:0 4px;border-radius:1em;background:var(--gold);color:var(--obs);font-size:var(--t1);font-weight:700;line-height:1.5em;text-align:center}
 .hdr-order b{position:absolute;top:4px;right:2px;min-width:1.5em;padding:0 4px;border-radius:1em;background:var(--gold);color:var(--obs);font-size:var(--t1);line-height:1.5em;text-align:center}
 @media(max-height:30rem){.catalogue[data-mounted=true] .app-bottom{position:static;margin:16px -16px 0}}
-/* Desktop: the header navigates, and one request bar appears after the hero. It is full width until the side margin
-   can hold it beside the 1088 px content (1816 px), so it never half-covers a control. */
+/* Desktop: the sticky header always gives access to an empty basket. Only a nonempty request needs
+   the full-width strip at ordinary desktop widths; the wide-screen floating basket fits beside the content. */
 @media(min-width:1024px){
 .app-dock a,.basket-bar:not([hidden])+.app-dock.app-dock.app-dock{display:none}
 .app-bottom[data-hero]{visibility:hidden}
 .catalogue[data-mounted=true] .app-dock{grid-template-columns:1fr;height:48px;padding:0;border:0}
-.app-dock button{flex-direction:row;gap:8px;font-size:var(--t2)}
+.app-dock button{flex-direction:row;gap:8px;margin-block:0;padding-inline:16px;border-radius:var(--pill);font-size:var(--t2)}
+.app-dock button .moin-icon{--moin-size:26px}
 .dock-count{position:static}
 }
-@media(min-width:1024px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{align-items:flex-end;padding:4px var(--gutter);background:var(--fo);border-top:1px solid var(--gold3);pointer-events:auto}.basket-bar,.catalogue[data-mounted=true] .app-dock{width:auto;margin:0;box-shadow:none}.basket-bar{min-width:340px}}
+@media(min-width:1024px) and (max-width:1815px){.catalogue[data-mounted=true] .app-bottom{align-items:flex-end;padding:4px var(--gutter);background:var(--fo);border-top:1px solid var(--gold3);pointer-events:auto}.catalogue[data-mounted=true] .app-bottom:has(.basket-bar[hidden]){display:none;visibility:hidden}.basket-bar,.catalogue[data-mounted=true] .app-dock{width:auto;margin:0;box-shadow:none}.basket-bar{min-width:340px}}
 @media(min-width:1816px){.catalogue[data-mounted=true] .app-bottom{inset:auto 24px 24px auto;width:340px}.basket-bar{width:100%}.catalogue[data-mounted=true] .app-dock{border-radius:var(--pill)}
 /* The last lines sit beside the floating bar, not above an empty band. */
 .site-footer{padding-bottom:24px}.site-footer>p{max-width:calc(100vw - 400px - var(--gutter))!important}.site-footer>p:last-child{min-height:calc(var(--app-bottom-height,0px) - 20px)}}
@@ -197,29 +198,35 @@ body.sheet-open{overflow:hidden}
 @media(min-width:640px){.sheet{margin:auto;max-height:90dvh;--side:24px}.sheet:not(.cut-detail){max-width:640px}}
 @media(max-height:30rem){.sheet{scroll-padding-block:1rem}:is(.sheet-head,.detail-add){position:static}}
 
-/* One interaction system. Pointer: light and depth. Press: sinks 2 px. Keyboard: a ring. Nothing changes size. */
-.storefront :is(a,button,summary,.product-card){transition:color var(--quick),background-color var(--quick),border-color var(--quick),box-shadow var(--quick),filter var(--quick),transform var(--quick)}
+/* One interaction system. Pointer: light and depth. Press: recessed shadow without moving hit area. Keyboard: a ring. Nothing changes size. */
+.storefront :is(a,button,summary,.product-card){transition:color var(--quick),background-color var(--quick),border-color var(--quick),box-shadow var(--quick),filter var(--quick)}
 .storefront :is(.site-header,.hero,.app-bottom,.sheet-head,.site-footer) :focus-visible{outline-color:var(--gold2)}
 .storefront .add:focus-visible{outline:2px solid var(--focus)}
 [data-action=check][aria-disabled=true]{filter:saturate(.6) brightness(1.1);cursor:progress}
 @media(hover:hover) and (pointer:fine){
-.storefront :is(.btn-primary,.add,.stepper button):hover:not(:disabled){filter:brightness(1.18);box-shadow:var(--green-e),var(--lift)}
+.storefront :is(.btn-primary,.add,.stepper button):hover:not(:disabled,[aria-disabled=true]){filter:brightness(1.18);box-shadow:var(--green-e),var(--lift)}
 :is(.hero-cta,.basket-bar button):hover{filter:brightness(1.08);box-shadow:var(--gold-e),var(--lift)}
-.storefront :is(.call,.hdr-order,.hdr-search,.icon-btn):hover{border-color:var(--gold2);background:#c6a65b40;color:#fff6dd}
-.storefront .btn-secondary:hover{border-color:var(--gold3);background-color:#fff;box-shadow:var(--lift)}
+.storefront :is(.call,.hdr-order,.hdr-search,.icon-btn):hover:not(:disabled,[aria-disabled=true]){border-color:var(--gold2);background:#c6a65b40;color:#fff6dd}
+.storefront .btn-secondary:hover:not(:disabled,[aria-disabled=true]){border-color:var(--gold3);background-color:#fff;box-shadow:var(--lift)}
 .product-card:hover{box-shadow:var(--lift)}
+.cut-visual:not(:disabled):hover{filter:brightness(1.045)}
+.product-heading:hover h3{color:var(--fo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.storefront :is(.approved-categories button,.fulfil-cards button)[aria-pressed=true]:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--fo)}
+.storefront .chip[aria-pressed=true]:hover:not(:disabled){filter:brightness(1.12)}
+.search:hover:not(:focus-within){border-color:var(--gold3)}
 .product-card[data-selected=true]:hover{box-shadow:0 0 0 1px var(--fo),var(--lift)}
-.storefront :is(.chip,.fulfil-cards button,.approved-categories button,.today-specials button,.photo-range li a):hover:not([aria-pressed=true]){border-color:var(--gold3);background-color:#f6ecd8}
+.storefront :is(.chip,.fulfil-cards button,.approved-categories button,.today-specials button,.photo-range li a):hover:not([aria-pressed=true],:disabled,[aria-disabled=true]){border-color:var(--gold3);background-color:#f6ecd8}
 .storefront summary:hover,.link-btn:hover{background-color:#f6ecd8}
-.app-dock :is(a,button):hover,.site-nav a:hover{background:#294b3b}
-.app-dock [aria-current]:hover{border-color:#d2b67a;background:#31553e}
+.app-dock :is(a,button):hover{color:var(--gold2)}
+@media(min-width:1024px){.app-dock button:hover{background:#294b3b}}
 .site-nav a:hover,.site-footer a:hover{color:var(--gold2)}
 .visit-more a:hover{text-decoration-thickness:2px}
 }
-.app-dock :is(a,button):active{background:#0b2c20}
+.app-dock :is(a,button):active{color:var(--gold2)}
+@media(min-width:1024px){.app-dock button:active{background:#0b2c20}}
 .storefront :is(.approved-categories button,.fulfil-cards button):active{background-color:#e6e0c9}
+.storefront :is(.btn-primary,.btn-secondary,.add,.hero-cta,.call,.hdr-order,.hdr-search,.icon-btn,.chip,.link-btn,.basket-bar button):active:not(:disabled,[aria-disabled=true]){box-shadow:inset 0 1px 4px #0003}
 @media(prefers-reduced-motion:no-preference){
-.storefront :is(.btn-primary,.btn-secondary,.add,.hero-cta,.call,.hdr-order,.hdr-search,.icon-btn,.chip,.link-btn,.basket-bar button):active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .sheet[open]{animation:sheet-in .2s cubic-bezier(.2,.75,.25,1)}
 }
 @keyframes sheet-in{from{opacity:.7;transform:translateY(16px)}}
