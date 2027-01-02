@@ -48,12 +48,12 @@ button.on{border-color:var(--gold2);background:#3b1119}
 button.pin{background:#6d1f2d;outline:2px solid var(--gold2)}
 /* The marks keep fixed corners, so a choice never moves a button. */
 .cut-list .rec:after{content:"★";content:"★" / "suggested";position:absolute;top:4px;right:4px;font-size:.75rem;line-height:1;color:var(--gold2)}
-button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;background:url(../assets/signature-hardware/dark/check/normal.svg) center/contain}
+button.pin:before{content:"";position:absolute;right:4px;bottom:4px;width:12px;height:12px;background:url(../assets/precision-icons/dark/check/normal.svg) center/contain}
 .atlas :focus-visible{outline:3px solid #fff}
 .dishes p{margin:8px 0;font-size:.875rem}
 .dishes label{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:600}
 .dishes img{margin-right:8px;vertical-align:middle}
-.dishes select{flex:1 1 11rem;min-width:0;max-width:24rem;min-height:48px;padding:0 48px 0 16px;border:1px solid var(--gold3);border-radius:8px;appearance:none;background:#211c19 url(../assets/signature-hardware/dark/chevron-down/normal.svg) right 16px center/20px no-repeat;color:inherit;text-overflow:ellipsis}
+.dishes select{flex:1 1 11rem;min-width:0;max-width:24rem;min-height:48px;padding:0 48px 0 16px;border:1px solid var(--gold3);border-radius:8px;appearance:none;background:#211c19 url(../assets/precision-icons/dark/chevron-down/normal.svg) right 16px center/20px no-repeat;color:inherit;text-overflow:ellipsis}
 .dishes option{background:#211c19;color:var(--paper)}
 /* A button selects a cut; a pill opens a product. */
 .picks>*{width:auto;padding-inline:16px}

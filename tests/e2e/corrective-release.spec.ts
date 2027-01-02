@@ -72,7 +72,7 @@ test('the three shop facts share one line for icons and one for text, each in tw
     }));
     expect(facts).toHaveLength(3);
     for(const fact of facts){
-      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(32);expect(fact.lines).toBeLessThanOrEqual(2);
+      expect(fact.icon,width+'').toBe(facts[0].icon);expect(fact.size).toBe(width>=900?36:32);expect(fact.lines).toBeLessThanOrEqual(2);
       if(width<900)expect(fact.text,width+'').toBe(facts[0].text);
     }
   }

@@ -58,7 +58,7 @@ test('targets are large enough, never disabled, and share one icon line and one 
     for(const box of boxes){
       expect(box.w,box.name!).toBeGreaterThanOrEqual(48);
       expect(box.h,box.name!).toBeGreaterThanOrEqual(48);
-      expect(box.iconW,box.name!).toBe(26);
+      expect(box.iconW,box.name!).toBe(28);
       expect(Math.abs(box.dx),box.name+' icon over label').toBeLessThanOrEqual(1);
       expect(Math.abs(box.iconTop-boxes[0].iconTop),box.name!).toBeLessThanOrEqual(1);
       expect(Math.abs(box.labelBottom-boxes[0].labelBottom),box.name!).toBeLessThanOrEqual(1);
@@ -76,12 +76,14 @@ test('the active item follows manual scrolling through to the last section',asyn
   // The last section is short, so its top never reaches the top of the screen.
   await jump(page,1e6);
   await expect.poll(()=>active(page)).toEqual(['Contact']);
-  // The active item is shown by more than colour: its own art, an edge and a heavier label.
-  const look=(name:Parameters<typeof item>[1])=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor}));
+  // The active item is shown by more than colour: its solid art and a heavier label, without a decorative container.
+  const look=(name:Parameters<typeof item>[1])=>item(page,name).evaluate(el=>({art:getComputedStyle(el.querySelector('.moin-icon')!).backgroundImage,weight:Number(getComputedStyle(el).fontWeight),edge:getComputedStyle(el).borderTopColor,bg:getComputedStyle(el).backgroundColor}));
   const [on,off]=[await look('Contact'),await look('Home')];
   expect(on.art).toContain('/selected.');expect(off.art).not.toContain('/selected.');
   expect(on.weight).toBeGreaterThan(off.weight);
-  await expect.poll(async()=>(await look('Contact')).edge).not.toBe(off.edge); // the edge fades in
+  expect(on.edge).toBe(off.edge);
+  expect(on.bg).toBe(off.bg);
+  expect(on.bg).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('an empty basket opens, explains itself, and Browse cuts leads to the cuts',async({page})=>{

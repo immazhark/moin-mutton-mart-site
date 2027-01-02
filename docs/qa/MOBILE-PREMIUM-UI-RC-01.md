@@ -20,7 +20,7 @@ Status words: PASS, FAIL, BLOCKED, NOT RUN, DEFERRED WITH APPROVAL. "PASS" means
 | ADD-01 | Hidden text kept its flex gap | The text is out of the layout on phones. Plus centred within 0.5 px, 48 × 48 px | `corrective-release.spec.ts` | PASS |
 | ADD-02, ADD-03 | One weak brightness rule | One finish and one interaction block: rest, hover (precise pointers only), press, focus ring, disabled, forced colours | `premium-controls.spec.ts`, `corrective-release.spec.ts` | PASS |
 | ADD-04 | **Not reproduced.** Each button already had the name "Add" plus the product | Names kept; a test now protects them | `corrective-release.spec.ts` | PASS |
-| ICO-01, ICO-02, ICO-05 | Three drawing styles and several colours | One family, Phosphor 2.1.1 (MIT), in one component. Only the 30 files in use are stored | `icons-and-halal.test.ts`, `premium-controls.spec.ts`, [contact sheet](mobile-premium-ui/icons-and-seal.webp) | PASS |
+| ICO-01, ICO-02, ICO-05 | Three drawing styles and several colours | Initial icon evidence: Phosphor was superseded by Signature Hardware at 86420f7; the owner rejected its fine-detail rendering. See the Precision correction below. | `icons-and-halal.test.ts`, `premium-controls.spec.ts`, [contact sheet](mobile-premium-ui/icons-and-seal.webp) | PASS |
 | ICO-03 | Cooking pan as the halal icon | The halal mark | same | PASS |
 | ICO-04 | Arrow without a function on each photo | Removed. A small arrow after the product name shows that the name and the photo open the details | `corrective-release.spec.ts` | PASS |
 | ICO-06 | WhatsApp and Instagram links had words but no icon | The two brand shapes (Simple Icons 15, see `THIRD_PARTY_NOTICES.md`) in the green and gold of the shop, in the same icon component | `icons-and-halal.test.ts`, `storefront-refinement.spec.ts` | PASS; the brand owners' colour rules were not checked |
@@ -149,3 +149,13 @@ If this release is approved for production, these parts of H08 need a new, targe
 | E1, E4, M3, M4 | No |
 
 H09 and H11 stay blocked.
+
+
+## Owner review correction — 2 January 2027
+
+**Status: implementation submitted for review; new-head CI and visual acceptance are required. Do not merge or deploy without approval.**
+
+- Replaced functional storefront artwork with the original Moin Precision 32-unit vector family, including complete normal/hover/press/selected assets and forced-colour masks. Existing WhatsApp and Instagram assets are unchanged. No stacked state artwork. Neutral Google directions/profile/review symbols do not imply a Google endorsement or rating. The Signature Hardware kit is preserved in Git history at 86420f7.
+- Fixed desktop current/hover underline, maintained fixed header, increased functional icon scale, removed mobile dock active pill and desktop Basket radius mismatch, aligned FAQ chevrons, removed redundant external-link marks (accessible new-tab announcements retained), improved visit/contact icon spacing. Category selection uses filled shape and existing border/check, not underline.
+- Added targeted browser regression tests and refreshed icon asset checks. Old evidence above describes the earlier candidate, not this head. Physical-device results supplied by the operator for the earlier candidate: M1/M2 PASS; mobile sign-out PASS. Recheck affected journeys on the approved candidate. Farm fresh daily and Hygienic handling confirmed by owner; chicken rate confirmation and butcher review remain pending.
+- Production and catalogue unchanged; H09/H11 remain gated.

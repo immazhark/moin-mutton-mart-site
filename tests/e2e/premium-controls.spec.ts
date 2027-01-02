@@ -2,7 +2,7 @@ import {test,expect,type Locator,type Page} from '@playwright/test';
 
 // Approved button finish (13 Dec 2026): layered depth on primary controls, a
 // pressed state that sinks, and no motion under prefers-reduced-motion. Icons
-// are the supplied Signature Hardware set. These assertions read computed styles only.
+// are the Moin Precision vector family, with the existing social marks. These assertions read computed styles only.
 const SIZES=[{width:390,height:844},{width:1440,height:900}];
 
 async function ready(page:Page){
@@ -34,7 +34,7 @@ for(const size of SIZES){
   });
 }
 
-test('icons are one family: every one shows a supplied file, for its surface and state, at a size on the scale',async({page})=>{
+test('icons are one family: every one shows a single local file, for its surface and state, at a size on the scale',async({page})=>{
   await ready(page);
   const icons=await page.locator('.moin-icon').evaluateAll(all=>all.map(el=>{
     const style=getComputedStyle(el),name=(el as HTMLElement).dataset.moinIcon!;
@@ -43,9 +43,9 @@ test('icons are one family: every one shows a supplied file, for its surface and
   expect(icons.length).toBeGreaterThan(40);
   for(const icon of icons){
     expect(icon.hidden,icon.name).toBe('true');
-    expect(icon.files.length,icon.name).toBeGreaterThan(0);
-    expect(icon.fit,icon.name).toBe('contain no-repeat'); // else the 64 px art is cut off
-    if(icon.size)expect([16,20,24,26,32],icon.name).toContain(icon.size);
+    expect(icon.files.length,icon.name).toBe(1);
+    expect(icon.fit,icon.name).toBe('contain no-repeat'); // no stacked artwork
+    if(icon.size)expect([16,20,24,26,28,32,36],icon.name).toContain(icon.size);
   }
   for(const file of new Set(icons.flatMap(icon=>icon.files)))expect((await page.request.get(file)).headers()['content-type'],file).toContain('image/svg+xml');
 });

@@ -5,11 +5,11 @@ import Counter from '../components/Counter.astro';
 import {Image} from 'astro:assets';
 import logo from '../assets/logo.png';
 import shopfront from '../assets/shopfront.webp';
-import pinIcon from '../assets/signature-hardware/dark/pin/normal.svg?url';
-import phoneIcon from '../assets/signature-hardware/dark/phone/normal.svg?url';
-import hoursIcon from '../assets/signature-hardware/dark/hours/normal.svg?url';
-import checkIcon from '../assets/signature-hardware/dark/check/normal.svg?url';
-import arrowIcon from '../assets/signature-hardware/light/arrow-right/normal.svg?url';
+import pinIcon from '../assets/precision-icons/dark/pin/normal.svg?url';
+import phoneIcon from '../assets/precision-icons/dark/phone/normal.svg?url';
+import hoursIcon from '../assets/precision-icons/dark/hours/normal.svg?url';
+import checkIcon from '../assets/precision-icons/dark/check/normal.svg?url';
+import arrowIcon from '../assets/precision-icons/light/arrow-right/normal.svg?url';
 import '../styles/global.css';
 import {shop,locality,deliveryFarther,callUrl,whatsappUrl,localityMapUrl,homeTitle,homeDescription,canonicalUrl,socialLogo,shopGraph,questions,openingHoursNote,secondaryCallUrl,googleProfileUrl,googleReviewUrl,paymentNote,deliveryLimit,halalLabel,halalNote} from '../data/shop';
 const hoursLabel=openingHoursNote.replace(/^Opening hours: /,'').replace(/\.$/,'');
@@ -60,9 +60,9 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         </span>
       </a>
       <nav class="site-nav" aria-label="Sections"><a href="#top" data-dock="home" aria-current="location">Home</a><a href="#cut-range" data-dock="shop">Cuts</a><a href="#atlas" data-dock="guide">Know your cuts</a><a href="#visit-title" data-dock="contact">Contact</a></nav>
-      <a class="hdr-search moin-control" data-moin-theme="dark" href="#cut-range" aria-label="Find a cut"><CounterGlyph name="search" size={24}/></a>
-      <a class="hdr-order moin-control" data-moin-theme="dark" href="#cut-range" data-header-order aria-label="Your request"><CounterGlyph name="basket" size={24}/><b data-role="hdr-count" hidden>0</b></a>
-      <a class="call moin-control" data-moin-theme="dark" href={callUrl} aria-label="Call"><CounterGlyph name="phone" size={24}/><span class="call-t">Call</span></a>
+      <a class="hdr-search moin-control" data-moin-theme="dark" href="#cut-range" aria-label="Find a cut"><CounterGlyph name="search" size={26}/></a>
+      <a class="hdr-order moin-control" data-moin-theme="dark" href="#cut-range" data-header-order aria-label="Your request"><CounterGlyph name="basket" size={26}/><b data-role="hdr-count" hidden>0</b></a>
+      <a class="call moin-control" data-moin-theme="dark" href={callUrl} aria-label="Call"><CounterGlyph name="phone" size={26}/><span class="call-t">Call</span></a>
     </header>
     <main>
       <noscript>
@@ -79,27 +79,27 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
         <p class="visit-intro">A halal meat counter in {locality}, for mutton, chicken and speciality cuts. Ask us about bulk orders for functions.</p>
         <figure class="visit-photo"><Image src={shopfront} width={420} widths={[420,560,840]} sizes="(min-width:900px) 520px, 100vw" format="webp" quality={72} loading="lazy" decoding="async" alt={shop.name+" shop front on Mallepally X Road"} /></figure>
         <address class="visit-address">
-          <strong><CounterGlyph name="pin" size={24}/> {shop.streetAddress??locality}</strong>
+          <strong><CounterGlyph name="pin" size={26}/> {shop.streetAddress??locality}</strong>
           {shop.streetAddress&&<span class="visit-city">{shop.city}, {shop.region} {shop.postalCode}, India</span>}
-          <span><CounterGlyph name="hours" size={24}/> {openingHoursNote} Call to confirm collection time.</span>
-          <span><CounterGlyph name="payment" size={24}/> {paymentNote}</span>
-          <span><CounterGlyph name="delivery" size={24}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
+          <span><CounterGlyph name="hours" size={26}/> {openingHoursNote} Call to confirm collection time.</span>
+          <span><CounterGlyph name="payment" size={26}/> {paymentNote}</span>
+          <span><CounterGlyph name="delivery" size={26}/> <span>Free home delivery {deliveryLimit} {deliveryFarther}</span></span>
         </address>
         <div class="visit-actions">
-          <a class="btn-primary visit-message moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp"/> Message the shop on WhatsApp</a>
-          <a class="btn-secondary moin-control" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions"/> Get directions</a>
-          <a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone"/> Call {shop.phoneDisplay}</a>
+          <a class="btn-primary visit-message moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp" size={24}/> Message the shop on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+          <a class="btn-secondary moin-control" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions" size={24}/> Get directions<span class="sr-only"> (opens in a new tab)</span></a>
+          <a class="btn-secondary moin-control" href={callUrl}><CounterGlyph name="phone" size={24}/> Call {shop.phoneDisplay}</a>
         </div>
         <ul class="visit-more">
-          <li><a class="moin-control" href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a></li>
-          <li><a class="moin-control" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram"/> Instagram</a></li>
-          <li><a class="moin-control" href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store"/> Google profile</a></li>
-          <li><a class="moin-control" href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="review"/> Leave a review</a></li>
+          <li><a class="moin-control" href={secondaryCallUrl}><CounterGlyph name="phone" size={24}/> {shop.secondaryPhoneDisplay}</a></li>
+          <li><a class="moin-control" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram" size={24}/> Instagram<span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a class="moin-control" href={googleProfileUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="store" size={24}/> Google profile<span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a class="moin-control" href={googleReviewUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="review" size={24}/> Leave a review<span class="sr-only"> (opens in a new tab)</span></a></li>
         </ul>
       </section>
       <section class="visit order-guide" aria-labelledby="guide-title">
         <h2 id="guide-title">Before you order</h2>
-        {questions.map(({question,answer})=><details><summary>{question}</summary><p>{answer}</p></details>)}
+        {questions.map(({question,answer})=><details><summary><span>{question}</span></summary><p>{answer}</p></details>)}
       </section>
     </main>
     <footer class="site-footer" id="contact">
@@ -109,8 +109,8 @@ const graph=JSON.stringify(shopGraph()).replace(/</g,'\\u003c');
           <p class="foot-tag">Name the cut. We’ll cut it.</p>
         </div>
         <nav aria-label="Explore the shop"><h2>Explore</h2><a href="#cut-group-0">Mutton</a><a href="#cut-group-1">Speciality cuts</a><a href="#cut-group-2">Chicken</a><a href="#atlas">Know your cuts</a></nav>
-        <div><h2>Visit</h2><p>{shop.streetAddress??locality}, {shop.city} {shop.postalCode}</p><p>{hoursLabel}</p><a class="moin-control" data-moin-theme="dark" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions"/> Get directions</a></div>
-        <div class="foot-links"><h2>Contact</h2><a class="moin-control" data-moin-theme="dark" href={callUrl}><CounterGlyph name="phone"/> {shop.phoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={secondaryCallUrl}><CounterGlyph name="phone"/> {shop.secondaryPhoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp"/> WhatsApp</a><a class="moin-control" data-moin-theme="dark" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram"/> Instagram</a></div>
+        <div><h2>Visit</h2><p>{shop.streetAddress??locality}, {shop.city} {shop.postalCode}</p><p>{hoursLabel}</p><a class="moin-control" data-moin-theme="dark" href={localityMapUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="directions" size={24}/> Get directions<span class="sr-only"> (opens in a new tab)</span></a></div>
+        <div class="foot-links"><h2>Contact</h2><a class="moin-control" data-moin-theme="dark" href={callUrl}><CounterGlyph name="phone" size={24}/> {shop.phoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={secondaryCallUrl}><CounterGlyph name="phone" size={24}/> {shop.secondaryPhoneDisplay}</a><a class="moin-control" data-moin-theme="dark" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><CounterGlyph name="whatsapp" size={24}/> WhatsApp<span class="sr-only"> (opens in a new tab)</span></a><a class="moin-control" data-moin-theme="dark" href={shop.instagram} target="_blank" rel="noopener noreferrer"><CounterGlyph name="instagram" size={24}/> Instagram<span class="sr-only"> (opens in a new tab)</span></a></div>
       </div>
       <p class="foot-base">© 2026 {shop.name} <a href="/privacy/">Privacy</a></p>
       <p>Rates and availability are confirmed by the shop. Requested quantity options await shop approval. Product images are representative and drawings are illustrative. They do not show actual stock.</p>
