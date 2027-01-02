@@ -94,9 +94,11 @@ for(const width of [390,1440])test('hover sweep: stable artwork and stable hit b
         return {w:r.width,h:r.height,radius:s.borderRadius,weight:s.fontWeight,art:[...el.querySelectorAll('.moin-icon')].map(i=>getComputedStyle(i).backgroundImage),after:s.display==='flex'&&el.tagName==='SUMMARY'?getComputedStyle(el,'::after').backgroundImage:null};
       });
       const before=await snapshot();
+      // Layout sizes are fractional (48 can read back as 48.0000038), so only width and height get a 0.005px tolerance.
+      const same={...before,w:expect.closeTo(before.w,2),h:expect.closeTo(before.h,2)};
       await control.hover({timeout:2000});
-      expect(await snapshot()).toEqual(before);
-      await page.mouse.move(0,0);expect(await snapshot()).toEqual(before);
+      expect(await snapshot()).toEqual(same);
+      await page.mouse.move(0,0);expect(await snapshot()).toEqual(same);
       checked++;
     }
     return checked;
